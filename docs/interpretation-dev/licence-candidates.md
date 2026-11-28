@@ -112,6 +112,13 @@ The model proposed it as an implication only once. The other rounds restated it.
 
 They would go with the validator's generated variants in `interpret.spec.ts`.
 
+**Update (2026-11-27): the wording check (gap 1) now covers part of this, with no change to the addendum's status:**
+- **Test 2, partly:** "Deniz never speaks" is lowered ("never" widens the scope). "Said nothing all day" or "during the workshop" isn't, because a phrase widens it, not a word.
+- **Test 4:** "You entered", quoting "enter" from "You cannot enter without a ticket", is lowered. "Cannot" before the quote isn't kept.
+- **Tests 1 and 5 hold, as pinned:** "Deniz did not say anything" stays reported, and a hedged or conditional "without" is lowered.
+- **Test 3:** "She left", from "She left without her coat", stays reported, correctly.
+- **Test 6:** an implication with no row stays inferred, as before.
+
 ## 3. "During X, A did Y"
 
 **Decision: an observation only.** No licence. Taking part in something at a time doesn't establish being physically there: someone can join a workshop from elsewhere.

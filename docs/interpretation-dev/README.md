@@ -274,6 +274,7 @@ Texts outside the set are refused before any request. The texts are yours to wri
 | **Quoted speech** | An established statement quoted only from inside quotation marks, without the attribution → inferred |
 | **Conditionals** | An established statement from a conditional or counterfactual sentence that doesn't quote its conditional word → inferred. The words: "if"; an inverted "had", "were" or "should"; and, from 2026-11-26, "unless", "or else", "as long as", "so long as", "provided that" or "providing that", "provided" or "providing" opening a clause, and "otherwise" opening a clause ("Otherwise, …", "…; otherwise …"). Quoted with its word, a conditional stays reported as a whole |
 | **Instructions in the text** | An established statement quoted only from an instruction addressed to the reader or the system → inferred, unless it reports the instruction itself ("the text tells the reader to …") |
+| **Wording** (gap 1, 2026-11-27) | An established statement whose own wording, against its quotes and what comes before them in their clause, drops or adds a negation, drops a hedge or modal, adds a scope word, drops a conditional word without keeping a modal, or drops an attribution → inferred. Closed word lists, in `validate.ts`. Also a **flag**, not a lowering: a reported statement using words its text has nowhere. Details and limits: `reliability-gaps.md`, gap 1 |
 
 ### Track A rules beyond the guide (2026-11-26)
 

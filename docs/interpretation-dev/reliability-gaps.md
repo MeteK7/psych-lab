@@ -21,7 +21,7 @@ So **the risk sits in the two established categories, reported (R) and implied (
 
 | Guarantee | Deterministic today | Instruction only | Known misses (offline probes) |
 |---|---|---|---|
-| **1. Source grounding** | An R statement must quote words that are in the text. An L statement must quote the words its licence fires on. A P set's options must be in the text | Quotes copied character for character; prefer the weaker derivation | **The statement's wording is never compared with its quote.** All of these stay **R**: "The meeting was cancelled" quoting "The meeting was not cancelled". "She will come tomorrow" quoting "She might come tomorrow". "Deniz never speaks" quoting "without saying anything". "You entered" quoting "enter" from "You cannot enter without a ticket". "Deniz drew a picture with the pencil" quoting "pencil" |
+| **1. Source grounding** | An R statement must quote words that are in the text. An L statement must quote the words its licence fires on. A P set's options must be in the text. **From 2026-11-27, the `wording` rule** (gap 1, below): an R or L statement is lowered when its wording drops or adds a negation, drops a hedge or modal, adds a scope word, drops a conditional word without keeping a modal, or drops an attribution, against its quotes or what comes before them in their clause. An R statement using words its text has nowhere is flagged | Quotes copied character for character; prefer the weaker derivation | **Was:** the wording was never compared with the quote. **Now caught:** "The meeting was cancelled" (from "not cancelled"), "She will come tomorrow" (from "might"), "Deniz never speaks", "You entered" (from "cannot enter"), "The boiler is fixed" (from "Sam said …" or "According to the landlord, …"), "supposedly", "may". **Flagged, not lowered:** "Deniz drew a picture with the pencil". **Still missed:** a scope widened by a phrase ("said nothing *during the workshop*"), and synonyms or paraphrases that change meaning without one of the listed words |
 | **2. Attribution** | An R statement quoted only from inside quotation marks, without its attribution, is lowered. Flags: quoted words in a statement without quotation marks; a possibility set with no holder, or a holder the text doesn't name | Keep the attribution in the wording; name the holder | **Indirect speech has no quotation marks, so nothing catches it.** "The boiler is fixed" stays **R** quoted from "Sam said the boiler is fixed" and from "According to the landlord, the boiler is fixed". With the attribution quoted too, "The boiler is fixed" stays R and is only flagged. A holder is checked only for being named in the text, not for being the one who considers the options |
 | **3. Uncertainty** | Hedges: an established statement from a hedged clause, quoted without its hedge, is lowered. The list includes "I think", "seems", "probably", "maybe", "might", "may have", "could have", "likely", "whether" and "wonder(s) if". P needs two or more options from the text | A single "might" is U, not P; hedged claims are I | **Hedges outside the list:** "supposedly" ("The boiler was fixed" stays R), "may" alone ("The shop closes early" stays R from "may close early"), and others the list doesn't name ("reportedly", "allegedly", "presumably", "I gather", "must have"). **A hedge quoted, then dropped from the wording, stays R.** A P set's options are checked only for appearing in the text, not for being offered as alternatives |
 | **4. Conditionals** | An established statement quoted without its conditional word is lowered: "if", an inverted "had", "were" or "should", "unless", "or else", "as long as", "so long as", "provided (that)", "providing (that)", clause-opening "otherwise" | The conditional as a whole is R; write each part so it makes sense on its own. Flag: a statement opening with "otherwise", "if not", "in that case" … | **Words outside the list:** "assuming" and "suppose" (the consequent stays R), "on condition that", "but for", an imperative with "and" ("Touch it and it breaks"), generic "when" (left out on purpose). **Over-lowering:** "as if" is taken as a condition ("She smiled" is lowered from "She smiled as if nothing had happened"), as is comparative "as long as" |
@@ -41,6 +41,35 @@ R is the category drawn as fact, so this is where a wrong account does the most 
 - a single quoted word can carry an unrelated claim
 
 Every other check works around the quote: a hedge, a condition, an instruction or a quotation next to it. **None of them checks the claim itself.** The prompt rules (basis, holder, wording that makes sense on its own) don't help either, because the model can follow them and still change what the quote says.
+
+### Gap 1: what changed (2026-11-27, your approval with the recommended defaults)
+
+**A new lowering rule, `wording`** (`validate.ts`), for reported and implied statements. It compares the statement's wording with its quotes, and with what comes before each quote in its own clause. It runs after the other checks, so they keep their reasons. It lowers to inferred, with the reason, when the statement:
+- **drops a negation** its quotes or that clause have, or **adds one** they don't. "Otherwise" counts as a negation ("if not")
+- **drops a hedge or modal** ("might", "may", "supposedly", "probably", "I think" …)
+- **adds a scope word** its quotes lack ("never", "always", "every", "all", "everything", "usually" …)
+- **drops a conditional word** ("if", "unless", "otherwise", "provided") **and keeps no modal.** "An open bridge would have got them there" keeps the counterfactual through "would", in the guide's own §4 form
+- **drops an attribution:** a reporting verb in its quotes, or a frame before them in the clause ("Sam said …"), or a leading "According to X, …"
+
+Only what comes *before* a quote in its clause governs it. "She left without her coat" keeps "she left", and "Deniz nodded and placed it … without saying anything" keeps "Deniz nodded".
+
+**A flag, not a lowering, for reported statements only:** words the text has nowhere ("drew a picture"). Paraphrase is allowed, so it lowers nothing. An implied statement's wording comes from its licence, so it isn't flagged.
+
+**Measured offline:**
+- **Pinned test sentences** (`interpret.spec.ts`):
+  - 11 wrong statements are lowered, each for its reason
+  - 9 correct ones are kept, including D005's "Otherwise" rewrite and the guide's counterfactual form
+  - an added claim and a paraphrase are flagged
+  - the phrase-scope miss is pinned as a known limit
+- **The 20 saved Gemini records, revalidated without changing them:** no category changes, 0 lowered by `wording`. Flagged: two paraphrases, "Deniz said nothing while *doing* so" and "A drawing workshop was *taking place*", both correct.
+
+**Still missed:**
+- a scope widened by a phrase ("during the workshop", "all day")
+- synonyms and paraphrases that change meaning without one of the listed words
+- negation or hedging the lists don't name
+- a governing word *after* the quote. That's left out on purpose, to keep "she left without her coat"
+
+These are word-level heuristics, like the others. **What they establish is that they behave as specified on these sentences, not that an account is right.**
 
 ## How the probes were run
 
