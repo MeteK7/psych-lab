@@ -262,6 +262,29 @@ Texts outside the set are refused before any request. The texts are yours to wri
 - **The positive path is tested on offline fixtures,** not on these cases. A handover maps to `sends` and `receives` in its phase, `holds` stays in the phase named, and a later `located-in` is in its own phase. A `holds` with no stated time is left out.
 - **To map these accounts, their phases have to be reviewed,** statement by statement, by whoever owns them. The mapping won't supply them.
 
+### M-3, and drawability end to end (2026-11-27)
+
+**M-3, "one person needed twice"** (planning; single-phase; typed as pass A gives it): *"Ana is needed for both the data migration and the customer workshop next week, and she can't do both at once."* The guide's §3 splitting example is a shortened form of this sentence. The guide is unchanged.
+
+| Row | Mapped | Why |
+|---|---|---|
+| R1 "Both pieces of work need Ana next week" | `depends-on (migration, ana)` and `depends-on (workshop, ana)`, reported | Two parallel claims of one kind, from "Ana is needed for both …". "Next week" isn't represented: one neutral phase, and no predicate for a date. An omission, not an addition |
+| R2 "She can't do both at once" | gap | `contends` isn't in the contract (G-20) |
+| U1 "Which will have her" | gap | The contract has no "outcome" question, and R2 isn't mapped |
+
+**S-4 was not added.** Its only candidate, R3 "my landlord emailed about the rent", names no recipient, and `sends` and `receives` both need one. Nothing else in S-4 is mappable under your decisions of 2026-11-26 (`temporal-scope-assessment.md`, §7).
+
+**Drawability end to end.** A test (`map.spec.ts`) runs each mapped single-phase case through the engine's own dispatch. It uses only the engine's general patterns, bases and additions, registered as any application would, in a neutral setting whose labels are the text's own words. Nothing in the engine is changed.
+
+| Case | Kinetic | Spatial | Field |
+|---|---|---|---|
+| **M-2** (3 dependencies) | **Drawn**: the dependency pattern with R2.2 and R2.3 added; nothing established left undrawn | **Drawn**, the same | Refused: it needs a field (clarity), and the mapping gives no facets |
+| **M-3** (2 dependencies) | **Drawn**: the dependency pattern with R1.2 added; nothing established left undrawn | **Drawn**, the same | Refused, as M-2 |
+| **P-CS3-4** | Refused: no pattern draws `exchange-absent` | Refused, the same | Refused, the same |
+| **E-8** | Refused: no pattern draws `believes` or `causes` | Refused, the same | Refused, the same |
+
+**Against the plan:** I expected M-2 and M-3 to be drawn in all three idioms. The field idiom refuses them, because it needs a field facet and the mapping leaves facets out. **So the first figures drawn end to end from reviewed accounts are M-2 and M-3,** in two idioms of three.
+
 ## What the validator checks (A1)
 
 | Check | Demotes |

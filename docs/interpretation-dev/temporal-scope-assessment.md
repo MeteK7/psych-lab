@@ -96,7 +96,7 @@ Whichever single scope is chosen:
 B would be justified only if splitting changed what a reviewed row claims. It doesn't: the split statements together claim exactly the row.
 
 **What would justify changing the contract later** (none is needed now):
-- **A boundary inside a phase,** such as "by Thursday", "until", "since". Phases can only approximate it. "By Thursday" → *Thursday* is the narrower, safe reading: it held then, and whether it held earlier is left unsaid.
+- **A boundary inside a phase,** such as "by Thursday", "until", "since". Phases can't express it. **Corrected 2026-11-27, per your decision D3:** "by Thursday" means *no later than* Thursday, not *on* Thursday. On that wording alone, nothing is placed in a Thursday phase. A state may go there only where the source explicitly says it holds on Thursday. Otherwise the uncertainty stays, as a gap. (This line first called *Thursday* "the narrower, safe reading". That was wrong for an event.)
 - **Drawing the end of a state** (section 1). That's a drawing-stage change.
 
 ## 6. The three regression cases, classified (kept unchanged)
@@ -123,6 +123,15 @@ One more note: pass A's phase name "now" in P-CS3-1 comes from the text's presen
 
 ## 7. The next positive-path case: S-4 "a long account"
 
+> **Correction and outcome (2026-11-27).** This section's R3 proposal was wrong. *"My landlord emailed about the rent"* names **no recipient**: "emailed" has no object, and pass A's row names none either. `sends` needs `to` and `receives` needs `who`, so `sends (landlord, email, own)` supplied "own" by inference. Under your decisions (D1–D3), nothing else in S-4 is mappable:
+> - R4 has no stated strength
+> - "by Thursday" doesn't place it on Thursday (D3, section 5)
+> - R1 has no direction
+> - R2's `late` may only be inferred
+> - L1 and I1 have no form, or depend on rows that can't be mapped
+>
+> **So S-4 was not implemented.** M-3 was mapped instead (README, "M-3, and drawability end to end"). The table below is kept as first written, with its errors marked.
+
 **Why S-4:**
 - **It isn't protected:** it's not a slice-1, calibration, robustness or held-out text, and no stress case is in the trial.
 - **It has phases.**
@@ -139,22 +148,24 @@ The other open phased cases:
 
 | | Proposal | Source | Status |
 |---|---|---|---|
-| **Phases** | `Monday`, `Tuesday`, `Wednesday`, `Thursday` | The text's day words; pass A's "Time: four phases", one per day | Supported. ⚠ "By Thursday" names a deadline, not a phase. Thursday as a phase is the text's own word, and the claim it holds then is entailed by "by" |
+| **Phases** | `Monday`, `Tuesday`, `Wednesday`, `Thursday` | The text's day words; pass A's "Time: four phases", one per day | ⚠ "By Thursday" names a deadline, not a phase. **Corrected 2026-11-27 (D3):** "by" means no later than, so it doesn't place anything on Thursday by itself |
 | **Elements** | `own` (presence, own), `landlord` (presence, secondary), and ⚠ `email` (object) | Pass A: `own`, `landlord`. `email` comes from the verb "emailed", not a noun in the text | ⚠ Whether to declare `email` as the thing sent. Without it, R3 has no form |
 | **R1** "Monday: own's presentation was moved" | **No form** | `shifts` needs `later: true/false`, and the text doesn't say earlier or later | Not mappable without inventing a direction. Would be phase `Monday` |
 | **R2** "Tuesday: own missed the bus and was late" | **No form** | No predicate for missing something. `late` may only be inferred, never reported | Not mappable. Would be phase `Tuesday` |
-| **R3** "Wednesday: own's landlord emailed about the rent" | `sends (landlord, email, own)`, phase `Wednesday` | "on Wednesday my landlord emailed" | Supported, if `email` is approved. ⚠ "about the rent" is lost: the contract has no argument for a topic. It's an omission, not an addition |
+| **R3** "Wednesday: own's landlord emailed about the rent" | `sends (landlord, email, own)`, phase `Wednesday` | "on Wednesday my landlord emailed" | **✗ Wrong (corrected 2026-11-27): the recipient `own` isn't in the text.** Not mappable. ⚠ "about the rent" would be lost too: the contract has no argument for a topic |
 | **R4** "By Thursday own felt behind on everything" | `feels (own, charge ?)`, phase `Thursday` | "by Thursday I just felt behind on everything"; basis "attributed" | ⚠ **`charge` must be a number from 0 to 1, and the text gives no strength.** Pass A's 0.7 is its own reading. **I recommend no value:** R4 then stays a gap, a limit of the contract (a feeling with no stated strength) |
 | **L1** "The writer puts R1–R3 in one sequence leading to R4" | **No form** | Pass A's `precedes (s1–s3, s4)` relates statements, which `precedes` can't. The order is carried by the phases themselves (section 3) | Not mappable, and not needed. It's also implied with no registry pattern ("and by Thursday") |
 | **I1** "R1–R3 caused R4" | 3 × `causes (R1/R2/R3, R4)`, `throughout` | Pass A's inferred causation | Left out whole: R1 and R2 can't be mapped, so its causes don't exist. Inferred, never drawn |
 
-**The expected result, if you approve `email` and give R4 no charge:**
+**The expected result, as first written, if you approve `email` and give R4 no charge** (superseded: see the correction above; nothing maps):
 - **R3 maps** as `sends` in *Wednesday*, and only there. That's an event in a non-first phase, from a reviewed account.
 - **The other five rows are gaps,** each with its reason.
 
 It's a small positive path, but every part of it is supported by the text.
 
 ## 8. What the next implementation would change and test
+
+> **Superseded (2026-11-27).** This plan was for S-4, which wasn't built (section 7's correction). The `row` field wasn't added. The work done instead, M-3 and the end-to-end drawability test, is in the README.
 
 **What approving it would authorize:** the changes below, in the Lab's Track A code and docs only.
 **What it would not authorize:** any change to `shared/visual/`, the validator, licences, exercises or figures; any new predicate; deriving phases from tense or word order; any model request.

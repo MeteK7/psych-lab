@@ -1,6 +1,7 @@
 // @ts-expect-error: the spec runs in Node; the app's types don't include Node's.
 import { readFileSync } from 'node:fs';
-import { ESTABLISHED, INFERRED_ONLY, representationProblems } from '../../../shared/visual';
+import type { DrawContext, EngineIdiom, Figure, Setting } from '../../../shared/visual';
+import { ENGINE_IDIOMS, ESTABLISHED, FIELD_RULES, INFERRED_ONLY, KINETIC_RULES, Registry, SPATIAL_RULES, dispatch, isRefused, registerGeneral, representationProblems } from '../../../shared/visual';
 import { tablesIn } from '../trial/sheets';
 import { TRACK_A_MARKER } from './account';
 import type { AccountStatement, Mapping, ReviewedAccount } from './map';
@@ -79,7 +80,7 @@ describe('Track A, A3: the first test inputs are reviewed corpus accounts, typed
   });
 });
 
-describe('Track A, A3: mapping the three reviewed accounts', () => {
+describe('Track A, A3: mapping the reviewed single-phase accounts', () => {
   const byId = new Map(MAPPING_CASES.map((a) => [a.id, mapAccount(a)]));
   const mapped = (id: string) => byId.get(id)!.representation.statements.map((s) => `${s.id} ${s.say.p} ${s.commitment}`);
   const gaps = (id: string) => byId.get(id)!.gaps.map((g) => g.id);
@@ -113,6 +114,17 @@ describe('Track A, A3: mapping the three reviewed accounts', () => {
     expect(why('E-8', 'R4')).toMatch(/unknown predicate 'directness'/);
     const rep = byId.get('E-8')!.representation;
     expect(rep.statements.find((s) => s.id === 'R1')!.say).toEqual({ p: 'believes', who: 'people', statement: 'R2' });
+  });
+
+  it('M-3: maps the two dependencies on Ana as reported, and leaves out the exclusive demand and the question about it', () => {
+    expect(mapped('M-3')).toEqual(['R1.1 depends-on reported', 'R1.2 depends-on reported']);
+    expect(byId.get('M-3')!.representation.statements.map((s) => s.say)).toEqual([
+      { p: 'depends-on', what: 'migration', on: 'ana' },
+      { p: 'depends-on', what: 'workshop', on: 'ana' },
+    ]);
+    expect(gaps('M-3')).toEqual(['R2', 'U1']);
+    expect(why('M-3', 'R2')).toMatch(/unknown predicate 'contends'/);
+    expect(why('M-3', 'U1')).toMatch(/question\.asks must be one of attention, whether, cause, time, intent, setting, fate, motion/);
   });
 });
 
@@ -324,5 +336,51 @@ describe('Track A, A3 step 2: time rules (offline fixtures, written for these te
     holdsProperties(a, m);
     expect([m.representation.time, m.representation.statements[0].phases]).toEqual([{ phases: ['handed', 'put down'], repeats: true }, ['put down', 'handed']]);
     expect(mapAccount(acc([holds({ throughout: true })])).representation.time).toEqual({ phases: ['handed', 'put down'] });
+  });
+});
+
+describe('Track A, A3: end-to-end drawability of the mapped cases (the engine’s general patterns, unchanged)', () => {
+  // The engine's own general patterns, bases and additions, as an application registers them; nothing of the study's.
+  const registry = registerGeneral(new Registry<DrawContext, Figure>());
+  const TUNING: Record<EngineIdiom, object> = { kinetic: KINETIC_RULES, spatial: SPATIAL_RULES, field: FIELD_RULES };
+  // Each element's label: the text's own words. Labels name things; they add no statement.
+  const WORDS: Record<string, Record<string, string>> = {
+    'P-CS3-4': { own: 'You', group: 'Group', suggestion: 'Suggestion' },
+    'M-2': { app: 'App', website: 'Website', training: 'Training material', launch: 'Launch' },
+    'E-8': { earth: 'Earth', sun: 'Sun', axis: 'Axis', hemisphere: 'Hemisphere', people: 'Many people', nearness: 'Closer to the Sun', warmth: 'Warmer', tilt: 'Tilt' },
+    'M-3': { ana: 'Ana', migration: 'Data migration', workshop: 'Customer workshop' },
+  };
+  const settingOf = (a: ReviewedAccount): Setting => ({
+    theme: 'action',
+    words: WORDS[a.id],
+    scene: (idiom) => ({ id: `track-a.${a.id}.${idiom}`, seed: `track-a-${a.id}-${idiom}` }),
+    alt: (rep) => `A figure of ${rep.statements.length} statements.`,
+  });
+  /** Each idiom's result: the figure's pattern (or composition) and what it leaves undrawn, or the refusal's needs. */
+  const outcome = (a: ReviewedAccount) =>
+    Object.fromEntries(
+      ENGINE_IDIOMS.map((idiom) => {
+        const d = dispatch(registry, idiom, mapAccount(a).representation, { setting: settingOf(a), tuning: TUNING[idiom], finish: {} });
+        if (isRefused(d)) return [idiom, { refused: d.refusal.tried.flatMap((t) => t.lacks) }];
+        const c = d.choice;
+        return [idiom, { drawn: c.composition ? `composed: ${c.composition.base} + ${c.composition.added.join(', ')}` : c.pattern, undrawn: c.undrawn, failed: c.failed.map((f) => f.pattern) }];
+      }),
+    ) as Record<EngineIdiom, { drawn?: string; undrawn?: number; failed?: string[]; refused?: string[] }>;
+  const byId = new Map(MAPPING_CASES.map((a) => [a.id, outcome(a)]));
+
+  it('M-2 and M-3: drawn whole in the kinetic and spatial idioms, by the dependency pattern with the other dependencies added', () => {
+    for (const [id, added] of [['M-2', 'R2.2, R2.3'], ['M-3', 'R1.2']] as const)
+      for (const idiom of ['kinetic', 'spatial'] as const) expect(byId.get(id)![idiom], `${id} ${idiom}`).toEqual({ drawn: `composed: dependency + ${added}`, undrawn: 0, failed: [] });
+  });
+
+  it('M-2 and M-3: refused in the field idiom, which needs a field the mapping doesn’t give (facets are out of its scope)', () => {
+    for (const id of ['M-2', 'M-3']) expect(byId.get(id)!.field.refused, id).toContain('a field of clarity');
+  });
+
+  it('P-CS3-4 and E-8: refused in every idiom, because no pattern draws what they map to', () => {
+    for (const idiom of ENGINE_IDIOMS) {
+      expect(byId.get('P-CS3-4')![idiom].refused, idiom).toContain("a way to draw 'exchange-absent'");
+      expect(byId.get('E-8')![idiom].refused, idiom).toEqual(expect.arrayContaining(["a way to draw 'believes'", "a way to draw 'causes'"]));
+    }
   });
 });
