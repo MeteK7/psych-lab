@@ -34,8 +34,9 @@ describe('pass E page: sets and orders', () => {
     const set = figureSet(all, 'engine', 1, engine);
     const choiceOf = (d: (typeof set)[number]) => (d.idiom === 'spatial' ? spatialChoice : d.idiom === 'kinetic' ? kineticChoice : fieldChoice)(d.case).choice.pattern;
 
-    it('shows the 20 accepted unseen figures, each with its own text, and no corpus figure', () => {
-      expect(set.length).toBe(20);
+    // The still rule (2026-11-28) refuses six of the accepted unseen figures, so the set has 14.
+    it('shows the 14 accepted unseen figures still drawn, each with its own text, and no corpus figure', () => {
+      expect(set.length).toBe(14);
       expect([...new Set(set.map((d) => d.case.id))]).toEqual([...ACCEPTED_UNSEEN]);
       expect(set.every((d) => d.case.text.length > 0)).toBe(true);
       expect(set.some((d) => CASES.some((c) => c.id === d.case.id))).toBe(false);

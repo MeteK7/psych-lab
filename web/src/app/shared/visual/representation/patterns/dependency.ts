@@ -112,6 +112,8 @@ export function dependencyKinetic(c: Subject, t: KineticTuning): Figure {
     axes: { space: 'flat', time: 'moving', substance: 'forms', mode: 'direct', viewpoint: 'fixed' },
     motion: { kind: 'timeline', duration, steps: [...c.rep.time.phases] },
     alt,
+    // The temporal pilot (dispatch.ts): the dependency line, as drawn, from its phase to the end.
+    shownIn: { [r.dep.id]: c.rep.time.phases.slice(Math.max(0, r.k.dep)) },
     coverage: coverage(
       c.rep,
       covered(c, r, {

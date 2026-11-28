@@ -16,14 +16,26 @@ describe('revision 7: composition across patterns', () => {
   const pattern = (id: string, fn: typeof kineticChoice) => fn(UNSEEN.find((x) => x.id === id)!).choice.pattern;
 
   it('composes U6 and U7 in every idiom, and U5 in two (its spatial figure would put the wallet inside the shop)', () => {
-    expect(outcome('U5')).toBe('spatial:refused kinetic:drawn field:drawn');
-    expect(outcome('U6')).toBe('spatial:drawn kinetic:drawn field:drawn');
-    expect(outcome('U7')).toBe('spatial:drawn kinetic:drawn field:drawn');
+    // The still rule (2026-11-28) also refuses U5's field figure, U6's spatial figure and U7's field
+    // figure: each is a still showing a state held only in some phases, in every phase.
+    expect(outcome('U5')).toBe('spatial:refused kinetic:drawn field:refused');
+    expect(outcome('U6')).toBe('spatial:refused kinetic:drawn field:drawn');
+    expect(outcome('U7')).toBe('spatial:drawn kinetic:drawn field:refused');
     expect(pattern('U5', kineticChoice)).toBe('composed: felt + 2');
     expect(pattern('U6', kineticChoice)).toBe('composed: motion + 4');
     expect(pattern('U7', kineticChoice)).toBe('composed: dependency + 3');
-    expect(pattern('U6', spatialChoice as typeof kineticChoice)).toBe('composed: motion + 4');
-    expect(pattern('U7', fieldChoice as typeof kineticChoice)).toBe('composed: dependency + 3');
+    expect(pattern('U6', fieldChoice as typeof kineticChoice)).toBe('composed: motion + 4');
+    expect(pattern('U7', spatialChoice as typeof kineticChoice)).toBe('composed: dependency + 3');
+  });
+
+  it('refuses those stills for the still rule, naming the state and its phases', () => {
+    const refusal = (id: string, idiom: string) => {
+      const u = unseen.find((x) => x.case.id === id && x.idiom === idiom)!;
+      return isRefusal(u.drawn) ? u.drawn.tried.flatMap((t) => t.lacks).filter((l) => l.includes('it holds only in')) : [];
+    };
+    expect(refusal('U5', 'field').length).toBeGreaterThan(0);
+    expect(refusal('U6', 'spatial').some((l) => l.includes("'s1' (located-in)") && l.endsWith('it holds only in rise'))).toBe(true);
+    expect(refusal('U7', 'field').some((l) => l.includes("'s3' (waiting)") && l.endsWith('it holds only in now'))).toBe(true);
   });
 
   it('draws every composed figure as a valid scene, with nothing inferred cited', () => {

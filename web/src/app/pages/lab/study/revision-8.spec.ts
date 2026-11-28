@@ -45,8 +45,14 @@ function outcome(c: StudyCase, ids: string[], idiom: IdiomId): { outcome: Outcom
 
 describe('revision 8: patterns that know what they draw', () => {
   it('lists, for every accepted case’s pattern, every kind its coverage accounts for (drift)', () => {
+    // The still rule (2026-11-28) refuses these accepted figures; each must be refused for that reason.
+    const STILL_REFUSED = ['U1 spatial', 'U4 spatial', 'U4 field'];
     for (const c of ACCEPTED.filter((x) => !['U5', 'U6', 'U7'].includes(x.id)))
       for (const idiom of IDIOMS) {
+        if (STILL_REFUSED.includes(`${c.id} ${idiom}`)) {
+          expect(() => choiceOf(idiom)(c), `${c.id} ${idiom}`).toThrow(/it holds only in/);
+          continue;
+        }
         const r = choiceOf(idiom)(c);
         const lists = LISTS[idiom][r.choice.pattern];
         expect(lists, `${c.id} ${idiom} ${r.choice.pattern}`).toBeDefined();
@@ -127,7 +133,9 @@ describe('revision 8: patterns that know what they draw', () => {
     expect(failures).toEqual([]);
     // Stage 3, M2: pinned, run through the engine's dispatch. (Before M2: 687 / 360 / 4,368 / 0, of which 6
     // "shown" were field compositions listing a form twice; the engine's coverage check found them.)
-    expect(counts).toEqual({ shown: 681, 'declared not shown': 366, 'refused by declared need': 4368, failed: 0 });
+    // The still rule (2026-11-28) refuses 222 more runs: a still showing a state held only in some
+    // phases. Before it: 681 / 366 / 4,368 / 0. The total, 5,415, and the failures (none) are unchanged.
+    expect(counts).toEqual({ shown: 551, 'declared not shown': 274, 'refused by declared need': 4590, failed: 0 });
     // The probe must not pass by refusing everything.
     expect(counts.shown + counts['declared not shown']).toBeGreaterThan(0);
   });

@@ -44,8 +44,10 @@ function current(): Record<string, { full: string; shape: string }> {
 describe('revision 5: the accepted figures are pinned', () => {
   const now = current();
 
-  it('pins 128 figures: 36 by the rules, 36 finished, 36 R4-4 variants, U1–U4’s three each, and U5–U7’s eight', () => {
-    expect(Object.keys(now).length).toBe(128);
+  // The still rule (2026-11-28): six accepted unseen figures are now refused, because a still shows
+  // a phase-scoped state in every phase: U1 spatial, U4 spatial and field, U5 field, U6 spatial, U7 field.
+  it('pins 122 figures: 36 by the rules, 36 finished, 36 R4-4 variants, and 14 of the accepted unseen ones (U1, U4 two, U2 and U3 three each; U5 one; U6 two; U7 two)', () => {
+    expect(Object.keys(now).length).toBe(122);
   });
 
   it('pins every figure it draws (a new one is pinned on purpose, never silently)', () => {

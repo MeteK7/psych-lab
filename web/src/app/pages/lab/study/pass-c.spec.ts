@@ -100,11 +100,17 @@ describe('pass C: behavioural independence of the study rules', () => {
     // Pass C found that U1 failed in every idiom: each reached the pattern written for P6's crowded
     // carriage (`contact`) or P2's feeling (`agitation`). Since revision 5 the dispatch refuses rather
     // than reaching another case's pattern, and the motion pattern draws U1 (revision-5.spec.ts).
-    for (const idiom of IDIOMS)
+    // The still rule (2026-11-28): the spatial figure is a still, and U1's contact holds only at 'hit',
+    // so the spatial idiom now refuses U1. The kinetic and field figures are timelines, and drawn.
+    for (const idiom of IDIOMS.filter((i) => i !== 'spatial'))
       it(`${idiom}: drawn by the motion pattern, valid (revision 5; pass C found it failed)`, () => {
         const f = drawn(U1, idiom);
         expect(problemsOf(f)).toEqual([]);
       });
+
+    it('spatial: refused by the still rule, naming the contact held only at hit', () => {
+      expect(() => drawn(U1, 'spatial')).toThrow(/shows the state 's2' \(contact\) in roll, hit, slide; it holds only in hit/);
+    });
 
     it('draws in the field idiom only as a field of agitation; given another quality, the field idiom refuses', () => {
       for (const quality of ['density', 'clarity'] as const) {

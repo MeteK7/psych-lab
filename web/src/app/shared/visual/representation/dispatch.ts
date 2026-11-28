@@ -1,4 +1,5 @@
 import { PredicateName, Representation, Statement, drawable, isEstablished } from './contract';
+import { representationProblems } from './check';
 import { Coverage, coverageProblems } from './invariants';
 
 /**
@@ -26,6 +27,10 @@ import { Coverage, coverageProblems } from './invariants';
 /** What the dispatch reads of a figure: what it says it shows and doesn't. */
 export interface Dispatchable {
   coverage: Coverage;
+  /** The figure's optional temporal report (setting.ts, `Figure.shownIn`): the phases it shows each listed statement in. */
+  shownIn?: Readonly<Record<string, readonly string[]>>;
+  /** How the figure moves (setting.ts, `Figure.motion`), when it says: a figure that isn't a timeline shows no time (the still rule). */
+  motion?: { kind: string };
 }
 
 /** A pattern: what it can account for, what else it needs, and how it draws. `C` is whatever the application passes its patterns. */
@@ -85,8 +90,27 @@ export interface Choice {
 
 export interface Refusal {
   idiom: string;
+  /**
+   * What kind of refusal: `invalid`, the representation fails the contract's own check (nothing is
+   * tried); `unsupported`, it's well formed but no pattern here draws it as it is.
+   */
+  kind: 'invalid' | 'unsupported';
   /** Each pattern, and what it lacked; `composition` last, when it was tried. */
   tried: { pattern: string; lacks: string[] }[];
+  /** For `invalid`: the contract check's problems. */
+  problems?: string[];
+  /** States a pattern would have shown beyond their stated phases (the temporal safeguard), when any. */
+  temporal?: TemporalExcess[];
+}
+
+/** A state a figure reports showing beyond its stated phases. */
+export interface TemporalExcess {
+  pattern: string;
+  statement: string;
+  /** The phases the representation states for it. */
+  stated: readonly string[];
+  /** The phases the figure would have shown it in. */
+  shown: readonly string[];
 }
 
 export type Dispatched<F> = { figure: F; choice: Choice } | { refusal: Refusal };
@@ -163,6 +187,44 @@ function undrawnBy(rep: Representation, f: Dispatchable): number {
 const textOf = (e: unknown) => (e instanceof Error ? String(e).slice(e.name.length + 2) : String(e));
 const failure = (e: unknown) => `fails on this case: ${textOf(e)}`;
 
+/**
+ * The temporal safeguard's states (the opt-in pilot): predicates that say something holds over time,
+ * so a figure may never show them in more phases than the representation states. Events and processes
+ * (`flows`, `displaced`, `passes`, `sends` …) are drawn at their phase and may stay drawn: never checked.
+ * Questions and possibility sets are not checked yet.
+ */
+export const TEMPORAL_STATES: readonly PredicateName[] = ['depends-on', 'located-in', 'contact', 'waiting', 'part-of', 'complete', 'above', 'form', 'feels', 'holds', 'apart', 'absent', 'exchange-absent'];
+
+/**
+ * What a figure shows each statement in. A timeline figure: only what it reports, in `shownIn`. A
+ * figure that isn't a timeline (a still, or a viewpoint slider) marks no time, so in a multi-phase
+ * representation every statement it shows is shown in every phase, unless it reports otherwise (the
+ * still rule, 2026-11-28). It may later declare a single snapshot phase; none does yet.
+ */
+function shownPhases(rep: Representation, figure: Dispatchable): Readonly<Record<string, readonly string[]>> {
+  const reported = figure.shownIn ?? {};
+  if (!figure.motion || figure.motion.kind === 'timeline' || rep.time.phases.length < 2) return reported;
+  return { ...Object.fromEntries(figure.coverage.shown.map((x) => [x.id, rep.time.phases])), ...reported };
+}
+
+/**
+ * The states a figure shows in more phases than stated: what it reports, and, for a figure that isn't
+ * a timeline, everything it shows (the still rule). A statement holding in every phase (no phases, or
+ * all of them) is never refused.
+ */
+export function temporalExcess(rep: Representation, figure: Dispatchable, pattern: string): TemporalExcess[] {
+  const all = rep.time.phases;
+  return Object.entries(shownPhases(rep, figure)).flatMap(([id, shown]): TemporalExcess[] => {
+    const s = rep.statements.find((x) => x.id === id);
+    if (!s || !TEMPORAL_STATES.includes(s.say.p)) return [];
+    const stated = s.phases ?? [];
+    if (!stated.length || all.every((p) => stated.includes(p))) return [];
+    return shown.some((p) => !stated.includes(p)) ? [{ pattern, statement: id, stated: [...stated], shown: [...shown] }] : [];
+  });
+}
+
+const excessLack = (x: TemporalExcess, rep: Representation) => `shows the state '${x.statement}' (${rep.statements.find((s) => s.id === x.statement)!.say.p}) in ${x.shown.join(', ')}; it holds only in ${x.stated.join(', ')}`;
+
 /** Draws, and checks the figure's coverage: a figure that doesn't account for its representation fails. */
 function drawChecked<F extends Dispatchable>(draw: () => F, rep: Representation): F {
   const figure = draw();
@@ -173,13 +235,24 @@ function drawChecked<F extends Dispatchable>(draw: () => F, rep: Representation)
 
 /** Which registered pattern draws `rep` in `idiom`, or, failing all, a composition; else the refusal. */
 export function dispatch<C, F extends Dispatchable>(registry: Registry<C, F>, idiom: string, rep: Representation, context: C, options: DispatchOptions = {}): Dispatched<F> {
+  // Invalid input is refused as such, before any pattern is tried.
+  const problems = representationProblems(rep);
+  if (problems.length) return { refusal: { idiom, kind: 'invalid', tried: [], problems } };
   const patterns = registry.patternsOf(idiom).filter((p) => !options.without?.includes(p.name));
   const tried = patterns.map((p) => ({ p, lacks: [...listLacks(rep, p.draws, p.single), ...p.lacks(rep, context)] }));
+  const temporal: TemporalExcess[] = [];
   const drawn = tried
     .filter((x) => x.lacks.length === 0)
     .flatMap((x) => {
       try {
         const figure = drawChecked(() => x.p.draw(rep, context), rep);
+        // The temporal safeguard: a figure showing a state beyond its stated phases can't draw this case.
+        const excess = temporalExcess(rep, figure, x.p.name);
+        if (excess.length) {
+          temporal.push(...excess);
+          x.lacks = excess.map((e) => excessLack(e, rep));
+          return [];
+        }
         return [{ p: x.p, figure, undrawn: undrawnBy(rep, figure) }];
       } catch (e) {
         x.lacks = [failure(e)];
@@ -195,11 +268,14 @@ export function dispatch<C, F extends Dispatchable>(registry: Registry<C, F>, id
       choice: { pattern: best.p.name, undrawn: best.undrawn, alsoAble: drawn.filter((d) => d !== best).map((d) => ({ pattern: d.p.name, undrawn: d.undrawn })), failed },
     };
   }
-  const refusal: Refusal = { idiom, tried: tried.map((x) => ({ pattern: x.p.name, lacks: x.lacks })) };
+  const refusal: Refusal = { idiom, kind: 'unsupported', tried: tried.map((x) => ({ pattern: x.p.name, lacks: x.lacks })), ...(temporal.length ? { temporal } : {}) };
   const additions = registry.additionsOf(idiom);
   if (options.compose === false || !additions) return { refusal };
   const composed = composition(registry, additions, idiom, rep, context);
-  if ('lacks' in composed) return { refusal: { idiom, tried: [...refusal.tried, { pattern: 'composition', lacks: composed.lacks }] } };
+  if ('lacks' in composed) {
+    const all = [...temporal, ...(composed.temporal ?? [])];
+    return { refusal: { idiom, kind: 'unsupported', tried: [...refusal.tried, { pattern: 'composition', lacks: composed.lacks }], ...(all.length ? { temporal: all } : {}) } };
+  }
   return { figure: composed.figure, choice: { pattern: composed.plan.base, undrawn: undrawnBy(rep, composed.figure), alsoAble: [], failed, composition: { base: composed.plan.base, added: composed.plan.rest.map((s) => s.id) } } };
 }
 
@@ -210,7 +286,7 @@ function narrowed(rep: Representation, keep: readonly Statement[]): Representati
 }
 
 /** The base leaving the fewest statements to the additions (ties: the one registered first), drawn with them; else what each base lacked. */
-function composition<C, F extends Dispatchable>(registry: Registry<C, F>, additions: Additions<C, F>, idiom: string, rep: Representation, context: C): { figure: F; plan: Plan } | { lacks: string[] } {
+function composition<C, F extends Dispatchable>(registry: Registry<C, F>, additions: Additions<C, F>, idiom: string, rep: Representation, context: C): { figure: F; plan: Plan } | { lacks: string[]; temporal?: TemporalExcess[] } {
   const all = drawable(rep);
   const tries = registry.basesOf(idiom).map((b) => {
     const domain = b.domain(rep, context);
@@ -227,7 +303,11 @@ function composition<C, F extends Dispatchable>(registry: Registry<C, F>, additi
   const best = [...able].sort((a, b) => a.rest.length - b.rest.length)[0];
   const plan: Plan = { base: best.b.name, sub: best.sub, rest: best.rest };
   try {
-    return { figure: drawChecked(() => additions.draw(plan, rep, context), rep), plan };
+    const figure = drawChecked(() => additions.draw(plan, rep, context), rep);
+    // The same safeguard on the composed figure: what its base reports carries through to it.
+    const excess = temporalExcess(rep, figure, `composition (base ${plan.base})`);
+    if (excess.length) return { lacks: excess.map((x) => `as base, ${plan.base}: ${excessLack(x, rep)}`), temporal: excess };
+    return { figure, plan };
   } catch (e) {
     return { lacks: [`as base, ${plan.base}: ${failure(e)}`] };
   }

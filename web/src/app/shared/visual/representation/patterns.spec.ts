@@ -115,6 +115,12 @@ describe('S12 general patterns (M3)', () => {
     for (const [name, rep, extra] of CASES) {
       it(`${idiom} ${name}: draws its own representation, keeping the invariants, within its lists`, () => {
         const d = dispatch(registry, idiom, rep, context(idiom));
+        // The still rule (2026-11-28): the spatial motion figure is a viewpoint still, and this
+        // representation's contact holds only in 'meet' of three phases, so it is refused.
+        if (idiom === 'spatial' && name === 'motion') {
+          expect(isRefused(d) && [d.refusal.kind, [...new Set(d.refusal.temporal!.map((x) => `${x.statement} ${x.stated.join(',')}`))]]).toEqual(['unsupported', ['s2 meet']]);
+          return;
+        }
         expect(isRefused(d) ? d.refusal : 'drawn').toBe('drawn');
         if (isRefused(d)) return;
         expect(d.choice.pattern).toBe(name);

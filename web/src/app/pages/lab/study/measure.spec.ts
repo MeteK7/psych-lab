@@ -17,10 +17,11 @@ const RUNS = 7;
 const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 
 describe('Stage 3 M3: the engine’s figures within budget', () => {
-  it('composes every moment of the 20 accepted unseen figures within half a 60 Hz frame', () => {
+  // The still rule (2026-11-28) refuses six of the accepted unseen figures: 14 are drawn.
+  it('composes every moment of the 14 accepted unseen figures still drawn within half a 60 Hz frame', () => {
     const figures = unseenDirections().filter((u) => ACCEPTED_UNSEEN.includes(u.case.id));
     const drawn = figures.flatMap((u) => (isRefusal(u.drawn) ? [] : [{ name: `${u.case.id} ${u.idiom}`, figure: u.drawn }]));
-    expect(drawn.length).toBe(20);
+    expect(drawn.length).toBe(14);
     const rows = drawn.map(({ name, figure }) => {
       const moments = samples(figure);
       for (const at of moments) figure.compose(at);

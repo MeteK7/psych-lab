@@ -25,9 +25,10 @@ describe('Stage 3 M1: the study through the engine’s checks', () => {
       expect(figureProblems(toChecked(d.finished), rep)).toEqual([]);
     });
 
-  it('the 20 accepted unseen figures keep the invariants', () => {
+  // The still rule (2026-11-28) refuses six of the accepted unseen figures: 14 are drawn.
+  it('the 14 accepted unseen figures still drawn keep the invariants', () => {
     const drawn = unseenDirections().filter((u) => ACCEPTED_UNSEEN.includes(u.case.id) && !isRefusal(u.drawn));
-    expect(drawn.length).toBe(20);
+    expect(drawn.length).toBe(14);
     for (const u of drawn) if (!isRefusal(u.drawn)) expect(figureProblems(toChecked(u.drawn), u.case.rep), `${u.case.id} ${u.idiom}`).toEqual([]);
   });
 });

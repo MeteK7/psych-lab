@@ -431,10 +431,6 @@
   "full": "abf92e22d568c69d",
   "shape": "b8a9c706f7d475d8"
  },
- "U1 spatial unseen": {
-  "full": "97a18c9dc7226296",
-  "shape": "efa98d7263784c1d"
- },
  "U1 kinetic unseen": {
   "full": "4091a9bc1d9547e2",
   "shape": "098392a8ad55f9e4"
@@ -467,29 +463,13 @@
   "full": "ef6a50cd056b709d",
   "shape": "04135c92240db222"
  },
- "U4 spatial unseen": {
-  "full": "64fcc1e5d1652233",
-  "shape": "10ec39b7a22ba38d"
- },
  "U4 kinetic unseen": {
   "full": "dc6acc3e96225c85",
   "shape": "11180c2b1566e148"
  },
- "U4 field unseen": {
-  "full": "9409971021f61360",
-  "shape": "a82fa574fd8bd450"
- },
  "U5 kinetic unseen": {
   "full": "84eadc84d4ed600f",
   "shape": "3c3180ee41c40d03"
- },
- "U5 field unseen": {
-  "full": "79d5f99160cc9960",
-  "shape": "ab0dfe8a9c32b2e3"
- },
- "U6 spatial unseen": {
-  "full": "7f3f8ee964219397",
-  "shape": "c7b6e961c8632c85"
  },
  "U6 kinetic unseen": {
   "full": "b2682d6e044dae03",
@@ -506,9 +486,5 @@
  "U7 kinetic unseen": {
   "full": "2b0edf420cca0e28",
   "shape": "1c92fc4be0fb1640"
- },
- "U7 field unseen": {
-  "full": "8c20805ea6852b58",
-  "shape": "3082708bdf187a94"
  }
 }
