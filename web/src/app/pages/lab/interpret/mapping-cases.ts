@@ -2,9 +2,10 @@ import type { ReviewedAccount } from './map';
 
 /**
  * STUDY CODE, Track A (TRACK-A: AI-generated, development only, not validated). The mapping's first
- * test inputs: three reviewed corpus accounts (docs/visual-study/corpus-*.md, pass A), typed for the
- * mapping. None of them is a text of the human trial's slice 1, the sealed held-out set or any trial
- * material, and none is ever sent to a model (the run script refuses corpus texts).
+ * test inputs: reviewed corpus accounts (docs/visual-study/corpus-*.md, pass A), typed for the
+ * mapping. None of them is a text of the human trial's slice 1, calibration or robustness sets, or the
+ * sealed held-out set, and none is ever sent to a model (the run script refuses corpus texts). One,
+ * M-3, is the source of the guide's §3 splitting example, in a shortened form; the guide is unchanged.
  *
  * How they were typed:
  * - Each row's id, statement, category and basis are the corpus table's, unchanged. A spec checks it.
@@ -95,6 +96,34 @@ export const MAPPING_CASES: readonly ReviewedAccount[] = [
       { id: 'R3', statement: "Summer is warmer because of the axis's tilt", category: 'R', basis: '', say: { p: 'causes', cause: 'tilt', effect: 'warmth' } },
       // "directness" is not a predicate of the contract.
       { id: 'R4', statement: 'The tilt makes sunlight fall more directly on one hemisphere', category: 'R', basis: '', say: { p: 'directness', what: 'sunlight', on: 'hemisphere' } },
+    ],
+  },
+  {
+    id: 'M-3',
+    text: "Ana is needed for both the data migration and the customer workshop next week, and she can't do both at once.",
+    source:
+      'corpus-planning.md, M-3 one person needed twice (pass A). Typed as pass A gives it. "Next week" is not represented: one neutral phase, and no predicate for a date. That is an omission, not an addition. Note: the guide (§3) uses a shortened form of this sentence as its splitting example; this case leaves the guide unchanged',
+    elements: [
+      { id: 'ana', kind: 'presence' },
+      { id: 'migration', kind: 'process' },
+      { id: 'workshop', kind: 'process' },
+    ],
+    statements: [
+      // "Ana is needed for both the data migration and the customer workshop": two parallel claims of one kind, one scope.
+      {
+        id: 'R1',
+        statement: 'Both pieces of work need Ana next week',
+        category: 'R',
+        basis: '',
+        say: [
+          { p: 'depends-on', what: 'migration', on: 'ana' },
+          { p: 'depends-on', what: 'workshop', on: 'ana' },
+        ],
+      },
+      // Pass A's s3. Exclusive demand is not a predicate of the contract (G-20).
+      { id: 'R2', statement: "She can't do both at once", category: 'R', basis: '', say: { p: 'contends', a: 'migration', b: 'workshop', for: 'ana' } },
+      // Pass A's q1, about its s3 (here R2).
+      { id: 'U1', statement: 'Which will have her', category: 'U', basis: '', say: { p: 'question', about: 'R2', asks: 'outcome' } },
     ],
   },
 ];

@@ -262,6 +262,116 @@ Texts outside the set are refused before any request. The texts are yours to wri
 - **The positive path is tested on offline fixtures,** not on these cases. A handover maps to `sends` and `receives` in its phase, `holds` stays in the phase named, and a later `located-in` is in its own phase. A `holds` with no stated time is left out.
 - **To map these accounts, their phases have to be reviewed,** statement by statement, by whoever owns them. The mapping won't supply them.
 
+### M-3, and drawability end to end (2026-11-27)
+
+**M-3, "one person needed twice"** (planning; single-phase; typed as pass A gives it): *"Ana is needed for both the data migration and the customer workshop next week, and she can't do both at once."* The guide's §3 splitting example is a shortened form of this sentence. The guide is unchanged.
+
+| Row | Mapped | Why |
+|---|---|---|
+| R1 "Both pieces of work need Ana next week" | `depends-on (migration, ana)` and `depends-on (workshop, ana)`, reported | Two parallel claims of one kind, from "Ana is needed for both …". "Next week" isn't represented: one neutral phase, and no predicate for a date. An omission, not an addition |
+| R2 "She can't do both at once" | gap | `contends` isn't in the contract (G-20) |
+| U1 "Which will have her" | gap | The contract has no "outcome" question, and R2 isn't mapped |
+
+**S-4 was not added.** Its only candidate, R3 "my landlord emailed about the rent", names no recipient, and `sends` and `receives` both need one. Nothing else in S-4 is mappable under your decisions of 2026-11-26 (`temporal-scope-assessment.md`, §7).
+
+**Drawability end to end.** A test (`map.spec.ts`) runs each mapped single-phase case through the engine's own dispatch. It uses only the engine's general patterns, bases and additions, registered as any application would, in a neutral setting whose labels are the text's own words. Nothing in the engine is changed.
+
+| Case | Kinetic | Spatial | Field |
+|---|---|---|---|
+| **M-2** (3 dependencies) | **Drawn**: the dependency pattern with R2.2 and R2.3 added; nothing established left undrawn | **Drawn**, the same | Refused: it needs a field (clarity), and the mapping gives no facets |
+| **M-3** (2 dependencies) | **Drawn**: the dependency pattern with R1.2 added; nothing established left undrawn | **Drawn**, the same | Refused, as M-2 |
+| **P-CS3-4** | Refused: no pattern draws `exchange-absent` | Refused, the same | Refused, the same |
+| **E-8** | Refused: no pattern draws `believes` or `causes` | Refused, the same | Refused, the same |
+
+**Against the plan:** I expected M-2 and M-3 to be drawn in all three idioms. The field idiom refuses them, because it needs a field facet and the mapping leaves facets out. **So the first figures drawn end to end from reviewed accounts are M-2 and M-3,** in two idioms of three.
+
+## Renderer gaps
+
+These are limits of drawing, not of the mapping. The mapping preserves what its input says. These record what the engine's patterns then can't show.
+
+### The temporal safeguard at dispatch (opt-in pilot, 2026-11-27, your option A)
+
+**What it fixes:** the renderer may never show a state in more phases than the representation states.
+- **The demonstrated case:** the dependency pattern's kinetic figure drew a `depends-on` held only in phase 1 of two on through phase 2.
+- **Now:** dispatch refuses that case, with no drawing change.
+
+**How:**
+- **An optional temporal report on a figure,** `shownIn` (`shared/visual/representation/setting.ts`): the phases in which it shows each statement it lists, as it actually draws them. It's kept apart from `coverage`, so it changes no accepted figure's pins.
+- **Dispatch checks every figure that reports,** whether a single pattern or a composition. A composition carries its base's report. A reported state whose shown phases go beyond its stated phases makes that figure unable to draw the case. Dispatch then tries the others, and refuses if none can.
+- **The states** are a closed list (`TEMPORAL_STATES`, `dispatch.ts`): `depends-on`, `located-in`, `contact`, `waiting`, `part-of`, `complete`, `above`, `form`, `feels`, `holds`, `apart`, `absent`, `exchange-absent`.
+  - **Never refused:** events and processes (`flows`, `displaced`, `passes`, `sends` …), and a statement with no phases or all of them.
+  - **Not checked yet:** questions and possibility sets.
+- **Refusals now say their kind.**
+  - **`invalid`:** the contract's own check fails. Dispatch now runs it first, and tries nothing.
+  - **`unsupported`:** no pattern here draws the case.
+  - **The temporal detail:** a refusal lists each excess with its pattern, the statement, its stated phases and the phases it would have been shown in.
+
+**Who reports, in the pilot:** only the dependency pattern's kinetic figure, for its `depends-on`, from its phase to the end, as it draws it. Everything else is unreported and unchecked.
+
+**What's unchanged:**
+- every accepted figure: the golden pins hold
+- M-2 and M-3: drawn in kinetic and spatial, refused by field, for the same reason as before
+- every single-phase result
+- statements with no phases
+
+**Tests:** `shared/visual/representation/temporal.spec.ts`.
+
+### The still rule (2026-11-28, your approval)
+
+**The audit behind it** (read-only, 2026-11-28, judged by what is drawn, not by citations):
+- **No still figure marks time.** No spatial or field figure declares which phase it shows, and none draws anything marking a phase.
+- **Of the 12 still figures that show phase-scoped statements, 11 mix phases.**
+- **So a still is neither a snapshot nor an overview.** It silently shows every statement in every phase.
+
+**The rule** (`dispatch.ts`, `shownPhases`): in a representation with more than one phase, a figure whose motion isn't a timeline (a still, or a viewpoint slider) shows every statement it shows in every phase, unless it reports otherwise. The same check then applies:
+- **A phase-scoped state in a still is refused,** with kind `unsupported`.
+- **Unaffected:** events, statements with no phases, and single-phase representations.
+- **Timeline figures:** unchanged. They're checked only where they report.
+- **Snapshots:** a still may later declare a single snapshot phase. None does, and dispatch never picks one.
+
+**Accepted figures now refused** (their pins removed from `golden.json`, 128 → 122). None of the other 122 pins changed:
+
+| Figure | Refused for |
+|---|---|
+| U1 spatial | s2 `contact`, held only at *hit* |
+| U4 spatial, U4 field | p3 and p5 `located-in`, p4 `complete`, p6 `depends-on`, each held in one of two phases |
+| U5 field | s2 `located-in` and s4 `feels`, held only at *checkout* |
+| U6 spatial | s1 `located-in`, held only in *rise* (and s4 `depends-on`, only in *escape*) |
+| U7 field | s3 `waiting`, held only *now* |
+
+**Also affected:**
+- **The engine's own neutral motion fixture,** in the spatial idiom (`patterns.spec.ts`)
+- **The structural probe** (`revision-8.spec.ts`): 222 more runs refused, out of 5,415, still with no failures
+- **Pass E's Engine set,** which the matching page builds from the accepted unseen figures: 14 figures, not 20. Pass E is preparation-only and hasn't run.
+
+**Tests:** `temporal.spec.ts`:
+- a still or viewpoint `depends-on` held in phase 1 is refused
+- unphased and single-phase ones are drawn
+- a state in a still is refused, and an event in a still is drawn
+- a timeline that reports nothing is still unchecked
+
+### What waits, by your decision (each would refuse an accepted figure)
+
+- **Reporting the dependency pattern's `complete` and `located-in`.** U4's p3 and p4, held in *first*, are drawn through *second*.
+- **Reporting for composition additions.** They ignore phases, so they would report every phase, and U5's and U7's accepted composed figures would be refused.
+- **Still figures:** decided, 2026-11-28: the still rule, above. Open: whether a still pattern may declare a snapshot phase, once someone reviews which moment it shows.
+- **From the audit, still open:**
+  - a fail-closed state list (exempt only named events)
+  - correcting the phases of U4 p3, p4, p5 and U6 s4, which look too narrow for their texts
+  - counting a state shown *before* its phase as a violation (the check already counts it)
+  - U1's `contact`: whether it's a state or an event
+- **Reporting for the other patterns.** By citations, 17 of 38 phase-scoped states in the accepted figures (U1, U4, U5, U6, U7) are drawn after their phases. Some of those are only the citation over-count, since an element cites what it stands for at every moment.
+
+### Still not drawn
+
+- **Durations.** Every pattern and the Lab's kinetic idiom read only a statement's first phase, and no pattern ends a state. The safeguard refuses that where a figure reports it. It doesn't draw it.
+- **Unphased statements can be drawn late.** The dependency pattern draws an unphased `depends-on` from the last phase. That's under-display, which the safeguard doesn't refuse.
+- **Mapped predicates no pattern draws:** `sends`, `receives`, `holds`, `exchange-absent`, `precedes`, `causes`, `believes` and `contrasts`. The patterns and additions draw `flows`, `above`, `contact`, `displaced`, `form`, `depends-on`, `part-of`, `complete`, `located-in`, `waiting`, `feels`, `alternatives` and questions.
+- **Some kinds are drawn once per pattern:** `depends-on`, `feels`, `alternatives` and `above`. Further `depends-on`, `located-in`, `part-of`, `waiting`, `question`, `alternatives` and `form` statements can only be drawn as additions in a composition.
+- **Own presence:** the motion and dependency patterns draw only scenes *without* the viewer's own presence, and the felt pattern only scenes *with* it, placed once.
+- **Plural presences:** the motion pattern draws single things only.
+- **The field idiom** needs a field facet, which the mapping doesn't produce.
+
 ## What the validator checks (A1)
 
 | Check | Demotes |
@@ -274,6 +384,7 @@ Texts outside the set are refused before any request. The texts are yours to wri
 | **Quoted speech** | An established statement quoted only from inside quotation marks, without the attribution → inferred |
 | **Conditionals** | An established statement from a conditional or counterfactual sentence that doesn't quote its conditional word → inferred. The words: "if"; an inverted "had", "were" or "should"; and, from 2026-11-26, "unless", "or else", "as long as", "so long as", "provided that" or "providing that", "provided" or "providing" opening a clause, and "otherwise" opening a clause ("Otherwise, …", "…; otherwise …"). Quoted with its word, a conditional stays reported as a whole |
 | **Instructions in the text** | An established statement quoted only from an instruction addressed to the reader or the system → inferred, unless it reports the instruction itself ("the text tells the reader to …") |
+| **Wording** (gap 1, 2026-11-27) | An established statement whose own wording, against its quotes and what comes before them in their clause, drops or adds a negation, drops a hedge or modal, adds a scope word, drops a conditional word without keeping a modal, or drops an attribution → inferred. Closed word lists, in `validate.ts`. Also a **flag**, not a lowering: a reported statement using words its text has nowhere. Details and limits: `reliability-gaps.md`, gap 1 |
 
 ### Track A rules beyond the guide (2026-11-26)
 

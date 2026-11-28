@@ -76,6 +76,7 @@ describe('S12 dispatch: refusal and named failure (M2)', () => {
     const d = dispatch(reg, 'test', rep, null);
     expect(isRefused(d) && d.refusal).toEqual({
       idiom: 'test',
+      kind: 'unsupported',
       tried: [
         { pattern: 'narrow', lacks: ["a way to draw 'located-in'", "a way to draw 'question:cause'"] },
         { pattern: 'needy', lacks: ['a field facet'] },

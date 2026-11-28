@@ -107,7 +107,8 @@ describe('Track A: the validator on fixtures', () => {
 describe('Track A: the validator on generated variants (properties, checked here, not proved)', () => {
   const BASES = ['The train left the station at noon', 'My sister finished the puzzle last night', 'The committee approved the new timetable', 'Water boils at a lower temperature on a mountain', 'The intern sent the slides to the client'];
   const lc = (s: string) => s[0].toLowerCase() + s.slice(1);
-  const one = (text: string, quotes: string[], extra: Partial<CandidateStatement> = {}) => validate(account('V', text, [st('R1', 'restatement', 'a claim', quotes, extra)])).statements[0];
+  // The claim is worded in its quotes' own words, as a restatement is (the wording check reads it, 2026-11-27).
+  const one = (text: string, quotes: string[], extra: Partial<CandidateStatement> = {}) => validate(account('V', text, [st('R1', 'restatement', quotes.join(' '), quotes, extra)])).statements[0];
 
   /** Each variant: its text, the quotes of a claim taken from it, and the rule that must lower that claim. */
   const variants: [string, (c: string) => string, (c: string) => string[], Rule][] = [
@@ -249,6 +250,67 @@ describe('Track A: the validator on generated variants (properties, checked here
         for (const d of s.demotions) expect([ESTABLISHED.includes(d.from) && d.to === 'I', d.from === 'P' && d.to === 'U'].some(Boolean), `${a.textId} ${s.id} ${d.rule}`).toBe(true);
       }
     }
+  });
+});
+
+describe('Track A: the wording check, Gap 1 (offline sentences written for these tests)', () => {
+  const PENCIL = 'During a drawing workshop, Alia handed Deniz a pencil. Deniz nodded and placed it beside the sketchbook without saying anything.';
+  const PROJECTOR = 'If the projector works tomorrow, the team will display its diagrams on the wall. Otherwise, they will distribute printed copies.';
+  const one = (text: string, statement: string, quotes: string[]) => {
+    const v = validate(account('W', text, [st('S1', 'restatement', statement, quotes)]));
+    return { category: v.statements[0].category, rules: v.statements[0].demotions.map((d) => d.rule), why: v.statements[0].demotions.map((d) => d.why).join('; '), flags: v.flags };
+  };
+
+  // Each: the text, the statement, its quotes, and why it must not stay reported.
+  const lowered: [string, string, string, string[], RegExp][] = [
+    ['an added scope word', PENCIL, 'Deniz never speaks', ['without saying anything'], /adds a scope word its quotes don't have \("never"\)/],
+    ['a negation and modal before a fragment of a quote', 'You cannot enter without a ticket.', 'You entered', ['enter'], /leaves out "cannot" before its quote/],
+    ['a dropped negation', 'The meeting was not cancelled.', 'The meeting was cancelled', ['The meeting was not cancelled'], /drops a negation/],
+    ['an added negation', 'She came to the party.', 'She did not come to the party', ['She came to the party'], /adds a negation/],
+    ['a dropped hedge, quoted', 'She might come tomorrow.', 'She will come tomorrow', ['She might come tomorrow'], /drops the hedge or modal in its quotes \("might"\)/],
+    ['a dropped attribution, quoted', 'Sam said, "The boiler is fixed."', 'The boiler is fixed', ['Sam said', 'The boiler is fixed'], /drops the attribution/],
+    ['indirect speech', 'Sam said the boiler is fixed.', 'The boiler is fixed', ['the boiler is fixed'], /leaves out the reporting frame/],
+    ['"according to"', 'According to the landlord, the boiler is fixed.', 'The boiler is fixed', ['the boiler is fixed'], /leaves out the reporting frame/],
+    ['a hedge before the quote', 'The boiler was supposedly fixed.', 'The boiler was fixed', ['fixed'], /leaves out "supposedly"/],
+    ['a modal before the quote', 'The shop may close early.', 'The shop closes early', ['close early'], /leaves out "may"/],
+    ['a dropped conditional word, no modal kept', PROJECTOR, 'The team will display its diagrams on the wall', ['If the projector works tomorrow, the team will display its diagrams on the wall.'], /drops the conditional word/],
+  ];
+  for (const [what, text, statement, quotes, why] of lowered)
+    it(`lowers ${what}`, () => {
+      const r = one(text, statement, quotes);
+      expect([r.category, r.rules], statement).toEqual(['I', ['wording']]);
+      expect(r.why).toMatch(why);
+    });
+
+  it('keeps what its quotes and their clause support', () => {
+    const kept: [string, string, string[]][] = [
+      [PENCIL, 'Deniz did not say anything', ['without saying anything']],
+      ['I think the shop shut early today.', 'The writer thinks the shop shut early today', ['I think the shop shut early today']],
+      [PROJECTOR, 'If the projector works tomorrow, the team will display its diagrams on the wall', ['If the projector works tomorrow, the team will display its diagrams on the wall.']],
+      [PROJECTOR, 'If the projector does not work tomorrow, the team will distribute printed copies', ['Otherwise, they will distribute printed copies.']],
+      ['Sam said, "The boiler is fixed."', 'Sam said the boiler is fixed', ['Sam said', 'The boiler is fixed']],
+      ['According to the landlord, the boiler is fixed.', 'The landlord says the boiler is fixed', ['According to the landlord', 'the boiler is fixed']],
+      ['She left without her coat.', 'She left', ['She left']],
+      [PENCIL, 'Deniz nodded', ['Deniz nodded']],
+      ['If the bridge had been open, we would have arrived on time.', 'The writer says an open bridge would have got them there on time', ['If the bridge had been open, we would have arrived on time']],
+    ];
+    for (const [text, statement, quotes] of kept) expect(one(text, statement, quotes).category, statement).toBe('R');
+  });
+
+  it('flags, and doesn’t lower, a reported statement using words the text has nowhere: an added claim, or a paraphrase', () => {
+    const added = one(PENCIL, 'Deniz drew a picture with the pencil', ['pencil']);
+    expect([added.category, added.flags]).toEqual(['R', ['W S1: its wording uses words the text doesn\'t have ("drew", "picture"): a paraphrase, or something added']]);
+    const paraphrase = one(PENCIL, 'Deniz did not speak while placing the pencil', ['placed it beside the sketchbook without saying anything']);
+    expect([paraphrase.category, paraphrase.flags]).toEqual(['R', ['W S1: its wording uses words the text doesn\'t have ("speak"): a paraphrase, or something added']]);
+  });
+
+  it('doesn’t flag an implied statement’s wording, which comes from its licence', () => {
+    const v = validate(account('W', 'The courier walked past our door.', [st('L1', 'entailment', 'The courier moved past the door and went on', ['walked past'], { licence: 'passes' })]));
+    expect([v.statements[0].category, v.flags]).toEqual(['L', []]);
+  });
+
+  it('misses a scope widened by a phrase, not a word (a known limit)', () => {
+    expect(one(PENCIL, 'Deniz said nothing during the workshop', ['without saying anything'])).toEqual({ category: 'R', rules: [], why: '', flags: [] });
   });
 });
 

@@ -56,8 +56,10 @@ describe('revision 5, steps 3 and 4: the unseen cases', () => {
   const unseen = unseenDirections();
   const outcome = (id: string) => unseen.filter((u) => u.case.id === id).map((u) => `${u.idiom}:${isRefusal(u.drawn) ? 'refused' : 'drawn'}`).join(' ');
 
-  it('draws U1 in every idiom, valid (a fit: the motion pattern was built after U1 was seen)', () => {
-    expect(outcome('U1')).toBe('spatial:drawn kinetic:drawn field:drawn');
+  // The still rule (2026-11-28): U1's spatial figure is a still showing the contact, held only at
+  // 'hit', in every phase, so it is refused. Its kinetic and field figures are timelines, and drawn.
+  it('draws U1 in the kinetic and field idioms, valid (a fit: the motion pattern was built after U1 was seen)', () => {
+    expect(outcome('U1')).toBe('spatial:refused kinetic:drawn field:drawn');
     for (const u of unseen.filter((x) => x.case.id === 'U1')) if (!isRefusal(u.drawn)) expect(problemsOf(u.drawn), u.idiom).toEqual([]);
   });
 

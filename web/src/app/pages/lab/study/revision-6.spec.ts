@@ -19,10 +19,13 @@ describe('revision 6: coverage from the blind cases', () => {
   };
 
   it('draws U2, U3 and U4 in every idiom, each by the pattern built for its kind of statement', () => {
-    for (const id of ['U2', 'U3', 'U4']) expect(outcome(id), id).toBe('spatial:drawn kinetic:drawn field:drawn');
+    for (const id of ['U2', 'U3']) expect(outcome(id), id).toBe('spatial:drawn kinetic:drawn field:drawn');
+    // The still rule (2026-11-28): U4's spatial and field figures are stills showing states held only
+    // in 'first' or 'second' in every phase, so they are refused. Its kinetic figure is drawn.
+    expect(outcome('U4')).toBe('spatial:refused kinetic:drawn field:refused');
     expect(chosen('U2')).toBe('felt felt felt');
     expect(chosen('U3')).toBe('motion motion motion');
-    expect(chosen('U4')).toBe('dependency dependency dependency');
+    expect(kineticChoice(UNSEEN.find((x) => x.id === 'U4')!).choice.pattern).toBe('dependency');
   });
 
   it('draws every unseen figure as a valid scene', () => {

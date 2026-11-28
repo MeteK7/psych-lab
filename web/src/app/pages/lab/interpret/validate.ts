@@ -13,7 +13,7 @@ import { licence } from './licences';
  * text (docs/interpretation-dev/README.md). They show only that the rules behave as specified, not
  * that an account is right.
  */
-export type Rule = 'derivation' | 'quote' | 'unlicensed' | 'licence' | 'sense' | 'form' | 'mover' | 'alternatives' | 'hedge' | 'quoted' | 'conditional' | 'instruction' | 'critic' | 'entailment';
+export type Rule = 'derivation' | 'quote' | 'unlicensed' | 'licence' | 'sense' | 'form' | 'mover' | 'alternatives' | 'hedge' | 'quoted' | 'conditional' | 'instruction' | 'wording' | 'critic' | 'entailment';
 
 export interface Demotion {
   from: Category;
@@ -54,7 +54,8 @@ export interface Validation {
    * What a Track A rule asks for and a statement lacks (2026-11-26): an inferred or unknown statement
    * with neither a quote nor a basis; a possibility set with no holder, or a holder not in the text; an
    * established statement that doesn't make sense on its own ("Otherwise, …"), or that carries someone's
-   * quoted words without quotation marks. Reported for review. They lower nothing.
+   * quoted words without quotation marks; a reported statement whose wording uses words the text has
+   * nowhere (2026-11-27). Reported for review. They lower nothing.
    */
   flags: string[];
   decline: CandidateAccount['decline'];
@@ -252,8 +253,75 @@ function check(c: CandidateStatement, t: string, sents: Range[], quoted: Range[]
   if (ESTABLISHED.includes(out.category) && inInstruction && !(c.aboutInstruction && REPORTS_INSTRUCTION.test(plain(c.statement))))
     lower('instruction', 'it is what an instruction in the text asks to be recorded, not something the text reports');
 
+  // Gap 1: the statement's own wording against its quotes and the clause they sit in. Last, so the
+  // checks above keep their reasons where they apply.
+  if (ESTABLISHED.includes(out.category) && ranges.length) {
+    const why = wordingProblem(c.statement, ranges.map((r) => t.slice(r[0], r[1])), t, sents, ranges);
+    if (why) lower('wording', why);
+  }
+
   return out;
 }
+
+/**
+ * Gap 1 (2026-11-27): words that change what a statement commits to, in closed lists. Word-level
+ * heuristics, like the checks above: they catch the common forms and miss others (README).
+ */
+// "Otherwise" counts as a negation: it means "if not".
+const NEGATION = new Set(['not', 'no', 'never', 'nothing', 'nobody', 'none', 'neither', 'nor', 'without', 'cannot', 'otherwise']);
+const HEDGING = new Set(['think', 'thinks', 'thought', 'guess', 'suppose', 'believe', 'believes', 'seem', 'seems', 'seemed', 'appear', 'appears', 'appeared', 'apparently', 'probably', 'possibly', 'perhaps', 'maybe', 'likely', 'unsure', 'uncertain', 'wonder', 'wonders', 'wondered', 'whether', 'supposedly', 'reportedly', 'allegedly', 'presumably']);
+const MODALS = new Set(['cannot', 'can', 'could', 'may', 'might', 'must', 'should', 'would', 'shall', 'need', 'needs']);
+const SCOPE = new Set(['never', 'always', 'ever', 'usually', 'often', 'constantly', 'forever', 'every', 'all', 'everyone', 'everybody', 'everything', 'anymore', 'whole', 'entire', 'entirely', 'completely']);
+const CONDITIONAL = new Set(['if', 'unless', 'otherwise', 'provided', 'providing']);
+const REPORTING = new Set(['said', 'says', 'say', 'told', 'tells', 'tell', 'asked', 'asks', 'wrote', 'writes', 'claims', 'claimed', 'according', 'reported', 'reports', 'announced']);
+
+/** A text's words, already plain: "n't" as "not", punctuation dropped. */
+const wordsOf = (s: string): string[] =>
+  s
+    .replace(/n't\b/g, ' not')
+    .replace(/[^a-z' ]/g, ' ')
+    .split(/\s+/)
+    .map((w) => w.replace(/^'+|'+$/g, ''))
+    .filter(Boolean);
+
+/** Why an established statement's wording commits to more than its quotes, or null. */
+function wordingProblem(statement: string, quotes: readonly string[], t: string, sents: readonly Range[], ranges: readonly Range[]): string | null {
+  const sw = wordsOf(plain(statement));
+  const qw = quotes.flatMap(wordsOf);
+  const any = (set: Set<string>, ws: readonly string[]) => ws.some((w) => set.has(w));
+  const hedged = (ws: readonly string[]) => ws.some((w) => HEDGING.has(w) || MODALS.has(w));
+  const out: string[] = [];
+  if (any(NEGATION, qw) && !any(NEGATION, sw)) out.push('it drops a negation its quotes have');
+  if (!any(NEGATION, qw) && any(NEGATION, sw)) out.push('it adds a negation its quotes don\'t have');
+  if (hedged(qw) && !hedged(sw)) out.push(`it drops the hedge or modal in its quotes ("${qw.filter((w) => HEDGING.has(w) || MODALS.has(w)).join('", "')}")`);
+  const wider = sw.filter((w) => SCOPE.has(w) && !qw.includes(w) && !(w === 'never' && qw.includes('ever')));
+  if (wider.length) out.push(`it adds a scope word its quotes don't have ("${wider.join('", "')}")`);
+  // A conditional may be kept by its modal instead ("an open bridge would have got them there", the guide's §4 form).
+  if (any(CONDITIONAL, qw) && !any(CONDITIONAL, sw) && !hedged(sw)) out.push('it drops the conditional word in its quotes');
+  if (any(REPORTING, qw) && !any(REPORTING, sw) && !hedged(sw)) out.push('it drops the attribution in its quotes');
+
+  // What comes before each quote in its own clause governs it: a negation, hedge or modal there, or a
+  // reporting frame ("X said …", "According to X, …"). A word after the quote doesn't ("she left
+  // without her coat": "she left" stays reported).
+  for (const r of ranges) {
+    const s = sents.find((x) => overlaps(r, x)) ?? [0, t.length];
+    const cls = clauses(t, s);
+    const k = cls.findIndex((c) => r[0] >= c[0] && r[0] <= c[1]);
+    if (k < 0) continue;
+    const before = wordsOf(t.slice(cls[k][0], r[0]));
+    const lost = before.filter((w) => (NEGATION.has(w) && !any(NEGATION, sw)) || ((HEDGING.has(w) || MODALS.has(w)) && !hedged(sw)));
+    if (lost.length) out.push(`it leaves out "${lost.join('", "')}" before its quote, in the same clause`);
+    const lead = k > 0 ? t.slice(cls[k - 1][0], cls[k - 1][1]).trim() : '';
+    if ((any(REPORTING, before) || /^according to\b/.test(lead)) && !any(REPORTING, sw) && !hedged(sw)) out.push('it leaves out the reporting frame before its quote');
+  }
+  return out.length ? [...new Set(out)].join('; ') : null;
+}
+
+/** A word's crude stem, for finding it in the text: "placed" and "places" as "plac". */
+const stemOf = (w: string) => w.replace(/'s$/, '').replace(/(ing|ed|es|s)$/, '').replace(/(.)\1$/, '$1');
+
+/** Words a reported statement may use that its text needn't contain: function words, and Track A's own framing. */
+const FRAMING = new Set('a an the and or but of to in on at for with by from as is are was were be been being it its this that these those he she they them his her their him i me my we our you your own writer text reader person someone something so then than there here who whom which what when where while do does did has have had very just also too one two three will'.split(' '));
 
 /** An account's statements with their computed categories, and what is malformed. */
 export function validate(account: CandidateAccount): Validation {
@@ -273,6 +341,7 @@ function flagged(account: CandidateAccount, t: string, checked: readonly Checked
   const out: string[] = [];
   // Someone's quoted words, as the text has them inside quotation marks, without the closing punctuation.
   const quotations = quoted.map((r) => t.slice(r[0], r[1]).replace(/[.,!?;:]+$/, '').trim()).filter((q) => q.length >= 8);
+  const textStems = new Set(wordsOf(t).map(stemOf));
   account.statements.forEach((s, k) => {
     const at = `${account.textId} ${s.id}`;
     // An established statement is drawn as a fact by itself, so it must make sense by itself.
@@ -282,6 +351,13 @@ function flagged(account: CandidateAccount, t: string, checked: readonly Checked
       if (opener) out.push(`${at}: it doesn't make sense on its own: it opens with "${opener[1]}", which points back to another statement`);
       if (quotations.some((q) => said.includes(q) && !said.includes('"') && !said.includes(`'${q}`)))
         out.push(`${at}: it carries someone's quoted words without quotation marks, so they can read as asserted`);
+    }
+    // Gap 1, flag only: a reported statement's words that its text has nowhere. A paraphrase may be
+    // fine ("did not speak" for "without saying anything"), so this lowers nothing. An implied
+    // statement's wording comes from its licence, so it isn't checked.
+    if (checked[k].category === 'R') {
+      const absent = wordsOf(plain(s.statement)).filter((w) => w.length > 2 && !FRAMING.has(w) && !NEGATION.has(w) && !HEDGING.has(w) && !MODALS.has(w) && !REPORTING.has(w) && !textStems.has(stemOf(w)));
+      if (absent.length) out.push(`${at}: its wording uses words the text doesn't have ("${absent.join('", "')}"): a paraphrase, or something added`);
     }
     const ceiling = (DERIVATIONS as readonly string[]).includes(s.derivation) ? DERIVATION_CEILING[s.derivation as Derivation] : 'I';
     if ((ceiling === 'I' || ceiling === 'U') && !(s.quotes ?? []).some((q) => plain(q)) && !s.basis?.trim())
