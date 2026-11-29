@@ -301,6 +301,7 @@ These are limits of drawing, not of the mapping. The mapping preserves what its 
 - **The states** are a closed list (`TEMPORAL_STATES`, `dispatch.ts`): `depends-on`, `located-in`, `contact`, `waiting`, `part-of`, `complete`, `above`, `form`, `feels`, `holds`, `apart`, `absent`, `exchange-absent`.
   - **Never refused:** events and processes (`flows`, `displaced`, `passes`, `sends` …), and a statement with no phases or all of them.
   - **Not checked yet:** questions and possibility sets.
+  - **Since 2026-11-29:** the unchecked predicates are listed too (`TEMPORAL_UNCHECKED`), and a predicate on neither list is checked as a state. See below.
 - **Refusals now say their kind.**
   - **`invalid`:** the contract's own check fails. Dispatch now runs it first, and tries nothing.
   - **`unsupported`:** no pattern here draws the case.
@@ -350,17 +351,70 @@ These are limits of drawing, not of the mapping. The mapping preserves what its 
 - a state in a still is refused, and an event in a still is drawn
 - a timeline that reports nothing is still unchecked
 
+### Additions keep to their phases, and the list fails closed (2026-11-29, your approval)
+
+**Composition additions** (`shared/visual/representation/compose.ts`, `AddedDrawing`):
+- **The drawing:** in a timeline whose steps are the representation's phases, each addition draws its marks only in its statement's phases. Before, every addition was drawn at every moment.
+- **Shared things stay.** An added thing is drawn while any statement that uses it holds, and every place is set exactly as before, so nothing moves. U6's volcano stays in *rise* for its open time question (s7). Only its dependence on the magma (s4) waits for *escape*.
+- **The report:** a composed figure reports each addition's phases in `shownIn`, beside its base's own report:
+  - a statement with marks of its own: its phases, and only the last phase for the kinetic possibility ring, which grows in at the end
+  - a form an added thing is drawn with: wherever that thing is drawn
+  - a `located-in` the base already draws: not reported, because it's the base's
+- **Where it can't keep to its phases:** the felt base with a possibility set adds a step beyond the phases, and its steps aren't equal. There the additions draw at every moment, as before, and report that. So the check refuses a phase-scoped addition there.
+
+**What changed, judged by the frames:**
+
+| Figure | Before | After |
+|---|---|---|
+| U5 kinetic | The wallet in the car (s2, *checkout*) stayed into *now*. The cashier and the open question (s6, *now*) were there from *checkout* | Each is drawn in its own phase |
+| U6 kinetic, U6 field | The volcano's dependence (s4, *escape*) was drawn from *rise* | Drawn in *escape* only. The volcano and its open time are drawn throughout |
+| U7 kinetic | The move held short of the cabling (s3, *now*) stayed through *move* | Drawn *now* only |
+
+- **Golden pins:** those four are re-pinned. The other 118 are unchanged, and no figure is refused.
+- **The probe:** 551 / 274 / 4,590 / 0 → **548 / 274 / 4,593 / 0**. The three newly refused runs are U5 kinetic with a possibility set added (fresh, reuse, repeat). That's the felt base's other time: the wallet would be drawn in *now*.
+- **Still wrong, and not changed here:** U5's felt base draws you at the checkout, and the feeling, on into *now* (s1 and s4 hold at *checkout* only). That's the bases' open item below.
+
+**The list fails closed** (`dispatch.ts`):
+- **`TEMPORAL_UNCHECKED`** names each predicate the safeguard doesn't check, with why. It's the pilot's unchecked set, now listed, unchanged.
+- **A predicate on neither list,** such as one added to the contract later, is checked as a state.
+- **`TEMPORAL_AMBIGUOUS`** labels `flows`, `contact`, `displaced`, `joins`, `reacts` and `causes` "ambiguous, decision pending". It's a label only: `contact` stays checked, and the other five stay unchecked.
+- **No figure and no probe count changed.**
+
+**The pages** (`pages/lab/study/`): the study page and the pass E page show a refused corpus figure as a refusal, in its place, instead of failing to open. No set gains or loses a place, and Pass E's sets, procedure and counts are unchanged. Today every corpus figure is drawn, so nothing on either page looks different.
+
+**Tests:**
+- `temporal.spec.ts`:
+  - an addition isn't drawn before or after its phases
+  - a shared participant stays drawn
+  - places don't depend on the moment
+  - an event is still drawn past its phase
+  - the ring is reported at the end
+  - the felt base's fallback is refused
+  - the lists name every predicate once, with an unlisted predicate checked as a state
+- `revision-7.spec.ts`: U5, U6 and U7, phase by phase
+- `refusal-pages.spec.ts`: both pages show a refusal without failing
+
 ### What waits, by your decision (each would refuse an accepted figure)
 
 - **Reporting the dependency pattern's `complete` and `located-in`.** U4's p3 and p4, held in *first*, are drawn through *second*.
-- **Reporting for composition additions.** They ignore phases, so they would report every phase, and U5's and U7's accepted composed figures would be refused.
+- **Reporting for composition additions:** done, 2026-11-29, above.
+- **The timeline default for base patterns** (open, not implemented). It would count an unreported timeline as showing each statement from its first phase to the end. That would refuse correctly drawn figures (P1, E1, E2 and U1 kinetic) until each pattern reports what it draws. U5's felt base would be caught only then.
+- **Reclassifying the ambiguous predicates** (open): `flows`, `contact`, `displaced`, `joins`, `reacts` and `causes`. Also open: questions and possibility sets, which aren't checked, and `exceeds`, `behind` and `believes`, which are unchecked but read as states.
+- **Reports are written per pattern** (a finding, 2026-11-28). Citations say what an element stands for, not what it depicts: a participant cites every statement it takes part in. So what a figure shows over time can't be computed centrally from citations. Ending marks by citation removed participants (U5's you and wallet, E1's lungs). Each pattern has to report what it draws.
+- **A state still holding is not a visible trace of an earlier event** (open). A trace that stays (U1's roll, a route drawn so far) shows that something happened. It doesn't say the event goes on. The check doesn't tell the two apart yet. Once `flows` is decided, a trace may need its own report.
 - **Still figures:** decided, 2026-11-28: the still rule, above. Open: whether a still pattern may declare a snapshot phase, once someone reviews which moment it shows.
 - **From the audit, still open:**
-  - a fail-closed state list (exempt only named events)
-  - correcting the phases of U4 p3, p4, p5 and U6 s4, which look too narrow for their texts
+  - correcting the phases of U4 p3, p4, p5 and U6 s4, which look too narrow for their texts (U3, U4 and U6's phases are unchanged)
   - counting a state shown *before* its phase as a violation (the check already counts it)
   - U1's `contact`: whether it's a state or an event
 - **Reporting for the other patterns.** By citations, 17 of 38 phase-scoped states in the accepted figures (U1, U4, U5, U6, U7) are drawn after their phases. Some of those are only the citation over-count, since an element cites what it stands for at every moment.
+
+### Pass E: deferred (2026-11-29, your decision)
+
+- **Deferred.** Its materials, sets, procedure and counts are unchanged.
+- **Its population has changed.** The still rule cut the Engine set from 20 figures to 14. The six it removed are exactly the stills that compress several phases into one picture, which is part of what Pass E was meant to test. Of the 14 left, 5 aren't timelines, where there were 11.
+- **Needs your decision before it runs:** whether to run on what's drawn now, to freeze a figure list, or to wait until the refusals above are settled.
+- **Stale, left as they are:** the page's "Engine (20)" label and the procedure's count.
 
 ### Still not drawn
 
