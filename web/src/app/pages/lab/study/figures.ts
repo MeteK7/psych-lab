@@ -1,3 +1,5 @@
+import { InjectionToken } from '@angular/core';
+
 import type { ThemeId } from '../../../shared/visual/styling/vocabulary';
 import { CASES, StudyCase } from './cases';
 import { FINISH, merged } from './finish';
@@ -5,7 +7,7 @@ import type { Figure, IdiomId } from './idioms/contract';
 import { field } from './idioms/field';
 import { kinetic } from './idioms/kinetic';
 import { spatial } from './idioms/spatial';
-import { Refusal, attempt, isRefusal } from './idioms/registry';
+import { Refusal, Refused, attempt, isRefusal } from './idioms/registry';
 import { UNSEEN } from './unseen';
 
 /** STUDY CODE: every depth figure, by the rules and finished (docs/visual-study/README.md). */
@@ -36,20 +38,58 @@ export function packed(c: StudyCase, pack: PackId): StudyCase {
   return theme ? { ...c, theme } : c;
 }
 
+function directionOf(c: StudyCase, idiom: IdiomId): Direction {
+  const f = FINISH[c.id] ?? { spatial: [], kinetic: [], field: [] };
+  switch (idiom) {
+    case 'spatial':
+      return { case: c, idiom, rules: spatial(c), finished: spatial(c, merged(f.spatial)), adjustments: f.spatial };
+    case 'kinetic':
+      return { case: c, idiom, rules: kinetic(c), finished: kinetic(c, merged(f.kinetic)), adjustments: f.kinetic };
+    case 'field':
+      return { case: c, idiom, rules: field(c), finished: field(c, merged(f.field)), adjustments: f.field };
+  }
+}
+
+/** Every corpus figure, by the rules and finished. Throws if an idiom refuses one: the checks pin them all. */
 export function directions(pack: PackId = 'areas'): Direction[] {
-  return CASES.map((c) => packed(c, pack)).flatMap((c) =>
-    IDIOMS.map((idiom): Direction => {
-      const f = FINISH[c.id] ?? { spatial: [], kinetic: [], field: [] };
-      switch (idiom) {
-        case 'spatial':
-          return { case: c, idiom, rules: spatial(c), finished: spatial(c, merged(f.spatial)), adjustments: f.spatial };
-        case 'kinetic':
-          return { case: c, idiom, rules: kinetic(c), finished: kinetic(c, merged(f.kinetic)), adjustments: f.kinetic };
-        case 'field':
-          return { case: c, idiom, rules: field(c), finished: field(c, merged(f.field)), adjustments: f.field };
-      }
-    }),
-  );
+  return CASES.map((c) => packed(c, pack)).flatMap((c) => IDIOMS.map((idiom) => directionOf(c, idiom)));
+}
+
+/** A corpus figure its idiom refused (2026-11-29): it keeps its place in every set, and a page shows the refusal. */
+export interface RefusedDirection {
+  case: StudyCase;
+  idiom: IdiomId;
+  refusal: Refusal;
+}
+
+/** What a page shows for a case in an idiom: its figures, or its refusal. */
+export type ShownDirection = Direction | RefusedDirection;
+
+export function isRefusedDirection(d: ShownDirection): d is RefusedDirection {
+  return 'refusal' in d;
+}
+
+/** What the study's pages draw their corpus from: `shownDirections`, unless a check provides another. */
+export const SHOWN_CORPUS = new InjectionToken<(pack: PackId) => ShownDirection[]>('study corpus', { providedIn: 'root', factory: () => (pack: PackId) => shownDirections(pack) });
+
+/**
+ * What the pages show: every corpus figure, as `directions` gives them and in its order, or, where an
+ * idiom refuses one, the refusal in its place. It never throws for a refusal, so a page shows it
+ * instead; no set gains or loses a place. `cases` is for the checks.
+ */
+export function shownDirections(pack: PackId = 'areas', cases: readonly StudyCase[] = CASES): ShownDirection[] {
+  return cases
+    .map((c) => packed(c, pack))
+    .flatMap((c) =>
+      IDIOMS.map((idiom): ShownDirection => {
+        try {
+          return directionOf(c, idiom);
+        } catch (e) {
+          if (e instanceof Refused) return { case: c, idiom, refusal: e.refusal };
+          throw e;
+        }
+      }),
+    );
 }
 
 /** R4-4 under evaluation: the four treatments for an amount the text doesn't give. */

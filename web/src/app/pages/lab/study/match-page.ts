@@ -3,8 +3,9 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { AppEnvironment } from '../../../shared/app-environment';
 import { CASES } from './cases';
-import { Direction, directions, engineDirections, IDIOMS } from './figures';
+import { Direction, engineDirections, IDIOMS, isRefusedDirection, SHOWN_CORPUS, ShownDirection } from './figures';
 import { StudyFigure } from './study-figure';
+import { StudyRefusal } from './study-refusal';
 
 type SetId = 'one-per-case' | 'all' | 'spatial' | 'kinetic' | 'field' | 'engine';
 
@@ -33,9 +34,10 @@ export function shuffled<T>(items: readonly T[], seed: number): T[] {
 /**
  * The figures a set shows. `one-per-case`: twelve figures, the idiom rotating with the seed.
  * `engine`: the engine's own figures (Stage 3, M3), the accepted unseen cases, which the corpus sets
- * don't include: every corpus figure is drawn by its case's own pattern.
+ * don't include: every corpus figure is drawn by its case's own pattern. A refused corpus figure keeps its
+ * place (2026-11-29): the page shows its refusal there, so no set changes.
  */
-export function figureSet(all: readonly Direction[], set: SetId, seed: number, engine: readonly Direction[] = []): Direction[] {
+export function figureSet<D extends Pick<Direction, 'case' | 'idiom'>>(all: readonly D[], set: SetId, seed: number, engine: readonly D[] = []): D[] {
   if (set === 'engine') return [...engine];
   if (set === 'all') return [...all];
   if (set !== 'one-per-case') return all.filter((d) => d.idiom === set);
@@ -51,7 +53,7 @@ export function figureSet(all: readonly Direction[], set: SetId, seed: number, e
  */
 @Component({
   selector: 'app-study-match-page',
-  imports: [StudyFigure, RouterLink],
+  imports: [StudyFigure, StudyRefusal, RouterLink],
   styleUrls: ['../lab.css'],
   styles: `
     .controls { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 0.5rem 0 1rem; align-items: end; }
@@ -110,7 +112,11 @@ export function figureSet(all: readonly Direction[], set: SetId, seed: number, e
           <h2 id="match-unprompted">Figure {{ index() + 1 }} of {{ figures().length }}</h2>
           @for (d of [current()]; track key(d)) {
             <div class="panel" [class]="scheme()">
-              <app-study-figure [figure]="d.finished" [scheme]="scheme()" [autoplay]="true" [label]="'Figure ' + (index() + 1)" [tag]="'match-' + key(d)" />
+              @if (drawnOf(d); as x) {
+                <app-study-figure [figure]="x.finished" [scheme]="scheme()" [autoplay]="true" [label]="'Figure ' + (index() + 1)" [tag]="'match-' + key(d)" />
+              } @else {
+                <app-study-refusal [refusal]="refusalIn(d)!" [tag]="'match-' + key(d)" />
+              }
             </div>
             @if (framing() && d.idiom === 'spatial' && d.case.framing) { <p class="small muted">{{ d.case.framing }}</p> }
             <label for="match-describe">What do you see happening?</label>
@@ -132,7 +138,11 @@ export function figureSet(all: readonly Direction[], set: SetId, seed: number, e
           @for (d of matching(); track key(d); let k = $index) {
             <div class="row">
               <div class="panel" [class]="scheme()">
-                <app-study-figure [figure]="d.finished" [scheme]="scheme()" [label]="'Figure ' + (k + 1)" [tag]="'matching-' + key(d)" />
+                @if (drawnOf(d); as x) {
+                  <app-study-figure [figure]="x.finished" [scheme]="scheme()" [label]="'Figure ' + (k + 1)" [tag]="'matching-' + key(d)" />
+                } @else {
+                  <app-study-refusal [refusal]="refusalIn(d)!" [tag]="'matching-' + key(d)" />
+                }
                 @if (framing() && d.idiom === 'spatial' && d.case.framing) { <p class="small muted">{{ d.case.framing }}</p> }
               </div>
               <div>
@@ -158,7 +168,8 @@ export function figureSet(all: readonly Direction[], set: SetId, seed: number, e
 })
 export class StudyMatchPage {
   protected readonly env = inject(AppEnvironment);
-  private readonly all = directions();
+  /** Every corpus figure, or its refusal in its place (2026-11-29). */
+  private readonly all = inject(SHOWN_CORPUS)('areas');
   private readonly engine = engineDirections();
   private readonly query = inject(ActivatedRoute).snapshot.queryParamMap;
 
@@ -185,8 +196,16 @@ export class StudyMatchPage {
   protected readonly score = computed(() => this.matching().filter((d) => this.picked()[this.key(d)] === d.case.id).length);
   protected readonly chosen = computed(() => this.matching().filter((d) => this.picked()[this.key(d)]).length);
 
-  protected key(d: Direction): string {
+  protected key(d: ShownDirection): string {
     return `${d.case.id}-${d.idiom}`;
+  }
+
+  protected drawnOf(d: ShownDirection): Direction | null {
+    return isRefusedDirection(d) ? null : d;
+  }
+
+  protected refusalIn(d: ShownDirection) {
+    return isRefusedDirection(d) ? d.refusal : null;
   }
 
   protected letter(j: number): string {

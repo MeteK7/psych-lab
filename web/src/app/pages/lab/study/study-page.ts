@@ -11,9 +11,10 @@ import { ROOM_WORDS } from '../lab-instrument-sets';
 import { LabOverlay } from '../lab-overlay';
 import { CASES } from './cases';
 import { Axes, Figure } from './idioms/contract';
-import { Direction, directions, PackId, UnscaledVariant, UnseenDirection, unscaledVariants, unseenDirections } from './figures';
+import { Direction, PackId, SHOWN_CORPUS, ShownDirection, UnscaledVariant, UnseenDirection, isRefusedDirection, unscaledVariants, unseenDirections } from './figures';
 import { isRefusal } from './idioms/registry';
 import { StudyFigure } from './study-figure';
+import { StudyRefusal } from './study-refusal';
 
 type Scheme = 'light' | 'dark';
 
@@ -48,7 +49,7 @@ export function axesApart(a: Axes, b: Axes): number {
  */
 @Component({
   selector: 'app-study-page',
-  imports: [StudyFigure, InstrumentFigure, SceneFigure, LabOverlay],
+  imports: [StudyFigure, StudyRefusal, InstrumentFigure, SceneFigure, LabOverlay],
   styleUrls: ['../lab.css'],
   styles: `
     .controls { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 0.5rem 0 1rem; }
@@ -204,7 +205,12 @@ export function axesApart(a: Axes, b: Axes): number {
           @if (c.framing) { <p class="small"><span class="muted">Framing words shown with the spatial figure:</span> {{ c.framing }}</p> }
           <p class="small muted">Axes apart, by pair: {{ apart(c.id) }}</p>
 
-          @for (d of byCase(c.id); track d.idiom) {
+          @for (e of byCase(c.id); track e.idiom) {
+            @if (refusalIn(e); as r) {
+              <h3 [id]="'study-' + c.id + '-' + e.idiom">{{ e.idiom }}</h3>
+              <app-study-refusal [refusal]="r" [tag]="c.id + '-' + e.idiom" />
+            }
+            @if (drawnOf(e); as d) {
             <h3 [id]="'study-' + c.id + '-' + d.idiom">{{ d.idiom }} <span class="meta">· {{ axesText(d.finished.axes) }}</span></h3>
             @for (scheme of schemes(); track scheme) {
               <div class="pair" [class.one]="versions() !== 'both'">
@@ -239,6 +245,7 @@ export function axesApart(a: Axes, b: Axes): number {
             @if (problems(d).length) {
               <ul class="problems" aria-label="Validation problems">@for (p of problems(d); track p) { <li>{{ p }}</li> }</ul>
             }
+            }
           }
         </section>
       }
@@ -252,7 +259,8 @@ export class StudyPage {
   private readonly query = inject(ActivatedRoute).snapshot.queryParamMap;
   /** `?pack=subjects` draws every case in the second style pack (pass C). */
   protected readonly pack: PackId = this.query.get('pack') === 'subjects' ? 'subjects' : 'areas';
-  private readonly all = directions(this.pack);
+  /** Every corpus figure, or its refusal in its place (2026-11-29): a refused figure is shown as refused. */
+  private readonly all = inject(SHOWN_CORPUS)(this.pack);
   protected readonly shown = signal<'both' | Scheme>((this.query.get('schemes') as Scheme | null) ?? 'both');
   protected readonly versions = signal<'both' | 'rules' | 'finished'>((this.query.get('versions') as 'rules' | 'finished' | null) ?? 'both');
   protected readonly backend = signal<'canvas' | 'svg'>(this.query.get('backend') === 'svg' ? 'svg' : 'canvas');
@@ -274,8 +282,16 @@ export class StudyPage {
     return s === 'both' ? ['light', 'dark'] : [s];
   }
 
-  protected byCase(id: string): Direction[] {
+  protected byCase(id: string): ShownDirection[] {
     return this.all.filter((d) => d.case.id === id);
+  }
+
+  protected drawnOf(d: ShownDirection): Direction | null {
+    return isRefusedDirection(d) ? null : d;
+  }
+
+  protected refusalIn(d: ShownDirection) {
+    return isRefusedDirection(d) ? d.refusal : null;
   }
 
   protected problems(d: Direction): string[] {
@@ -306,7 +322,7 @@ export class StudyPage {
   }
 
   protected apart(id: string): string {
-    const ds = this.byCase(id);
+    const ds = this.byCase(id).filter((d): d is Direction => !isRefusedDirection(d));
     const out: string[] = [];
     for (let i = 0; i < ds.length; i++)
       for (let j = i + 1; j < ds.length; j++) out.push(`${ds[i].idiom}–${ds[j].idiom} ${axesApart(ds[i].finished.axes, ds[j].finished.axes)}`);
