@@ -189,11 +189,57 @@ const failure = (e: unknown) => `fails on this case: ${textOf(e)}`;
 
 /**
  * The temporal safeguard's states (the opt-in pilot): predicates that say something holds over time,
- * so a figure may never show them in more phases than the representation states. Events and processes
- * (`flows`, `displaced`, `passes`, `sends` …) are drawn at their phase and may stay drawn: never checked.
- * Questions and possibility sets are not checked yet.
+ * so a figure may never show them in more phases than the representation states.
  */
 export const TEMPORAL_STATES: readonly PredicateName[] = ['depends-on', 'located-in', 'contact', 'waiting', 'part-of', 'complete', 'above', 'form', 'feels', 'holds', 'apart', 'absent', 'exchange-absent'];
+
+const EVENT = 'an event: drawn at its phase, and may stay drawn';
+const PENDING = 'ambiguous, decision pending: unchecked, as the pilot left it';
+const UNCLASSIFIED = 'unchecked since the pilot; not yet classified (open)';
+
+/**
+ * The predicates the safeguard never checks, each with why: the pilot's unchecked ones, now listed
+ * (2026-11-29), unchanged. A predicate on neither this list nor `TEMPORAL_STATES` (one added to the
+ * contract later) is checked as a state: the safeguard fails closed. Open: questions and possibility
+ * sets aren't checked yet; and some here read as states (`exceeds`, `behind`, `believes`), left for
+ * the reclassification.
+ */
+export const TEMPORAL_UNCHECKED: Readonly<Partial<Record<PredicateName, string>>> = {
+  passes: EVENT,
+  sends: EVENT,
+  receives: EVENT,
+  transforms: EVENT,
+  shifts: EVENT,
+  flows: PENDING,
+  displaced: PENDING,
+  joins: PENDING,
+  reacts: PENDING,
+  causes: PENDING,
+  cycles: UNCLASSIFIED,
+  precedes: UNCLASSIFIED,
+  exceeds: UNCLASSIFIED,
+  behind: UNCLASSIFIED,
+  contrasts: UNCLASSIFIED,
+  believes: UNCLASSIFIED,
+  question: 'open: questions are not checked yet',
+  alternatives: 'open: possibility sets are not checked yet',
+  notices: 'inferred only: nothing draws it',
+  expects: 'inferred only: nothing draws it',
+  intends: 'inferred only: nothing draws it',
+  releases: 'inferred only: nothing draws it',
+  late: 'inferred only: nothing draws it',
+};
+
+/**
+ * Predicates that can say either a momentary event or a state that holds, labelled "ambiguous, decision
+ * pending" (2026-11-29). A label only: `contact` stays checked as a state, the others unchecked, until decided.
+ */
+export const TEMPORAL_AMBIGUOUS: readonly PredicateName[] = ['flows', 'contact', 'displaced', 'joins', 'reacts', 'causes'];
+
+/** Whether the safeguard checks a predicate as a state: every one it doesn't list as unchecked. */
+export function temporallyChecked(p: string): boolean {
+  return !Object.prototype.hasOwnProperty.call(TEMPORAL_UNCHECKED, p);
+}
 
 /**
  * What a figure shows each statement in. A timeline figure: only what it reports, in `shownIn`. A
@@ -216,7 +262,7 @@ export function temporalExcess(rep: Representation, figure: Dispatchable, patter
   const all = rep.time.phases;
   return Object.entries(shownPhases(rep, figure)).flatMap(([id, shown]): TemporalExcess[] => {
     const s = rep.statements.find((x) => x.id === id);
-    if (!s || !TEMPORAL_STATES.includes(s.say.p)) return [];
+    if (!s || !temporallyChecked(s.say.p)) return [];
     const stated = s.phases ?? [];
     if (!stated.length || all.every((p) => stated.includes(p))) return [];
     return shown.some((p) => !stated.includes(p)) ? [{ pattern, statement: id, stated: [...stated], shown: [...shown] }] : [];
