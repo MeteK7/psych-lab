@@ -57,6 +57,7 @@ export interface Figure<I extends string = string> {
    * Optional temporal report (the opt-in pilot, dispatch.ts): for statements it lists, the phases in
    * which this figure shows them, as it draws them. A statement it doesn't list is unreported, and
    * not checked. Kept apart from `coverage`, so a report changes no accepted figure's coverage.
+   * A composed timeline reports its additions here too, beside its base's report (compose.ts).
    */
   shownIn?: Readonly<Record<string, readonly string[]>>;
 }

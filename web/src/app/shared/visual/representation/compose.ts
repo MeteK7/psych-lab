@@ -133,6 +133,7 @@ export function drawComposition(c: Subject, idiom: EngineIdiom, finish: object, 
     figure.compose(0);
   } else {
     figure = idiom === 'kinetic' ? base.kinetic(sub, { ...KINETIC_RULES, ...finish } as KineticTuning) : base.field(sub, { ...FIELD_RULES, ...finish } as FieldTuning);
+    adds.time(figure.motion);
     adds.flat(idiom, figure.compose(figure.motion.kind === 'timeline' ? 1 : 0).scene.layers, 1, idiom === 'field' ? ({ ...FIELD_RULES, ...finish } as FieldTuning) : undefined);
   }
   const merged = coverage(
@@ -140,8 +141,12 @@ export function drawComposition(c: Subject, idiom: EngineIdiom, finish: object, 
     { ...Object.fromEntries(figure.coverage.shown.map((x) => [x.id, x.how])), ...shown },
     { ...Object.fromEntries(figure.coverage.notShown.map((x) => [x.id, x.why])), ...notShown },
   );
+  // What the additions draw over time (a timeline only), beside what the base reports of its own.
+  const report = idiom === 'spatial' ? {} : adds.report(idiom);
+  const shownIn = figure.shownIn || Object.keys(report).length ? { shownIn: { ...figure.shownIn, ...report } } : {};
   return {
     ...figure,
+    ...shownIn,
     alt,
     coverage: merged,
     composition: { base: base.name, added: rest.map((s) => s.id) },
@@ -233,6 +238,75 @@ class AddedDrawing {
   /** New elements' places, set once (from the figure's last moment) so nothing jumps while it plays. */
   private readonly placed: Record<string, Pt> = {};
 
+  /**
+   * The representation's phases, when the figure is a timeline whose steps are exactly those phases, in
+   * equal steps (the engine's bases): then each addition draws only in its statement's phases. Else
+   * none: additions draw at every moment, as before, and report that (2026-11-29).
+   */
+  private phases: readonly string[] | null = null;
+  private timeline = false;
+
+  /** The statements that place each added element (its users): it is drawn while any of them is. */
+  private readonly users: Record<string, Set<string>> = {};
+  /** The form statements an added element is drawn with, by element. */
+  private readonly formsOf: Record<string, readonly string[]> = {};
+  /** The statements that draw marks of their own (not only the base's placement). */
+  private readonly marked = new Set<string>();
+
+  /** Reads the base figure's time, before the first moment is drawn. */
+  time(motion: Figure['motion']): void {
+    this.timeline = motion.kind === 'timeline';
+    const all = this.c.rep.time.phases;
+    const steps = motion.kind === 'timeline' ? motion.steps : [];
+    this.phases = all.length > 1 && steps.length === all.length && steps.every((p, k) => p === all[k]) ? all : null;
+  }
+
+  /** The phase a moment falls in, when scoped: equal steps, and the timeline's end in its last phase. */
+  private phaseAt(at: number): string | null {
+    if (!this.phases) return null;
+    const n = this.phases.length;
+    return this.phases[Math.min(n - 1, Math.max(0, Math.floor(at * n)))];
+  }
+
+  /** The phases a statement's own marks are drawn in: its stated ones, or all of them. */
+  private drawnIn(s: Statement): readonly string[] {
+    const all = this.c.rep.time.phases;
+    return this.phases && s.phases?.length ? s.phases : all;
+  }
+
+  /** Whether a statement's marks are drawn at a moment. */
+  private live(s: Statement, at: number): boolean {
+    const p = this.phaseAt(at);
+    return p === null || this.drawnIn(s).includes(p);
+  }
+
+  /**
+   * What the additions show over time, for a timeline: each statement drawn by marks of its own, in
+   * the phases its marks are drawn in; each form an added element is drawn with, wherever the element
+   * is. A located-in the base already draws (both things placed by the base) has no marks here and
+   * isn't reported: it is the base's. A still or a viewpoint reports nothing; the still rule reads it.
+   */
+  report(idiom: 'kinetic' | 'field'): Record<string, readonly string[]> {
+    if (!this.timeline) return {};
+    const all = this.c.rep.time.phases;
+    const n = all.length;
+    const byId = new Map(this.rest.map((s) => [s.id, s]));
+    const out: Record<string, readonly string[]> = {};
+    for (const id of this.marked) {
+      const s = byId.get(id)!;
+      let phases = this.drawnIn(s);
+      // The kinetic possibility ring grows in over the last fifth of the timeline.
+      if (idiom === 'kinetic' && s.say.p === 'alternatives') phases = phases.filter((p) => (all.indexOf(p) + 1) / n > 0.8);
+      out[id] = phases;
+    }
+    for (const [el, forms] of Object.entries(this.formsOf)) {
+      const users = [...(this.users[el] ?? [])].map((u) => byId.get(u)!);
+      const phases = all.filter((p) => users.some((u) => this.drawnIn(u).includes(p)));
+      for (const f of forms) if (f in this.shown) out[f] = all.filter((p) => phases.includes(p) || (out[f] ?? []).includes(p));
+    }
+    return out;
+  }
+
   /** A free place beside `near`: its own box (with room for a label) clear of everything drawn, inside the frame. */
   private free(near: Pt, boxes: readonly Box[]): Pt {
     const clear = (p: Pt) => boxes.every((b) => p[0] + 80 < b.x0 || p[0] - 80 > b.x1 || p[1] + 70 < b.y0 || p[1] - 70 > b.y1);
@@ -251,31 +325,48 @@ class AddedDrawing {
     const taken = Object.values(a);
     const placed = this.placed;
     const occupied: Box[] = [...boxes];
+    const placedNow = new Set<string>();
     const drawnNow = new Set<string>();
+    // Each statement's marks are drawn only while it holds (`on`); every statement still places what it
+    // uses, so places never depend on the moment, and an added thing is drawn while any statement using it is.
+    let on = true;
     const forms: SceneElement[] = [];
     const below: SceneElement[] = [];
     const labels: SceneElement[] = [];
+    const emit = (into: SceneElement[], ...els: SceneElement[]) => {
+      if (on) into.push(...els);
+    };
     const c = this.c;
     const field = idiom === 'field';
     const anyAnchor = (): Pt => taken[0] ?? [FRAME.width / 2, FRAME.height / 2];
+    let user = '';
     const where = (id: string, near: Pt | undefined, cites: string[], open: boolean): Pt => {
       if (a[id] && !placed[id]) return a[id];
-      if (drawnNow.has(id)) return placed[id];
-      const p = placed[id] ?? this.free(near ?? anyAnchor(), occupied);
-      placed[id] = p;
-      drawnNow.add(id);
-      occupied.push({ x0: p[0] - 75, y0: p[1] - 60, x1: p[0] + 75, y1: p[1] + 60 });
+      (this.users[id] ??= new Set()).add(user);
+      if (!placedNow.has(id)) {
+        const p = placed[id] ?? this.free(near ?? anyAnchor(), occupied);
+        placed[id] = p;
+        placedNow.add(id);
+        occupied.push({ x0: p[0] - 75, y0: p[1] - 60, x1: p[0] + 75, y1: p[1] + 60 });
+      }
+      const p = placed[id];
       const form = formOf(c, id);
-      if (field) forms.push(shape(`${id}-added`, { type: 'circle', cx: r2(p[0]), cy: r2(p[1]), r: 5 }, open ? { role: 'context', line: 'fine', dash: 'tentative' } : { role: 'context', material: 'solid' }, cites, open ? 'Only open statements concern it: drawn open.' : 'Placed beside, for room, not because the text says near.'));
-      else forms.push(form2d(`${id}-added`, form, p, 18, open ? { role: 'context', line: 'fine', dash: 'tentative' } : { role: 'near', material: 'tonal' }, [...cites, ...form.cites], open ? 'Only open statements concern it: drawn open.' : 'Placed beside, for room, not because the text says near.'));
-      labels.push(label(`${id}-added-label`, id, [r2(p[0]), r2(p[1] + 34)], 'middle', cites, 'Names it.'));
+      this.formsOf[id] = form.cites;
       // Stage 3, M2 (found by the engine's coverage check): a field draws an added thing as a plain mark,
       // so its form is declared not shown (below), never claimed as drawn.
       if (!field) for (const f of form.cites) this.shown[f] = 'the added thing is drawn with this form';
+      if (!on || drawnNow.has(id)) return p;
+      drawnNow.add(id);
+      if (field) forms.push(shape(`${id}-added`, { type: 'circle', cx: r2(p[0]), cy: r2(p[1]), r: 5 }, open ? { role: 'context', line: 'fine', dash: 'tentative' } : { role: 'context', material: 'solid' }, cites, open ? 'Only open statements concern it: drawn open.' : 'Placed beside, for room, not because the text says near.'));
+      else forms.push(form2d(`${id}-added`, form, p, 18, open ? { role: 'context', line: 'fine', dash: 'tentative' } : { role: 'near', material: 'tonal' }, [...cites, ...form.cites], open ? 'Only open statements concern it: drawn open.' : 'Placed beside, for room, not because the text says near.'));
+      labels.push(label(`${id}-added-label`, id, [r2(p[0]), r2(p[1] + 34)], 'middle', cites, 'Names it.'));
       return p;
     };
     for (const s of this.rest) {
       const say = s.say;
+      on = this.live(s, at);
+      user = s.id;
+      if (!(say.p === 'located-in' && a[say.place] && a[say.what]) && say.p !== 'form') this.marked.add(s.id);
       switch (say.p) {
         case 'located-in': {
           if (a[say.place] && a[say.what]) {
@@ -283,26 +374,26 @@ class AddedDrawing {
             break;
           }
           const p = where(say.what, undefined, [s.id], false);
-          if (field) labels.push(label(`${s.id}-place`, say.place, [r2(p[0]), r2(p[1] - 24)], 'middle', [s.id], 'Names where it is.', { tone: 'label-soft' }));
+          if (field) emit(labels, label(`${s.id}-place`, say.place, [r2(p[0]), r2(p[1] - 24)], 'middle', [s.id], 'Names where it is.', { tone: 'label-soft' }));
           else {
-            below.push(path(`${s.id}-place`, roundedRect(p[0] - 70, p[1] - 52, 140, 104, 20), { role: 'mid', material: 'tonal' }, [s.id], 'Where it is.'));
-            labels.push(label(`${s.id}-place-label`, say.place, [r2(p[0]), r2(p[1] - 62)], 'middle', [s.id], 'Names where it is.', { tone: 'label-soft' }));
+            emit(below, path(`${s.id}-place`, roundedRect(p[0] - 70, p[1] - 52, 140, 104, 20), { role: 'mid', material: 'tonal' }, [s.id], 'Where it is.'));
+            emit(labels, label(`${s.id}-place-label`, say.place, [r2(p[0]), r2(p[1] - 62)], 'middle', [s.id], 'Names where it is.', { tone: 'label-soft' }));
           }
           this.shown[s.id] = field ? 'its place named beside it (a field doesn’t place things)' : 'a soft plane named for the place, around it (placed for room, not nearness)';
           break;
         }
         case 'part-of': {
           const p = where(say.part, undefined, [s.id], false);
-          below.push(path(`${s.id}-whole`, roundedRect(p[0] - 80, p[1] - 58, 160, 116, 22), { role: 'context', line: 'hair' }, [s.id], 'The whole it is part of.'));
-          labels.push(label(`${s.id}-whole-label`, say.whole, [r2(p[0] - 74), r2(p[1] - 66)], 'start', [s.id], 'Names the whole.', { tone: 'label-soft' }));
+          emit(below, path(`${s.id}-whole`, roundedRect(p[0] - 80, p[1] - 58, 160, 116, 22), { role: 'context', line: 'hair' }, [s.id], 'The whole it is part of.'));
+          emit(labels, label(`${s.id}-whole-label`, say.whole, [r2(p[0] - 74), r2(p[1] - 66)], 'start', [s.id], 'Names the whole.', { tone: 'label-soft' }));
           this.shown[s.id] = 'an outline around it, named for the whole (C9)';
           break;
         }
         case 'depends-on': {
           const p = where(say.what, a[say.on], [s.id], false);
           const q = where(say.on, p, [s.id], false);
-          if (field) forms.push(path(`${s.id}-lanes`, [-6, 0, 6].map((d) => polyline([[p[0], p[1] + d], [q[0], q[1] + d * 0.4]])).join(''), { role: 'subject', line: 'hair' }, [s.id], 'What depends on what: lanes from one towards the other.'));
-          else forms.push(path(`${s.id}-line`, polyline([p, q]), { role: 'context', line: 'fine' }, [s.id], 'What depends on what.'));
+          if (field) emit(forms, path(`${s.id}-lanes`, [-6, 0, 6].map((d) => polyline([[p[0], p[1] + d], [q[0], q[1] + d * 0.4]])).join(''), { role: 'subject', line: 'hair' }, [s.id], 'What depends on what: lanes from one towards the other.'));
+          else emit(forms, path(`${s.id}-line`, polyline([p, q]), { role: 'context', line: 'fine' }, [s.id], 'What depends on what.'));
           this.shown[s.id] = field ? 'lanes from what depends towards what it depends on' : 'a fine line from what depends to what it depends on';
           break;
         }
@@ -310,14 +401,14 @@ class AddedDrawing {
           const p = where(say.what, undefined, [s.id], false);
           const q = a[say.for] ?? placed[say.for] ?? where(say.for, p, [s.id], false);
           const stop: Pt = [p[0] + (q[0] - p[0]) * 0.55, p[1] + (q[1] - p[1]) * 0.55];
-          forms.push(path(`${s.id}-held`, polyline([p, stop]), { role: 'context', line: 'fine', dash: 'tentative' }, [s.id], 'It waits: the way stops short, held.'));
-          forms.push(shape(`${s.id}-boundary`, { type: 'line', x1: r2(stop[0]), y1: r2(stop[1] - 18), x2: r2(stop[0]), y2: r2(stop[1] + 18) }, { role: 'context', line: 'fine', dash: 'tentative' }, [s.id], 'Where it is held.'));
+          emit(forms, path(`${s.id}-held`, polyline([p, stop]), { role: 'context', line: 'fine', dash: 'tentative' }, [s.id], 'It waits: the way stops short, held.'));
+          emit(forms, shape(`${s.id}-boundary`, { type: 'line', x1: r2(stop[0]), y1: r2(stop[1] - 18), x2: r2(stop[0]), y2: r2(stop[1] + 18) }, { role: 'context', line: 'fine', dash: 'tentative' }, [s.id], 'Where it is held.'));
           this.shown[s.id] = 'its way towards what it waits for stops short at a boundary, in the tentative dash';
           break;
         }
         case 'question': {
           const p = where(say.about, undefined, [s.id], !this.rest.some((x) => x.id !== s.id && isEstablished(x) && Object.values(x.say).includes(say.about)) && !a[say.about]);
-          forms.push(path(`${s.id}-open`, circlePath(p, 34), { role: 'context', line: 'fine', dash: 'tentative' }, [s.id], 'Something about it is open.'));
+          emit(forms, path(`${s.id}-open`, circlePath(p, 34), { role: 'context', line: 'fine', dash: 'tentative' }, [s.id], 'Something about it is open.'));
           this.shown[s.id] = 'an open ring around what it asks about';
           break;
         }
@@ -325,8 +416,8 @@ class AddedDrawing {
           const q = drawable(c.rep).find((x) => x.id === say.question);
           const about = q && q.say.p === 'question' ? q.say.about : undefined;
           const p = about ? where(about, undefined, [s.id], true) : anyAnchor();
-          if (field && ft) forms.push(...headingElements(headings(p, say.options.length, ft, () => true, 120), 1, s, q ? [q.id] : []));
-          else forms.push(...ring(s, [p[0] + 70, p[1] - 40], 34, 8, Math.min(1, Math.max(0, (at - 0.8) / 0.2)), q ? [q.id] : []));
+          if (field && ft) emit(forms, ...headingElements(headings(p, say.options.length, ft, () => true, 120), 1, s, q ? [q.id] : []));
+          else emit(forms, ...ring(s, [p[0] + 70, p[1] - 40], 34, 8, Math.min(1, Math.max(0, (at - 0.8) / 0.2)), q ? [q.id] : []));
           this.shown[s.id] = field ? `${say.options.length} headings of equal strength from what it is about` : 'equal translucent marks on a ring beside what it is about, at the end';
           break;
         }

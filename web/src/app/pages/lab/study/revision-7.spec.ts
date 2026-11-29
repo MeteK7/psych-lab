@@ -67,3 +67,54 @@ describe('revision 7: composition across patterns', () => {
     expect(declared(reasons('U10', 'spatial', 'plants'))).toBe(true);
   });
 });
+
+/**
+ * 2026-11-29: a composition's additions draw only in their statements' phases, and report it
+ * (compose.ts). Before, every addition was drawn at every moment of the timeline:
+ * - U5 kinetic: the wallet in the car (s2, checkout) stayed into "now"; the cashier and its open ring
+ *   (s6, now) were there from the checkout.
+ * - U6 kinetic and field: the volcano's dependence on the magma (s4, escape) was drawn from "rise".
+ * - U7 kinetic: the move held short of the cabling (s3, now) stayed through "move".
+ * After: each is drawn in its phases only. A thing another statement still needs stays: U6's volcano,
+ * whose time is open throughout (s7). Open, and not changed here: what the bases draw. U5's felt base
+ * still draws you at the checkout, and the feeling, into "now" (s1, s4 hold at the checkout only).
+ */
+describe('composition additions keep to their phases (2026-11-29)', () => {
+  const unseen = unseenDirections();
+  const figure = (id: string, idiom: string) => {
+    const u = unseen.find((x) => x.case.id === id && x.idiom === idiom)!;
+    if (isRefusal(u.drawn)) throw new Error(`${id} ${idiom} is refused`);
+    return u.drawn;
+  };
+  /** Which of `ids` are drawn at each moment. */
+  const drawnAt = (id: string, idiom: string, ats: number[], ids: string[]) =>
+    ats.map((at) => {
+      const els = figure(id, idiom).compose(at).scene.layers.flatMap((l) => l.elements.map((e) => e.id));
+      return ids.filter((x) => els.includes(x));
+    });
+
+  it('U5 kinetic: the wallet in the car only at the checkout; the cashier and the open question only now', () => {
+    const [checkout, now] = drawnAt('U5', 'kinetic', [0.25, 0.75], ['wallet-added', 's2-place', 'cashier-added', 's6-open', 'me', 'checkout']);
+    expect(checkout).toEqual(['wallet-added', 's2-place', 'me', 'checkout']);
+    expect(now).toEqual(['cashier-added', 's6-open', 'me', 'checkout']);
+    expect(figure('U5', 'kinetic').shownIn).toEqual({ s2: ['checkout'], s6: ['now'] });
+  });
+
+  it('U6 kinetic and field: the volcano’s dependence only in escape; the volcano itself, and its open time, throughout', () => {
+    for (const [idiom, relation] of [['kinetic', 's4-line'], ['field', 's4-lanes']]) {
+      const [rise, escape] = drawnAt('U6', idiom, [0.25, 0.75], ['volcano-added', 's7-open', relation]);
+      expect(rise, idiom).toEqual(['volcano-added', 's7-open']);
+      expect(escape, idiom).toEqual(['volcano-added', 's7-open', relation]);
+      expect(figure('U6', idiom).shownIn, idiom).toEqual({ s3: ['rise', 'escape'], s4: ['escape'], s7: ['rise', 'escape'] });
+    }
+  });
+
+  it('U7 kinetic: the move held short of the cabling only now; then the dependency, and the possibilities at the end', () => {
+    const [now, move, end] = drawnAt('U7', 'kinetic', [0.25, 0.75, 1], ['s3-held', 's3-boundary', 'depends', 's4-open', 'possible-1', 'possible-2']);
+    expect(now).toEqual(['s3-held', 's3-boundary', 's4-open']);
+    expect(move).toEqual(['depends', 's4-open']);
+    expect(end).toEqual(['depends', 's4-open', 'possible-1', 'possible-2']);
+    // The base's own report (s2) carries through; the additions' is beside it.
+    expect(figure('U7', 'kinetic').shownIn).toEqual({ s2: ['move'], s3: ['now'], s4: ['now', 'move'], s5: ['move'] });
+  });
+});
