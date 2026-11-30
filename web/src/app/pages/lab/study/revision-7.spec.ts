@@ -76,8 +76,9 @@ describe('revision 7: composition across patterns', () => {
  * - U6 kinetic and field: the volcano's dependence on the magma (s4, escape) was drawn from "rise".
  * - U7 kinetic: the move held short of the cabling (s3, now) stayed through "move".
  * After: each is drawn in its phases only. A thing another statement still needs stays: U6's volcano,
- * whose time is open throughout (s7). Open, and not changed here: what the bases draw. U5's felt base
- * still draws you at the checkout, and the feeling, into "now" (s1, s4 hold at the checkout only).
+ * whose time is open throughout (s7). The bases' own drawing was left for later: since 2026-11-30 U5's
+ * felt base ends the checkout and the feeling after the checkout too, and each base reports what it
+ * draws beside the additions (temporal-reports.spec.ts).
  */
 describe('composition additions keep to their phases (2026-11-29)', () => {
   const unseen = unseenDirections();
@@ -96,8 +97,9 @@ describe('composition additions keep to their phases (2026-11-29)', () => {
   it('U5 kinetic: the wallet in the car only at the checkout; the cashier and the open question only now', () => {
     const [checkout, now] = drawnAt('U5', 'kinetic', [0.25, 0.75], ['wallet-added', 's2-place', 'cashier-added', 's6-open', 'me', 'checkout']);
     expect(checkout).toEqual(['wallet-added', 's2-place', 'me', 'checkout']);
-    expect(now).toEqual(['cashier-added', 's6-open', 'me', 'checkout']);
-    expect(figure('U5', 'kinetic').shownIn).toEqual({ s2: ['checkout'], s6: ['now'] });
+    // Since 2026-11-30 the base ends the checkout's plane after the checkout; you stay.
+    expect(now).toEqual(['cashier-added', 's6-open', 'me']);
+    expect(figure('U5', 'kinetic').shownIn).toEqual({ s1: ['checkout'], s2: ['checkout'], s4: ['checkout'], s6: ['now'] });
   });
 
   it('U6 kinetic and field: the volcano’s dependence only in escape; the volcano itself, and its open time, throughout', () => {
@@ -105,7 +107,8 @@ describe('composition additions keep to their phases (2026-11-29)', () => {
       const [rise, escape] = drawnAt('U6', idiom, [0.25, 0.75], ['volcano-added', 's7-open', relation]);
       expect(rise, idiom).toEqual(['volcano-added', 's7-open']);
       expect(escape, idiom).toEqual(['volcano-added', 's7-open', relation]);
-      expect(figure('U6', idiom).shownIn, idiom).toEqual({ s3: ['rise', 'escape'], s4: ['escape'], s7: ['rise', 'escape'] });
+      // The base's report (since 2026-11-30): the crack's form, in the kinetic idiom, throughout.
+      expect(figure('U6', idiom).shownIn, idiom).toEqual({ ...(idiom === 'kinetic' ? { s6: ['rise', 'escape'] } : {}), s3: ['rise', 'escape'], s4: ['escape'], s7: ['rise', 'escape'] });
     }
   });
 
@@ -114,7 +117,7 @@ describe('composition additions keep to their phases (2026-11-29)', () => {
     expect(now).toEqual(['s3-held', 's3-boundary', 's4-open']);
     expect(move).toEqual(['depends', 's4-open']);
     expect(end).toEqual(['depends', 's4-open', 'possible-1', 'possible-2']);
-    // The base's own report (s2) carries through; the additions' is beside it.
-    expect(figure('U7', 'kinetic').shownIn).toEqual({ s2: ['move'], s3: ['now'], s4: ['now', 'move'], s5: ['move'] });
+    // The base's own report (s2; since 2026-11-30 also s1, whose place it doesn't draw) carries through; the additions' is beside it.
+    expect(figure('U7', 'kinetic').shownIn).toEqual({ s1: [], s2: ['move'], s3: ['now'], s4: ['now', 'move'], s5: ['move'] });
   });
 });
