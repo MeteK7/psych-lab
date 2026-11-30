@@ -372,7 +372,7 @@ These are limits of drawing, not of the mapping. The mapping preserves what its 
 
 - **Golden pins:** those four are re-pinned. The other 118 are unchanged, and no figure is refused.
 - **The probe:** 551 / 274 / 4,590 / 0 → **548 / 274 / 4,593 / 0**. The three newly refused runs are U5 kinetic with a possibility set added (fresh, reuse, repeat). That's the felt base's other time: the wallet would be drawn in *now*.
-- **Still wrong, and not changed here:** U5's felt base draws you at the checkout, and the feeling, on into *now* (s1 and s4 hold at *checkout* only). That's the bases' open item below.
+- **Still wrong, and not changed here:** U5's felt base draws you at the checkout, and the feeling, on into *now* (s1 and s4 hold at *checkout* only). That's the bases' open item below. (Fixed 2026-11-30, below.)
 
 **The list fails closed** (`dispatch.ts`):
 - **`TEMPORAL_UNCHECKED`** names each predicate the safeguard doesn't check, with why. It's the pilot's unchecked set, now listed, unchanged.
@@ -394,11 +394,70 @@ These are limits of drawing, not of the mapping. The mapping preserves what its 
 - `revision-7.spec.ts`: U5, U6 and U7, phase by phase
 - `refusal-pages.spec.ts`: both pages show a refusal without failing
 
+### The engine's base patterns report what they draw (2026-11-30, your approval)
+
+**What changed** (`shared/visual/representation/patterns/`):
+- **Felt and dependency** (kinetic) now draw each relation's own marks only in its statement's phases, exact phase by phase: held in the first and third phases, a mark is gone in the second. Participants stay: you, the parts, what they depend on.
+- **All four general patterns** report in `shownIn` the phases each statement's marks are drawn in, written per pattern from its own timing. That covers felt, dependency, motion and carrying, in the kinetic idiom and the moving field figures. Motion and carrying draw nothing new.
+- **A composition carries its base's report** beside the additions'.
+- **The predicate lists are unchanged.** A report on an unchecked predicate (a question, a possibility set) is accurate, but it doesn't make that predicate checked: such a statement is still never refused.
+
+**Before and after, judged by the frames:**
+
+| Figure | Before | After |
+|---|---|---|
+| U1 kinetic, U1 field | Unreported | Drawing unchanged. Reported: the meeting ring at *hit* (kinetic), the height, the forms, the open fate. Pending: the roll and the moving, and in the field the disturbance (below) |
+| U3 kinetic | Unreported | Drawing unchanged. Reported: the hills' form, the open course in *years-on*. Pending: the river, the sand and the stones (below) |
+| U4 kinetic | The warehouse base (p3, *first*) stayed into *second*. The overflow base (p5, *second*) was there from *first*. Phase 1 stayed filled (p4, *first*) into *second* | Each base only in its phase. Phase 1 fills in *first*, and in *second* it's an outline again: the pattern's sign for a part whose state the text doesn't give. The parts, the people and the whole stay throughout |
+| U5 kinetic | The checkout's plane (s1) and the feeling's ring (s4), both *checkout* only, stayed into *now* | Both end after *checkout*. You and your label stay throughout. In *now*: you, the cashier and the open question |
+| U6 kinetic, U6 field | Base unreported | Drawing unchanged. Reported: the crack's form (kinetic). Pending: the magma's route, which holds in both phases. s1 (magma in the depths) is drawn only by where the magma starts, so no element depicts it, and it's left unreported |
+| U7 kinetic | Base reported s2 only | Drawing unchanged. Reported: s1 as shown in no phase (the cabling's place isn't drawn) |
+
+- **Golden pins:** U4 kinetic and U5 kinetic are re-pinned, each checked frame by frame. The other 120 are unchanged, and no accepted figure is refused.
+- **The probe:** unchanged, 548 / 274 / 4,593 / 0.
+
+**The depiction map, for your review.** This is the only hand-written input to the frame tests (`temporal-reports.spec.ts`, `reports.spec.ts`). Everything else is read from the rendered frames. `id@material` means the element depicts the statement only in that material.
+
+| Figure | Reported: statement → elements | Pending: statement → elements |
+|---|---|---|
+| U1 kinetic | ab1 → `ramp`; s2 → `meeting`; q1 → `box-range`; f1 → `ball`; f2 → `box`; f3 → `ramp` | s1 → `mover-trace`; s3 → `box-range` |
+| U1 field | ab1 → `lanes`; q1 → `open-lanes` | s1 → `lanes`; s2 → `disturbance`; s3 → `moved-lanes` |
+| U2 kinetic | s1 → `room`, `place-label`; s2 → `felt`; s3, s4 → `possible-1`, `possible-2` | — |
+| U3 kinetic | e4 → `hills`; e6 → `course-open` | e1 → `river`; e2 → `sand-1…3`; e3 → `stones-1…3` |
+| U4 kinetic | p1, p2 → `count`, `whole-label`; p3 → `phase1-base`, `phase1-place-label`; p4 → `phase1-filling`, `phase1@tonal`; p5 → `phase2-base`, `phase2-place-label`; p6 → `depends`; p7 → `sales-3`, `sales-4`, `group-label`; p8 → `open` | — |
+| U5 kinetic | s1 → `checkout`, `place-label`; s2 → `s2-place`, `s2-place-label`; s4 → `felt`; s6 → `s6-open` | — |
+| U6 kinetic | s3 → `s3-whole`, `s3-whole-label`; s4 → `s4-line`; s6 → `crack`; s7 → `s7-open` | s2 → `mover-trace` |
+| U6 field | s3 → `s3-whole`, `s3-whole-label`; s4 → `s4-lanes`; s7 → `s7-open` | s2 → `lanes` |
+| U7 kinetic | s1 → none; s2 → `depends`; s3 → `s3-held`, `s3-boundary`; s4 → `s4-open`; s5 → `possible-1`, `possible-2` | — |
+
+Participants and their labels are left out of the map on purpose: they cite their statements but don't depict them. That covers you, the ball, the box, the parts, the people, and the names.
+
+**Flagged, not decided: marks that may be traces.** These marks stay drawn after their statements' phases. Whether each is the event still holding or a trace of it waits for the decision on `flows`, so they're left unreported:
+
+| Figure | Statement | Drawn beyond its phase in | The mark |
+|---|---|---|---|
+| U1 kinetic | s1 `flows` (*roll*) | *hit*, *slide* | the trace of the roll |
+| U1 field | s1 `flows` (*roll*) | *hit*, *slide* | the lanes |
+| U1 field | s2 `contact` (*hit*) | *slide* | the disturbance spreading from the meeting. `contact` is checked, so reporting it would refuse U1 field; it waits instead |
+| U3 kinetic | e1 `flows`, e2 and e3 `displaced` (*now*) | *years-on* | the river, and the sand and stones it carries |
+
+**Logged, not refused: under-display** (drawn in fewer phases than stated):
+- **U1 kinetic and U1 field:** q1, the box's fate, has no phases but is drawn only in *slide*.
+- **U7 kinetic:**
+  - s2, the unphased dependency, is drawn only in *move*.
+  - s5, the possibilities, appear only at the end.
+  - s1, the cabling in the office, is drawn in no phase, though the coverage claims it.
+
+**Tests:**
+- `reports.spec.ts`: neutral fixtures for each pattern and each moving figure, with statements held in the first and third phases but not the second.
+- `temporal-reports.spec.ts`: U1–U7, every timeline figure in kinetic and field.
+- `temporal.spec.ts`: the pilot's regression case (a dependency held in the first of two phases) is now drawn, its line ending with its phase. The refusal and its wording are checked with a test pattern.
+
 ### What waits, by your decision (each would refuse an accepted figure)
 
-- **Reporting the dependency pattern's `complete` and `located-in`.** U4's p3 and p4, held in *first*, are drawn through *second*.
+- **Reporting the dependency pattern's `complete` and `located-in`:** done, 2026-11-30, above.
 - **Reporting for composition additions:** done, 2026-11-29, above.
-- **The timeline default for base patterns** (open, not implemented). It would count an unreported timeline as showing each statement from its first phase to the end. That would refuse correctly drawn figures (P1, E1, E2 and U1 kinetic) until each pattern reports what it draws. U5's felt base would be caught only then.
+- **The timeline default for base patterns** (open, not implemented). It would count an unreported timeline as showing each statement from its first phase to the end. The engine's four general patterns now report. The study's own timeline patterns don't yet, so the default would still refuse correctly drawn corpus figures (P1, E1 and E2 kinetic) until each reports what it draws.
 - **Reclassifying the ambiguous predicates** (open): `flows`, `contact`, `displaced`, `joins`, `reacts` and `causes`. Also open: questions and possibility sets, which aren't checked, and `exceeds`, `behind` and `believes`, which are unchecked but read as states.
 - **Reports are written per pattern** (a finding, 2026-11-28). Citations say what an element stands for, not what it depicts: a participant cites every statement it takes part in. So what a figure shows over time can't be computed centrally from citations. Ending marks by citation removed participants (U5's you and wallet, E1's lungs). Each pattern has to report what it draws.
 - **A state still holding is not a visible trace of an earlier event** (open). A trace that stays (U1's roll, a route drawn so far) shows that something happened. It doesn't say the event goes on. The check doesn't tell the two apart yet. Once `flows` is decided, a trace may need its own report.
@@ -407,7 +466,7 @@ These are limits of drawing, not of the mapping. The mapping preserves what its 
   - correcting the phases of U4 p3, p4, p5 and U6 s4, which look too narrow for their texts (U3, U4 and U6's phases are unchanged)
   - counting a state shown *before* its phase as a violation (the check already counts it)
   - U1's `contact`: whether it's a state or an event
-- **Reporting for the other patterns.** By citations, 17 of 38 phase-scoped states in the accepted figures (U1, U4, U5, U6, U7) are drawn after their phases. Some of those are only the citation over-count, since an element cites what it stands for at every moment.
+- **Reporting for the other patterns.** By citations, 17 of 38 phase-scoped states in the accepted figures (U1, U4, U5, U6, U7) are drawn after their phases. Some of those are only the citation over-count, since an element cites what it stands for at every moment. Since 2026-11-30, the engine's four general patterns report, read from their frames, above. The study's own timeline patterns (about 18) don't yet.
 
 ### Pass E: deferred (2026-11-29, your decision)
 
