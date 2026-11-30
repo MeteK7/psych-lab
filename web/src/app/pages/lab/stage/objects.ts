@@ -1,0 +1,215 @@
+import { SceneElement, StyleRef, kit } from '../../../shared/visual';
+
+/**
+ * Visual Lab, experimental (2026-11-30): reusable scene objects. Each is a small, recognizable thing
+ * (a person in a few poses, a handheld device, a message, a desk, a laptop, a chair, a card, a
+ * calendar, a flag, a parcel, a progress bar, a day passing), drawn from the Visual System's
+ * styles only (roles and materials, never colours), so it follows the theme, light and dark,
+ * and high contrast. Nothing here names a domain: an application's scene places these objects.
+ * Not part of the engine's public API until it has shown its use.
+ */
+export type Pt = [number, number];
+export interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+type Cites = readonly string[];
+
+const { shape, path, r2 } = kit;
+const rect = (id: string, x: number, y: number, w: number, h: number, rx: number, style: StyleRef, cites: Cites, why: string): SceneElement =>
+  shape(id, { type: 'rect', x: r2(x), y: r2(y), width: r2(w), height: r2(h), rx: r2(rx) }, style, cites, why);
+const circle = (id: string, cx: number, cy: number, r: number, style: StyleRef, cites: Cites, why: string): SceneElement =>
+  shape(id, { type: 'circle', cx: r2(cx), cy: r2(cy), r: r2(r) }, style, cites, why);
+const line = (id: string, a: Pt, b: Pt, style: StyleRef, cites: Cites, why: string): SceneElement =>
+  shape(id, { type: 'line', x1: r2(a[0]), y1: r2(a[1]), x2: r2(b[0]), y2: r2(b[1]) }, style, cites, why);
+const poly = (pts: readonly Pt[], closed = true) => `M${pts.map(([x, y]) => `${r2(x)} ${r2(y)}`).join('L')}${closed ? 'Z' : ''}`;
+
+export const STYLE = {
+  person: { role: 'context', material: 'tonal' } as StyleRef,
+  /** A person: one solid silhouette, so overlapping limbs show no seams. */
+  figure: { role: 'context', material: 'solid' } as StyleRef,
+  open: { role: 'context', line: 'fine', dash: 'tentative' } as StyleRef,
+  surface: { role: 'near', material: 'tonal' } as StyleRef,
+  screen: { role: 'ground', material: 'tonal' } as StyleRef,
+  plane: { role: 'mid', material: 'tonal' } as StyleRef,
+  key: { role: 'subject', material: 'lit' } as StyleRef,
+  mark: { role: 'subject', material: 'solid' } as StyleRef,
+  ink: { role: 'context', material: 'solid' } as StyleRef,
+  hair: { role: 'context', line: 'hair' } as StyleRef,
+  fine: { role: 'context', line: 'fine' } as StyleRef,
+  intended: { role: 'context', line: 'fine', dash: 'intended' } as StyleRef,
+};
+
+export type Pose = 'standing' | 'seated' | 'walking' | 'holding';
+
+/**
+ * A person, feet at (x, y), `s` the scale (1 is about 150 units tall), facing right. Poses:
+ * standing, seated (on something at seat height), walking, and holding something up in front.
+ * `open` draws only an outline in the tentative dash: someone not yet known.
+ */
+export function person(id: string, x: number, y: number, pose: Pose, s: number, cites: Cites, why: string, open = false): SceneElement[] {
+  // One silhouette in one tone, no seams: a head, a rounded body, and limbs as rounded strokes.
+  const P = (px: number, py: number): Pt => [x + px * s, y + py * s];
+  const parts: string[] = [];
+  const limb = (a: Pt, b: Pt, r: number) => parts.push(capsule(P(...a), P(...b), r * s));
+  const body = (x0: number, y0: number, x1: number, y1: number) => parts.push(kit.roundedRect(x + x0 * s, y + y0 * s, (x1 - x0) * s, (y1 - y0) * s, 9 * s));
+  let head: Pt;
+  if (pose === 'seated') {
+    head = [4, -124];
+    body(-14, -106, 20, -44);
+    limb([2, -48], [42, -48], 8);
+    limb([42, -48], [44, -5], 7);
+    limb([14, -98], [36, -68], 6);
+    limb([36, -68], [56, -74], 5);
+  } else if (pose === 'walking') {
+    head = [6, -154];
+    body(-14, -134, 18, -64);
+    limb([8, -70], [28, -5], 7);
+    limb([-4, -70], [-22, -7], 7);
+    limb([14, -126], [30, -88], 6);
+    limb([-10, -126], [-26, -92], 6);
+  } else {
+    head = [0, -154];
+    body(-17, -134, 17, -64);
+    limb([-8, -70], [-9, -5], 7);
+    limb([8, -70], [9, -5], 7);
+    limb([-17, -126], [-23, -80], 6);
+    if (pose === 'holding') {
+      limb([17, -126], [40, -102], 6);
+      limb([40, -102], [54, -120], 5);
+    } else limb([17, -126], [23, -80], 6);
+  }
+  const st = open ? STYLE.open : STYLE.figure;
+  // Each part its own shape: a solid fill has no outline, so overlapping parts show no seams (and
+  // parts never cancel each other out, as subpaths of one shape could).
+  return [circle(`${id}-head`, ...P(...head), 15 * s, st, cites, why), ...parts.map((d, k) => path(`${id}-part-${k}`, d, st, cites, why))];
+}
+
+/** A rounded stroke from a to b, `r` thick on each side: a limb. */
+function capsule(a: Pt, b: Pt, r: number): string {
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+  const n: Pt = [((a[1] - b[1]) / len) * r, ((b[0] - a[0]) / len) * r];
+  const f = (p: Pt) => `${r2(p[0])} ${r2(p[1])}`;
+  return `M${f([a[0] + n[0], a[1] + n[1]])}L${f([b[0] + n[0], b[1] + n[1]])}A${r2(r)} ${r2(r)} 0 0 1 ${f([b[0] - n[0], b[1] - n[1]])}L${f([a[0] - n[0], a[1] - n[1]])}A${r2(r)} ${r2(r)} 0 0 1 ${f([a[0] + n[0], a[1] + n[1]])}Z`;
+}
+
+/** A handheld device, upright, its screen inset; returns its elements and the screen's box for what it shows. */
+export function device(id: string, x: number, y: number, w: number, h: number, cites: Cites, why: string): { els: SceneElement[]; screen: Box } {
+  const screen: Box = { x: x + w * 0.07, y: y + h * 0.09, w: w * 0.86, h: h * 0.82 };
+  return {
+    els: [
+      rect(`${id}-body`, x, y, w, h, w * 0.14, STYLE.surface, cites, why),
+      rect(`${id}-screen`, screen.x, screen.y, screen.w, screen.h, w * 0.06, STYLE.screen, cites, why),
+      rect(`${id}-speaker`, x + w * 0.4, y + h * 0.035, w * 0.2, h * 0.018, 2, STYLE.ink, cites, why),
+    ],
+    screen,
+  };
+}
+
+/** A device lying face down: its back, and one small mark for something waiting on it. */
+export function deviceDown(id: string, x: number, y: number, w: number, cites: Cites, why: string, waiting: boolean): SceneElement[] {
+  return [rect(`${id}-back`, x, y, w, w * 0.16, w * 0.06, STYLE.surface, cites, why), ...(waiting ? [circle(`${id}-badge`, x + w - 4, y - 3, 5, STYLE.mark, cites, why)] : [])];
+}
+
+/**
+ * A message bubble with lines of text in it (`lines` long), its tail on `side`. `style`: `key` for a
+ * message sent, `open` for one not there, `intended` for one written but not sent.
+ */
+export function bubble(id: string, x: number, y: number, w: number, lines: number, side: 'left' | 'right', style: StyleRef, cites: Cites, why: string): SceneElement[] {
+  const h = 16 + lines * 12;
+  const r = 10;
+  const tail = side === 'right' ? poly([[x + w - 14, y + h - 2], [x + w + 6, y + h + 8], [x + w - 4, y + h - 10]]) : poly([[x + 14, y + h - 2], [x - 6, y + h + 8], [x + 4, y + h - 10]]);
+  const filled = style.material === 'lit' || style.material === 'tonal';
+  const out: SceneElement[] = [path(`${id}-shape`, `${kit.roundedRect(x, y, w, h, r)}${tail}`, style, cites, why)];
+  if (filled)
+    for (let k = 0; k < lines; k++) out.push(rect(`${id}-line-${k}`, x + 10, y + 10 + k * 12, (w - 20) * (k === lines - 1 ? 0.6 : 1), 5, 2.5, STYLE.screen, cites, why));
+  else for (let k = 0; k < lines; k++) out.push(line(`${id}-line-${k}`, [x + 10, y + 13 + k * 12], [x + 10 + (w - 20) * (k === lines - 1 ? 0.55 : 1), y + 13 + k * 12], style, cites, why));
+  return out;
+}
+
+/** A desk seen from the front: its top and two legs, standing on y. */
+export function desk(id: string, x: number, y: number, w: number, h: number, cites: Cites, why: string): SceneElement[] {
+  return [
+    rect(`${id}-top`, x, y - h, w, 10, 3, STYLE.surface, cites, why),
+    line(`${id}-leg-left`, [x + 12, y - h + 10], [x + 12, y], STYLE.fine, cites, why),
+    line(`${id}-leg-right`, [x + w - 12, y - h + 10], [x + w - 12, y], STYLE.fine, cites, why),
+  ];
+}
+
+/** An open laptop from the front, its base resting on y. */
+export function laptop(id: string, x: number, y: number, w: number, cites: Cites, why: string): SceneElement[] {
+  const h = w * 0.62;
+  return [
+    rect(`${id}-lid`, x + w * 0.06, y - h, w * 0.88, h - 4, 5, STYLE.plane, cites, why),
+    rect(`${id}-base`, x, y - 5, w, 5, 2, STYLE.surface, cites, why),
+  ];
+}
+
+/** A chair, side view, seat at height `seat` above y, its back to the left. */
+export function chair(id: string, x: number, y: number, seat: number, cites: Cites, why: string, open = false): SceneElement[] {
+  const st = open ? STYLE.open : STYLE.surface;
+  return [
+    rect(`${id}-seat`, x - 22, y - seat, 56, 8, 3, st, cites, why),
+    rect(`${id}-back`, x - 26, y - seat - 54, 8, 62, 3, st, cites, why),
+    line(`${id}-leg-front`, [x + 28, y - seat + 8], [x + 28, y], open ? STYLE.open : STYLE.fine, cites, why),
+    line(`${id}-leg-back`, [x - 20, y - seat + 8], [x - 20, y], open ? STYLE.open : STYLE.fine, cites, why),
+  ];
+}
+
+/** A card (a task, a notice, an entry), with two lines of text on it. */
+export function card(id: string, x: number, y: number, w: number, h: number, style: StyleRef, cites: Cites, why: string): SceneElement[] {
+  const ink = style.dash ? style : STYLE.screen;
+  return [
+    rect(`${id}-shape`, x, y, w, h, 6, style, cites, why),
+    ...(style.dash
+      ? [line(`${id}-line-0`, [x + 10, y + h * 0.4], [x + w - 12, y + h * 0.4], ink, cites, why)]
+      : [rect(`${id}-line-0`, x + 10, y + h * 0.3, w - 22, 5, 2.5, ink, cites, why), rect(`${id}-line-1`, x + 10, y + h * 0.3 + 11, (w - 22) * 0.6, 5, 2.5, ink, cites, why)]),
+  ];
+}
+
+/** A calendar of `weeks` rows of `days` columns; returns its elements and the centre of each day's cell. */
+export function calendar(id: string, x: number, y: number, w: number, h: number, weeks: number, days: number, cites: Cites, why: string): { els: SceneElement[]; cell: (week: number, day: number) => Pt } {
+  const head = 22;
+  const cw = w / days;
+  const ch = (h - head) / weeks;
+  const els: SceneElement[] = [rect(`${id}-page`, x, y, w, h, 10, STYLE.surface, cites, why), rect(`${id}-head`, x, y, w, head, 10, STYLE.plane, cites, why)];
+  for (let wk = 0; wk < weeks; wk++)
+    for (let d = 0; d < days; d++) els.push(rect(`${id}-cell-${wk}-${d}`, x + d * cw + 4, y + head + wk * ch + 4, cw - 8, ch - 8, 4, STYLE.screen, cites, why));
+  return { els, cell: (wk, d) => [x + d * cw + cw / 2, y + head + wk * ch + ch / 2] };
+}
+
+/** A flag on a pole whose foot is at (x, y): filled where it stands, an empty outline (`was`) where it stood. */
+export function flag(id: string, x: number, y: number, h: number, cites: Cites, why: string, was = false): SceneElement[] {
+  return [
+    line(`${id}-pole`, [x, y], [x, y - h], was ? STYLE.hair : STYLE.fine, cites, why),
+    path(`${id}-cloth`, poly([[x, y - h], [x + h * 0.55, y - h * 0.8], [x, y - h * 0.6]]), was ? STYLE.fine : STYLE.key, cites, why),
+  ];
+}
+
+/** A parcel, its foot at (x, y), `s` wide, with its tape. */
+export function parcel(id: string, x: number, y: number, s: number, cites: Cites, why: string): SceneElement[] {
+  return [rect(`${id}-box`, x - s / 2, y - s, s, s, 4, STYLE.surface, cites, why), line(`${id}-tape`, [x, y - s], [x, y], STYLE.fine, cites, why)];
+}
+
+/** A bar `planned` long in the intended dash, and the part `actual` long drawn solid over it. */
+export function progress(id: string, x: number, y: number, planned: number, actual: number, cites: Cites, why: string): SceneElement[] {
+  return [
+    rect(`${id}-planned`, x, y, planned, 14, 7, STYLE.intended, cites, why),
+    rect(`${id}-actual`, x, y + 3, actual, 8, 4, STYLE.mark, cites, why),
+  ];
+}
+
+/** A day passing over (x0..x1): an arc from a sun to a moon at height y. */
+export function dayPassing(id: string, x0: number, x1: number, y: number, cites: Cites, why: string): SceneElement[] {
+  const mid = (x0 + x1) / 2;
+  const moon = `M${r2(x1 - 2)} ${r2(y - 10)}A11 11 0 1 0 ${r2(x1 + 8)} ${r2(y + 8)}A8 8 0 1 1 ${r2(x1 - 2)} ${r2(y - 10)}Z`;
+  return [
+    path(`${id}-arc`, `M${r2(x0)} ${r2(y)}Q${r2(mid)} ${r2(y - 46)} ${r2(x1)} ${r2(y)}`, STYLE.hair, cites, why),
+    circle(`${id}-sun`, x0, y, 9, STYLE.surface, cites, why),
+    path(`${id}-moon`, moon, STYLE.surface, cites, why),
+  ];
+}
+
+export { circle, line, rect };

@@ -10,7 +10,8 @@ import { exerciseAvailable, inBooth, notInBooth } from './shared/access';
 
 export const routes: Routes = [
   { path: '', component: HomePage, title: 'Home' },
-  { path: 'areas/:id', component: AreaPage, title: 'Area' },
+  // Wide: an area's cards use the window's width, four to a row when they fit (app.css, main.wide).
+  { path: 'areas/:id', component: AreaPage, title: 'Area', data: { wide: true } },
   { path: 'experiment', component: ExperimentPage, title: 'My experiment', canActivate: [notInBooth] },
   { path: 'records', component: RecordsPage, title: 'My records', canActivate: [notInBooth] },
   { path: 'about', component: AboutPage, title: 'About' },
@@ -31,6 +32,33 @@ export const routes: Routes = [
     path: 'lab/parity',
     loadComponent: () => import('./pages/lab/lab-parity-page').then((m) => m.LabParityPage),
     title: 'Rendering parity',
+    canActivate: [notInBooth],
+  },
+  // Prototypes for "Not enough to go on" (CS3): Lab only, development build only (the page checks).
+  {
+    path: 'lab/candidates',
+    loadComponent: () => import('./pages/lab/lab-candidates-page').then((m) => m.LabCandidatesPage),
+    title: 'Visual prototypes: Not enough to go on',
+    canActivate: [notInBooth],
+  },
+  // Milestone A (2026-11-30): what happened and what might explain it, as scenes. Lab only, development build only.
+  {
+    path: 'lab/stage',
+    loadComponent: () => import('./pages/lab/stage/lab-stage-page').then((m) => m.LabStagePage),
+    title: 'What happened, and what might explain it',
+    canActivate: [notInBooth],
+  },
+  // The representation study (docs/visual-study): study code, development build only (the page checks).
+  {
+    path: 'lab/study/match',
+    loadComponent: () => import('./pages/lab/study/match-page').then((m) => m.StudyMatchPage),
+    title: 'Representation study: pass E',
+    canActivate: [notInBooth],
+  },
+  {
+    path: 'lab/study',
+    loadComponent: () => import('./pages/lab/study/study-page').then((m) => m.StudyPage),
+    title: 'Representation study',
     canActivate: [notInBooth],
   },
   {
