@@ -191,6 +191,11 @@ export function isEstablished(s: Statement): boolean {
   return ESTABLISHED.includes(s.commitment);
 }
 
+/** Whether a statement holds in phase `k` of its representation: in its phases, or in every phase when it has none. */
+export function holdsIn(rep: Representation, s: Statement, k: number): boolean {
+  return !s.phases?.length || s.phases.includes(rep.time.phases[k]);
+}
+
 /** The drawable statements of one predicate, typed by it. */
 export function find<P extends PredicateName>(rep: Representation, p: P): (Statement & { say: Extract<Predicate, { p: P }> })[] {
   return drawable(rep).filter((s): s is Statement & { say: Extract<Predicate, { p: P }> } => s.say.p === p);

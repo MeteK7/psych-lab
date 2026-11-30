@@ -67,6 +67,31 @@ function remaining(c: Subject, k: Carrying): Record<string, string> {
   return Object.fromEntries(drawable(c.rep).filter((s) => s.say.p === 'question' && s !== k.course).map((s) => [s.id, 'this pattern draws no place for this question']));
 }
 
+/**
+ * What a moving figure draws over time (2026-11-30), as it draws it: the open course from its phase;
+ * forms drawn throughout in every phase (the carried things' forms, in a stream, from the route's
+ * phase); in the field idiom the height, with the lanes, from the route's phase. Not reported: the
+ * route (`flows`) and what it carries (`displaced`), whose marks stay drawn after their phases, a trace
+ * or the event still holding: that waits for the decision on `flows` (dispatch.ts). The kinetic height
+ * is drawn only by the route itself, so it waits with it.
+ */
+function carryingShown(c: Subject, k: Carrying, idiom: 'kinetic' | 'field'): Record<string, readonly string[]> {
+  const phases = c.rep.time.phases;
+  const from = (j: number) => phases.filter((_, i) => i >= j);
+  const out: Record<string, readonly string[]> = {};
+  if (k.course) out[k.course.id] = from(k.k.course);
+  if (idiom === 'field' && k.raised) out[k.raised.id] = from(k.k.flow);
+  if (idiom === 'kinetic') {
+    const { from: start, what } = k.flow.say;
+    const stream = !formOf(c, what).feature;
+    for (const s of find(c.rep, 'form')) {
+      const x = s.say.what;
+      out[s.id] = x === start && formOf(c, start).feature ? phases : x === what && !stream ? phases : k.carried.some((d) => d.say.what === x) ? (stream ? from(k.k.flow) : phases) : [];
+    }
+  }
+  return out;
+}
+
 const KINETIC_AXES = { space: 'flat', time: 'moving', substance: 'forms', mode: 'direct', viewpoint: 'fixed' } as const;
 const SPATIAL_AXES = { space: 'spatial', time: 'still', substance: 'forms', mode: 'direct', viewpoint: 'movable' } as const;
 
@@ -101,6 +126,7 @@ export function carryingKinetic(c: Subject, t: KineticTuning, k: Carrying): Figu
     axes: KINETIC_AXES,
     motion: { kind: 'timeline', duration, steps: [...c.rep.time.phases] },
     alt,
+    shownIn: carryingShown(c, k, 'kinetic'),
     coverage: coverage(
       c.rep,
       shown(c, k, {
@@ -261,6 +287,7 @@ export function carryingField(c: Subject, t: FieldTuning, k: Carrying): Figure {
     axes: { space: 'flat', time: duration ? 'moving' : 'still', substance: 'field', mode: 'metaphorical', viewpoint: 'fixed' },
     motion: duration ? { kind: 'timeline', duration, steps: [...c.rep.time.phases] } : { kind: 'still' },
     alt,
+    ...(duration ? { shownIn: carryingShown(c, k, 'field') } : {}),
     coverage: coverage(
       c.rep,
       shown(c, k, {

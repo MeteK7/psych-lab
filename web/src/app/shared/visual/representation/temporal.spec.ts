@@ -12,7 +12,7 @@ import { Figure, Setting } from './setting';
  * S12: the temporal safeguard at dispatch (opt-in pilot). A figure may report, for statements it
  * shows, the phases in which it shows them (`shownIn`). Dispatch refuses a reported state shown
  * beyond its stated phases. Events are never refused. In a timeline figure, statements it doesn't
- * report are not checked: only the dependency pattern's kinetic figure reports, for its `depends-on`.
+ * report are not checked. Since 2026-11-30 the engine's general patterns report what they draw (reports.spec.ts).
  * A figure that isn't a timeline shows everything in every phase (the still rule, 2026-11-28). A
  * predicate the lists don't name is checked as a state (fails closed, 2026-11-29). A composition's
  * additions draw only in their statements' phases, and report it (2026-11-29). Small neutral fixtures,
@@ -38,26 +38,29 @@ function dependency(phases: readonly string[] | undefined, time: readonly string
 const showing = (f: Figure, at: number, id: string) => elementsOf(f.compose(at).scene).filter(({ element }) => citesOf(element.purpose).includes(id)).map(({ element }) => element.id);
 
 describe('S12: the temporal safeguard at dispatch (opt-in pilot)', () => {
-  it('the regression: a dependency held in the first of two phases is drawn on into the second, so dispatch refuses it', () => {
+  it('the regression: a dependency held in the first of two phases, once drawn on into the second, now ends with its phase (2026-11-30)', () => {
     const rep = dependency(['first']);
-    // The drawing fact: the dependency pattern's kinetic figure draws its line on through phase 2.
+    // The drawing fact: before 2026-11-30 the dependency pattern's kinetic figure drew its line on through
+    // phase 2, reported it, and dispatch refused the case. Now the line is drawn only while it holds.
     const pattern = registry.patternsOf('kinetic').find((p) => p.name === 'dependency')!;
     const figure = pattern.draw(rep, context);
     expect(showing(figure, 0.25, 'd1')).toContain('depends');
-    expect(showing(figure, 0.75, 'd1')).toContain('depends');
-    expect(figure.shownIn).toEqual({ d1: ['first', 'second'] });
-    // The safeguard: dispatch refuses it, as unsupported by this renderer, and says why.
+    expect(showing(figure, 0.75, 'd1')).not.toContain('depends');
+    expect(figure.shownIn).toEqual({ d1: ['first'] });
     const d = dispatch(registry, 'kinetic', rep, context);
+    expect(isRefused(d) ? d.refusal : d.choice.pattern).toBe('dependency');
+  });
+
+  it('the safeguard: a figure that reports a state beyond its phases is refused, and the refusal says why', () => {
+    // A test pattern reporting what the dependency pattern used to draw: the line on into the second phase.
+    const rep = dependency(['first']);
+    const r = new Registry<object, Dispatchable>().register({ name: 'drawn-on', idiom: 'test', draws: ['depends-on'], lacks: () => [], draw: (x) => ({ coverage: { shown: x.statements.map((s) => ({ id: s.id, how: 'test' })), notShown: [] }, motion: { kind: 'timeline' }, shownIn: { d1: ['first', 'second'] } }) });
+    const d = dispatch(r, 'test', rep, {});
     expect(isRefused(d)).toBe(true);
     if (!isRefused(d)) return;
     expect(d.refusal.kind).toBe('unsupported');
-    // Refused by the pattern, and again by the composition on its base, which carries the same report.
-    expect(d.refusal.temporal).toEqual([
-      { pattern: 'dependency', statement: 'd1', stated: ['first'], shown: ['first', 'second'] },
-      { pattern: 'composition (base dependency)', statement: 'd1', stated: ['first'], shown: ['first', 'second'] },
-    ]);
-    expect(d.refusal.tried.find((t) => t.pattern === 'dependency')!.lacks).toEqual(["shows the state 'd1' (depends-on) in first, second; it holds only in first"]);
-    expect(d.refusal.tried.find((t) => t.pattern === 'composition')!.lacks).toEqual(["as base, dependency: shows the state 'd1' (depends-on) in first, second; it holds only in first"]);
+    expect(d.refusal.temporal).toEqual([{ pattern: 'drawn-on', statement: 'd1', stated: ['first'], shown: ['first', 'second'] }]);
+    expect(d.refusal.tried.find((x) => x.pattern === 'drawn-on')!.lacks).toEqual(["shows the state 'd1' (depends-on) in first, second; it holds only in first"]);
   });
 
   it('draws a dependency held in its last phase, or in every phase, or in the only phase, as before', () => {

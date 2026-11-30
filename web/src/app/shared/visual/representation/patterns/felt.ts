@@ -5,7 +5,7 @@ import { label, path, r2, shape } from '../kit/elements';
 import { contour, thin } from '../kit/field';
 import { Pt, ease, phaseProgress, polyline } from '../kit/paths';
 import { Key, Space, aimedKey, cameraOn, framedKey } from '../kit/spatial';
-import { Stance, Statement, drawable, find, isEstablished } from '../contract';
+import { Stance, Statement, drawable, find, holdsIn, isEstablished } from '../contract';
 import { Subject, Figure, composed, coverage } from '../setting';
 import { FieldTuning, headingElements, headings } from '../idioms/field';
 import { CX, CY, KineticTuning, presence, roundedRect, ring } from '../idioms/kinetic';
@@ -66,11 +66,23 @@ export function feltKinetic(c: Subject, t: KineticTuning): Figure {
   const tailMs = r.set ? 700 : 0;
   const duration = moveMs + tailMs;
   const alt = c.setting.alt(c.rep);
+  const phases = c.rep.time.phases;
+  // 2026-11-30: the feeling's ring and the place's plane are drawn only in their statements' phases;
+  // you stay drawn throughout, as the one who feels. The possibilities' step, after the phases, is the last phase's end.
+  const phaseAt = (ms: number) => Math.min(r.n - 1, Math.floor(ms / t.stepMs));
+  const last = phases.length ? [phases[phases.length - 1]] : [];
   return {
     idiom: 'kinetic',
     axes: { space: 'flat', time: 'moving', substance: 'forms', mode: 'direct', viewpoint: 'fixed' },
     motion: { kind: 'timeline', duration, steps: [...c.rep.time.phases, ...(r.set ? ['possibilities'] : [])] },
     alt,
+    // What it draws over time (dispatch.ts): the ring and the plane in their phases, the possibilities at the end.
+    shownIn: {
+      [r.feels.id]: phases.filter((_, k) => holdsIn(c.rep, r.feels, k)),
+      [r.at.id]: phases.filter((_, k) => holdsIn(c.rep, r.at, k)),
+      ...(r.set ? { [r.set.id]: last } : {}),
+      ...(r.q ? { [r.q.id]: last } : {}),
+    },
     coverage: coverage(
       c.rep,
       {
@@ -83,9 +95,11 @@ export function feltKinetic(c: Subject, t: KineticTuning): Figure {
     ),
     compose(at: number) {
       const ms = at * duration;
-      const felt = ease.move(phaseProgress(Math.min(1, ms / moveMs), r.k, r.n));
+      const now = phaseAt(ms);
+      const felt = holdsIn(c.rep, r.feels, now) ? ease.move(phaseProgress(Math.min(1, ms / moveMs), r.k, r.n)) : 0;
+      const placed = holdsIn(c.rep, r.at, now);
       const g = r.set ? Math.min(1, Math.max(0, (ms - moveMs) / tailMs)) : 0;
-      const below: SceneElement[] = [path(r.at.say.place, roundedRect(ownAt[0] - 120, ownAt[1] - 90, 240, 180, 30), { role: 'mid', material: 'tonal' }, [r.at.id], 'Where you were.')];
+      const below: SceneElement[] = placed ? [path(r.at.say.place, roundedRect(ownAt[0] - 120, ownAt[1] - 90, 240, 180, 30), { role: 'mid', material: 'tonal' }, [r.at.id], 'Where you were.')] : [];
       const els: SceneElement[] = [];
       const radius = 46 - 12 * r.feels.say.charge * felt;
       if (felt > 0) els.push(shape('felt', { type: 'circle', cx: r2(ownAt[0]), cy: r2(ownAt[1]), r: r2(radius) }, { role: 'subject', line: 'hair' }, [r.feels.id], 'How it felt: a ring that closes a little around you and holds, attributed to you.'));
@@ -93,8 +107,8 @@ export function feltKinetic(c: Subject, t: KineticTuning): Figure {
       els.push(...ring(r.set, [ownAt[0] + 230, ownAt[1] - 10], 40, 9, g, r.q ? [r.q.id] : []));
       const labels: SceneElement[] = t.labelForms
         ? [
-            label('own-label', own, [r2(ownAt[0]), r2(ownAt[1] + 48 + 14)], 'middle', [r.at.id], 'Says which form is you.', { names: [own, r.at.say.place, ...(felt > 0 ? ['felt'] : [])], halo: true }),
-            label('place-label', r.at.say.place, [r2(ownAt[0]), r2(ownAt[1] - 90 - 14)], 'middle', [r.at.id], 'Names where you were.', { tone: 'label-soft' }),
+            label('own-label', own, [r2(ownAt[0]), r2(ownAt[1] + 48 + 14)], 'middle', [r.at.id], 'Says which form is you.', { names: [own, ...(placed ? [r.at.say.place] : []), ...(felt > 0 ? ['felt'] : [])], halo: true }),
+            ...(placed ? [label('place-label', r.at.say.place, [r2(ownAt[0]), r2(ownAt[1] - 90 - 14)], 'middle', [r.at.id], 'Names where you were.', { tone: 'label-soft' })] : []),
           ]
         : [];
       const layers: Layer[] = [

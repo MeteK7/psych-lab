@@ -21,6 +21,13 @@ export * from './integration/instrument-slot';
 export * from './integration/viewpoint-slot';
 export * from './integration/tracking';
 export * from './integration/style-pack';
+// A composition built from data that a person can move, and the scheme a figure is drawn in (2026-11-30).
+export { InteractiveFigure } from './integration/interactive-figure';
+export type { ControlledBy, Values } from './integration/interactive-figure';
+export type { SurfaceScheme } from './integration/scene-figure';
+// Checking a composition: the validator, and labels too close to forms they don't name.
+export { validateScene } from './composition/validate';
+export { spacingWarnings } from './composition/spacing';
 
 // Compositions built from data (S3), and the vocabulary they are written in (S1).
 export * from './composition/scene';
