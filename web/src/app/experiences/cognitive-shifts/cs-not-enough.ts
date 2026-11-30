@@ -107,10 +107,10 @@ import { CsStore, Pick } from './cs-store';
         <fieldset class="choice">
           <legend>{{ c.find.ask }}</legend>
           @for (option of c.find.options; track option.id) {
-            <label class="check">
+            <label class="option" [class.chosen]="store.cs3Find() === option.id">
               <input type="radio" name="cs3-find" [value]="option.id" [checked]="store.cs3Find() === option.id"
                      (change)="store.cs3Find.set(option.id)" />
-              {{ option.label }}
+              <span>{{ option.label }}</span>
             </label>
           }
         </fieldset>
@@ -159,7 +159,8 @@ import { CsStore, Pick } from './cs-store';
     .field { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 0.75rem; max-width: 32rem; }
     .field input { padding: 0.4rem; font: inherit; }
     .sub { font-size: 0.875rem; color: var(--muted); }
-    .own { display: flex; gap: 0.75rem; align-items: flex-end; flex-wrap: wrap; }
+    .own { display: flex; gap: 0.75rem; align-items: flex-end; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .own .field { margin-bottom: 0; }
     .facts { margin: 0 0 1rem; padding: 0.75rem 0.875rem; border: 1px solid var(--border); border-radius: 8px;
              background: color-mix(in srgb, var(--text) 4%, transparent); }
     .facts h3 { margin: 0 0 0.25rem; font-size: 0.95rem; }

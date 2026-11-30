@@ -34,6 +34,20 @@ export const routes: Routes = [
     title: 'Rendering parity',
     canActivate: [notInBooth],
   },
+  // Prototypes for "Not enough to go on" (CS3): Lab only, development build only (the page checks).
+  {
+    path: 'lab/candidates',
+    loadComponent: () => import('./pages/lab/lab-candidates-page').then((m) => m.LabCandidatesPage),
+    title: 'Visual prototypes: Not enough to go on',
+    canActivate: [notInBooth],
+  },
+  // Milestone A (2026-11-30): what happened and what might explain it, as scenes. Lab only, development build only.
+  {
+    path: 'lab/stage',
+    loadComponent: () => import('./pages/lab/stage/lab-stage-page').then((m) => m.LabStagePage),
+    title: 'What happened, and what might explain it',
+    canActivate: [notInBooth],
+  },
   // The representation study (docs/visual-study): study code, development build only (the page checks).
   {
     path: 'lab/study/match',
