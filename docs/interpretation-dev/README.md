@@ -2,6 +2,14 @@
 
 > TRACK-A: AI-generated, development only, not validated.
 >
+> **Update (2026-12-01): Milestone B, offline only.**
+> - **Development set:** the project owner approved twelve more texts, D006–D017, drafted by the assistant.
+> - **New forms step** (`forms.ts`): elements, looks, predicate forms, the text's own options and AI-suggested readings. Grounding can only remove, and the existing mapper is unchanged. It's sent by the run script as the `forms` stage (`--stages forms`), from the generated `forms-step.ts`.
+> - **Paid tier:** every live request must name an approval in `docs/paid-requests/approvals.json` (`--approval <id>`). It's reserved in `ledger.jsonl` before it's sent, within the approval's limits across every run.
+> - **Records:** replaced records are kept in `runs/<round>/history/`.
+> - **Critic-only review:** not connected to the ledger, so it doesn't run on the paid tier.
+> - **No live request has been made in this round.** See `docs/visual-free-text-evaluation.md`.
+>
 > **Status (2026-11-26): live Gemini rounds have been run, and runs are now paused.** A1 is built, and the Gemini integration (a provider interface and an adapter on the free tier, replacing the Anthropic path at your instruction of 2026-11-25) is built and tested offline. With your approval, live rounds ran on 2026-11-24 to 2026-11-26. You ran each one yourself:
 > - 6 connectivity checks (`runs/connectivity/`)
 > - six candidate rounds: `dev-1-lite`, `dev-1-36flash` (one stopped record only), `dev-2-lite-critic`, `dev-3-lite-critic`, `dev-4-lite`, `dev-5-lite`

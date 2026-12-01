@@ -554,7 +554,7 @@ The test database resets itself on each test run (migrate once; roll back a tran
   - Should the image-only control be built in Stage 3 or wait until the effect study?
   - Does any behavioural reconsolidation paradigm hold up for everyday memories, outside the lab (§3.2, gate 1)?
   - Is a separate Memory area ever justified? Revisit if two or more memory-focused experiences pass their gates.
-- **Deferred decisions:** product name · hosting, sign-in method and anonymous-count consent mode (decided in the M2 and H plans) · formal studies · Interpretation Shift build (conditional) · Small Achievable Challenge · new experience families · recommendation algorithms · generative AI · the 2 × 2 factorial.
+- **Deferred decisions:** product name · hosting, sign-in method and anonymous-count consent mode (decided in the M2 and H plans) · formal studies · Interpretation Shift build (conditional) · Small Achievable Challenge · new experience families · recommendation algorithms · generative AI (except authoring-time artwork: decided 2026-11-30, reviewed before use, each live run approved separately; `visual-stage-art.md`) · the 2 × 2 factorial.
 
 ## 11. Departures from the original vision (confirm or overrule each)
 | Your concept | This plan | One-line reason |
