@@ -1052,3 +1052,40 @@ describe('Track A: recorded rounds', () => {
     }
   });
 });
+
+describe('Track A: the runner on the paid tier (spending under an approval, no network)', () => {
+  it('reserves each request before it is sent and settles it after; a refusal stops the run with nothing sent', async () => {
+    const events: string[] = [];
+    let left = 2;
+    const spend = {
+      before: (step: string) => {
+        if (!left--) throw Object.assign(new Error('not sent: the approval allows 2 request(s) in all'), { name: 'BudgetRefused' });
+        events.push(`reserve ${step}`);
+        return `k${2 - left}`;
+      },
+      after: (key: string, r: ProviderReply | undefined) => events.push(`settle ${key} ${r ? r.usage?.['input'] : 'failed'}`),
+    };
+    const fake = new FakeProvider(DEV.map((t) => reply(candidateFor(t))));
+    const h = harness({ spend });
+    const s = await runTexts(fake, DEV, h.options);
+    expect(fake.requests).toHaveLength(2);
+    expect(events).toEqual(['reserve candidate', 'settle k1 10', 'reserve candidate', 'settle k2 10']);
+    expect(s.stoppedBecause).toMatch(/allows 2 request/);
+    expect(h.written[2]).toMatchObject({ outcome: 'stopped', error: { kind: 'budget' }, requests: 0 });
+  });
+});
+
+describe('Track A, Milestone B: the runner’s forms stage (fake provider, no network)', () => {
+  it('sends the validated statements to the forms step and records its reply, held to its schema', async () => {
+    const forms = { elements: [], forms: [], options: [], suggested: [] };
+    const fake = new FakeProvider([reply(candidateFor(DEV[0])), reply(forms), reply(candidateFor(DEV[1])), reply('not json')]);
+    const h = harness({ stages: ['forms'] });
+    await runTexts(fake, DEV.slice(0, 2), h.options);
+    expect(fake.requests.map((r) => r.step)).toEqual(['candidate', 'forms', 'candidate', 'forms']);
+    expect(fake.requests[1].user).toContain('"category": "R"');
+    expect(h.written[0].forms).toEqual(forms);
+    expect(h.written[0].stepHashes?.forms).toBeDefined();
+    expect(h.written[1].forms).toBeUndefined();
+    expect(h.written[1].rejected).toContain('forms reply: the reply is not JSON');
+  });
+});
