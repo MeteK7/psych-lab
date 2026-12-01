@@ -1,0 +1,15 @@
+{
+  "_note": "The prepared-artwork pilot (docs/visual-stage-art.md), approved 2026-12-01: this model, these fixed prompts, 12 requests, a $2 ceiling, in all. Spent so far (attempts.jsonl): run 1, 1 request (answered in JPEG, stopped); run 2, 3 pictures and possibly a 4th request in flight, lost to the script's 30-second limit. Counting 5 as spent, this run has at most 7 requests and $1.66, and asks one picture per subject (6). Run with GEMINI_API_KEY set in the window and VISUALS_REQUEST=pilot-request.json.",
+  "provider": "gemini-image",
+  "model": "gemini-3.1-flash-image",
+  "caps": { "maxRequests": 7, "ceilingUsd": 1.66 },
+  "perBrief": 1,
+  "batch": [
+    { "id": "stage.person-standing", "seed": "pilot-1", "alt": "asset.stage.person-standing", "brief": { "area": "cognitive", "frame": "square", "subject": "person-standing" } },
+    { "id": "stage.person-seated", "seed": "pilot-1", "alt": "asset.stage.person-seated", "brief": { "area": "cognitive", "frame": "square", "subject": "person-seated" } },
+    { "id": "stage.person-walking", "seed": "pilot-1", "alt": "asset.stage.person-walking", "brief": { "area": "cognitive", "frame": "square", "subject": "person-walking" } },
+    { "id": "stage.person-holding", "seed": "pilot-1", "alt": "asset.stage.person-holding", "brief": { "area": "cognitive", "frame": "square", "subject": "person-holding" } },
+    { "id": "stage.phone", "seed": "pilot-1", "alt": "asset.stage.phone", "brief": { "area": "cognitive", "frame": "square", "subject": "phone" } },
+    { "id": "stage.laptop", "seed": "pilot-1", "alt": "asset.stage.laptop", "brief": { "area": "cognitive", "frame": "square", "subject": "laptop" } }
+  ]
+}

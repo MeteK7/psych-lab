@@ -1,0 +1,108 @@
+{
+  "_note": "Full prepared-artwork set, Run B (docs/visual-stage-art.md \u00a77). Reference: Run A candidate 1 (stage.person-standing), picked by the project owner 2026-12-01 as a style reference only, not approved art. Sent with the six people only. 9 subjects x 3 candidates = 27 requests; caps 27 requests and $1.20; estimate about $1.00. Approved by the project owner 2026-12-01, as proposed. Run with GEMINI_API_KEY set in the window and VISUALS_REQUEST=full-set-b.json.",
+  "provider": "gemini-image",
+  "model": "gemini-nano-banana-2.1",
+  "caps": {
+    "maxRequests": 27,
+    "ceilingUsd": 1.2
+  },
+  "perBrief": 3,
+  "batch": [
+    {
+      "id": "stage.person-seated",
+      "seed": "full-set-b",
+      "alt": "asset.stage.person-seated",
+      "brief": {
+        "area": "cognitive",
+        "frame": "square",
+        "subject": "person-seated"
+      },
+      "reference": "generated/full-set-a/stage.person-standing.light.png"
+    },
+    {
+      "id": "stage.person-seated-b",
+      "seed": "full-set-b",
+      "alt": "asset.stage.person-seated-b",
+      "brief": {
+        "area": "cognitive",
+        "frame": "square",
+        "subject": "person-seated-b"
+      },
+      "reference": "generated/full-set-a/stage.person-standing.light.png"
+    },
+    {
+      "id": "stage.person-seated-c",
+      "seed": "full-set-b",
+      "alt": "asset.stage.person-seated-c",
+      "brief": {
+        "area": "cognitive",
+        "frame": "square",
+        "subject": "person-seated-c"
+      },
+      "reference": "generated/full-set-a/stage.person-standing.light.png"
+    },
+    {
+      "id": "stage.person-walking",
+      "seed": "full-set-b",
+      "alt": "asset.stage.person-walking",
+      "brief": {
+        "area": "cognitive",
+        "frame": "square",
+        "subject": "person-walking"
+      },
+      "reference": "generated/full-set-a/stage.person-standing.light.png"
+    },
+    {
+      "id": "stage.person-holding",
+      "seed": "full-set-b",
+      "alt": "asset.stage.person-holding",
+      "brief": {
+        "area": "cognitive",
+        "frame": "square",
+        "subject": "person-holding"
+      },
+      "reference": "generated/full-set-a/stage.person-standing.light.png"
+    },
+    {
+      "id": "stage.person-pointing",
+      "seed": "full-set-b",
+      "alt": "asset.stage.person-pointing",
+      "brief": {
+        "area": "cognitive",
+        "frame": "square",
+        "subject": "person-pointing"
+      },
+      "reference": "generated/full-set-a/stage.person-standing.light.png"
+    },
+    {
+      "id": "stage.phone",
+      "seed": "full-set-b",
+      "alt": "asset.stage.phone",
+      "brief": {
+        "area": "cognitive",
+        "frame": "square",
+        "subject": "phone"
+      }
+    },
+    {
+      "id": "stage.laptop",
+      "seed": "full-set-b",
+      "alt": "asset.stage.laptop",
+      "brief": {
+        "area": "cognitive",
+        "frame": "square",
+        "subject": "laptop"
+      }
+    },
+    {
+      "id": "stage.parcel",
+      "seed": "full-set-b",
+      "alt": "asset.stage.parcel",
+      "brief": {
+        "area": "cognitive",
+        "frame": "square",
+        "subject": "parcel"
+      }
+    }
+  ]
+}
