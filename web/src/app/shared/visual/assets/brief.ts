@@ -10,8 +10,30 @@ export const BRIEF_VOCABULARY = {
   area: ['action', 'cognitive', 'attention', 'regulation', 'recovery'],
   /** The frame it fills (visual-language.md §12). */
   frame: ['banner', 'wide', 'standard', 'square'],
-  /** What it shows, from a short list. */
-  subject: ['path', 'horizon', 'stones'],
+  /**
+   * What it shows, from a short list. The first three are the test provider's; the rest are the
+   * Lab stage's people and things (2026-11-30, docs/visual-stage-art.md), each a fixed phrase in
+   * the provider's own prompt, never a sentence from anyone.
+   */
+  subject: [
+    'path',
+    'horizon',
+    'stones',
+    'person-standing',
+    'person-seated',
+    'person-walking',
+    'person-holding',
+    'person-pointing',
+    'person-seated-b',
+    'person-seated-c',
+    'phone',
+    'laptop',
+    'desk',
+    'chair',
+    'bag',
+    'parcel',
+    'calendar',
+  ],
 } as const;
 
 export type BriefField = keyof typeof BRIEF_VOCABULARY;

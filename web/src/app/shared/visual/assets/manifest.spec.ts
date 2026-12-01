@@ -1,5 +1,6 @@
 import { AssetSource } from '../integration/asset-source';
 import { fileFacts, listSources } from '../testing/source-files';
+import { BRIEF_VOCABULARY } from './brief';
 import { ASSETS, assetText } from './catalogue';
 import { AssetEntry, FileFacts, assetProblems, assetVisualId, catalogueProblems } from './manifest';
 
@@ -64,7 +65,7 @@ describe('S8 the asset manifest (M7)', () => {
     const generated = (brief: Record<string, string>) => entry({ origin: { kind: 'generated', provider: 'test-provider', brief } });
     expect(assetProblems(generated({ area: 'action', frame: 'banner', subject: 'path' }), there, text)).toEqual([]);
     expect(assetProblems(generated({ area: 'action', frame: 'banner', subject: 'A long sentence someone typed.' }), there, text)).toEqual([
-      "asset 'test.asset': a brief holds words from the fixed lists only, never typed text ('A long sentence someone typed.' isn't a listed subject (path, horizon, stones))",
+      `asset 'test.asset': a brief holds words from the fixed lists only, never typed text ('A long sentence someone typed.' isn't a listed subject (${BRIEF_VOCABULARY.subject.join(', ')}))`,
     ]);
     expect(assetProblems(generated({}), there, text)).toEqual(["asset 'test.asset': a generated asset keeps its brief"]);
   });

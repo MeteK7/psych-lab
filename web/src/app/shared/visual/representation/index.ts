@@ -24,3 +24,5 @@ export type { DrawContext } from './general';
 export { ENGINE_IDIOMS, registerGeneral } from './general';
 export * as kit from './kit';
 export * as probe from './testing/probe';
+// Prepared artwork (2026-12-01): the vector asset format, placing it, and the approved library.
+export * as artwork from './artwork';

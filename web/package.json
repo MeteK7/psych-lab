@@ -30,6 +30,7 @@
     "@axe-core/playwright": "^4.14.0",
     "@google/genai": "^3.6.1",
     "@playwright/test": "^1.64.1",
+    "imagetracerjs": "1.2.6",
     "jsdom": "^30.0.0",
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",

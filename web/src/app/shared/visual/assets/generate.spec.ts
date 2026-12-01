@@ -29,7 +29,7 @@ describe('S8 the brief: fixed lists, never typed text (M7 stage C)', () => {
 
   it('refuses a sentence, an unlisted word, a missing field and an extra field', () => {
     expect(briefProblems({ area: 'action', frame: 'banner', subject: 'A calm path through a forest at dawn, in the style of a painting' })).toEqual([
-      "'A calm path through a forest at dawn, in' isn't a listed subject (path, horizon, stones)",
+      `'A calm path through a forest at dawn, in' isn't a listed subject (${BRIEF_VOCABULARY.subject.join(', ')})`,
     ]);
     expect(briefProblems({ area: 'action', frame: 'banner' })).toEqual(['a brief says its subject']);
     expect(briefProblems({ ...request.brief, prompt: 'anything' })).toEqual(["a brief has no field 'prompt'"]);
