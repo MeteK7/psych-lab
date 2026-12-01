@@ -28,6 +28,11 @@ export interface StageScene {
 
 export interface StagePossibility extends StageScene {
   id: string;
+  /**
+   * Its own note under the frame, by content key, when it differs from the stage's: a possibility the
+   * AI suggests, not the text or reviewed content, says so while it is shown (2026-12-01).
+   */
+  note?: string;
 }
 
 export interface StageSpec {
@@ -56,7 +61,10 @@ const OBSERVED: Box = { x: LEFT.x + 10, y: LEFT.y + 10, w: LEFT.w - 20, h: LEFT.
 
 /** A possibility's elements, named for it, rising in together and fading out together. */
 function staged(p: StagePossibility): SceneElement[] {
-  const els = p.draw(INSIDE).map((e) => ({ ...e, id: `${p.id}:${e.id}` }));
+  // Named for it: ids, and the forms a label names (prefixed too), and every label inside names the frame it sits in.
+  const els = p.draw(INSIDE).map((e) =>
+    e.kind === 'label' ? ({ ...e, id: `${p.id}:${e.id}`, names: [...(e.names ?? []).map((n) => `${p.id}:${n}`), 'possible-frame'] } as SceneElement) : { ...e, id: `${p.id}:${e.id}` },
+  );
   const lead = `${p.id}:lead`;
   const ground = rect(lead, INSIDE.x, INSIDE.y + INSIDE.h - 2, INSIDE.w, 2, 1, STYLE.surface, [p.id], 'The ground this possibility stands on, rising in with it.');
   return [
@@ -87,7 +95,7 @@ export function composeStage(spec: StageSpec, view: StageView, words: Readonly<R
   const labels: SceneElement[] = [
     label('observed-heading', spec.observed.heading, [LEFT.x, 32], 'start', ['base:observed'], 'Says this side is what happened.', { tone: 'label' }),
     label('observed-caption', spec.observed.caption, [LEFT.x + LEFT.w / 2, LEFT.y + LEFT.h + 26], 'middle', ['base:observed'], 'Says what happened, in the exercise’s own words.', { width: LEFT.w }),
-    label('possible-note', spec.note, [RIGHT.x + RIGHT.w / 2, RIGHT.y + RIGHT.h + 26], 'middle', ['base:possible'], 'Says these are possibilities, not information.', { width: RIGHT.w, tone: 'label-soft' }),
+    label('possible-note', focus?.note ?? spec.note, [RIGHT.x + RIGHT.w / 2, RIGHT.y + RIGHT.h + 26], 'middle', ['base:possible'], 'Says these are possibilities, not information, and who offers the one shown.', { width: RIGHT.w, tone: 'label-soft' }),
     ...(focus
       ? [{ ...label(`${focus.id}:caption`, focus.caption, [RIGHT.x + 22, RIGHT.y + 34], 'start', [focus.id], 'Names the possibility shown.', { width: RIGHT.w - 44, names: ['possible-frame'] }), enter: { with: `${focus.id}:lead` }, exit: { with: `${focus.id}:lead` } } as SceneElement]
       : []),
