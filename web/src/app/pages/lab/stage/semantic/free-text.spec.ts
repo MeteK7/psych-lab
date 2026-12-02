@@ -5,6 +5,7 @@ import { ART_SETS, usePrepared } from '../prepared';
 import { generatedScenarios } from '../scenarios';
 import { composeStage } from '../stage';
 import { fidelity } from './fidelity';
+import { depictObserved, depictReading } from './depict';
 import { enteredScenario, exampleReplies, freeTextScenarios, liveScenarios } from './free-text';
 
 /**
@@ -43,6 +44,24 @@ describe('Lab: free text to generated scenes', () => {
           expect(fidelity(s.meaning!, observedBox, readingBox)).toEqual([]);
         });
     });
+
+  it('gives a person’s shape only to a presence that looks like one, and draws no place as an object’s picture', () => {
+    // From the live run: the model's "fox" (a presence that looks like a fox) was drawn as a person, and
+    // its "shop" (a place that looks like a box) as the parcel. Either is drawn as a named stand-in, or not at all.
+    for (const s of [...all, ...live]) {
+      const m = s.meaning!;
+      const scenes = [depictObserved(m, observedBox), ...Object.keys(m.readings).map((id) => depictReading(m, id, readingBox))];
+      for (const out of scenes) {
+        const ids = new Set(out.map((e) => e.id));
+        const els = [...m.rep.elements, ...Object.values(m.readings).flatMap((r) => r.elements)];
+        for (const e of els) {
+          const look = Object.values(m.readings).find((r) => r.looks?.[e.id])?.looks?.[e.id] ?? m.looks[e.id];
+          const named = (e.kind === 'presence' && look !== undefined && look !== 'figure') || (e.kind === 'place' && ['box', 'laptop', 'bubble', 'card', 'handheld'].includes(look ?? ''));
+          if (named && ids.has(e.id)) expect(ids.has(`${e.id}-name`), `${s.id}: ${e.id} (${e.kind}, ${look})`).toBe(true);
+        }
+      }
+    }
+  });
 
   it('shows the AI’s suggestions under their own note, and the text’s own options under the plain one', () => {
     for (const s of all)

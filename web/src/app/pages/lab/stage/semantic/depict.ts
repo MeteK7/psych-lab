@@ -81,6 +81,13 @@ class Draft {
   look(id: string): string {
     return this.looks[id] ?? (this.elements.get(id)?.kind === 'presence' ? 'figure' : 'thing');
   }
+  /**
+   * Drawn as a person: a presence whose look is a figure. A presence with another look (an animal, an
+   * organisation) is never given a person's shape: it is drawn as a thing, a named stand-in.
+   */
+  figure(id: string): boolean {
+    return this.elements.get(id)?.kind === 'presence' && this.look(id) === 'figure';
+  }
   count(id: string): number {
     const c = this.elements.get(id)?.count;
     return typeof c === 'number' ? c : c === 'many' ? 3 : c === 'several' ? 3 : 1;
@@ -156,7 +163,8 @@ function standIn(id: string, x: number, y: number, w0: number, h: number, cites:
  * `of`: the element it is one of, when several are drawn (its look and its name are that element's).
  */
 function thing(d: Draft, id: string, x: number, floor: number, w: number, cites: readonly string[], why: string, open = false, of = id): SceneElement[] {
-  const look = d.look(of);
+  // A place is never drawn as an object's picture (a shop as a parcel): it is named instead.
+  const look = d.elements.get(of)?.kind === 'place' ? 'place' : d.look(of);
   if (look === 'box') return parcel(id, x, floor - 2, w, cites, why, open);
   if (look === 'laptop' && !open) return laptop(id, x - w / 2, floor, w, cites, why);
   if (look === 'bubble') return bubble(id, x - w / 2, floor - 40, w, 2, 'left', open ? STYLE.open : STYLE.key, cites, why);
@@ -182,7 +190,7 @@ function group(d: Draft, id: string, x0: number, x1: number, floor: number, n: n
  * is about the two who came, not the five invited.
  */
 function actorOf(d: Draft): string | undefined {
-  const presences = [...d.elements.values()].filter((e) => e.kind === 'presence');
+  const presences = [...d.elements.values()].filter((e) => d.figure(e.id));
   const named = (id: string) => d.ss.some((s) => Object.values(s.say).includes(id));
   const acting = (id: string) => d.ss.some((s) => s.say.p !== 'part-of' && Object.values(s.say).includes(id));
   return presences.find((e) => !e.own && acting(e.id))?.id ?? presences.find((e) => !e.own && named(e.id))?.id ?? presences.find((e) => named(e.id))?.id;
@@ -246,11 +254,11 @@ function drawSet(d: Draft, option: string, own: readonly RepElement[], openWhenE
   const actor = actorOf(d) ?? '';
   if (!d.ss.length) {
     if (!openWhenEmpty) return [];
-    const who = r.elements.find((e) => e.kind === 'presence')?.id ?? option;
+    const who = r.elements.find((e) => d.figure(e.id))?.id ?? option;
     return person(who, b.x + b.w / 2, f, 'standing', 1.05, [option], 'Left open: nothing more is known.', true);
   }
   const cite = (s: Statement | undefined) => (s ? [s.id] : [option]);
-  const presence = (id: string) => elements.get(id)?.kind === 'presence';
+  const presence = (id: string) => d.figure(id);
 
   // Between two: one sends something to another, many receive it, one doesn't answer, or they are apart.
   const sends = d.one('sends', (x) => presence(x.from) && presence(x.to));
@@ -338,7 +346,7 @@ function drawSet(d: Draft, option: string, own: readonly RepElement[], openWhenE
     const openAt = new Set((missing <= n - 2 ? inner : [...Array(n).keys()]).slice(0, missing));
     // What waits for the group: above them, dashed.
     d.all('waiting')
-      .filter((x) => x.say.for === actor && elements.get(x.say.what)?.kind !== 'presence')
+      .filter((x) => x.say.for === actor && !d.figure(x.say.what))
       .slice(0, 1)
       .forEach(({ s, say }) => {
         for (let j = 0; j < Math.min(3, d.count(say.what)); j++) d.add(thing(d, j ? `${say.what}-${j}` : say.what, b.x + b.w / 2 - 60 + j * 60, b.y + 60, 56, [s.id], 'Waiting for them, not yet done.', true, say.what));
@@ -439,7 +447,7 @@ function drawSet(d: Draft, option: string, own: readonly RepElement[], openWhenE
       d.claim('floor-right', 'top-right');
     }
     // A box stands at its foot; anything else is shown on it.
-    if (elements.get(say.what)?.kind !== 'presence') d.add(thing(d, say.what, b.x + 286, d.look(say.what) === 'box' ? f : f - 60, 44, [s.id], 'Left there, or on it.'));
+    if (!d.figure(say.what)) d.add(thing(d, say.what, b.x + 286, d.look(say.what) === 'box' ? f : f - 60, 44, [s.id], 'Left there, or on it.'));
   }
   const by = d.one('located-in', (x) => x.what === actor && !KNOWN_LOOKS.includes(d.look(x.place)) && elements.has(x.place));
   if (by) ax = b.x + 200;
@@ -494,7 +502,7 @@ function drawSet(d: Draft, option: string, own: readonly RepElement[], openWhenE
 
   // Anything else waiting for them (not a notice, a pile or what was sent): near them, dashed.
   const drawnAlready = (id: string) => d.out.some((e) => e.id === id || e.id.startsWith(`${id}-`));
-  for (const { s, say } of d.all('waiting').filter((x) => x.say.for === actor && !['notice', 'card', 'bubble'].includes(d.look(x.say.what)) && elements.get(x.say.what)?.kind !== 'presence' && !drawnAlready(x.say.what))) {
+  for (const { s, say } of d.all('waiting').filter((x) => x.say.for === actor && !['notice', 'card', 'bubble'].includes(d.look(x.say.what)) && !d.figure(x.say.what) && !drawnAlready(x.say.what))) {
     const z = d.take('floor-mid', 'floor-right', 'top-mid');
     if (z) d.add(thing(d, say.what, z.x, z.floor, 70, [s.id], 'Waiting for them, not yet done.', true));
   }
@@ -554,7 +562,7 @@ function drawSet(d: Draft, option: string, own: readonly RepElement[], openWhenE
   }
 
   // Something not there: its outline, open, in a free place.
-  for (const { s, say } of d.all('absent').filter((x) => elements.get(x.say.what)?.kind !== 'presence')) {
+  for (const { s, say } of d.all('absent').filter((x) => !d.figure(x.say.what))) {
     const z = d.take(...((moves ? ['floor-left', 'floor-mid'] : ['floor-right', 'floor-mid', 'floor-left']) as Zone[]));
     if (z) d.add(thing(d, say.what, z.x, z.floor, 56, [s.id], 'Not there: only its outline.', true));
   }
@@ -562,7 +570,7 @@ function drawSet(d: Draft, option: string, own: readonly RepElement[], openWhenE
   // A thing and how it is (a feature in the text's word): the thing, and that word under it. Only for a
   // thing not drawn already, so a feature never lands on the wrong thing.
   const drawnIds = new Set(d.out.map((e) => e.id));
-  for (const { s, say } of d.all('form').filter((x) => !drawnIds.has(x.say.what) && elements.get(x.say.what)?.kind !== 'presence')) {
+  for (const { s, say } of d.all('form').filter((x) => !drawnIds.has(x.say.what) && !d.figure(x.say.what))) {
     const z = d.take('floor-right', 'floor-mid', 'floor-left', 'top-right', 'top-left');
     if (!z) continue;
     // Named, unless there is a picture of it: a plain card for 'a timetable that changed' would say nothing.
@@ -571,6 +579,7 @@ function drawSet(d: Draft, option: string, own: readonly RepElement[], openWhenE
     // The word above the thing, naming the shapes drawn for it.
     d.add([kit.label(`${say.what}-feature`, featureKey(say.feature), [z.x, z.floor - 70], 'middle', [s.id], 'How it is, in the text’s word.', { width: 100, tone: 'label-soft', names: it.filter((e) => e.kind !== 'label').map((e) => e.id) })]);
   }
+
   return d.out;
 }
 
