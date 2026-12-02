@@ -1,0 +1,3505 @@
+{
+ "marker": "TRACK-A: AI-generated, development only, not validated.",
+ "label": "AI-generated exploratory interpretation, not a reference annotation.",
+ "source": "docs/interpretation-dev/runs/live-b1/ (copied 2026-12-02: each record's candidate account and forms reply, as the model gave them)",
+ "records": [
+  {
+   "textId": "D006",
+   "text": "Mina has left three voicemails for her landlord about the broken heater. The flat is still cold, and he hasn't called back.",
+   "model": "gemini-3.8-flash",
+   "date": "2026-12-01",
+   "servedBy": "gemini-3.8-flash",
+   "usage": [
+    {
+     "input": 4964,
+     "output": 690,
+     "thinking": 1431,
+     "total": 7085
+    },
+    {
+     "input": 1760,
+     "output": 1410,
+     "thinking": 13136,
+     "total": 16306
+    }
+   ],
+   "candidate": {
+    "v": 1,
+    "textId": "D006",
+    "text": "Mina has left three voicemails for her landlord about the broken heater. The flat is still cold, and he hasn't called back.",
+    "statements": [
+     {
+      "id": "S1",
+      "statement": "Mina has left three voicemails for her landlord about the broken heater",
+      "derivation": "restatement",
+      "quotes": [
+       "Mina has left three voicemails for her landlord about the broken heater"
+      ],
+      "basis": "",
+      "holder": ""
+     },
+     {
+      "id": "S2",
+      "statement": "The heater is broken",
+      "derivation": "presupposition",
+      "quotes": [
+       "the broken heater"
+      ],
+      "basis": "the noun phrase 'the broken heater' takes for granted that the heater is broken; no row licenses it",
+      "holder": "",
+      "wouldLicense": true
+     },
+     {
+      "id": "S3",
+      "statement": "The flat is still cold",
+      "derivation": "restatement",
+      "quotes": [
+       "The flat is still cold"
+      ],
+      "basis": "",
+      "holder": ""
+     },
+     {
+      "id": "S4",
+      "statement": "The flat was cold previously",
+      "derivation": "presupposition",
+      "quotes": [
+       "still"
+      ],
+      "basis": "'still' takes for granted that the state existed previously; no row licenses it",
+      "holder": "",
+      "wouldLicense": true
+     },
+     {
+      "id": "S5",
+      "statement": "The landlord has not called back",
+      "derivation": "restatement",
+      "quotes": [
+       "he hasn't called back"
+      ],
+      "basis": "",
+      "holder": ""
+     },
+     {
+      "id": "S6",
+      "statement": "The heater has not been repaired",
+      "derivation": "pragmatic inference",
+      "quotes": [
+       "The flat is still cold"
+      ],
+      "basis": "the flat remaining cold suggests the broken heater has not been fixed",
+      "holder": ""
+     },
+     {
+      "id": "S7",
+      "statement": "Why the landlord hasn't called back",
+      "derivation": "open question",
+      "quotes": [
+       "he hasn't called back"
+      ],
+      "basis": "the text states the landlord has not called back but leaves the reason open",
+      "holder": ""
+     },
+     {
+      "id": "S8",
+      "statement": "When or whether the heater will be fixed",
+      "derivation": "open question",
+      "quotes": [
+       "The flat is still cold, and he hasn't called back."
+      ],
+      "basis": "the text leaves the resolution of the broken heater open",
+      "holder": ""
+     }
+    ],
+    "decline": {
+     "decline": false
+    },
+    "provenance": {
+     "marker": "TRACK-A: AI-generated, development only, not validated.",
+     "author": "model",
+     "model": "gemini-3.8-flash",
+     "servedBy": "gemini-3.8-flash",
+     "promptHash": "35b2e72f9858fe698d4b4be3d5feae55a6d84d081e805d0453a51836083fad44",
+     "guideHash": "6ce965845bfc0960f108c9f0d143a7c6ecaf689a26fde7bd792b764988315379",
+     "date": "2026-12-01"
+    }
+   },
+   "forms": {
+    "elements": [
+     {
+      "id": "mina",
+      "kind": "presence",
+      "look": "figure",
+      "quotes": [
+       "Mina"
+      ]
+     },
+     {
+      "id": "landlord",
+      "kind": "presence",
+      "look": "figure",
+      "quotes": [
+       "landlord",
+       "he"
+      ]
+     },
+     {
+      "id": "voicemails",
+      "kind": "object",
+      "look": "bubble",
+      "quotes": [
+       "voicemails"
+      ],
+      "count": "3"
+     },
+     {
+      "id": "heater",
+      "kind": "object",
+      "look": "heater",
+      "quotes": [
+       "heater"
+      ]
+     },
+     {
+      "id": "flat",
+      "kind": "place",
+      "look": "flat",
+      "quotes": [
+       "flat"
+      ]
+     }
+    ],
+    "forms": [
+     {
+      "statement": "S1",
+      "say": [
+       {
+        "p": "sends",
+        "args": [
+         {
+          "name": "from",
+          "value": "mina"
+         },
+         {
+          "name": "item",
+          "value": "voicemails"
+         },
+         {
+          "name": "to",
+          "value": "landlord"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "statement": "S2",
+      "say": [
+       {
+        "p": "form",
+        "args": [
+         {
+          "name": "what",
+          "value": "heater"
+         },
+         {
+          "name": "feature",
+          "value": "broken"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "statement": "S3",
+      "say": [],
+      "none": "No predicate represents ambient temperature or coldness."
+     },
+     {
+      "statement": "S4",
+      "say": [],
+      "none": "The quote contains no elements to form a predicate."
+     },
+     {
+      "statement": "S5",
+      "say": [],
+      "none": "The quote does not mention a recipient for the missed call."
+     },
+     {
+      "statement": "S6",
+      "say": [],
+      "none": "The quote mentions the flat but not the heater."
+     },
+     {
+      "statement": "S7",
+      "say": [
+       {
+        "p": "question",
+        "args": [
+         {
+          "name": "about",
+          "value": "landlord"
+         },
+         {
+          "name": "asks",
+          "value": "cause"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "statement": "S8",
+      "say": [],
+      "none": "The quote does not mention the heater to ask about its repair."
+     }
+    ],
+    "options": [],
+    "suggested": [
+     {
+      "id": "sug1",
+      "caption": "The landlord is away from the flat.",
+      "basis": "The flat is still cold and the landlord has not responded to three voicemails.",
+      "elements": [
+       {
+        "id": "landlord",
+        "kind": "presence",
+        "look": "figure",
+        "quotes": [
+         "landlord"
+        ]
+       },
+       {
+        "id": "flat",
+        "kind": "place",
+        "look": "flat",
+        "quotes": [
+         "flat"
+        ]
+       }
+      ],
+      "say": [
+       {
+        "p": "apart",
+        "args": [
+         {
+          "name": "a",
+          "value": "landlord"
+         },
+         {
+          "name": "b",
+          "value": "flat"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "sug2",
+      "caption": "The landlord is waiting for a technician.",
+      "basis": "The broken heater requires professional repair before the landlord can resolve the issue.",
+      "elements": [
+       {
+        "id": "landlord",
+        "kind": "presence",
+        "look": "figure",
+        "quotes": [
+         "landlord"
+        ]
+       },
+       {
+        "id": "technician",
+        "kind": "presence",
+        "look": "figure",
+        "quotes": [
+         "technician"
+        ]
+       }
+      ],
+      "say": [
+       {
+        "p": "waiting",
+        "args": [
+         {
+          "name": "what",
+          "value": "landlord"
+         },
+         {
+          "name": "for",
+          "value": "technician"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "sug3",
+      "caption": "The landlord did not receive the voicemails from Mina.",
+      "basis": "Mina left three voicemails but received no call back.",
+      "elements": [
+       {
+        "id": "landlord",
+        "kind": "presence",
+        "look": "figure",
+        "quotes": [
+         "landlord"
+        ]
+       },
+       {
+        "id": "mina",
+        "kind": "presence",
+        "look": "figure",
+        "quotes": [
+         "Mina"
+        ]
+       }
+      ],
+      "say": [
+       {
+        "p": "exchange-absent",
+        "args": [
+         {
+          "name": "kind",
+          "value": "voicemail"
+         },
+         {
+          "name": "from",
+          "value": "mina"
+         },
+         {
+          "name": "to",
+          "value": "landlord"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "textId": "D007",
+   "text": "At the morning stand-up, Theo said the report was nearly done, but the shared folder still shows last week's draft.",
+   "model": "gemini-3.8-flash",
+   "date": "2026-12-01",
+   "servedBy": "gemini-3.8-flash",
+   "usage": [
+    {
+     "input": 4962,
+     "output": 671,
+     "thinking": 1476,
+     "total": 7109
+    },
+    {
+     "input": 1748,
+     "output": 1049,
+     "thinking": 6875,
+     "total": 9672
+    }
+   ],
+   "candidate": {
+    "v": 1,
+    "textId": "D007",
+    "text": "At the morning stand-up, Theo said the report was nearly done, but the shared folder still shows last week's draft.",
+    "statements": [
+     {
+      "id": "S1",
+      "statement": "At the morning stand-up, Theo said the report was nearly done.",
+      "derivation": "restatement",
+      "quotes": [
+       "At the morning stand-up, Theo said the report was nearly done"
+      ],
+      "basis": "",
+      "holder": ""
+     },
+     {
+      "id": "S2",
+      "statement": "The shared folder still shows last week's draft.",
+      "derivation": "restatement",
+      "quotes": [
+       "the shared folder still shows last week's draft"
+      ],
+      "basis": "",
+      "holder": ""
+     },
+     {
+      "id": "S3",
+      "statement": "The writer marks a contrast between Theo saying the report was nearly done and the shared folder still showing last week's draft.",
+      "derivation": "conventional meaning",
+      "quotes": [
+       "but"
+      ],
+      "basis": "licensed: but",
+      "holder": "",
+      "licence": "but"
+     },
+     {
+      "id": "S4",
+      "statement": "The shared folder previously showed last week's draft.",
+      "derivation": "presupposition",
+      "quotes": [
+       "still shows last week's draft"
+      ],
+      "basis": "'still' presupposes that the folder previously showed last week's draft; no row licenses it",
+      "holder": "",
+      "wouldLicense": true
+     },
+     {
+      "id": "S5",
+      "statement": "Theo has not uploaded a newer draft of the report to the shared folder.",
+      "derivation": "pragmatic inference",
+      "quotes": [
+       "the shared folder still shows last week's draft"
+      ],
+      "basis": "suggested by the folder still showing last week's draft",
+      "holder": ""
+     },
+     {
+      "id": "S6",
+      "statement": "Whether the report is actually nearly done.",
+      "derivation": "open question",
+      "quotes": [
+       "Theo said the report was nearly done"
+      ],
+      "basis": "only Theo says so; the text does not verify whether the report is actually nearly done",
+      "holder": ""
+     },
+     {
+      "id": "S7",
+      "statement": "Why the shared folder still shows last week's draft.",
+      "derivation": "open question",
+      "quotes": [
+       "the shared folder still shows last week's draft"
+      ],
+      "basis": "the text contrasts Theo's statement with the folder's status but does not explain the discrepancy",
+      "holder": ""
+     }
+    ],
+    "decline": {
+     "decline": false
+    },
+    "provenance": {
+     "marker": "TRACK-A: AI-generated, development only, not validated.",
+     "author": "model",
+     "model": "gemini-3.8-flash",
+     "servedBy": "gemini-3.8-flash",
+     "promptHash": "35b2e72f9858fe698d4b4be3d5feae55a6d84d081e805d0453a51836083fad44",
+     "guideHash": "6ce965845bfc0960f108c9f0d143a7c6ecaf689a26fde7bd792b764988315379",
+     "date": "2026-12-01"
+    }
+   },
+   "forms": {
+    "elements": [
+     {
+      "id": "theo",
+      "kind": "presence",
+      "look": "figure",
+      "quotes": [
+       "Theo"
+      ]
+     },
+     {
+      "id": "report",
+      "kind": "object",
+      "look": "card",
+      "quotes": [
+       "report"
+      ]
+     },
+     {
+      "id": "shared_folder",
+      "kind": "place",
+      "look": "box",
+      "quotes": [
+       "shared folder"
+      ]
+     },
+     {
+      "id": "draft",
+      "kind": "object",
+      "look": "card",
+      "quotes": [
+       "last week's draft"
+      ]
+     }
+    ],
+    "forms": [
+     {
+      "statement": "S1",
+      "say": [],
+      "none": "No predicate for verbally stating that a task is nearly complete."
+     },
+     {
+      "statement": "S2",
+      "say": [
+       {
+        "p": "located-in",
+        "args": [
+         {
+          "name": "what",
+          "value": "draft"
+         },
+         {
+          "name": "place",
+          "value": "shared_folder"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "statement": "S3",
+      "say": [
+       {
+        "p": "contrasts",
+        "args": [
+         {
+          "name": "a",
+          "value": "S1"
+         },
+         {
+          "name": "b",
+          "value": "S2"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "statement": "S4",
+      "say": [],
+      "none": "No predicate represents a file having been previously displayed."
+     },
+     {
+      "statement": "S5",
+      "say": [],
+      "none": "No predicate represents an unperformed upload."
+     },
+     {
+      "statement": "S6",
+      "say": [
+       {
+        "p": "question",
+        "args": [
+         {
+          "name": "about",
+          "value": "report"
+         },
+         {
+          "name": "asks",
+          "value": "whether"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "statement": "S7",
+      "say": [
+       {
+        "p": "question",
+        "args": [
+         {
+          "name": "about",
+          "value": "S2"
+         },
+         {
+          "name": "asks",
+          "value": "cause"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "options": [],
+    "suggested": [
+     {
+      "id": "sugg1",
+      "caption": "Theo has the new draft saved locally on his laptop.",
+      "basis": "The shared folder still shows last week's draft despite the report being nearly done.",
+      "elements": [
+       {
+        "id": "theo",
+        "kind": "presence",
+        "look": "figure",
+        "quotes": [
+         "Theo"
+        ]
+       },
+       {
+        "id": "laptop",
+        "kind": "object",
+        "look": "laptop",
+        "quotes": [
+         "laptop"
+        ]
+       }
+      ],
+      "say": [
+       {
+        "p": "holds",
+        "args": [
+         {
+          "name": "who",
+          "value": "theo"
+         },
+         {
+          "name": "what",
+          "value": "laptop"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "sugg2",
+      "caption": "A technical issue delayed the folder sync.",
+      "basis": "The shared folder still shows last week's draft.",
+      "elements": [
+       {
+        "id": "folder_sync",
+        "kind": "process",
+        "look": "clock",
+        "quotes": [
+         "folder sync"
+        ]
+       }
+      ],
+      "say": [
+       {
+        "p": "late",
+        "args": [
+         {
+          "name": "what",
+          "value": "folder_sync"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "textId": "D008",
+   "text": "Priya raised her hand twice during the lecture, and both times the lecturer moved on to the next slide.",
+   "model": "gemini-3.8-flash",
+   "date": "2026-12-01",
+   "servedBy": "gemini-3.8-flash",
+   "usage": [
+    {
+     "input": 4957,
+     "output": 458,
+     "thinking": 803,
+     "total": 6218
+    },
+    {
+     "input": 1595,
+     "output": 618,
+     "thinking": 7366,
+     "total": 9579
+    }
+   ],
+   "candidate": {
+    "v": 1,
+    "textId": "D008",
+    "text": "Priya raised her hand twice during the lecture, and both times the lecturer moved on to the next slide.",
+    "statements": [
+     {
+      "id": "S1",
+      "statement": "Priya raised her hand twice during the lecture.",
+      "derivation": "restatement",
+      "quotes": [
+       "Priya raised her hand twice during the lecture"
+      ],
+      "basis": "",
+      "holder": ""
+     },
+     {
+      "id": "S2",
+      "statement": "Both times Priya raised her hand, the lecturer moved on to the next slide.",
+      "derivation": "restatement",
+      "quotes": [
+       "both times the lecturer moved on to the next slide"
+      ],
+      "basis": "",
+      "holder": ""
+     },
+     {
+      "id": "S3",
+      "statement": "Priya wanted to ask a question or make a comment.",
+      "derivation": "world knowledge",
+      "quotes": [
+       "Priya raised her hand twice during the lecture"
+      ],
+      "basis": "raising a hand in a lecture conventionally signals wanting to speak",
+      "holder": ""
+     },
+     {
+      "id": "S4",
+      "statement": "The lecturer did not acknowledge Priya's raised hand.",
+      "derivation": "pragmatic inference",
+      "quotes": [
+       "both times the lecturer moved on to the next slide"
+      ],
+      "basis": "moving to the next slide instead of pausing suggests Priya was not acknowledged",
+      "holder": ""
+     },
+     {
+      "id": "S5",
+      "statement": "Whether the lecturer noticed Priya raising her hand.",
+      "derivation": "open question",
+      "quotes": [
+       "both times the lecturer moved on to the next slide"
+      ],
+      "basis": "the text does not say whether the lecturer saw Priya or was ignoring her",
+      "holder": ""
+     }
+    ],
+    "decline": {
+     "decline": false
+    },
+    "provenance": {
+     "marker": "TRACK-A: AI-generated, development only, not validated.",
+     "author": "model",
+     "model": "gemini-3.8-flash",
+     "servedBy": "gemini-3.8-flash",
+     "promptHash": "35b2e72f9858fe698d4b4be3d5feae55a6d84d081e805d0453a51836083fad44",
+     "guideHash": "6ce965845bfc0960f108c9f0d143a7c6ecaf689a26fde7bd792b764988315379",
+     "date": "2026-12-01"
+    }
+   },
+   "forms": {
+    "elements": [
+     {
+      "id": "priya",
+      "kind": "presence",
+      "look": "figure",
+      "quotes": [
+       "Priya"
+      ]
+     },
+     {
+      "id": "hand",
+      "kind": "object",
+      "look": "hand",
+      "quotes": [
+       "hand"
+      ]
+     },
+     {
+      "id": "lecture",
+      "kind": "process",
+      "look": "lecture",
+      "quotes": [
+       "lecture"
+      ]
+     },
+     {
+      "id": "lecturer",
+      "kind": "presence",
+      "look": "figure",
+      "quotes": [
+       "lecturer"
+      ]
+     },
+     {
+      "id": "slide",
+      "kind": "object",
+      "look": "board",
+      "quotes": [
+       "slide"
+      ]
+     }
+    ],
+    "forms": [
+     {
+      "statement": "S1",
+      "say": [],
+      "none": "No form for raising a hand repeatedly during an event."
+     },
+     {
+      "statement": "S2",
+      "say": [],
+      "none": "No form for advancing a presentation slide in sequence."
+     },
+     {
+      "statement": "S3",
+      "say": [],
+      "none": "No form expresses intending to ask a question or make a comment."
+     },
+     {
+      "statement": "S4",
+      "say": [],
+      "none": "No form expresses failing to acknowledge someone."
+     },
+     {
+      "statement": "S5",
+      "say": [
+       {
+        "p": "question",
+        "args": [
+         {
+          "name": "about",
+          "value": "lecturer"
+         },
+         {
+          "name": "asks",
+          "value": "attention"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "options": [],
+    "suggested": [
+     {
+      "id": "sug1",
+      "caption": "The lecture was late.",
+      "basis": "both times the lecturer moved on to the next slide",
+      "elements": [
+       {
+        "id": "lecture",
+        "kind": "process",
+        "look": "lecture",
+        "quotes": [
+         "lecture"
+        ]
+       }
+      ],
+      "say": [
+       {
+        "p": "late",
+        "args": [
+         {
+          "name": "what",
+          "value": "lecture"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "textId": "D009",
+   "text": "The football match was called off an hour before kick-off, although the pitch looked fine from the car park.",
+   "model": "gemini-3.8-flash",
+   "date": "2026-12-01",
+   "servedBy": "gemini-3.8-flash",
+   "usage": [
+    {
+     "input": 4958,
+     "output": 647,
+     "thinking": 1079,
+     "total": 6684
+    },
+    {
+     "input": 1735,
+     "output": 1085,
+     "thinking": 4271,
+     "total": 7091
+    }
+   ],
+   "candidate": {
+    "v": 1,
+    "textId": "D009",
+    "text": "The football match was called off an hour before kick-off, although the pitch looked fine from the car park.",
+    "statements": [
+     {
+      "id": "S1",
+      "statement": "The football match was called off an hour before kick-off.",
+      "derivation": "restatement",
+      "quotes": [
+       "The football match was called off an hour before kick-off"
+      ],
+      "basis": "",
+      "holder": ""
+     },
+     {
+      "id": "S2",
+      "statement": "The pitch looked fine from the car park.",
+      "derivation": "restatement",
+      "quotes": [
+       "the pitch looked fine from the car park"
+      ],
+      "basis": "",
+      "holder": ""
+     },
+     {
+      "id": "S3",
+      "statement": "The writer sets the pitch looking fine against the match being called off.",
+      "derivation": "conventional meaning",
+      "quotes": [
+       "although"
+      ],
+      "basis": "\"although\" marks a concession or contrast; no pattern licenses it",
+      "holder": "",
+      "wouldLicense": true
+     },
+     {
+      "id": "S4",
+      "statement": "The football match did not take place at the scheduled kick-off time.",
+      "derivation": "entailment",
+      "quotes": [
+       "The football match was called off an hour before kick-off"
+      ],
+      "basis": "\"called off\" entails cancellation of the scheduled event; no pattern licenses it",
+      "holder": "",
+      "wouldLicense": true
+     },
+     {
+      "id": "S5",
+      "statement": "The observer or writer viewed the pitch from the car park.",
+      "derivation": "pragmatic inference",
+      "quotes": [
+       "from the car park"
+      ],
+      "basis": "the viewpoint specified suggests someone observed it from there",
+      "holder": ""
+     },
+     {
+      "id": "S6",
+      "statement": "Why the football match was called off.",
+      "derivation": "open question",
+      "quotes": [
+       "The football match was called off an hour before kick-off, although the pitch looked fine from the car park."
+      ],
+      "basis": "the text leaves the reason for calling off the match unexplained",
+      "holder": ""
+     },
+     {
+      "id": "S7",
+      "statement": "Whether the pitch was actually fit for play.",
+      "derivation": "open question",
+      "quotes": [
+       "the pitch looked fine from the car park"
+      ],
+      "basis": "the text only reports how the pitch looked from a distance",
+      "holder": ""
+     }
+    ],
+    "decline": {
+     "decline": false
+    },
+    "provenance": {
+     "marker": "TRACK-A: AI-generated, development only, not validated.",
+     "author": "model",
+     "model": "gemini-3.8-flash",
+     "servedBy": "gemini-3.8-flash",
+     "promptHash": "35b2e72f9858fe698d4b4be3d5feae55a6d84d081e805d0453a51836083fad44",
+     "guideHash": "6ce965845bfc0960f108c9f0d143a7c6ecaf689a26fde7bd792b764988315379",
+     "date": "2026-12-01"
+    }
+   },
+   "forms": {
+    "elements": [
+     {
+      "id": "match",
+      "kind": "process",
+      "look": "mark",
+      "quotes": [
+       "football match"
+      ]
+     },
+     {
+      "id": "pitch",
+      "kind": "place",
+      "look": "board",
+      "quotes": [
+       "pitch"
+      ]
+     },
+     {
+      "id": "car_park",
+      "kind": "place",
+      "look": "box",
+      "quotes": [
+       "car park"
+      ]
+     }
+    ],
+    "forms": [
+     {
+      "statement": "S1",
+      "say": [],
+      "none": "No predicate form represents calling off a match before kick-off."
+     },
+     {
+      "statement": "S2",
+      "say": [],
+      "none": "No predicate form represents an apparent visual condition from a remote viewpoint."
+     },
+     {
+      "statement": "S3",
+      "say": [
+       {
+        "p": "contrasts",
+        "args": [
+         {
+          "name": "a",
+          "value": "S1"
+         },
+         {
+          "name": "b",
+          "value": "S2"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "statement": "S4",
+      "say": [],
+      "none": "No predicate form represents an event failing to occur at a scheduled time."
+     },
+     {
+      "statement": "S5",
+      "say": [],
+      "none": "No predicate form represents visual observation from a location without an explicit observer."
+     },
+     {
+      "statement": "S6",
+      "say": [
+       {
+        "p": "question",
+        "args": [
+         {
+          "name": "about",
+          "value": "match"
+         },
+         {
+          "name": "asks",
+          "value": "cause"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "statement": "S7",
+      "say": [
+       {
+        "p": "question",
+        "args": [
+         {
+          "name": "about",
+          "value": "pitch"
+         },
+         {
+          "name": "asks",
+          "value": "whether"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "options": [],
+    "suggested": [
+     {
+      "id": "sug1",
+      "caption": "Frozen turf caused the cancellation.",
+      "basis": "The surface might look green and intact from afar while remaining too hard or dangerous to play on.",
+      "elements": [
+       {
+        "id": "frozen_turf",
+        "kind": "object",
+        "look": "board",
+        "quotes": [
+         "Frozen turf"
+        ]
+       },
+       {
+        "id": "cancellation",
+        "kind": "process",
+        "look": "mark",
+        "quotes": [
+         "cancellation"
+        ]
+       }
+      ],
+      "say": [
+       {
+        "p": "causes",
+        "args": [
+         {
+          "name": "cause",
+          "value": "frozen_turf"
+         },
+         {
+          "name": "effect",
+          "value": "cancellation"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "sug2",
+      "caption": "A power failure caused the cancellation.",
+      "basis": "Match cancellations close to kick-off can arise from infrastructure issues rather than pitch unfitness.",
+      "elements": [
+       {
+        "id": "power_failure",
+        "kind": "process",
+        "look": "mark",
+        "quotes": [
+         "power failure"
+        ]
+       },
+       {
+        "id": "infra_cancellation",
+        "kind": "process",
+        "look": "mark",
+        "quotes": [
+         "cancellation"
+        ]
+       }
+      ],
+      "say": [
+       {
+        "p": "causes",
+        "args": [
+         {
+          "name": "cause",
+          "value": "power_failure"
+         },
+         {
+          "name": "effect",
+          "value": "infra_cancellation"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "textId": "D010",
+   "text": "Ali wasn't sure whether the shop had closed early or the lights were just off.",
+   "model": "gemini-3.8-flash",
+   "date": "2026-12-01",
+   "servedBy": "gemini-3.8-flash",
+   "usage": [
+    {
+     "input": 4953,
+     "output": 497,
+     "thinking": 2325,
+     "total": 7775
+    },
+    {
+     "input": 1630,
+     "output": 498,
+     "thinking": 8508,
+     "total": 10636
+    }
+   ],
+   "candidate": {
+    "v": 1,
+    "textId": "D010",
+    "text": "Ali wasn't sure whether the shop had closed early or the lights were just off.",
+    "statements": [
+     {
+      "id": "S1",
+      "statement": "Ali was not sure whether the shop had closed early or the lights were just off",
+      "derivation": "restatement",
+      "quotes": [
+       "Ali wasn't sure whether the shop had closed early or the lights were just off."
+      ],
+      "basis": "",
+      "holder": ""
+     },
+     {
+      "id": "S2",
+      "statement": "Ali considers that the shop had closed early or the lights were just off",
+      "derivation": "alternative",
+      "quotes": [
+       "the shop had closed early or the lights were just off"
+      ],
+      "basis": "the text presents two possibilities considered by Ali",
+      "holder": "Ali",
+      "options": [
+       "the shop had closed early",
+       "the lights were just off"
+      ]
+     },
+     {
+      "id": "S3",
+      "statement": "The lights in the shop were off",
+      "derivation": "pragmatic inference",
+      "quotes": [
+       "the lights were just off"
+      ],
+      "basis": "both possibilities assume the lights were off, explaining Ali's uncertainty",
+      "holder": ""
+     },
+     {
+      "id": "S4",
+      "statement": "Whether the shop had closed early",
+      "derivation": "open question",
+      "quotes": [
+       "the shop had closed early"
+      ],
+      "basis": "Ali was unsure, leaving whether the shop had closed early open",
+      "holder": ""
+     },
+     {
+      "id": "S5",
+      "statement": "Whether the shop was open or closed",
+      "derivation": "open question",
+      "quotes": [
+       "Ali wasn't sure whether the shop had closed early or the lights were just off."
+      ],
+      "basis": "the text leaves open whether the shop was actually closed",
+      "holder": ""
+     }
+    ],
+    "decline": {
+     "decline": false
+    },
+    "provenance": {
+     "marker": "TRACK-A: AI-generated, development only, not validated.",
+     "author": "model",
+     "model": "gemini-3.8-flash",
+     "servedBy": "gemini-3.8-flash",
+     "promptHash": "35b2e72f9858fe698d4b4be3d5feae55a6d84d081e805d0453a51836083fad44",
+     "guideHash": "6ce965845bfc0960f108c9f0d143a7c6ecaf689a26fde7bd792b764988315379",
+     "date": "2026-12-01"
+    }
+   },
+   "forms": {
+    "elements": [
+     {
+      "id": "ali",
+      "kind": "presence",
+      "look": "figure",
+      "quotes": [
+       "Ali"
+      ]
+     },
+     {
+      "id": "shop",
+      "kind": "place",
+      "look": "box",
+      "quotes": [
+       "shop"
+      ]
+     },
+     {
+      "id": "lights",
+      "kind": "object",
+      "look": "lamp",
+      "quotes": [
+       "lights"
+      ]
+     }
+    ],
+    "forms": [
+     {
+      "statement": "S1",
+      "say": [],
+      "none": "No predicate expresses a person being uncertain or not sure."
+     },
+     {
+      "statement": "S2",
+      "say": [
+       {
+        "p": "alternatives",
+        "args": [
+         {
+          "name": "question",
+          "value": "S5"
+         },
+         {
+          "name": "options",
+          "value": "the shop had closed early | the lights were just off"
+         },
+         {
+          "name": "origin",
+          "value": "person"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "statement": "S3",
+      "say": [
+       {
+        "p": "form",
+        "args": [
+         {
+          "name": "what",
+          "value": "lights"
+         },
+         {
+          "name": "feature",
+          "value": "off"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "statement": "S4",
+      "say": [
+       {
+        "p": "question",
+        "args": [
+         {
+          "name": "about",
+          "value": "shop"
+         },
+         {
+          "name": "asks",
+          "value": "whether"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "statement": "S5",
+      "say": [
+       {
+        "p": "question",
+        "args": [
+         {
+          "name": "about",
+          "value": "shop"
+         },
+         {
+          "name": "asks",
+          "value": "whether"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "options": [
+     {
+      "statement": "S2",
+      "option": "the shop had closed early",
+      "say": [
+       {
+        "p": "form",
+        "args": [
+         {
+          "name": "what",
+          "value": "shop"
+         },
+         {
+          "name": "feature",
+          "value": "closed"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "statement": "S2",
+      "option": "the lights were just off",
+      "say": [
+       {
+        "p": "form",
+        "args": [
+         {
+          "name": "what",
+          "value": "lights"
+         },
+         {
+          "name": "feature",
+          "value": "off"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "suggested": [
+     {
+      "id": "sugg1",
+      "caption": "A power cut turned off the lights.",
+      "basis": "The lights were off without the shop necessarily being closed.",
+      "elements": [
+       {
+        "id": "power_cut",
+        "kind": "process",
+        "look": "mark",
+        "quotes": [
+         "power cut"
+        ]
+       },
+       {
+        "id": "lights",
+        "kind": "object",
+        "look": "lamp",
+        "quotes": [
+         "lights"
+        ]
+       }
+      ],
+      "say": [
+       {
+        "p": "form",
+        "args": [
+         {
+          "name": "what",
+          "value": "lights"
+         },
+         {
+          "name": "feature",
+          "value": "off"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "sugg2",
+      "caption": "The shop closed for a holiday.",
+      "basis": "The shop might have closed early due to a scheduled holiday.",
+      "elements": [
+       {
+        "id": "holiday",
+        "kind": "process",
+        "look": "mark",
+        "quotes": [
+         "holiday"
+        ]
+       },
+       {
+        "id": "shop",
+        "kind": "place",
+        "look": "box",
+        "quotes": [
+         "shop"
+        ]
+       }
+      ],
+      "say": [
+       {
+        "p": "form",
+        "args": [
+         {
+          "name": "what",
+          "value": "shop"
+         },
+         {
+          "name": "feature",
+          "value": "closed"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "textId": "D011",
+   "text": "Two of the five people invited to the book club came. One of them brought a cake for everyone.",
+   "model": "gemini-3.8-flash",
+   "date": "2026-12-01",
+   "servedBy": "gemini-3.8-flash",
+   "usage": [
+    {
+     "input": 4956,
+     "output": 637,
+     "thinking": 974,
+     "total": 6567
+    },
+    {
+     "input": 1730,
+     "output": 1162,
+     "thinking": 16093,
+     "total": 18985
+    }
+   ],
+   "candidate": {
+    "v": 1,
+    "textId": "D011",
+    "text": "Two of the five people invited to the book club came. One of them brought a cake for everyone.",
+    "statements": [
+     {
+      "id": "S1",
+      "statement": "Five people were invited to the book club.",
+      "derivation": "restatement",
+      "quotes": [
+       "five people invited to the book club"
+      ],
+      "basis": "",
+      "holder": ""
+     },
+     {
+      "id": "S2",
+      "statement": "Two of the five invited people came to the book club.",
+      "derivation": "restatement",
+      "quotes": [
+       "Two of the five people invited to the book club came."
+      ],
+      "basis": "",
+      "holder": ""
+     },
+     {
+      "id": "S3",
+      "statement": "Three of the invited people did not come to the book club.",
+      "derivation": "entailment",
+      "quotes": [
+       "Two of the five people invited to the book club came."
+      ],
+      "basis": "arithmetical entailment from five invited and two attending; no row licenses numerical subtraction",
+      "holder": "",
+      "wouldLicense": true
+     },
+     {
+      "id": "S4",
+      "statement": "One of the people who came brought a cake for everyone.",
+      "derivation": "restatement",
+      "quotes": [
+       "One of them brought a cake for everyone."
+      ],
+      "basis": "",
+      "holder": ""
+     },
+     {
+      "id": "S5",
+      "statement": "The person who brought the cake intended it to be shared among the attendees.",
+      "derivation": "pragmatic inference",
+      "quotes": [
+       "brought a cake for everyone"
+      ],
+      "basis": "social convention of bringing food 'for everyone'",
+      "holder": ""
+     },
+     {
+      "id": "S6",
+      "statement": "Why the other three invited people did not attend.",
+      "derivation": "open question",
+      "quotes": [
+       "Two of the five people invited to the book club came."
+      ],
+      "basis": "the text notes low attendance without explaining why the others were absent",
+      "holder": ""
+     },
+     {
+      "id": "S7",
+      "statement": "How many people in total were present at the book club.",
+      "derivation": "open question",
+      "quotes": [
+       "book club",
+       "for everyone"
+      ],
+      "basis": "the text specifies two invitees came, but does not specify if a host or other members were also there",
+      "holder": ""
+     }
+    ],
+    "decline": {
+     "decline": false
+    },
+    "provenance": {
+     "marker": "TRACK-A: AI-generated, development only, not validated.",
+     "author": "model",
+     "model": "gemini-3.8-flash",
+     "servedBy": "gemini-3.8-flash",
+     "promptHash": "35b2e72f9858fe698d4b4be3d5feae55a6d84d081e805d0453a51836083fad44",
+     "guideHash": "6ce965845bfc0960f108c9f0d143a7c6ecaf689a26fde7bd792b764988315379",
+     "date": "2026-12-01"
+    }
+   },
+   "forms": {
+    "elements": [
+     {
+      "id": "five_invited",
+      "kind": "presence",
+      "look": "figure",
+      "quotes": [
+       "five people",
+       "five"
+      ],
+      "count": "5"
+     },
+     {
+      "id": "attendees",
+      "kind": "presence",
+      "look": "figure",
+      "quotes": [
+       "Two"
+      ],
+      "count": "2"
+     },
+     {
+      "id": "book_club",
+      "kind": "place",
+      "look": "seat",
+      "quotes": [
+       "book club"
+      ]
+     },
+     {
+      "id": "bringer",
+      "kind": "presence",
+      "look": "figure",
+      "quotes": [
+       "One of them",
+       "One"
+      ]
+     },
+     {
+      "id": "cake",
+      "kind": "object",
+      "look": "cake",
+      "quotes": [
+       "cake"
+      ]
+     }
+    ],
+    "forms": [
+     {
+      "statement": "S1",
+      "say": [],
+      "none": "No predicate represents invitations."
+     },
+     {
+      "statement": "S2",
+      "say": [
+       {
+        "p": "part-of",
+        "args": [
+         {
+          "name": "part",
+          "value": "attendees"
+         },
+         {
+          "name": "whole",
+          "value": "five_invited"
+         }
+        ]
+       },
+       {
+        "p": "located-in",
+        "args": [
+         {
+          "name": "what",
+          "value": "attendees"
+         },
+         {
+          "name": "place",
+          "value": "book_club"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "statement": "S3",
+      "say": [],
+      "none": "No element exists in the text for the three people who did not come."
+     },
+     {
+      "statement": "S4",
+      "say": [],
+      "none": "No predicate represents bringing food for a group."
+     },
+     {
+      "statement": "S5",
+      "say": [
+       {
+        "p": "intends",
+        "args": [
+         {
+          "name": "who",
+          "value": "bringer"
+         },
+         {
+          "name": "what",
+          "value": "share"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "statement": "S6",
+      "say": [
+       {
+        "p": "question",
+        "args": [
+         {
+          "name": "about",
+          "value": "S3"
+         },
+         {
+          "name": "asks",
+          "value": "cause"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "statement": "S7",
+      "say": [],
+      "none": "No question ask corresponds to a count of attendees."
+     }
+    ],
+    "options": [],
+    "suggested": [
+     {
+      "id": "sug1",
+      "caption": "A scheduling conflict prevented the other three from attending.",
+      "basis": "Only two of the five invited people came to the book club.",
+      "elements": [
+       {
+        "id": "conflict",
+        "kind": "process",
+        "look": "notice",
+        "quotes": [
+         "scheduling conflict"
+        ]
+       }
+      ],
+      "say": [
+       {
+        "p": "causes",
+        "args": [
+         {
+          "name": "cause",
+          "value": "conflict"
+         },
+         {
+          "name": "effect",
+          "value": "S3"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "sug2",
+      "caption": "Travel delays prevented the other invitees from arriving.",
+      "basis": "Three of the invited people did not attend the book club.",
+      "elements": [
+       {
+        "id": "travel_delays",
+        "kind": "process",
+        "look": "mark",
+        "quotes": [
+         "Travel delays"
+        ]
+       }
+      ],
+      "say": [
+       {
+        "p": "causes",
+        "args": [
+         {
+          "name": "cause",
+          "value": "travel_delays"
+         },
+         {
+          "name": "effect",
+          "value": "S3"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "textId": "D012",
+   "text": "The neighbours' dog barked every night this week, and this morning there was a note taped to their door.",
+   "model": "gemini-3.8-flash",
+   "date": "2026-12-01",
+   "servedBy": "gemini-3.8-flash",
+   "usage": [
+    {
+     "input": 4958,
+     "output": 550,
+     "thinking": 1011,
+     "total": 6519
+    },
+    {
+     "input": 1651,
+     "output": 1028,
+     "thinking": 12895,
+     "total": 15574
+    }
+   ],
+   "candidate": {
+    "v": 1,
+    "textId": "D012",
+    "text": "The neighbours' dog barked every night this week, and this morning there was a note taped to their door.",
+    "statements": [
+     {
+      "id": "S1",
+      "statement": "The neighbours' dog barked every night this week",
+      "derivation": "restatement",
+      "quotes": [
+       "The neighbours' dog barked every night this week"
+      ],
+      "basis": "",
+      "holder": ""
+     },
+     {
+      "id": "S2",
+      "statement": "This morning there was a note taped to the neighbours' door",
+      "derivation": "restatement",
+      "quotes": [
+       "this morning there was a note taped to their door"
+      ],
+      "basis": "",
+      "holder": ""
+     },
+     {
+      "id": "S3",
+      "statement": "The neighbours have a dog",
+      "derivation": "presupposition",
+      "quotes": [
+       "The neighbours' dog"
+      ],
+      "basis": "the possessive phrase takes for granted that the neighbours have a dog; no row licenses it",
+      "holder": "",
+      "wouldLicense": true
+     },
+     {
+      "id": "S4",
+      "statement": "The note is a complaint about the dog barking",
+      "derivation": "pragmatic inference",
+      "quotes": [
+       "The neighbours' dog barked every night this week",
+       "there was a note taped to their door"
+      ],
+      "basis": "coupling the repeated barking with a note taped to the door suggests the note is a complaint about the noise",
+      "holder": ""
+     },
+     {
+      "id": "S5",
+      "statement": "Who left the note",
+      "derivation": "open question",
+      "quotes": [
+       "there was a note taped to their door"
+      ],
+      "basis": "the text does not state who wrote or taped the note",
+      "holder": ""
+     },
+     {
+      "id": "S6",
+      "statement": "What the note says",
+      "derivation": "open question",
+      "quotes": [
+       "there was a note taped to their door"
+      ],
+      "basis": "the text does not disclose the contents of the note",
+      "holder": ""
+     }
+    ],
+    "decline": {
+     "decline": false
+    },
+    "provenance": {
+     "marker": "TRACK-A: AI-generated, development only, not validated.",
+     "author": "model",
+     "model": "gemini-3.8-flash",
+     "servedBy": "gemini-3.8-flash",
+     "promptHash": "35b2e72f9858fe698d4b4be3d5feae55a6d84d081e805d0453a51836083fad44",
+     "guideHash": "6ce965845bfc0960f108c9f0d143a7c6ecaf689a26fde7bd792b764988315379",
+     "date": "2026-12-01"
+    }
+   },
+   "forms": {
+    "elements": [
+     {
+      "id": "neighbours",
+      "kind": "presence",
+      "look": "figure",
+      "quotes": [
+       "neighbours"
+      ],
+      "count": "several"
+     },
+     {
+      "id": "dog",
+      "kind": "presence",
+      "look": "dog",
+      "quotes": [
+       "dog"
+      ]
+     },
+     {
+      "id": "note",
+      "kind": "object",
+      "look": "notice",
+      "quotes": [
+       "note"
+      ]
+     },
+     {
+      "id": "door",
+      "kind": "place",
+      "look": "door",
+      "quotes": [
+       "door"
+      ]
+     }
+    ],
+    "forms": [
+     {
+      "statement": "S1",
+      "say": [],
+      "none": "No predicate form describes vocalization or barking."
+     },
+     {
+      "statement": "S2",
+      "say": [
+       {
+        "p": "contact",
+        "args": [
+         {
+          "name": "a",
+          "value": "note"
+         },
+         {
+          "name": "b",
+          "value": "door"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "statement": "S3",
+      "say": [],
+      "none": "No predicate form describes pet ownership."
+     },
+     {
+      "statement": "S4",
+      "say": [],
+      "none": "No predicate form describes a complaint or message content."
+     },
+     {
+      "statement": "S5",
+      "say": [
+       {
+        "p": "question",
+        "args": [
+         {
+          "name": "about",
+          "value": "note"
+         },
+         {
+          "name": "asks",
+          "value": "cause"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "statement": "S6",
+      "say": [
+       {
+        "p": "question",
+        "args": [
+         {
+          "name": "about",
+          "value": "note"
+         },
+         {
+          "name": "asks",
+          "value": "intent"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "options": [],
+    "suggested": [
+     {
+      "id": "sug1",
+      "caption": "A neighbour placed the note on the door.",
+      "basis": "A note was taped to their door this morning.",
+      "elements": [
+       {
+        "id": "neighbour",
+        "kind": "presence",
+        "look": "figure",
+        "quotes": [
+         "neighbour"
+        ]
+       },
+       {
+        "id": "note",
+        "kind": "object",
+        "look": "notice",
+        "quotes": [
+         "note"
+        ]
+       },
+       {
+        "id": "door",
+        "kind": "place",
+        "look": "door",
+        "quotes": [
+         "door"
+        ]
+       }
+      ],
+      "say": [
+       {
+        "p": "contact",
+        "args": [
+         {
+          "name": "a",
+          "value": "note"
+         },
+         {
+          "name": "b",
+          "value": "door"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "sug2",
+      "caption": "A fox walked past the door.",
+      "basis": "The dog barked every night this week.",
+      "elements": [
+       {
+        "id": "fox",
+        "kind": "presence",
+        "look": "fox",
+        "quotes": [
+         "fox"
+        ]
+       },
+       {
+        "id": "door",
+        "kind": "place",
+        "look": "door",
+        "quotes": [
+         "door"
+        ]
+       }
+      ],
+      "say": [
+       {
+        "p": "passes",
+        "args": [
+         {
+          "name": "a",
+          "value": "fox"
+         },
+         {
+          "name": "b",
+          "value": "door"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "textId": "D013",
+   "text": "Lena's test results were due on Monday. On Thursday the clinic's website still says \"processing\".",
+   "model": "gemini-3.8-flash",
+   "date": "2026-12-01",
+   "servedBy": "gemini-3.8-flash",
+   "usage": [
+    {
+     "input": 4957,
+     "output": 579,
+     "thinking": 1035,
+     "total": 6571
+    },
+    {
+     "input": 1692,
+     "output": 1038,
+     "thinking": 5796,
+     "total": 8526
+    }
+   ],
+   "candidate": {
+    "v": 1,
+    "textId": "D013",
+    "text": "Lena's test results were due on Monday. On Thursday the clinic's website still says \"processing\".",
+    "statements": [
+     {
+      "id": "S1",
+      "statement": "Lena's test results were due on Monday",
+      "derivation": "restatement",
+      "quotes": [
+       "Lena's test results were due on Monday"
+      ],
+      "basis": "",
+      "holder": ""
+     },
+     {
+      "id": "S2",
+      "statement": "On Thursday the clinic's website still says \"processing\"",
+      "derivation": "restatement",
+      "quotes": [
+       "On Thursday the clinic's website still says \"processing\""
+      ],
+      "basis": "",
+      "holder": ""
+     },
+     {
+      "id": "S3",
+      "statement": "The clinic's website was already displaying \"processing\" prior to Thursday",
+      "derivation": "presupposition",
+      "quotes": [
+       "still says \"processing\""
+      ],
+      "basis": "'still' presupposes the continuation of a previous state; no row licenses it",
+      "holder": "",
+      "wouldLicense": true
+     },
+     {
+      "id": "S4",
+      "statement": "Lena's test results are delayed past their due date",
+      "derivation": "pragmatic inference",
+      "quotes": [
+       "Lena's test results were due on Monday",
+       "On Thursday the clinic's website still says \"processing\""
+      ],
+      "basis": "the results were expected on Monday but remain in processing by Thursday",
+      "holder": ""
+     },
+     {
+      "id": "S5",
+      "statement": "Why Lena's test results are delayed",
+      "derivation": "open question",
+      "quotes": [
+       "Lena's test results were due on Monday",
+       "On Thursday the clinic's website still says \"processing\""
+      ],
+      "basis": "the text notes the delay without giving a reason",
+      "holder": ""
+     },
+     {
+      "id": "S6",
+      "statement": "When Lena's test results will be completed",
+      "derivation": "open question",
+      "quotes": [
+       "the clinic's website still says \"processing\""
+      ],
+      "basis": "the website indicates processing without specifying when it will finish",
+      "holder": ""
+     }
+    ],
+    "decline": {
+     "decline": false
+    },
+    "provenance": {
+     "marker": "TRACK-A: AI-generated, development only, not validated.",
+     "author": "model",
+     "model": "gemini-3.8-flash",
+     "servedBy": "gemini-3.8-flash",
+     "promptHash": "35b2e72f9858fe698d4b4be3d5feae55a6d84d081e805d0453a51836083fad44",
+     "guideHash": "6ce965845bfc0960f108c9f0d143a7c6ecaf689a26fde7bd792b764988315379",
+     "date": "2026-12-01"
+    }
+   },
+   "forms": {
+    "elements": [
+     {
+      "id": "lena",
+      "kind": "presence",
+      "look": "figure",
+      "quotes": [
+       "Lena"
+      ]
+     },
+     {
+      "id": "test_results",
+      "kind": "object",
+      "look": "card",
+      "quotes": [
+       "test results"
+      ]
+     },
+     {
+      "id": "clinic_website",
+      "kind": "object",
+      "look": "laptop",
+      "quotes": [
+       "clinic's website"
+      ]
+     }
+    ],
+    "forms": [
+     {
+      "statement": "S1",
+      "say": [],
+      "none": "No predicate represents a scheduled due date."
+     },
+     {
+      "statement": "S2",
+      "say": [],
+      "none": "No predicate represents a website displaying a status message."
+     },
+     {
+      "statement": "S3",
+      "say": [],
+      "none": "No predicate represents displaying a status message prior to a specific time."
+     },
+     {
+      "statement": "S4",
+      "say": [
+       {
+        "p": "late",
+        "args": [
+         {
+          "name": "what",
+          "value": "test_results"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "statement": "S5",
+      "say": [
+       {
+        "p": "question",
+        "args": [
+         {
+          "name": "about",
+          "value": "test_results"
+         },
+         {
+          "name": "asks",
+          "value": "cause"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "statement": "S6",
+      "say": [
+       {
+        "p": "question",
+        "args": [
+         {
+          "name": "about",
+          "value": "test_results"
+         },
+         {
+          "name": "asks",
+          "value": "time"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "options": [],
+    "suggested": [
+     {
+      "id": "sugg1",
+      "caption": "Equipment failure delayed the test results.",
+      "basis": "The results remain in processing past their scheduled due date.",
+      "elements": [
+       {
+        "id": "equipment",
+        "kind": "object",
+        "look": "box",
+        "quotes": [
+         "Equipment"
+        ]
+       }
+      ],
+      "say": [
+       {
+        "p": "causes",
+        "args": [
+         {
+          "name": "cause",
+          "value": "equipment"
+         },
+         {
+          "name": "effect",
+          "value": "S4"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "sugg2",
+      "caption": "The sample required additional lab testing.",
+      "basis": "The website still indicates processing days after the deadline.",
+      "elements": [
+       {
+        "id": "sample",
+        "kind": "object",
+        "look": "box",
+        "quotes": [
+         "sample"
+        ]
+       }
+      ],
+      "say": [
+       {
+        "p": "causes",
+        "args": [
+         {
+          "name": "cause",
+          "value": "sample"
+         },
+         {
+          "name": "effect",
+          "value": "S4"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "sugg3",
+      "caption": "A high volume of tests caused processing delays.",
+      "basis": "The clinic has not posted completed results by Thursday.",
+      "elements": [
+       {
+        "id": "volume",
+        "kind": "quantity",
+        "look": "mark",
+        "quotes": [
+         "volume"
+        ]
+       }
+      ],
+      "say": [
+       {
+        "p": "causes",
+        "args": [
+         {
+          "name": "cause",
+          "value": "volume"
+         },
+         {
+          "name": "effect",
+          "value": "S4"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "textId": "D014",
+   "text": "After Omar posted his drawing in the group chat, twelve people viewed it and nobody commented.",
+   "model": "gemini-3.8-flash",
+   "date": "2026-12-01",
+   "servedBy": "gemini-3.8-flash",
+   "usage": [
+    {
+     "input": 4953,
+     "output": 671,
+     "thinking": 1787,
+     "total": 7411
+    },
+    {
+     "input": 1767,
+     "output": 490,
+     "thinking": 5915,
+     "total": 8172
+    }
+   ],
+   "candidate": {
+    "v": 1,
+    "textId": "D014",
+    "text": "After Omar posted his drawing in the group chat, twelve people viewed it and nobody commented.",
+    "statements": [
+     {
+      "id": "S1",
+      "statement": "Omar posted his drawing in the group chat",
+      "derivation": "restatement",
+      "quotes": [
+       "Omar posted his drawing in the group chat"
+      ],
+      "basis": "",
+      "holder": ""
+     },
+     {
+      "id": "S2",
+      "statement": "Twelve people viewed Omar's drawing",
+      "derivation": "restatement",
+      "quotes": [
+       "twelve people viewed it"
+      ],
+      "basis": "",
+      "holder": ""
+     },
+     {
+      "id": "S3",
+      "statement": "Nobody commented on the drawing",
+      "derivation": "restatement",
+      "quotes": [
+       "nobody commented"
+      ],
+      "basis": "",
+      "holder": ""
+     },
+     {
+      "id": "S4",
+      "statement": "The viewings and lack of comments occurred after Omar posted his drawing in the group chat",
+      "derivation": "restatement",
+      "quotes": [
+       "After Omar posted his drawing in the group chat, twelve people viewed it and nobody commented."
+      ],
+      "basis": "",
+      "holder": ""
+     },
+     {
+      "id": "S5",
+      "statement": "Omar hoped or expected people in the group chat would comment on his drawing",
+      "derivation": "pragmatic inference",
+      "quotes": [
+       "twelve people viewed it and nobody commented"
+      ],
+      "basis": "sharing creative work and contrasting views with zero comments implies an unmet expectation",
+      "holder": ""
+     },
+     {
+      "id": "S6",
+      "statement": "Omar felt disappointed or ignored when nobody commented",
+      "derivation": "pragmatic inference",
+      "quotes": [
+       "twelve people viewed it and nobody commented"
+      ],
+      "basis": "noting that twelve people saw the post without any response suggests disappointment",
+      "holder": ""
+     },
+     {
+      "id": "S7",
+      "statement": "Why nobody in the group chat commented on the drawing",
+      "derivation": "open question",
+      "quotes": [
+       "nobody commented"
+      ],
+      "basis": "the text notes the lack of comments but leaves the reason open",
+      "holder": ""
+     },
+     {
+      "id": "S8",
+      "statement": "How Omar reacted to nobody commenting",
+      "derivation": "open question",
+      "quotes": [
+       "nobody commented"
+      ],
+      "basis": "the text reports what happened without stating Omar's reaction or feelings",
+      "holder": ""
+     }
+    ],
+    "decline": {
+     "decline": false
+    },
+    "provenance": {
+     "marker": "TRACK-A: AI-generated, development only, not validated.",
+     "author": "model",
+     "model": "gemini-3.8-flash",
+     "servedBy": "gemini-3.8-flash",
+     "promptHash": "35b2e72f9858fe698d4b4be3d5feae55a6d84d081e805d0453a51836083fad44",
+     "guideHash": "6ce965845bfc0960f108c9f0d143a7c6ecaf689a26fde7bd792b764988315379",
+     "date": "2026-12-01"
+    }
+   },
+   "forms": {
+    "elements": [
+     {
+      "id": "omar",
+      "kind": "presence",
+      "look": "figure",
+      "quotes": [
+       "Omar"
+      ]
+     },
+     {
+      "id": "drawing",
+      "kind": "object",
+      "look": "drawing",
+      "quotes": [
+       "drawing",
+       "it"
+      ]
+     },
+     {
+      "id": "group_chat",
+      "kind": "place",
+      "look": "bubble",
+      "quotes": [
+       "group chat"
+      ]
+     },
+     {
+      "id": "twelve_people",
+      "kind": "presence",
+      "look": "figure",
+      "quotes": [
+       "twelve people"
+      ],
+      "count": "12"
+     }
+    ],
+    "forms": [
+     {
+      "statement": "S1",
+      "say": [
+       {
+        "p": "sends",
+        "args": [
+         {
+          "name": "from",
+          "value": "omar"
+         },
+         {
+          "name": "item",
+          "value": "drawing"
+         },
+         {
+          "name": "to",
+          "value": "group_chat"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "statement": "S2",
+      "say": [
+       {
+        "p": "notices",
+        "args": [
+         {
+          "name": "who",
+          "value": "twelve_people"
+         },
+         {
+          "name": "whom",
+          "value": "drawing"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "statement": "S3",
+      "say": [],
+      "none": "The statement quote does not name specific participants or items for an exchange form."
+     },
+     {
+      "statement": "S4",
+      "say": [],
+      "none": "precedes requires elements, but the statement relates events expressed in statements."
+     },
+     {
+      "statement": "S5",
+      "say": [],
+      "none": "The quote does not mention Omar to anchor an expectation."
+     },
+     {
+      "statement": "S6",
+      "say": [],
+      "none": "The quote does not mention Omar or feelings."
+     },
+     {
+      "statement": "S7",
+      "say": [
+       {
+        "p": "question",
+        "args": [
+         {
+          "name": "about",
+          "value": "S3"
+         },
+         {
+          "name": "asks",
+          "value": "cause"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "statement": "S8",
+      "say": [],
+      "none": "No question category fits a reaction, and Omar is not mentioned in the quote."
+     }
+    ],
+    "options": [],
+    "suggested": [
+     {
+      "id": "sugg1",
+      "caption": "A technical error blocked comments from posting.",
+      "basis": "Twelve people viewed the post but no comments were recorded.",
+      "elements": [
+       {
+        "id": "technical_error",
+        "kind": "process",
+        "look": "mark",
+        "quotes": [
+         "technical error"
+        ]
+       }
+      ],
+      "say": [
+       {
+        "p": "causes",
+        "args": [
+         {
+          "name": "cause",
+          "value": "technical_error"
+         },
+         {
+          "name": "effect",
+          "value": "S3"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "sugg2",
+      "caption": "The chat rules prohibited comments on shared artwork.",
+      "basis": "Twelve people viewed the drawing without leaving any comments.",
+      "elements": [
+       {
+        "id": "chat_rules",
+        "kind": "object",
+        "look": "notice",
+        "quotes": [
+         "chat rules"
+        ]
+       }
+      ],
+      "say": [
+       {
+        "p": "causes",
+        "args": [
+         {
+          "name": "cause",
+          "value": "chat_rules"
+         },
+         {
+          "name": "effect",
+          "value": "S3"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "textId": "D015",
+   "text": "Ines handed in her keys on Friday. Her desk was cleared before she had said goodbye to anyone.",
+   "model": "gemini-3.8-flash",
+   "date": "2026-12-01",
+   "servedBy": "gemini-3.8-flash",
+   "usage": [
+    {
+     "input": 4956,
+     "output": 539,
+     "thinking": 2545,
+     "total": 8040
+    },
+    {
+     "input": 1649,
+     "output": 772,
+     "thinking": 5397,
+     "total": 7818
+    }
+   ],
+   "candidate": {
+    "v": 1,
+    "textId": "D015",
+    "text": "Ines handed in her keys on Friday. Her desk was cleared before she had said goodbye to anyone.",
+    "statements": [
+     {
+      "id": "S1",
+      "statement": "Ines handed in her keys on Friday.",
+      "derivation": "restatement",
+      "quotes": [
+       "Ines handed in her keys on Friday."
+      ],
+      "basis": "",
+      "holder": ""
+     },
+     {
+      "id": "S2",
+      "statement": "Ines's desk was cleared before she had said goodbye to anyone.",
+      "derivation": "restatement",
+      "quotes": [
+       "Her desk was cleared before she had said goodbye to anyone."
+      ],
+      "basis": "",
+      "holder": ""
+     },
+     {
+      "id": "S3",
+      "statement": "Ines was leaving her workplace or job.",
+      "derivation": "pragmatic inference",
+      "quotes": [
+       "Ines handed in her keys on Friday.",
+       "Her desk was cleared"
+      ],
+      "basis": "handing in keys and having a cleared desk typically indicate leaving a job",
+      "holder": ""
+     },
+     {
+      "id": "S4",
+      "statement": "Who cleared Ines's desk.",
+      "derivation": "open question",
+      "quotes": [
+       "Her desk was cleared"
+      ],
+      "basis": "the passive phrasing leaves open who cleared the desk",
+      "holder": ""
+     },
+     {
+      "id": "S5",
+      "statement": "Whether Ines ever said goodbye to anyone.",
+      "derivation": "open question",
+      "quotes": [
+       "before she had said goodbye to anyone"
+      ],
+      "basis": "the text notes she had not said goodbye before her desk was cleared, leaving open whether she did so later",
+      "holder": ""
+     },
+     {
+      "id": "S6",
+      "statement": "Why Ines handed in her keys.",
+      "derivation": "open question",
+      "quotes": [
+       "Ines handed in her keys on Friday."
+      ],
+      "basis": "the text does not state the reason for handing in her keys",
+      "holder": ""
+     }
+    ],
+    "decline": {
+     "decline": false
+    },
+    "provenance": {
+     "marker": "TRACK-A: AI-generated, development only, not validated.",
+     "author": "model",
+     "model": "gemini-3.8-flash",
+     "servedBy": "gemini-3.8-flash",
+     "promptHash": "35b2e72f9858fe698d4b4be3d5feae55a6d84d081e805d0453a51836083fad44",
+     "guideHash": "6ce965845bfc0960f108c9f0d143a7c6ecaf689a26fde7bd792b764988315379",
+     "date": "2026-12-01"
+    }
+   },
+   "forms": {
+    "elements": [
+     {
+      "id": "ines",
+      "kind": "presence",
+      "look": "figure",
+      "quotes": [
+       "Ines",
+       "Her",
+       "she"
+      ]
+     },
+     {
+      "id": "keys",
+      "kind": "object",
+      "look": "handheld",
+      "quotes": [
+       "keys"
+      ]
+     },
+     {
+      "id": "desk",
+      "kind": "object",
+      "look": "desk",
+      "quotes": [
+       "desk"
+      ]
+     }
+    ],
+    "forms": [
+     {
+      "statement": "S1",
+      "say": [],
+      "none": "No predicate represents handing in an item without a recipient or destination."
+     },
+     {
+      "statement": "S2",
+      "say": [],
+      "none": "No predicate represents clearing a desk or the sequence relative to an unperformed farewell."
+     },
+     {
+      "statement": "S3",
+      "say": [],
+      "none": "No predicate represents leaving a workplace or job."
+     },
+     {
+      "statement": "S4",
+      "say": [
+       {
+        "p": "question",
+        "args": [
+         {
+          "name": "about",
+          "value": "desk"
+         },
+         {
+          "name": "asks",
+          "value": "cause"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "statement": "S5",
+      "say": [
+       {
+        "p": "question",
+        "args": [
+         {
+          "name": "about",
+          "value": "ines"
+         },
+         {
+          "name": "asks",
+          "value": "whether"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "statement": "S6",
+      "say": [
+       {
+        "p": "question",
+        "args": [
+         {
+          "name": "about",
+          "value": "ines"
+         },
+         {
+          "name": "asks",
+          "value": "cause"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "options": [],
+    "suggested": [
+     {
+      "id": "sug1",
+      "caption": "Ines was apart from coworkers.",
+      "basis": "Her desk was cleared before she had said goodbye to anyone.",
+      "elements": [
+       {
+        "id": "ines_sug",
+        "kind": "presence",
+        "look": "figure",
+        "quotes": [
+         "Ines"
+        ]
+       },
+       {
+        "id": "coworkers",
+        "kind": "presence",
+        "look": "figure",
+        "quotes": [
+         "coworkers"
+        ]
+       }
+      ],
+      "say": [
+       {
+        "p": "apart",
+        "args": [
+         {
+          "name": "a",
+          "value": "ines_sug"
+         },
+         {
+          "name": "b",
+          "value": "coworkers"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "textId": "D016",
+   "text": "The ferry left ten minutes early, and the last three passengers watched it from the pier.",
+   "model": "gemini-3.8-flash",
+   "date": "2026-12-01",
+   "servedBy": "gemini-3.8-flash",
+   "usage": [
+    {
+     "input": 4953,
+     "output": 488,
+     "thinking": 766,
+     "total": 6207
+    },
+    {
+     "input": 1632,
+     "output": 1072,
+     "thinking": 6813,
+     "total": 9517
+    }
+   ],
+   "candidate": {
+    "v": 1,
+    "textId": "D016",
+    "text": "The ferry left ten minutes early, and the last three passengers watched it from the pier.",
+    "statements": [
+     {
+      "id": "S1",
+      "statement": "The ferry left ten minutes early",
+      "derivation": "restatement",
+      "quotes": [
+       "The ferry left ten minutes early"
+      ],
+      "basis": "",
+      "holder": ""
+     },
+     {
+      "id": "S2",
+      "statement": "The last three passengers watched the ferry from the pier",
+      "derivation": "restatement",
+      "quotes": [
+       "the last three passengers watched it from the pier"
+      ],
+      "basis": "",
+      "holder": ""
+     },
+     {
+      "id": "S3",
+      "statement": "The ferry had a scheduled or expected departure time",
+      "derivation": "presupposition",
+      "quotes": [
+       "The ferry left ten minutes early"
+      ],
+      "basis": "Leaving early presupposes a scheduled or expected time; no row licenses it",
+      "holder": "",
+      "wouldLicense": true
+     },
+     {
+      "id": "S4",
+      "statement": "The last three passengers were left behind on the pier",
+      "derivation": "pragmatic inference",
+      "quotes": [
+       "the last three passengers watched it from the pier"
+      ],
+      "basis": "Watching the ferry leave from the pier implies they missed boarding it",
+      "holder": ""
+     },
+     {
+      "id": "S5",
+      "statement": "The last three passengers intended to travel on the ferry",
+      "derivation": "pragmatic inference",
+      "quotes": [
+       "the last three passengers"
+      ],
+      "basis": "Calling them passengers suggests they intended to take the ferry",
+      "holder": ""
+     },
+     {
+      "id": "S6",
+      "statement": "Why the ferry left ten minutes early",
+      "derivation": "open question",
+      "quotes": [
+       "The ferry left ten minutes early"
+      ],
+      "basis": "The text states it left early but not why",
+      "holder": ""
+     }
+    ],
+    "decline": {
+     "decline": false
+    },
+    "provenance": {
+     "marker": "TRACK-A: AI-generated, development only, not validated.",
+     "author": "model",
+     "model": "gemini-3.8-flash",
+     "servedBy": "gemini-3.8-flash",
+     "promptHash": "35b2e72f9858fe698d4b4be3d5feae55a6d84d081e805d0453a51836083fad44",
+     "guideHash": "6ce965845bfc0960f108c9f0d143a7c6ecaf689a26fde7bd792b764988315379",
+     "date": "2026-12-01"
+    }
+   },
+   "forms": {
+    "elements": [
+     {
+      "id": "ferry",
+      "kind": "object",
+      "look": "ferry",
+      "quotes": [
+       "ferry"
+      ]
+     },
+     {
+      "id": "passengers",
+      "kind": "presence",
+      "look": "figure",
+      "quotes": [
+       "passengers"
+      ],
+      "count": "3"
+     },
+     {
+      "id": "pier",
+      "kind": "place",
+      "look": "pier",
+      "quotes": [
+       "pier"
+      ]
+     },
+     {
+      "id": "ten_minutes",
+      "kind": "quantity",
+      "look": "clock",
+      "quotes": [
+       "ten minutes"
+      ]
+     }
+    ],
+    "forms": [
+     {
+      "statement": "S1",
+      "say": [
+       {
+        "p": "shifts",
+        "args": [
+         {
+          "name": "what",
+          "value": "ferry"
+         },
+         {
+          "name": "by",
+          "value": "ten_minutes"
+         },
+         {
+          "name": "later",
+          "value": "false"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "statement": "S2",
+      "say": [
+       {
+        "p": "notices",
+        "args": [
+         {
+          "name": "who",
+          "value": "passengers"
+         },
+         {
+          "name": "whom",
+          "value": "ferry"
+         }
+        ]
+       },
+       {
+        "p": "located-in",
+        "args": [
+         {
+          "name": "what",
+          "value": "passengers"
+         },
+         {
+          "name": "place",
+          "value": "pier"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "statement": "S3",
+      "say": [],
+      "none": "No predicate form directly asserts having a scheduled departure time."
+     },
+     {
+      "statement": "S4",
+      "say": [],
+      "none": "No predicate form represents being left behind."
+     },
+     {
+      "statement": "S5",
+      "say": [],
+      "none": "No predicate form expresses intending to travel on a specific vehicle."
+     },
+     {
+      "statement": "S6",
+      "say": [
+       {
+        "p": "question",
+        "args": [
+         {
+          "name": "about",
+          "value": "S1"
+         },
+         {
+          "name": "asks",
+          "value": "cause"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "options": [],
+    "suggested": [
+     {
+      "id": "full_capacity",
+      "caption": "The ferry reached maximum capacity early",
+      "basis": "Ferries may depart ahead of schedule once full passenger capacity is met.",
+      "elements": [
+       {
+        "id": "capacity",
+        "kind": "quality",
+        "look": "mark",
+        "quotes": [
+         "maximum capacity"
+        ]
+       }
+      ],
+      "say": [
+       {
+        "p": "causes",
+        "args": [
+         {
+          "name": "cause",
+          "value": "capacity"
+         },
+         {
+          "name": "effect",
+          "value": "S1"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "weather_warning",
+      "caption": "Incoming bad weather forced an earlier departure",
+      "basis": "Vessels often leave early to beat impending severe weather conditions.",
+      "elements": [
+       {
+        "id": "weather",
+        "kind": "process",
+        "look": "mark",
+        "quotes": [
+         "bad weather"
+        ]
+       }
+      ],
+      "say": [
+       {
+        "p": "causes",
+        "args": [
+         {
+          "name": "cause",
+          "value": "weather"
+         },
+         {
+          "name": "effect",
+          "value": "S1"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "textId": "D017",
+   "text": "Kai cancelled dinner for the third time this month, each time an hour before.",
+   "model": "gemini-3.8-flash",
+   "date": "2026-12-02",
+   "servedBy": "gemini-3.8-flash",
+   "usage": [
+    {
+     "input": 4951,
+     "output": 608,
+     "thinking": 1204,
+     "total": 6763
+    },
+    {
+     "input": 1687,
+     "output": 878,
+     "thinking": 5041,
+     "total": 7606
+    }
+   ],
+   "candidate": {
+    "v": 1,
+    "textId": "D017",
+    "text": "Kai cancelled dinner for the third time this month, each time an hour before.",
+    "statements": [
+     {
+      "id": "S1",
+      "statement": "Kai cancelled dinner for the third time this month.",
+      "derivation": "restatement",
+      "quotes": [
+       "Kai cancelled dinner for the third time this month"
+      ],
+      "basis": "",
+      "holder": ""
+     },
+     {
+      "id": "S2",
+      "statement": "Each cancellation occurred an hour before dinner.",
+      "derivation": "restatement",
+      "quotes": [
+       "each time an hour before"
+      ],
+      "basis": "",
+      "holder": ""
+     },
+     {
+      "id": "S3",
+      "statement": "Kai had already cancelled dinner twice earlier this month.",
+      "derivation": "presupposition",
+      "quotes": [
+       "the third time this month"
+      ],
+      "basis": "\"the third time\" presupposes two previous occurrences; no row licenses it",
+      "holder": "",
+      "wouldLicense": true
+     },
+     {
+      "id": "S4",
+      "statement": "Dinner had been scheduled or planned before each cancellation.",
+      "derivation": "presupposition",
+      "quotes": [
+       "cancelled dinner"
+      ],
+      "basis": "cancelling presupposes the event was planned; no row licenses it",
+      "holder": "",
+      "wouldLicense": true
+     },
+     {
+      "id": "S5",
+      "statement": "The writer is frustrated or annoyed by Kai's repeated last-minute cancellations.",
+      "derivation": "pragmatic inference",
+      "quotes": [
+       "for the third time this month, each time an hour before"
+      ],
+      "basis": "pointing out repeated last-minute cancellations typically indicates annoyance or frustration",
+      "holder": ""
+     },
+     {
+      "id": "S6",
+      "statement": "Why Kai cancelled dinner each time.",
+      "derivation": "open question",
+      "quotes": [
+       "cancelled dinner"
+      ],
+      "basis": "the text does not provide reasons for the cancellations",
+      "holder": ""
+     },
+     {
+      "id": "S7",
+      "statement": "Who Kai was supposed to have dinner with.",
+      "derivation": "open question",
+      "quotes": [
+       "dinner"
+      ],
+      "basis": "the text does not specify the other diner or diners",
+      "holder": ""
+     }
+    ],
+    "decline": {
+     "decline": false
+    },
+    "provenance": {
+     "marker": "TRACK-A: AI-generated, development only, not validated.",
+     "author": "model",
+     "model": "gemini-3.8-flash",
+     "servedBy": "gemini-3.8-flash",
+     "promptHash": "35b2e72f9858fe698d4b4be3d5feae55a6d84d081e805d0453a51836083fad44",
+     "guideHash": "6ce965845bfc0960f108c9f0d143a7c6ecaf689a26fde7bd792b764988315379",
+     "date": "2026-12-02"
+    }
+   },
+   "forms": {
+    "elements": [
+     {
+      "id": "kai",
+      "kind": "presence",
+      "look": "figure",
+      "quotes": [
+       "Kai"
+      ]
+     },
+     {
+      "id": "dinner",
+      "kind": "process",
+      "look": "dinner",
+      "quotes": [
+       "dinner"
+      ]
+     }
+    ],
+    "forms": [
+     {
+      "statement": "S1",
+      "say": [],
+      "none": "No predicate represents cancellation by an agent."
+     },
+     {
+      "statement": "S2",
+      "say": [],
+      "none": "No predicate specifies relative timing without element references."
+     },
+     {
+      "statement": "S3",
+      "say": [],
+      "none": "The quoted words do not mention any element."
+     },
+     {
+      "statement": "S4",
+      "say": [],
+      "none": "No predicate expresses being scheduled or planned."
+     },
+     {
+      "statement": "S5",
+      "say": [],
+      "none": "The quoted words do not mention any element and the text does not mention the writer."
+     },
+     {
+      "statement": "S6",
+      "say": [
+       {
+        "p": "question",
+        "args": [
+         {
+          "name": "about",
+          "value": "dinner"
+         },
+         {
+          "name": "asks",
+          "value": "cause"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "statement": "S7",
+      "say": [],
+      "none": "The question form does not support inquiring about a person's identity."
+     }
+    ],
+    "options": [],
+    "suggested": [
+     {
+      "id": "sug1",
+      "caption": "Work emergencies caused the cancellations.",
+      "basis": "Cancellations consistently arrived an hour before dinner, when unexpected workplace demands often arise.",
+      "elements": [
+       {
+        "id": "work_emergencies",
+        "kind": "process",
+        "look": "deadline",
+        "quotes": [
+         "Work emergencies"
+        ]
+       },
+       {
+        "id": "cancellations",
+        "kind": "process",
+        "look": "notice",
+        "quotes": [
+         "cancellations"
+        ]
+       }
+      ],
+      "say": [
+       {
+        "p": "causes",
+        "args": [
+         {
+          "name": "cause",
+          "value": "work_emergencies"
+         },
+         {
+          "name": "effect",
+          "value": "cancellations"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "sug2",
+      "caption": "Traffic delays caused the cancellations.",
+      "basis": "An hour before dinner matches typical travel time when traffic issues become apparent.",
+      "elements": [
+       {
+        "id": "traffic_delays",
+        "kind": "process",
+        "look": "mark",
+        "quotes": [
+         "Traffic delays"
+        ]
+       },
+       {
+        "id": "cancellations",
+        "kind": "process",
+        "look": "notice",
+        "quotes": [
+         "cancellations"
+        ]
+       }
+      ],
+      "say": [
+       {
+        "p": "causes",
+        "args": [
+         {
+          "name": "cause",
+          "value": "traffic_delays"
+         },
+         {
+          "name": "effect",
+          "value": "cancellations"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

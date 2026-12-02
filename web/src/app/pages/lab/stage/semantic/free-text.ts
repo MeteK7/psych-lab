@@ -3,6 +3,7 @@ import { CANDIDATE_SCHEMA, TRACK_A_MARKER } from '../../interpret/account';
 import type { FormsReply } from '../../interpret/forms';
 import { FORMS_SCHEMA } from '../../interpret/forms';
 import { EVAL_FIXTURES } from '../../interpret/eval-fixtures';
+import liveB1 from '../../interpret/live/live-b1.json';
 import { FREE_TEXT_FIXTURES } from '../../interpret/free-text-fixtures';
 import { interpret } from '../../interpret/pipeline';
 import { schemaProblems } from '../../interpret/schema-check';
@@ -34,6 +35,19 @@ export function evalScenarios(): Scenario[] {
     const i = interpret(fx.candidate, fx.forms);
     const s = freeTextScenario(i.grounded);
     return { ...s, id: `eval.${fx.candidate.textId}`, name: `Evaluation · ${s.name}`, interpreted: i, source: 'fixture' as const };
+  });
+}
+
+/**
+ * The first live run (live-b1, 2026-12-02, gemini-3.8-flash under the approval interpret-live-b1): the
+ * model's own replies for D006–D017, through the same validator, grounding, mapper and generator as
+ * the fixtures. Listed apart from them, so the two can be compared text by text.
+ */
+export function liveScenarios(): Scenario[] {
+  return (liveB1.records as unknown as { candidate: CandidateAccount; forms: FormsReply }[]).map((r) => {
+    const i = interpret(r.candidate, r.forms);
+    const s = freeTextScenario(i.grounded);
+    return { ...s, id: `live.${r.candidate.textId}`, name: `Live (gemini-3.8-flash) · ${s.name}`, interpreted: i, source: 'fixture' as const };
   });
 }
 

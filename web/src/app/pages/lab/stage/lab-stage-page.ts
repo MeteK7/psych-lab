@@ -8,7 +8,7 @@ import { ART_SETS, Candidate, Picks, usePrepared } from './prepared';
 import { composeStage } from './stage';
 import { Scenario, generatedScenarios, scenarios } from './scenarios';
 import { KNOWN_LOOKS, depictObserved, depictReading, drawable, undrawn } from './semantic/depict';
-import { enteredScenario, evalScenarios, exampleReplies, freeTextScenarios } from './semantic/free-text';
+import { enteredScenario, evalScenarios, exampleReplies, freeTextScenarios, liveScenarios } from './semantic/free-text';
 import type { Statement } from '../../../shared/visual';
 
 const NONE: Values = {};
@@ -220,7 +220,7 @@ const NONE: Values = {};
 })
 export class LabStagePage {
   protected readonly env = inject(AppEnvironment);
-  protected readonly list = signal<Scenario[]>([...scenarios(), ...generatedScenarios(), ...freeTextScenarios(), ...evalScenarios()]);
+  protected readonly list = signal<Scenario[]>([...scenarios(), ...generatedScenarios(), ...freeTextScenarios(), ...liveScenarios(), ...evalScenarios()]);
   protected get all(): Scenario[] {
     return this.list();
   }

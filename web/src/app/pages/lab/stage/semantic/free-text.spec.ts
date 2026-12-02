@@ -5,7 +5,7 @@ import { ART_SETS, usePrepared } from '../prepared';
 import { generatedScenarios } from '../scenarios';
 import { composeStage } from '../stage';
 import { fidelity } from './fidelity';
-import { enteredScenario, exampleReplies, freeTextScenarios } from './free-text';
+import { enteredScenario, exampleReplies, freeTextScenarios, liveScenarios } from './free-text';
 
 /**
  * Milestone B (2026-12-01): free text through the whole pipeline, offline, on the twelve development
@@ -14,6 +14,8 @@ import { enteredScenario, exampleReplies, freeTextScenarios } from './free-text'
  */
 describe('Lab: free text to generated scenes', () => {
   const all = freeTextScenarios();
+  // The first live run's own replies (live-b1, gemini-3.8-flash), held to the same checks as the fixtures.
+  const live = liveScenarios();
   const els = (c: Composed): SceneElement[] => c.scene.layers.flatMap((l) => l.elements);
   const draw = (s: (typeof all)[number], focus: string) => composeStage(s.spec, { shown: s.spec.possibilities.map((p) => p.id), focus }, s.words, 'alt');
   const observedBox = { x: 34, y: 62, w: 420, h: 360 };
@@ -26,7 +28,7 @@ describe('Lab: free text to generated scenes', () => {
       beforeAll(() => usePrepared(art));
       afterAll(() => usePrepared(undefined));
 
-      for (const s of all)
+      for (const s of [...all, ...live])
         it(`${s.id}: every reading is a valid scene, with no spacing warnings, within the motion budget, and faithful`, () => {
           const ids = s.spec.possibilities.map((p) => p.id);
           for (const [k, id] of ids.entries()) {
