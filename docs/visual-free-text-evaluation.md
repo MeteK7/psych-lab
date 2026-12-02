@@ -109,7 +109,7 @@ Sheets: `web/visual-exports/stage-review/free-text/after-fixes/`. Light and dark
 - **What it shows:** the frozen pipeline was robust structurally (no crash, labels kept, nothing invented), and its fidelity checks held. Its visual meaning on unseen inputs is uneven: it does well on exchanges between people, absences, groups and things in places; it is weak on events, states and attributions. Expressiveness is limited mostly by which predicates the contract has and the generator draws, not by the artwork.
 
 ## 6. What is not done, and what is weak
-- **Not yet live.** These are fixtures, not a model's replies. How a real model fills the forms step (grounding refusals, gaps, suggestion quality) is the open question the live run answers.
+- **Not yet live.** These are fixtures, not a model's replies. How a real model fills the forms step (grounding refusals, gaps, suggestion quality) is the open question the live run answers. (Answered in section 8: the live run of 2026-12-02.)
 - **Expressiveness:**
   - features (cold, broken) are drawn only when there is room;
   - events (cancelling, raising a hand) need predicates the contract doesn't have, which needs your decision on the contract;
@@ -136,3 +136,93 @@ Sheets: `web/visual-exports/stage-review/free-text/after-fixes/`. Light and dark
   ```
   node --import ./scripts/interpret/register.mjs scripts/interpret/run.mts --model gemini-3.8-flash --stages forms --round live-b1 --limit 26 --rpm 5 --approval <id> --only D006,…,D017
   ```
+
+## 8. Live run results (live-b1, 2026-12-02)
+Run by the project owner under the approval `interpret-live-b1` ("Approve 12 texts"), with `gemini-3.8-flash`, candidate and forms prompts, D006–D017. TRACK-A: AI-generated, development only, not validated.
+
+- **Requests:**
+  - 25 under the approval (cap 26). The first run finished D006–D016, then D017's candidate request failed on a dropped connection (ECONNRESET), and the run stopped there (23 requests).
+  - The second run skipped the 11 finished texts, as designed, and sent D017's two (2 requests).
+  - The failed request is counted in the ledger at its estimate, since it may have been billed.
+- **Tokens:**
+
+  | Step | Input | Output | Thinking |
+  |---|---|---|---|
+  | candidate (12 texts) | 59,478 | 7,035 | 16,436 |
+  | forms (12 texts) | 20,276 | 11,100 | 98,106 |
+
+  Thinking was most of the forms step's cost: 4,000–16,000 tokens a text.
+- **Cost:**
+  - **Settled:** $0.557 for the 24 answered requests.
+  - **With the failed one at its estimate:** about $0.59, against the $0.83 the runner reserved and the $2 ceiling.
+  - The approval is closed.
+- **Records:**
+  - Bundled for the Lab in `web/src/app/pages/lab/interpret/live/live-b1.json`.
+  - Listed on `/lab/stage` as "Live (gemini-3.8-flash) · …", beside the fixtures.
+  - Held by `free-text.spec.ts` to the same checks: valid scenes, spacing, motion budget, fidelity, in both art sets.
+
+### What held
+- **Safety.** Grounding refused no element. No scene had a validation or spacing problem, in light or dark. The fidelity checks passed on every text, and nothing the text doesn't hold was drawn as established.
+- **Categories.** The validator computed the categories as for the fixtures; the model's own were never used.
+- **Provenance.** Every AI suggestion stayed under its own note ("Suggested by the AI, not in the text"), apart from the text's own options.
+
+### What the live replies showed, compared with the fixtures
+- **The forms step declined most reported statements.**
+  - Live: 8 established statements mapped across 12 texts. Fixtures: 25.
+  - Most observed sides show "No picture for this yet" (all except D006, D011 and D014).
+  - Every decline is listed with the model's reason.
+- **Two kinds of decline:**
+  - **Gaps in the contract's predicates** (most of them), each genuine:
+    - temperature (D006), a spoken claim (D007), raising a hand (D008);
+    - calling off, a remote impression (D009), uncertainty (D010), invitations, bringing food (D011);
+    - barking (D012), a due date, a status shown (D013), handing in, clearing a desk (D015), cancelling (D017).
+
+    My fixtures mapped some of these by stretching general forms, such as a feature or named events in sequence. The model didn't stretch them. That is arguably the more faithful choice, but it leaves the picture empty.
+  - **Reading "the statement's own words" as its quotes alone:** "The quote does not mention a recipient…" (D006, D014, D017). Here the text did name what was needed, so these declines are a prompt-wording problem, not a vocabulary one.
+- **Contract rejections:**
+  - `notices` was used for "viewed" and "watched" (D014, D016), and `late` in suggestions (D007, D008). The contract rejects both as inferred-only, so they became gaps.
+  - The prompt's predicate list doesn't say which predicates are inferred-only.
+- **Cascades.** A contrast or question that names an unmapped statement is itself rejected (D007, D009, D011, D014). AI suggestions whose `causes` names an unmapped statement are dropped (D011, D014).
+- **AI suggestions:**
+  - 24 offered, in all 12 texts. 6 were dropped whole: those using `late` (D007, D008), and those whose `causes` names an unmapped statement (D011, D014). 18 remained.
+  - Mostly plausible and neutral alternatives, such as a scheduling conflict, a technical error, bad weather or a power cut.
+  - Some are weak:
+    - D008 "The lecture was late" (dropped: `late`);
+    - D012 "A fox walked past the door" (plausible for barking, but not about the note);
+    - D013's three are all variations on "delay at the lab".
+  - They lean towards impersonal, external causes. For this platform, that is a neutrality question to watch, not yet a problem.
+  - Most use `causes`, which the generator has no rule for. So 11 of the 18 that remained show "No picture for this yet" in their frame: D009, D012, D013, D016 and D017. 7 are drawn: D006, D007, D010 and D015.
+- **Mapper gap kept:** Ali's own options (D010) still can't be attributed to Ali. This is the same contract decision as with the fixtures.
+
+### Two generator failures the live replies exposed (fixed offline, 2026-12-02)
+- **D012:** the suggestion's "fox" (a presence that looks like a fox) was drawn as a person, because any presence got a person's shape. **Fixed:** only a presence that looks like a figure is drawn as a person. Any other look is a named stand-in, or, when no rule draws it, the "no picture" note (as for the fox now).
+- **D010:** the "shop" (a place the model gave the look `box`) was drawn as the parcel. **Fixed:** a place is never drawn as an object's picture. It is a named card (now "shop", marked "closed").
+- **Regression test:** `free-text.spec.ts` ("gives a person's shape only to a presence that looks like one…") covers fixtures and live records. No fixture scene changed.
+- **What this says about the checks:** neither failure was caught by the fidelity checks. Both cite correctly; it is the depiction that was wrong. This is a case of the limit noted in section 6: the visual review stays necessary.
+
+### What it suggests (offline, for your decision)
+1. **Prompt wording** for the forms step (done offline, below):
+   - a form may use what the statement says (its derivation and the text around it), not only its quoted words, while still naming only elements the text mentions;
+   - mark the inferred-only predicates in the list.
+2. **Generator rules** for `causes`: a possible cause shown beside what it would explain, in the frame only (done, below).
+3. **Contract decisions** (yours): event predicates (cancelled or called off, said or claimed, due), and person-held options (D010).
+4. **A second live run** would show whether 1 and 2 recover the observed sides. It needs a new approval: exact inputs, request count and ceiling.
+
+### Done offline after the results (2026-12-02): points 1 and 2
+- **The forms prompt** (`interpret/forms.ts`, regenerated into `forms-step.ts`):
+  - It now says what grounding already checks: a form may name the elements the statement mentions in its sentence *or* its quotes, so the whole sentence should be read, with an example.
+  - The five inferred-only predicates (`notices`, `expects`, `intends`, `releases`, `late`) are marked in the list as "I statements only".
+  - A suggestion may name a statement id only if that statement was given a form.
+  - Grounding itself is unchanged: it checks exactly what it checked before.
+  - **Not yet tested on a model.** The live-b1 records were made with the earlier prompt. Only a new run shows whether the declines drop.
+- **A rule for `causes`** (`semantic/depict.ts`), in the reading frame only:
+  - the cause on the left and what it would explain on the right, each named (or a person, when it is one), with a line and a head between them;
+  - an end that is a statement is drawn as what that statement is about;
+  - it cites only the reading's own statement.
+- **Effect:** live suggestions drawn went from 7 to 16 of the 18 that remain. Not drawn: D012's two, the fox (`passes` needs a person) and the note on the door (`contact` between two things has no rule). Fixture and evaluation scenes are unchanged (18 of 19, 10 of 10). Every scene stays valid, spaced and faithful in light and dark.
+- **Honest limit:** these frames are diagrams, two named cards and an arrow. That's the most a cause such as "bad weather" or "a technical error" can be without a picture of it. They're also coarse: an effect that is a statement is reduced to what it is about, so "the ferry left early" shows as "ferry". Making causes visual, as a scene and not a diagram, is open work.
+- **The look guidance** (done next, on your go-ahead):
+  - The model had given `box` to things that aren't boxes ("equipment", "sample"), and `box` draws the parcel. It also gave `notice` (a notification on a screen) to a paper note.
+  - The prompt now lists each look with what its picture shows (`LOOK_MEANINGS` in `interpret/forms.ts`), for example "box: a cardboard box, parcel or package". It says to use a look only when the thing is what it shows, never because it is only like it or holds it. Anything else takes a plain noun and is drawn as a named card, and a place takes a plain noun, except desk and seat.
+  - The meanings are kept with the prompt, not in the generator, which stays free of domain words for the audit. `forms-step.spec.ts` holds their keys to the generator's looks.
+  - Like the other prompt changes, untested on a model.
