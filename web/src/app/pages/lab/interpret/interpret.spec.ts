@@ -1038,7 +1038,9 @@ describe('Track A: recorded rounds', () => {
   it('writes each recorded round’s exploratory counts: marked, labelled, keyless, and never from a protected text', () => {
     const heldOut = tablesIn(read(`${DOCS}interpretation-dev/held-out/texts.md`))[0].rows.map((r) => r[3]);
     for (const round of rounds) {
-      const names = readdirSync(`${RUNS}/${round}`) as string[];
+      // Files only: a round's history/ (records a later run replaced, kept) is scanned for keys too, not counted.
+      const all = readdirSync(`${RUNS}/${round}`, { recursive: true }) as string[];
+      const names = all.filter((f) => statSync(`${RUNS}/${round}/${f}`).isFile());
       for (const f of names) expect(read(`${RUNS}/${round}/${f}`), `${round}/${f}`).not.toMatch(/AIza[0-9A-Za-z_-]{20,}/);
       const records = names.filter((f) => /^D\d{3}\.json$/.test(f)).map((f) => JSON.parse(read(`${RUNS}/${round}/${f}`)) as TextRecord);
       // The attempt log, when the round has one: one record per line, every attempt kept.
