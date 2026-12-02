@@ -7,11 +7,18 @@
       "approvedBy": "project owner",
       "purpose": "Prepared-artwork pilot: 6 subjects, gemini-3.1-flash-image at 1K.",
       "words": "Approve the pilot",
-      "models": ["gemini-3.1-flash-image"],
+      "models": [
+        "gemini-3.1-flash-image"
+      ],
       "maxRequests": 12,
       "ceilingUsd": 2,
       "status": "closed",
-      "prices": { "gemini-3.1-flash-image": { "perImage": 0.067, "checked": "2026-12-01" } },
+      "prices": {
+        "gemini-3.1-flash-image": {
+          "perImage": 0.067,
+          "checked": "2026-12-01"
+        }
+      },
       "note": "Run in three attempts (11 requests counted, about $0.74). Backfilled into the ledger from the image tool's own log."
     },
     {
@@ -20,11 +27,20 @@
       "approvedBy": "project owner",
       "purpose": "Full set, Run A: three standing figures, gemini-nano-banana-2.1 at 1K.",
       "words": "I approve the proposed three-image standing-figure batch only, subject to confirming the published model pricing and existing request/cost safeguards.",
-      "models": ["gemini-nano-banana-2.1"],
+      "models": [
+        "gemini-nano-banana-2.1"
+      ],
       "maxRequests": 3,
       "ceilingUsd": 0.15,
       "status": "closed",
-      "prices": { "gemini-nano-banana-2.1": { "perImage": 0.0336, "inPerM": 1.5, "outPerM": 7.5, "checked": "2026-12-01" } },
+      "prices": {
+        "gemini-nano-banana-2.1": {
+          "perImage": 0.0336,
+          "inPerM": 1.5,
+          "outPerM": 7.5,
+          "checked": "2026-12-01"
+        }
+      },
       "note": "3 requests, about $0.107. Backfilled."
     },
     {
@@ -33,12 +49,43 @@
       "approvedBy": "project owner",
       "purpose": "Full set, Run B: 9 subjects x 3 candidates, the reference sent with the 6 people.",
       "words": "Approve Run B",
-      "models": ["gemini-nano-banana-2.1"],
+      "models": [
+        "gemini-nano-banana-2.1"
+      ],
       "maxRequests": 27,
       "ceilingUsd": 1.2,
       "status": "closed",
-      "prices": { "gemini-nano-banana-2.1": { "perImage": 0.0336, "inPerM": 1.5, "outPerM": 7.5, "checked": "2026-12-01" } },
+      "prices": {
+        "gemini-nano-banana-2.1": {
+          "perImage": 0.0336,
+          "inPerM": 1.5,
+          "outPerM": 7.5,
+          "checked": "2026-12-01"
+        }
+      },
       "note": "Run twice by mistake: 54 requests, about $2.00, against 27 and $1.20. Backfilled. The ledger now refuses any request past an approval's limits, across runs."
+    },
+    {
+      "id": "interpret-live-b1",
+      "date": "2026-12-02",
+      "approvedBy": "project owner",
+      "purpose": "Milestone B, first live run: the 12 development-set texts D006-D017, each sent to the candidate prompt and the forms prompt (2 requests a text), with gemini-3.8-flash.",
+      "words": "Approve 12 texts",
+      "models": [
+        "gemini-3.8-flash"
+      ],
+      "maxRequests": 26,
+      "ceilingUsd": 2,
+      "status": "closed",
+      "until": "2026-12-31",
+      "prices": {
+        "gemini-3.8-flash": {
+          "inPerM": 0.75,
+          "outPerM": 3.75,
+          "checked": "2026-12-01: $0.75 input, $3.75 output (thinking included) per 1M tokens through 31 December 2026; $1.50 and $7.50 from 1 January 2027"
+        }
+      },
+      "note": "Proposed in docs/visual-free-text-evaluation.md section 7: 24 requests, a cap of 26, about $0.85 reserved at the runner's estimates, a $2 ceiling. Valid to 2026-12-31, while the checked prices hold. Done 2026-12-02: 25 requests in two runs (the first stopped at D017 on a dropped connection, ECONNRESET; the second resumed and finished D017), about $0.59 counted (the dropped request at its estimate). Closed: its batch is complete."
     }
   ]
 }

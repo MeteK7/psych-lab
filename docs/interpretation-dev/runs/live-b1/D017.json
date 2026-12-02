@@ -1,0 +1,483 @@
+{
+ "marker": "TRACK-A: AI-generated, development only, not validated.",
+ "label": "AI-generated exploratory interpretation, not a reference annotation.",
+ "textId": "D017",
+ "text": "Kai cancelled dinner for the third time this month, each time an hour before.",
+ "provider": "gemini",
+ "model": "gemini-3.8-flash",
+ "date": "2026-12-02",
+ "promptHash": "35b2e72f9858fe698d4b4be3d5feae55a6d84d081e805d0453a51836083fad44",
+ "guideHash": "6ce965845bfc0960f108c9f0d143a7c6ecaf689a26fde7bd792b764988315379",
+ "stepHashes": {
+  "candidate": "a2fb3bb4320684d657df3223e1be4ffd0c9010cc34b53e391640fdc1dab633ee",
+  "forms": "cdb3bad4ce54f82d5f4c33ce3d22086d007e3ef9a6a72c56dd4e01bf4191badb"
+ },
+ "checksHash": "9e762aa0b7ca972a24990c3130ceceebfafb460c20f42564901c4d1e38ffec9c",
+ "stages": [
+  "forms"
+ ],
+ "requests": 2,
+ "durationMs": 67677,
+ "outcome": "complete",
+ "calls": [
+  {
+   "step": "candidate",
+   "model": "gemini-3.8-flash",
+   "complete": true,
+   "finish": "STOP",
+   "usage": {
+    "input": 4951,
+    "output": 608,
+    "thinking": 1204,
+    "total": 6763
+   },
+   "durationMs": 16519,
+   "reply": "{\n  \"statements\": [\n    {\n      \"id\": \"S1\",\n      \"statement\": \"Kai cancelled dinner for the third time this month.\",\n      \"derivation\": \"restatement\",\n      \"quotes\": [\n        \"Kai cancelled dinner for the third time this month\"\n      ],\n      \"basis\": \"\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S2\",\n      \"statement\": \"Each cancellation occurred an hour before dinner.\",\n      \"derivation\": \"restatement\",\n      \"quotes\": [\n        \"each time an hour before\"\n      ],\n      \"basis\": \"\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S3\",\n      \"statement\": \"Kai had already cancelled dinner twice earlier this month.\",\n      \"derivation\": \"presupposition\",\n      \"quotes\": [\n        \"the third time this month\"\n      ],\n      \"basis\": \"\\\"the third time\\\" presupposes two previous occurrences; no row licenses it\",\n      \"holder\": \"\",\n      \"wouldLicense\": true\n    },\n    {\n      \"id\": \"S4\",\n      \"statement\": \"Dinner had been scheduled or planned before each cancellation.\",\n      \"derivation\": \"presupposition\",\n      \"quotes\": [\n        \"cancelled dinner\"\n      ],\n      \"basis\": \"cancelling presupposes the event was planned; no row licenses it\",\n      \"holder\": \"\",\n      \"wouldLicense\": true\n    },\n    {\n      \"id\": \"S5\",\n      \"statement\": \"The writer is frustrated or annoyed by Kai's repeated last-minute cancellations.\",\n      \"derivation\": \"pragmatic inference\",\n      \"quotes\": [\n        \"for the third time this month, each time an hour before\"\n      ],\n      \"basis\": \"pointing out repeated last-minute cancellations typically indicates annoyance or frustration\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S6\",\n      \"statement\": \"Why Kai cancelled dinner each time.\",\n      \"derivation\": \"open question\",\n      \"quotes\": [\n        \"cancelled dinner\"\n      ],\n      \"basis\": \"the text does not provide reasons for the cancellations\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S7\",\n      \"statement\": \"Who Kai was supposed to have dinner with.\",\n      \"derivation\": \"open question\",\n      \"quotes\": [\n        \"dinner\"\n      ],\n      \"basis\": \"the text does not specify the other diner or diners\",\n      \"holder\": \"\"\n    }\n  ],\n  \"decline\": {\n    \"decline\": false\n  }\n}"
+  },
+  {
+   "step": "forms",
+   "model": "gemini-3.8-flash",
+   "complete": true,
+   "finish": "STOP",
+   "usage": {
+    "input": 1687,
+    "output": 878,
+    "thinking": 5041,
+    "total": 7606
+   },
+   "durationMs": 51132,
+   "reply": "{\n  \"elements\": [\n    {\n      \"id\": \"kai\",\n      \"kind\": \"presence\",\n      \"look\": \"figure\",\n      \"quotes\": [\"Kai\"]\n    },\n    {\n      \"id\": \"dinner\",\n      \"kind\": \"process\",\n      \"look\": \"dinner\",\n      \"quotes\": [\"dinner\"]\n    }\n  ],\n  \"forms\": [\n    {\n      \"statement\": \"S1\",\n      \"say\": [],\n      \"none\": \"No predicate represents cancellation by an agent.\"\n    },\n    {\n      \"statement\": \"S2\",\n      \"say\": [],\n      \"none\": \"No predicate specifies relative timing without element references.\"\n    },\n    {\n      \"statement\": \"S3\",\n      \"say\": [],\n      \"none\": \"The quoted words do not mention any element.\"\n    },\n    {\n      \"statement\": \"S4\",\n      \"say\": [],\n      \"none\": \"No predicate expresses being scheduled or planned.\"\n    },\n    {\n      \"statement\": \"S5\",\n      \"say\": [],\n      \"none\": \"The quoted words do not mention any element and the text does not mention the writer.\"\n    },\n    {\n      \"statement\": \"S6\",\n      \"say\": [\n        {\n          \"p\": \"question\",\n          \"args\": [\n            {\n              \"name\": \"about\",\n              \"value\": \"dinner\"\n            },\n            {\n              \"name\": \"asks\",\n              \"value\": \"cause\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"statement\": \"S7\",\n      \"say\": [],\n      \"none\": \"The question form does not support inquiring about a person's identity.\"\n    }\n  ],\n  \"options\": [],\n  \"suggested\": [\n    {\n      \"id\": \"sug1\",\n      \"caption\": \"Work emergencies caused the cancellations.\",\n      \"basis\": \"Cancellations consistently arrived an hour before dinner, when unexpected workplace demands often arise.\",\n      \"elements\": [\n        {\n          \"id\": \"work_emergencies\",\n          \"kind\": \"process\",\n          \"look\": \"deadline\",\n          \"quotes\": [\"Work emergencies\"]\n        },\n        {\n          \"id\": \"cancellations\",\n          \"kind\": \"process\",\n          \"look\": \"notice\",\n          \"quotes\": [\"cancellations\"]\n        }\n      ],\n      \"say\": [\n        {\n          \"p\": \"causes\",\n          \"args\": [\n            {\n              \"name\": \"cause\",\n              \"value\": \"work_emergencies\"\n            },\n            {\n              \"name\": \"effect\",\n              \"value\": \"cancellations\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"id\": \"sug2\",\n      \"caption\": \"Traffic delays caused the cancellations.\",\n      \"basis\": \"An hour before dinner matches typical travel time when traffic issues become apparent.\",\n      \"elements\": [\n        {\n          \"id\": \"traffic_delays\",\n          \"kind\": \"process\",\n          \"look\": \"mark\",\n          \"quotes\": [\"Traffic delays\"]\n        },\n        {\n          \"id\": \"cancellations\",\n          \"kind\": \"process\",\n          \"look\": \"notice\",\n          \"quotes\": [\"cancellations\"]\n        }\n      ],\n      \"say\": [\n        {\n          \"p\": \"causes\",\n          \"args\": [\n            {\n              \"name\": \"cause\",\n              \"value\": \"traffic_delays\"\n            },\n            {\n              \"name\": \"effect\",\n              \"value\": \"cancellations\"\n            }\n          ]\n        }\n      ]\n    }\n  ]\n}"
+  }
+ ],
+ "lowered": [
+  {
+   "id": "S3",
+   "from": "L",
+   "to": "I",
+   "rule": "unlicensed",
+   "why": "no licensed pattern covers it"
+  },
+  {
+   "id": "S4",
+   "from": "L",
+   "to": "I",
+   "rule": "unlicensed",
+   "why": "no licensed pattern covers it"
+  }
+ ],
+ "rejected": [],
+ "proposed": {
+  "statements": [
+   {
+    "id": "S1",
+    "statement": "Kai cancelled dinner for the third time this month.",
+    "derivation": "restatement",
+    "quotes": [
+     "Kai cancelled dinner for the third time this month"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S2",
+    "statement": "Each cancellation occurred an hour before dinner.",
+    "derivation": "restatement",
+    "quotes": [
+     "each time an hour before"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S3",
+    "statement": "Kai had already cancelled dinner twice earlier this month.",
+    "derivation": "presupposition",
+    "quotes": [
+     "the third time this month"
+    ],
+    "basis": "\"the third time\" presupposes two previous occurrences; no row licenses it",
+    "holder": "",
+    "wouldLicense": true
+   },
+   {
+    "id": "S4",
+    "statement": "Dinner had been scheduled or planned before each cancellation.",
+    "derivation": "presupposition",
+    "quotes": [
+     "cancelled dinner"
+    ],
+    "basis": "cancelling presupposes the event was planned; no row licenses it",
+    "holder": "",
+    "wouldLicense": true
+   },
+   {
+    "id": "S5",
+    "statement": "The writer is frustrated or annoyed by Kai's repeated last-minute cancellations.",
+    "derivation": "pragmatic inference",
+    "quotes": [
+     "for the third time this month, each time an hour before"
+    ],
+    "basis": "pointing out repeated last-minute cancellations typically indicates annoyance or frustration",
+    "holder": ""
+   },
+   {
+    "id": "S6",
+    "statement": "Why Kai cancelled dinner each time.",
+    "derivation": "open question",
+    "quotes": [
+     "cancelled dinner"
+    ],
+    "basis": "the text does not provide reasons for the cancellations",
+    "holder": ""
+   },
+   {
+    "id": "S7",
+    "statement": "Who Kai was supposed to have dinner with.",
+    "derivation": "open question",
+    "quotes": [
+     "dinner"
+    ],
+    "basis": "the text does not specify the other diner or diners",
+    "holder": ""
+   }
+  ],
+  "decline": {
+   "decline": false
+  }
+ },
+ "schema": {
+  "ok": true,
+  "problems": []
+ },
+ "candidate": {
+  "v": 1,
+  "textId": "D017",
+  "text": "Kai cancelled dinner for the third time this month, each time an hour before.",
+  "statements": [
+   {
+    "id": "S1",
+    "statement": "Kai cancelled dinner for the third time this month.",
+    "derivation": "restatement",
+    "quotes": [
+     "Kai cancelled dinner for the third time this month"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S2",
+    "statement": "Each cancellation occurred an hour before dinner.",
+    "derivation": "restatement",
+    "quotes": [
+     "each time an hour before"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S3",
+    "statement": "Kai had already cancelled dinner twice earlier this month.",
+    "derivation": "presupposition",
+    "quotes": [
+     "the third time this month"
+    ],
+    "basis": "\"the third time\" presupposes two previous occurrences; no row licenses it",
+    "holder": "",
+    "wouldLicense": true
+   },
+   {
+    "id": "S4",
+    "statement": "Dinner had been scheduled or planned before each cancellation.",
+    "derivation": "presupposition",
+    "quotes": [
+     "cancelled dinner"
+    ],
+    "basis": "cancelling presupposes the event was planned; no row licenses it",
+    "holder": "",
+    "wouldLicense": true
+   },
+   {
+    "id": "S5",
+    "statement": "The writer is frustrated or annoyed by Kai's repeated last-minute cancellations.",
+    "derivation": "pragmatic inference",
+    "quotes": [
+     "for the third time this month, each time an hour before"
+    ],
+    "basis": "pointing out repeated last-minute cancellations typically indicates annoyance or frustration",
+    "holder": ""
+   },
+   {
+    "id": "S6",
+    "statement": "Why Kai cancelled dinner each time.",
+    "derivation": "open question",
+    "quotes": [
+     "cancelled dinner"
+    ],
+    "basis": "the text does not provide reasons for the cancellations",
+    "holder": ""
+   },
+   {
+    "id": "S7",
+    "statement": "Who Kai was supposed to have dinner with.",
+    "derivation": "open question",
+    "quotes": [
+     "dinner"
+    ],
+    "basis": "the text does not specify the other diner or diners",
+    "holder": ""
+   }
+  ],
+  "decline": {
+   "decline": false
+  },
+  "provenance": {
+   "marker": "TRACK-A: AI-generated, development only, not validated.",
+   "author": "model",
+   "model": "gemini-3.8-flash",
+   "servedBy": "gemini-3.8-flash",
+   "promptHash": "35b2e72f9858fe698d4b4be3d5feae55a6d84d081e805d0453a51836083fad44",
+   "guideHash": "6ce965845bfc0960f108c9f0d143a7c6ecaf689a26fde7bd792b764988315379",
+   "date": "2026-12-02"
+  }
+ },
+ "validation": {
+  "textId": "D017",
+  "statements": [
+   {
+    "id": "S1",
+    "statement": "Kai cancelled dinner for the third time this month.",
+    "derivation": "restatement",
+    "ceiling": "R",
+    "category": "R",
+    "label": "R1",
+    "demotions": []
+   },
+   {
+    "id": "S2",
+    "statement": "Each cancellation occurred an hour before dinner.",
+    "derivation": "restatement",
+    "ceiling": "R",
+    "category": "R",
+    "label": "R2",
+    "demotions": []
+   },
+   {
+    "id": "S3",
+    "statement": "Kai had already cancelled dinner twice earlier this month.",
+    "derivation": "presupposition",
+    "ceiling": "L",
+    "category": "I",
+    "label": "I1",
+    "demotions": [
+     {
+      "from": "L",
+      "to": "I",
+      "rule": "unlicensed",
+      "why": "no licensed pattern covers it"
+     }
+    ],
+    "wouldLicense": true
+   },
+   {
+    "id": "S4",
+    "statement": "Dinner had been scheduled or planned before each cancellation.",
+    "derivation": "presupposition",
+    "ceiling": "L",
+    "category": "I",
+    "label": "I2",
+    "demotions": [
+     {
+      "from": "L",
+      "to": "I",
+      "rule": "unlicensed",
+      "why": "no licensed pattern covers it"
+     }
+    ],
+    "wouldLicense": true
+   },
+   {
+    "id": "S5",
+    "statement": "The writer is frustrated or annoyed by Kai's repeated last-minute cancellations.",
+    "derivation": "pragmatic inference",
+    "ceiling": "I",
+    "category": "I",
+    "label": "I3",
+    "demotions": []
+   },
+   {
+    "id": "S6",
+    "statement": "Why Kai cancelled dinner each time.",
+    "derivation": "open question",
+    "ceiling": "U",
+    "category": "U",
+    "label": "U1",
+    "demotions": []
+   },
+   {
+    "id": "S7",
+    "statement": "Who Kai was supposed to have dinner with.",
+    "derivation": "open question",
+    "ceiling": "U",
+    "category": "U",
+    "label": "U2",
+    "demotions": []
+   }
+  ],
+  "problems": [],
+  "flags": [
+   "D017 S2: its wording uses words the text doesn't have (\"cancellation\", \"occurred\"): a paraphrase, or something added"
+  ],
+  "decline": {
+   "decline": false
+  }
+ },
+ "forms": {
+  "elements": [
+   {
+    "id": "kai",
+    "kind": "presence",
+    "look": "figure",
+    "quotes": [
+     "Kai"
+    ]
+   },
+   {
+    "id": "dinner",
+    "kind": "process",
+    "look": "dinner",
+    "quotes": [
+     "dinner"
+    ]
+   }
+  ],
+  "forms": [
+   {
+    "statement": "S1",
+    "say": [],
+    "none": "No predicate represents cancellation by an agent."
+   },
+   {
+    "statement": "S2",
+    "say": [],
+    "none": "No predicate specifies relative timing without element references."
+   },
+   {
+    "statement": "S3",
+    "say": [],
+    "none": "The quoted words do not mention any element."
+   },
+   {
+    "statement": "S4",
+    "say": [],
+    "none": "No predicate expresses being scheduled or planned."
+   },
+   {
+    "statement": "S5",
+    "say": [],
+    "none": "The quoted words do not mention any element and the text does not mention the writer."
+   },
+   {
+    "statement": "S6",
+    "say": [
+     {
+      "p": "question",
+      "args": [
+       {
+        "name": "about",
+        "value": "dinner"
+       },
+       {
+        "name": "asks",
+        "value": "cause"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "statement": "S7",
+    "say": [],
+    "none": "The question form does not support inquiring about a person's identity."
+   }
+  ],
+  "options": [],
+  "suggested": [
+   {
+    "id": "sug1",
+    "caption": "Work emergencies caused the cancellations.",
+    "basis": "Cancellations consistently arrived an hour before dinner, when unexpected workplace demands often arise.",
+    "elements": [
+     {
+      "id": "work_emergencies",
+      "kind": "process",
+      "look": "deadline",
+      "quotes": [
+       "Work emergencies"
+      ]
+     },
+     {
+      "id": "cancellations",
+      "kind": "process",
+      "look": "notice",
+      "quotes": [
+       "cancellations"
+      ]
+     }
+    ],
+    "say": [
+     {
+      "p": "causes",
+      "args": [
+       {
+        "name": "cause",
+        "value": "work_emergencies"
+       },
+       {
+        "name": "effect",
+        "value": "cancellations"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "sug2",
+    "caption": "Traffic delays caused the cancellations.",
+    "basis": "An hour before dinner matches typical travel time when traffic issues become apparent.",
+    "elements": [
+     {
+      "id": "traffic_delays",
+      "kind": "process",
+      "look": "mark",
+      "quotes": [
+       "Traffic delays"
+      ]
+     },
+     {
+      "id": "cancellations",
+      "kind": "process",
+      "look": "notice",
+      "quotes": [
+       "cancellations"
+      ]
+     }
+    ],
+    "say": [
+     {
+      "p": "causes",
+      "args": [
+       {
+        "name": "cause",
+        "value": "traffic_delays"
+       },
+       {
+        "name": "effect",
+        "value": "cancellations"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

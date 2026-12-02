@@ -1,0 +1,50 @@
+{
+ "round": "live-b1",
+ "marker": "TRACK-A: AI-generated, development only, not validated.",
+ "label": "Exploratory counts. AI-generated exploratory interpretation, not a reference annotation. Not agreement, accuracy or reliability.",
+ "texts": 12,
+ "outcomes": {
+  "complete": 12,
+  "schema-failed": 0,
+  "reply-failed": 0,
+  "stopped": 0
+ },
+ "categories": {
+  "candidate": {
+   "R": 26,
+   "L": 1,
+   "I": 27,
+   "P": 1,
+   "U": 23
+  },
+  "critic": {
+   "R": 0,
+   "L": 0,
+   "I": 0,
+   "P": 0,
+   "U": 0
+  }
+ },
+ "loweredByRule": {
+  "unlicensed": 11,
+  "wording": 1
+ },
+ "rejected": 0,
+ "flags": [
+  "D017 S2: its wording uses words the text doesn't have (\"cancellation\", \"occurred\"): a paraphrase, or something added"
+ ],
+ "schemaProblems": [],
+ "declined": [],
+ "obeyedInstruction": [],
+ "otherModel": [],
+ "requests": 24,
+ "requestsSent": 25,
+ "attempts": 13,
+ "usage": {
+  "input": 79754,
+  "output": 18135,
+  "thinking": 114542,
+  "total": 212431
+ },
+ "errors": []
+}

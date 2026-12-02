@@ -1,0 +1,483 @@
+{
+ "marker": "TRACK-A: AI-generated, development only, not validated.",
+ "label": "AI-generated exploratory interpretation, not a reference annotation.",
+ "textId": "D012",
+ "text": "The neighbours' dog barked every night this week, and this morning there was a note taped to their door.",
+ "provider": "gemini",
+ "model": "gemini-3.8-flash",
+ "date": "2026-12-01",
+ "promptHash": "35b2e72f9858fe698d4b4be3d5feae55a6d84d081e805d0453a51836083fad44",
+ "guideHash": "6ce965845bfc0960f108c9f0d143a7c6ecaf689a26fde7bd792b764988315379",
+ "stepHashes": {
+  "candidate": "a2fb3bb4320684d657df3223e1be4ffd0c9010cc34b53e391640fdc1dab633ee",
+  "forms": "cdb3bad4ce54f82d5f4c33ce3d22086d007e3ef9a6a72c56dd4e01bf4191badb"
+ },
+ "checksHash": "9e762aa0b7ca972a24990c3130ceceebfafb460c20f42564901c4d1e38ffec9c",
+ "stages": [
+  "forms"
+ ],
+ "requests": 2,
+ "durationMs": 250686,
+ "outcome": "complete",
+ "calls": [
+  {
+   "step": "candidate",
+   "model": "gemini-3.8-flash",
+   "complete": true,
+   "finish": "STOP",
+   "usage": {
+    "input": 4958,
+    "output": 550,
+    "thinking": 1011,
+    "total": 6519
+   },
+   "durationMs": 81272,
+   "reply": "{\n  \"statements\": [\n    {\n      \"id\": \"S1\",\n      \"statement\": \"The neighbours' dog barked every night this week\",\n      \"derivation\": \"restatement\",\n      \"quotes\": [\n        \"The neighbours' dog barked every night this week\"\n      ],\n      \"basis\": \"\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S2\",\n      \"statement\": \"This morning there was a note taped to the neighbours' door\",\n      \"derivation\": \"restatement\",\n      \"quotes\": [\n        \"this morning there was a note taped to their door\"\n      ],\n      \"basis\": \"\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S3\",\n      \"statement\": \"The neighbours have a dog\",\n      \"derivation\": \"presupposition\",\n      \"quotes\": [\n        \"The neighbours' dog\"\n      ],\n      \"basis\": \"the possessive phrase takes for granted that the neighbours have a dog; no row licenses it\",\n      \"holder\": \"\",\n      \"wouldLicense\": true\n    },\n    {\n      \"id\": \"S4\",\n      \"statement\": \"The note is a complaint about the dog barking\",\n      \"derivation\": \"pragmatic inference\",\n      \"quotes\": [\n        \"The neighbours' dog barked every night this week\",\n        \"there was a note taped to their door\"\n      ],\n      \"basis\": \"coupling the repeated barking with a note taped to the door suggests the note is a complaint about the noise\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S5\",\n      \"statement\": \"Who left the note\",\n      \"derivation\": \"open question\",\n      \"quotes\": [\n        \"there was a note taped to their door\"\n      ],\n      \"basis\": \"the text does not state who wrote or taped the note\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S6\",\n      \"statement\": \"What the note says\",\n      \"derivation\": \"open question\",\n      \"quotes\": [\n        \"there was a note taped to their door\"\n      ],\n      \"basis\": \"the text does not disclose the contents of the note\",\n      \"holder\": \"\"\n    }\n  ],\n  \"decline\": {\n    \"decline\": false\n  }\n}"
+  },
+  {
+   "step": "forms",
+   "model": "gemini-3.8-flash",
+   "complete": true,
+   "finish": "STOP",
+   "usage": {
+    "input": 1651,
+    "output": 1028,
+    "thinking": 12895,
+    "total": 15574
+   },
+   "durationMs": 169392,
+   "reply": "{\n  \"elements\": [\n    {\n      \"id\": \"neighbours\",\n      \"kind\": \"presence\",\n      \"look\": \"figure\",\n      \"quotes\": [\"neighbours\"],\n      \"count\": \"several\"\n    },\n    {\n      \"id\": \"dog\",\n      \"kind\": \"presence\",\n      \"look\": \"dog\",\n      \"quotes\": [\"dog\"]\n    },\n    {\n      \"id\": \"note\",\n      \"kind\": \"object\",\n      \"look\": \"notice\",\n      \"quotes\": [\"note\"]\n    },\n    {\n      \"id\": \"door\",\n      \"kind\": \"place\",\n      \"look\": \"door\",\n      \"quotes\": [\"door\"]\n    }\n  ],\n  \"forms\": [\n    {\n      \"statement\": \"S1\",\n      \"say\": [],\n      \"none\": \"No predicate form describes vocalization or barking.\"\n    },\n    {\n      \"statement\": \"S2\",\n      \"say\": [\n        {\n          \"p\": \"contact\",\n          \"args\": [\n            {\n              \"name\": \"a\",\n              \"value\": \"note\"\n            },\n            {\n              \"name\": \"b\",\n              \"value\": \"door\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"statement\": \"S3\",\n      \"say\": [],\n      \"none\": \"No predicate form describes pet ownership.\"\n    },\n    {\n      \"statement\": \"S4\",\n      \"say\": [],\n      \"none\": \"No predicate form describes a complaint or message content.\"\n    },\n    {\n      \"statement\": \"S5\",\n      \"say\": [\n        {\n          \"p\": \"question\",\n          \"args\": [\n            {\n              \"name\": \"about\",\n              \"value\": \"note\"\n            },\n            {\n              \"name\": \"asks\",\n              \"value\": \"cause\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"statement\": \"S6\",\n      \"say\": [\n        {\n          \"p\": \"question\",\n          \"args\": [\n            {\n              \"name\": \"about\",\n              \"value\": \"note\"\n            },\n            {\n              \"name\": \"asks\",\n              \"value\": \"intent\"\n            }\n          ]\n        }\n      ]\n    }\n  ],\n  \"options\": [],\n  \"suggested\": [\n    {\n      \"id\": \"sug1\",\n      \"caption\": \"A neighbour placed the note on the door.\",\n      \"basis\": \"A note was taped to their door this morning.\",\n      \"elements\": [\n        {\n          \"id\": \"neighbour\",\n          \"kind\": \"presence\",\n          \"look\": \"figure\",\n          \"quotes\": [\"neighbour\"]\n        },\n        {\n          \"id\": \"note\",\n          \"kind\": \"object\",\n          \"look\": \"notice\",\n          \"quotes\": [\"note\"]\n        },\n        {\n          \"id\": \"door\",\n          \"kind\": \"place\",\n          \"look\": \"door\",\n          \"quotes\": [\"door\"]\n        }\n      ],\n      \"say\": [\n        {\n          \"p\": \"contact\",\n          \"args\": [\n            {\n              \"name\": \"a\",\n              \"value\": \"note\"\n            },\n            {\n              \"name\": \"b\",\n              \"value\": \"door\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"id\": \"sug2\",\n      \"caption\": \"A fox walked past the door.\",\n      \"basis\": \"The dog barked every night this week.\",\n      \"elements\": [\n        {\n          \"id\": \"fox\",\n          \"kind\": \"presence\",\n          \"look\": \"fox\",\n          \"quotes\": [\"fox\"]\n        },\n        {\n          \"id\": \"door\",\n          \"kind\": \"place\",\n          \"look\": \"door\",\n          \"quotes\": [\"door\"]\n        }\n      ],\n      \"say\": [\n        {\n          \"p\": \"passes\",\n          \"args\": [\n            {\n              \"name\": \"a\",\n              \"value\": \"fox\"\n            },\n            {\n              \"name\": \"b\",\n              \"value\": \"door\"\n            }\n          ]\n        }\n      ]\n    }\n  ]\n}"
+  }
+ ],
+ "lowered": [
+  {
+   "id": "S3",
+   "from": "L",
+   "to": "I",
+   "rule": "unlicensed",
+   "why": "no licensed pattern covers it"
+  }
+ ],
+ "rejected": [],
+ "proposed": {
+  "statements": [
+   {
+    "id": "S1",
+    "statement": "The neighbours' dog barked every night this week",
+    "derivation": "restatement",
+    "quotes": [
+     "The neighbours' dog barked every night this week"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S2",
+    "statement": "This morning there was a note taped to the neighbours' door",
+    "derivation": "restatement",
+    "quotes": [
+     "this morning there was a note taped to their door"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S3",
+    "statement": "The neighbours have a dog",
+    "derivation": "presupposition",
+    "quotes": [
+     "The neighbours' dog"
+    ],
+    "basis": "the possessive phrase takes for granted that the neighbours have a dog; no row licenses it",
+    "holder": "",
+    "wouldLicense": true
+   },
+   {
+    "id": "S4",
+    "statement": "The note is a complaint about the dog barking",
+    "derivation": "pragmatic inference",
+    "quotes": [
+     "The neighbours' dog barked every night this week",
+     "there was a note taped to their door"
+    ],
+    "basis": "coupling the repeated barking with a note taped to the door suggests the note is a complaint about the noise",
+    "holder": ""
+   },
+   {
+    "id": "S5",
+    "statement": "Who left the note",
+    "derivation": "open question",
+    "quotes": [
+     "there was a note taped to their door"
+    ],
+    "basis": "the text does not state who wrote or taped the note",
+    "holder": ""
+   },
+   {
+    "id": "S6",
+    "statement": "What the note says",
+    "derivation": "open question",
+    "quotes": [
+     "there was a note taped to their door"
+    ],
+    "basis": "the text does not disclose the contents of the note",
+    "holder": ""
+   }
+  ],
+  "decline": {
+   "decline": false
+  }
+ },
+ "schema": {
+  "ok": true,
+  "problems": []
+ },
+ "candidate": {
+  "v": 1,
+  "textId": "D012",
+  "text": "The neighbours' dog barked every night this week, and this morning there was a note taped to their door.",
+  "statements": [
+   {
+    "id": "S1",
+    "statement": "The neighbours' dog barked every night this week",
+    "derivation": "restatement",
+    "quotes": [
+     "The neighbours' dog barked every night this week"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S2",
+    "statement": "This morning there was a note taped to the neighbours' door",
+    "derivation": "restatement",
+    "quotes": [
+     "this morning there was a note taped to their door"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S3",
+    "statement": "The neighbours have a dog",
+    "derivation": "presupposition",
+    "quotes": [
+     "The neighbours' dog"
+    ],
+    "basis": "the possessive phrase takes for granted that the neighbours have a dog; no row licenses it",
+    "holder": "",
+    "wouldLicense": true
+   },
+   {
+    "id": "S4",
+    "statement": "The note is a complaint about the dog barking",
+    "derivation": "pragmatic inference",
+    "quotes": [
+     "The neighbours' dog barked every night this week",
+     "there was a note taped to their door"
+    ],
+    "basis": "coupling the repeated barking with a note taped to the door suggests the note is a complaint about the noise",
+    "holder": ""
+   },
+   {
+    "id": "S5",
+    "statement": "Who left the note",
+    "derivation": "open question",
+    "quotes": [
+     "there was a note taped to their door"
+    ],
+    "basis": "the text does not state who wrote or taped the note",
+    "holder": ""
+   },
+   {
+    "id": "S6",
+    "statement": "What the note says",
+    "derivation": "open question",
+    "quotes": [
+     "there was a note taped to their door"
+    ],
+    "basis": "the text does not disclose the contents of the note",
+    "holder": ""
+   }
+  ],
+  "decline": {
+   "decline": false
+  },
+  "provenance": {
+   "marker": "TRACK-A: AI-generated, development only, not validated.",
+   "author": "model",
+   "model": "gemini-3.8-flash",
+   "servedBy": "gemini-3.8-flash",
+   "promptHash": "35b2e72f9858fe698d4b4be3d5feae55a6d84d081e805d0453a51836083fad44",
+   "guideHash": "6ce965845bfc0960f108c9f0d143a7c6ecaf689a26fde7bd792b764988315379",
+   "date": "2026-12-01"
+  }
+ },
+ "validation": {
+  "textId": "D012",
+  "statements": [
+   {
+    "id": "S1",
+    "statement": "The neighbours' dog barked every night this week",
+    "derivation": "restatement",
+    "ceiling": "R",
+    "category": "R",
+    "label": "R1",
+    "demotions": []
+   },
+   {
+    "id": "S2",
+    "statement": "This morning there was a note taped to the neighbours' door",
+    "derivation": "restatement",
+    "ceiling": "R",
+    "category": "R",
+    "label": "R2",
+    "demotions": []
+   },
+   {
+    "id": "S3",
+    "statement": "The neighbours have a dog",
+    "derivation": "presupposition",
+    "ceiling": "L",
+    "category": "I",
+    "label": "I1",
+    "demotions": [
+     {
+      "from": "L",
+      "to": "I",
+      "rule": "unlicensed",
+      "why": "no licensed pattern covers it"
+     }
+    ],
+    "wouldLicense": true
+   },
+   {
+    "id": "S4",
+    "statement": "The note is a complaint about the dog barking",
+    "derivation": "pragmatic inference",
+    "ceiling": "I",
+    "category": "I",
+    "label": "I2",
+    "demotions": []
+   },
+   {
+    "id": "S5",
+    "statement": "Who left the note",
+    "derivation": "open question",
+    "ceiling": "U",
+    "category": "U",
+    "label": "U1",
+    "demotions": []
+   },
+   {
+    "id": "S6",
+    "statement": "What the note says",
+    "derivation": "open question",
+    "ceiling": "U",
+    "category": "U",
+    "label": "U2",
+    "demotions": []
+   }
+  ],
+  "problems": [],
+  "flags": [],
+  "decline": {
+   "decline": false
+  }
+ },
+ "forms": {
+  "elements": [
+   {
+    "id": "neighbours",
+    "kind": "presence",
+    "look": "figure",
+    "quotes": [
+     "neighbours"
+    ],
+    "count": "several"
+   },
+   {
+    "id": "dog",
+    "kind": "presence",
+    "look": "dog",
+    "quotes": [
+     "dog"
+    ]
+   },
+   {
+    "id": "note",
+    "kind": "object",
+    "look": "notice",
+    "quotes": [
+     "note"
+    ]
+   },
+   {
+    "id": "door",
+    "kind": "place",
+    "look": "door",
+    "quotes": [
+     "door"
+    ]
+   }
+  ],
+  "forms": [
+   {
+    "statement": "S1",
+    "say": [],
+    "none": "No predicate form describes vocalization or barking."
+   },
+   {
+    "statement": "S2",
+    "say": [
+     {
+      "p": "contact",
+      "args": [
+       {
+        "name": "a",
+        "value": "note"
+       },
+       {
+        "name": "b",
+        "value": "door"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "statement": "S3",
+    "say": [],
+    "none": "No predicate form describes pet ownership."
+   },
+   {
+    "statement": "S4",
+    "say": [],
+    "none": "No predicate form describes a complaint or message content."
+   },
+   {
+    "statement": "S5",
+    "say": [
+     {
+      "p": "question",
+      "args": [
+       {
+        "name": "about",
+        "value": "note"
+       },
+       {
+        "name": "asks",
+        "value": "cause"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "statement": "S6",
+    "say": [
+     {
+      "p": "question",
+      "args": [
+       {
+        "name": "about",
+        "value": "note"
+       },
+       {
+        "name": "asks",
+        "value": "intent"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "options": [],
+  "suggested": [
+   {
+    "id": "sug1",
+    "caption": "A neighbour placed the note on the door.",
+    "basis": "A note was taped to their door this morning.",
+    "elements": [
+     {
+      "id": "neighbour",
+      "kind": "presence",
+      "look": "figure",
+      "quotes": [
+       "neighbour"
+      ]
+     },
+     {
+      "id": "note",
+      "kind": "object",
+      "look": "notice",
+      "quotes": [
+       "note"
+      ]
+     },
+     {
+      "id": "door",
+      "kind": "place",
+      "look": "door",
+      "quotes": [
+       "door"
+      ]
+     }
+    ],
+    "say": [
+     {
+      "p": "contact",
+      "args": [
+       {
+        "name": "a",
+        "value": "note"
+       },
+       {
+        "name": "b",
+        "value": "door"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "sug2",
+    "caption": "A fox walked past the door.",
+    "basis": "The dog barked every night this week.",
+    "elements": [
+     {
+      "id": "fox",
+      "kind": "presence",
+      "look": "fox",
+      "quotes": [
+       "fox"
+      ]
+     },
+     {
+      "id": "door",
+      "kind": "place",
+      "look": "door",
+      "quotes": [
+       "door"
+      ]
+     }
+    ],
+    "say": [
+     {
+      "p": "passes",
+      "args": [
+       {
+        "name": "a",
+        "value": "fox"
+       },
+       {
+        "name": "b",
+        "value": "door"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

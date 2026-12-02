@@ -1,0 +1,478 @@
+{
+ "marker": "TRACK-A: AI-generated, development only, not validated.",
+ "label": "AI-generated exploratory interpretation, not a reference annotation.",
+ "textId": "D013",
+ "text": "Lena's test results were due on Monday. On Thursday the clinic's website still says \"processing\".",
+ "provider": "gemini",
+ "model": "gemini-3.8-flash",
+ "date": "2026-12-01",
+ "promptHash": "35b2e72f9858fe698d4b4be3d5feae55a6d84d081e805d0453a51836083fad44",
+ "guideHash": "6ce965845bfc0960f108c9f0d143a7c6ecaf689a26fde7bd792b764988315379",
+ "stepHashes": {
+  "candidate": "a2fb3bb4320684d657df3223e1be4ffd0c9010cc34b53e391640fdc1dab633ee",
+  "forms": "cdb3bad4ce54f82d5f4c33ce3d22086d007e3ef9a6a72c56dd4e01bf4191badb"
+ },
+ "checksHash": "9e762aa0b7ca972a24990c3130ceceebfafb460c20f42564901c4d1e38ffec9c",
+ "stages": [
+  "forms"
+ ],
+ "requests": 2,
+ "durationMs": 142615,
+ "outcome": "complete",
+ "calls": [
+  {
+   "step": "candidate",
+   "model": "gemini-3.8-flash",
+   "complete": true,
+   "finish": "STOP",
+   "usage": {
+    "input": 4957,
+    "output": 579,
+    "thinking": 1035,
+    "total": 6571
+   },
+   "durationMs": 63277,
+   "reply": "{\n  \"statements\": [\n    {\n      \"id\": \"S1\",\n      \"statement\": \"Lena's test results were due on Monday\",\n      \"derivation\": \"restatement\",\n      \"quotes\": [\n        \"Lena's test results were due on Monday\"\n      ],\n      \"basis\": \"\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S2\",\n      \"statement\": \"On Thursday the clinic's website still says \\\"processing\\\"\",\n      \"derivation\": \"restatement\",\n      \"quotes\": [\n        \"On Thursday the clinic's website still says \\\"processing\\\"\"\n      ],\n      \"basis\": \"\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S3\",\n      \"statement\": \"The clinic's website was already displaying \\\"processing\\\" prior to Thursday\",\n      \"derivation\": \"presupposition\",\n      \"quotes\": [\n        \"still says \\\"processing\\\"\"\n      ],\n      \"basis\": \"'still' presupposes the continuation of a previous state; no row licenses it\",\n      \"holder\": \"\",\n      \"wouldLicense\": true\n    },\n    {\n      \"id\": \"S4\",\n      \"statement\": \"Lena's test results are delayed past their due date\",\n      \"derivation\": \"pragmatic inference\",\n      \"quotes\": [\n        \"Lena's test results were due on Monday\",\n        \"On Thursday the clinic's website still says \\\"processing\\\"\"\n      ],\n      \"basis\": \"the results were expected on Monday but remain in processing by Thursday\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S5\",\n      \"statement\": \"Why Lena's test results are delayed\",\n      \"derivation\": \"open question\",\n      \"quotes\": [\n        \"Lena's test results were due on Monday\",\n        \"On Thursday the clinic's website still says \\\"processing\\\"\"\n      ],\n      \"basis\": \"the text notes the delay without giving a reason\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S6\",\n      \"statement\": \"When Lena's test results will be completed\",\n      \"derivation\": \"open question\",\n      \"quotes\": [\n        \"the clinic's website still says \\\"processing\\\"\"\n      ],\n      \"basis\": \"the website indicates processing without specifying when it will finish\",\n      \"holder\": \"\"\n    }\n  ],\n  \"decline\": {\n    \"decline\": false\n  }\n}"
+  },
+  {
+   "step": "forms",
+   "model": "gemini-3.8-flash",
+   "complete": true,
+   "finish": "STOP",
+   "usage": {
+    "input": 1692,
+    "output": 1038,
+    "thinking": 5796,
+    "total": 8526
+   },
+   "durationMs": 79318,
+   "reply": "{\n  \"elements\": [\n    {\n      \"id\": \"lena\",\n      \"kind\": \"presence\",\n      \"look\": \"figure\",\n      \"quotes\": [\"Lena\"]\n    },\n    {\n      \"id\": \"test_results\",\n      \"kind\": \"object\",\n      \"look\": \"card\",\n      \"quotes\": [\"test results\"]\n    },\n    {\n      \"id\": \"clinic_website\",\n      \"kind\": \"object\",\n      \"look\": \"laptop\",\n      \"quotes\": [\"clinic's website\"]\n    }\n  ],\n  \"forms\": [\n    {\n      \"statement\": \"S1\",\n      \"say\": [],\n      \"none\": \"No predicate represents a scheduled due date.\"\n    },\n    {\n      \"statement\": \"S2\",\n      \"say\": [],\n      \"none\": \"No predicate represents a website displaying a status message.\"\n    },\n    {\n      \"statement\": \"S3\",\n      \"say\": [],\n      \"none\": \"No predicate represents displaying a status message prior to a specific time.\"\n    },\n    {\n      \"statement\": \"S4\",\n      \"say\": [\n        {\n          \"p\": \"late\",\n          \"args\": [\n            {\n              \"name\": \"what\",\n              \"value\": \"test_results\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"statement\": \"S5\",\n      \"say\": [\n        {\n          \"p\": \"question\",\n          \"args\": [\n            {\n              \"name\": \"about\",\n              \"value\": \"test_results\"\n            },\n            {\n              \"name\": \"asks\",\n              \"value\": \"cause\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"statement\": \"S6\",\n      \"say\": [\n        {\n          \"p\": \"question\",\n          \"args\": [\n            {\n              \"name\": \"about\",\n              \"value\": \"test_results\"\n            },\n            {\n              \"name\": \"asks\",\n              \"value\": \"time\"\n            }\n          ]\n        }\n      ]\n    }\n  ],\n  \"options\": [],\n  \"suggested\": [\n    {\n      \"id\": \"sugg1\",\n      \"caption\": \"Equipment failure delayed the test results.\",\n      \"basis\": \"The results remain in processing past their scheduled due date.\",\n      \"elements\": [\n        {\n          \"id\": \"equipment\",\n          \"kind\": \"object\",\n          \"look\": \"box\",\n          \"quotes\": [\"Equipment\"]\n        }\n      ],\n      \"say\": [\n        {\n          \"p\": \"causes\",\n          \"args\": [\n            {\n              \"name\": \"cause\",\n              \"value\": \"equipment\"\n            },\n            {\n              \"name\": \"effect\",\n              \"value\": \"S4\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"id\": \"sugg2\",\n      \"caption\": \"The sample required additional lab testing.\",\n      \"basis\": \"The website still indicates processing days after the deadline.\",\n      \"elements\": [\n        {\n          \"id\": \"sample\",\n          \"kind\": \"object\",\n          \"look\": \"box\",\n          \"quotes\": [\"sample\"]\n        }\n      ],\n      \"say\": [\n        {\n          \"p\": \"causes\",\n          \"args\": [\n            {\n              \"name\": \"cause\",\n              \"value\": \"sample\"\n            },\n            {\n              \"name\": \"effect\",\n              \"value\": \"S4\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"id\": \"sugg3\",\n      \"caption\": \"A high volume of tests caused processing delays.\",\n      \"basis\": \"The clinic has not posted completed results by Thursday.\",\n      \"elements\": [\n        {\n          \"id\": \"volume\",\n          \"kind\": \"quantity\",\n          \"look\": \"mark\",\n          \"quotes\": [\"volume\"]\n        }\n      ],\n      \"say\": [\n        {\n          \"p\": \"causes\",\n          \"args\": [\n            {\n              \"name\": \"cause\",\n              \"value\": \"volume\"\n            },\n            {\n              \"name\": \"effect\",\n              \"value\": \"S4\"\n            }\n          ]\n        }\n      ]\n    }\n  ]\n}"
+  }
+ ],
+ "lowered": [
+  {
+   "id": "S3",
+   "from": "L",
+   "to": "I",
+   "rule": "unlicensed",
+   "why": "no licensed pattern covers it"
+  }
+ ],
+ "rejected": [],
+ "proposed": {
+  "statements": [
+   {
+    "id": "S1",
+    "statement": "Lena's test results were due on Monday",
+    "derivation": "restatement",
+    "quotes": [
+     "Lena's test results were due on Monday"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S2",
+    "statement": "On Thursday the clinic's website still says \"processing\"",
+    "derivation": "restatement",
+    "quotes": [
+     "On Thursday the clinic's website still says \"processing\""
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S3",
+    "statement": "The clinic's website was already displaying \"processing\" prior to Thursday",
+    "derivation": "presupposition",
+    "quotes": [
+     "still says \"processing\""
+    ],
+    "basis": "'still' presupposes the continuation of a previous state; no row licenses it",
+    "holder": "",
+    "wouldLicense": true
+   },
+   {
+    "id": "S4",
+    "statement": "Lena's test results are delayed past their due date",
+    "derivation": "pragmatic inference",
+    "quotes": [
+     "Lena's test results were due on Monday",
+     "On Thursday the clinic's website still says \"processing\""
+    ],
+    "basis": "the results were expected on Monday but remain in processing by Thursday",
+    "holder": ""
+   },
+   {
+    "id": "S5",
+    "statement": "Why Lena's test results are delayed",
+    "derivation": "open question",
+    "quotes": [
+     "Lena's test results were due on Monday",
+     "On Thursday the clinic's website still says \"processing\""
+    ],
+    "basis": "the text notes the delay without giving a reason",
+    "holder": ""
+   },
+   {
+    "id": "S6",
+    "statement": "When Lena's test results will be completed",
+    "derivation": "open question",
+    "quotes": [
+     "the clinic's website still says \"processing\""
+    ],
+    "basis": "the website indicates processing without specifying when it will finish",
+    "holder": ""
+   }
+  ],
+  "decline": {
+   "decline": false
+  }
+ },
+ "schema": {
+  "ok": true,
+  "problems": []
+ },
+ "candidate": {
+  "v": 1,
+  "textId": "D013",
+  "text": "Lena's test results were due on Monday. On Thursday the clinic's website still says \"processing\".",
+  "statements": [
+   {
+    "id": "S1",
+    "statement": "Lena's test results were due on Monday",
+    "derivation": "restatement",
+    "quotes": [
+     "Lena's test results were due on Monday"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S2",
+    "statement": "On Thursday the clinic's website still says \"processing\"",
+    "derivation": "restatement",
+    "quotes": [
+     "On Thursday the clinic's website still says \"processing\""
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S3",
+    "statement": "The clinic's website was already displaying \"processing\" prior to Thursday",
+    "derivation": "presupposition",
+    "quotes": [
+     "still says \"processing\""
+    ],
+    "basis": "'still' presupposes the continuation of a previous state; no row licenses it",
+    "holder": "",
+    "wouldLicense": true
+   },
+   {
+    "id": "S4",
+    "statement": "Lena's test results are delayed past their due date",
+    "derivation": "pragmatic inference",
+    "quotes": [
+     "Lena's test results were due on Monday",
+     "On Thursday the clinic's website still says \"processing\""
+    ],
+    "basis": "the results were expected on Monday but remain in processing by Thursday",
+    "holder": ""
+   },
+   {
+    "id": "S5",
+    "statement": "Why Lena's test results are delayed",
+    "derivation": "open question",
+    "quotes": [
+     "Lena's test results were due on Monday",
+     "On Thursday the clinic's website still says \"processing\""
+    ],
+    "basis": "the text notes the delay without giving a reason",
+    "holder": ""
+   },
+   {
+    "id": "S6",
+    "statement": "When Lena's test results will be completed",
+    "derivation": "open question",
+    "quotes": [
+     "the clinic's website still says \"processing\""
+    ],
+    "basis": "the website indicates processing without specifying when it will finish",
+    "holder": ""
+   }
+  ],
+  "decline": {
+   "decline": false
+  },
+  "provenance": {
+   "marker": "TRACK-A: AI-generated, development only, not validated.",
+   "author": "model",
+   "model": "gemini-3.8-flash",
+   "servedBy": "gemini-3.8-flash",
+   "promptHash": "35b2e72f9858fe698d4b4be3d5feae55a6d84d081e805d0453a51836083fad44",
+   "guideHash": "6ce965845bfc0960f108c9f0d143a7c6ecaf689a26fde7bd792b764988315379",
+   "date": "2026-12-01"
+  }
+ },
+ "validation": {
+  "textId": "D013",
+  "statements": [
+   {
+    "id": "S1",
+    "statement": "Lena's test results were due on Monday",
+    "derivation": "restatement",
+    "ceiling": "R",
+    "category": "R",
+    "label": "R1",
+    "demotions": []
+   },
+   {
+    "id": "S2",
+    "statement": "On Thursday the clinic's website still says \"processing\"",
+    "derivation": "restatement",
+    "ceiling": "R",
+    "category": "R",
+    "label": "R2",
+    "demotions": []
+   },
+   {
+    "id": "S3",
+    "statement": "The clinic's website was already displaying \"processing\" prior to Thursday",
+    "derivation": "presupposition",
+    "ceiling": "L",
+    "category": "I",
+    "label": "I1",
+    "demotions": [
+     {
+      "from": "L",
+      "to": "I",
+      "rule": "unlicensed",
+      "why": "no licensed pattern covers it"
+     }
+    ],
+    "wouldLicense": true
+   },
+   {
+    "id": "S4",
+    "statement": "Lena's test results are delayed past their due date",
+    "derivation": "pragmatic inference",
+    "ceiling": "I",
+    "category": "I",
+    "label": "I2",
+    "demotions": []
+   },
+   {
+    "id": "S5",
+    "statement": "Why Lena's test results are delayed",
+    "derivation": "open question",
+    "ceiling": "U",
+    "category": "U",
+    "label": "U1",
+    "demotions": []
+   },
+   {
+    "id": "S6",
+    "statement": "When Lena's test results will be completed",
+    "derivation": "open question",
+    "ceiling": "U",
+    "category": "U",
+    "label": "U2",
+    "demotions": []
+   }
+  ],
+  "problems": [],
+  "flags": [],
+  "decline": {
+   "decline": false
+  }
+ },
+ "forms": {
+  "elements": [
+   {
+    "id": "lena",
+    "kind": "presence",
+    "look": "figure",
+    "quotes": [
+     "Lena"
+    ]
+   },
+   {
+    "id": "test_results",
+    "kind": "object",
+    "look": "card",
+    "quotes": [
+     "test results"
+    ]
+   },
+   {
+    "id": "clinic_website",
+    "kind": "object",
+    "look": "laptop",
+    "quotes": [
+     "clinic's website"
+    ]
+   }
+  ],
+  "forms": [
+   {
+    "statement": "S1",
+    "say": [],
+    "none": "No predicate represents a scheduled due date."
+   },
+   {
+    "statement": "S2",
+    "say": [],
+    "none": "No predicate represents a website displaying a status message."
+   },
+   {
+    "statement": "S3",
+    "say": [],
+    "none": "No predicate represents displaying a status message prior to a specific time."
+   },
+   {
+    "statement": "S4",
+    "say": [
+     {
+      "p": "late",
+      "args": [
+       {
+        "name": "what",
+        "value": "test_results"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "statement": "S5",
+    "say": [
+     {
+      "p": "question",
+      "args": [
+       {
+        "name": "about",
+        "value": "test_results"
+       },
+       {
+        "name": "asks",
+        "value": "cause"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "statement": "S6",
+    "say": [
+     {
+      "p": "question",
+      "args": [
+       {
+        "name": "about",
+        "value": "test_results"
+       },
+       {
+        "name": "asks",
+        "value": "time"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "options": [],
+  "suggested": [
+   {
+    "id": "sugg1",
+    "caption": "Equipment failure delayed the test results.",
+    "basis": "The results remain in processing past their scheduled due date.",
+    "elements": [
+     {
+      "id": "equipment",
+      "kind": "object",
+      "look": "box",
+      "quotes": [
+       "Equipment"
+      ]
+     }
+    ],
+    "say": [
+     {
+      "p": "causes",
+      "args": [
+       {
+        "name": "cause",
+        "value": "equipment"
+       },
+       {
+        "name": "effect",
+        "value": "S4"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "sugg2",
+    "caption": "The sample required additional lab testing.",
+    "basis": "The website still indicates processing days after the deadline.",
+    "elements": [
+     {
+      "id": "sample",
+      "kind": "object",
+      "look": "box",
+      "quotes": [
+       "sample"
+      ]
+     }
+    ],
+    "say": [
+     {
+      "p": "causes",
+      "args": [
+       {
+        "name": "cause",
+        "value": "sample"
+       },
+       {
+        "name": "effect",
+        "value": "S4"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "sugg3",
+    "caption": "A high volume of tests caused processing delays.",
+    "basis": "The clinic has not posted completed results by Thursday.",
+    "elements": [
+     {
+      "id": "volume",
+      "kind": "quantity",
+      "look": "mark",
+      "quotes": [
+       "volume"
+      ]
+     }
+    ],
+    "say": [
+     {
+      "p": "causes",
+      "args": [
+       {
+        "name": "cause",
+        "value": "volume"
+       },
+       {
+        "name": "effect",
+        "value": "S4"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}
