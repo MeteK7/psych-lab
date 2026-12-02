@@ -60,7 +60,10 @@ const DRAWN: ReadonlySet<string> = new Set(['reported', 'implied', 'possible']);
 const INTERPRETERS_ONLY: ReadonlySet<string> = new Set(['notices', 'expects', 'intends', 'releases', 'late']);
 export const drawable = (s: Statement) => DRAWN.has(s.commitment) && !INTERPRETERS_ONLY.has(s.say.p);
 
-/** Looks the stage can draw. Any other look gets a plain stand-in. */
+/**
+ * Looks the stage can draw. Any other look gets a plain stand-in. What each picture shows, in words an
+ * interpreter is told, is kept with the prompt (interpret/forms.ts `LOOK_MEANINGS`), so this file names no domain.
+ */
 export const KNOWN_LOOKS: readonly string[] = ['figure', 'handheld', 'laptop', 'box', 'desk', 'seat', 'board', 'card', 'bar', 'clock', 'bubble', 'mark', 'notice', 'deadline', 'milestone'];
 
 type P = Predicate['p'];
