@@ -31,6 +31,8 @@ export interface Approval {
   ceilingUsd: number;
   /** Open: requests may be spent under it. Closed: none may. */
   status: 'open' | 'closed';
+  /** The last day (YYYY-MM-DD, UTC) it may be spent on: its prices hold until then. None: no end date. */
+  until?: string;
   /** Prices it was approved on, per million tokens (text) or per image, as checked on the pricing page. */
   prices?: Readonly<Record<string, { inPerM?: number; outPerM?: number; perImage?: number; checked: string }>>;
   note?: string;
@@ -82,11 +84,12 @@ export function usageOf(approval: string, lines: readonly LedgerLine[]): { reque
 }
 
 /** Why a request may not be sent under an approval, or undefined when it may. */
-export function refusal(approvals: readonly Approval[], approvalId: string | undefined, model: string, estimateUsd: number, lines: readonly LedgerLine[]): string | undefined {
+export function refusal(approvals: readonly Approval[], approvalId: string | undefined, model: string, estimateUsd: number, lines: readonly LedgerLine[], today = new Date().toISOString().slice(0, 10)): string | undefined {
   if (!approvalId) return 'no approval is named: a paid request is sent only under an approval the project owner gave (docs/paid-requests/approvals.json)';
   const a = approvals.find((x) => x.id === approvalId);
   if (!a) return `there is no approval '${approvalId}' in docs/paid-requests/approvals.json`;
   if (a.status !== 'open') return `the approval '${a.id}' is closed`;
+  if (a.until && today > a.until) return `the approval '${a.id}' ran to ${a.until}: its prices may no longer hold`;
   if (!a.models.includes(model)) return `the approval '${a.id}' doesn't cover the model '${model}' (it covers ${a.models.join(', ')})`;
   if (!(estimateUsd >= 0)) return 'the request has no cost estimate';
   const used = usageOf(a.id, lines);

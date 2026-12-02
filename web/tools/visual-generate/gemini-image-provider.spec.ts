@@ -222,6 +222,9 @@ test('an approval limits its requests and spending across every run, not one req
   expect(refusal([approval], 'nope', 'gemini-nano-banana-2.1', 0.04, [])).toMatch(/no approval 'nope'/);
   expect(refusal([{ ...approval, status: 'closed' }], 'run-b', 'gemini-nano-banana-2.1', 0.04, [])).toMatch(/closed/);
   expect(refusal([approval], 'run-b', 'gemini-3.1-flash-image', 0.04, [])).toMatch(/doesn't cover the model/);
+  // Past its last day, its prices may no longer hold: refused.
+  expect(refusal([{ ...approval, until: '2026-12-31' }], 'run-b', 'gemini-nano-banana-2.1', 0.04, [], '2027-01-01')).toMatch(/ran to 2026-12-31/);
+  expect(refusal([{ ...approval, until: '2026-12-31' }], 'run-b', 'gemini-nano-banana-2.1', 0.04, [], '2026-12-31')).toBeUndefined();
 
   // The provider asks the budget before each request: refused, nothing reaches the service.
   const { client, sent } = fake();
