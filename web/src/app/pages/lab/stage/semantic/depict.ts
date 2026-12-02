@@ -69,6 +69,8 @@ type Say<K extends P> = Extract<Predicate, { p: K }>;
 /** The reading being drawn: its statements, elements and looks, and where it is drawn. */
 class Draft {
   readonly out: SceneElement[] = [];
+  /** The statements a reading's own may refer to (the base's), never drawn from here: only read for what they are about. */
+  context: readonly Statement[] = [];
   readonly floor: number;
   constructor(
     readonly b: Box,
@@ -210,6 +212,7 @@ export function depictReading(m: Meaning, option: string, b: Box): SceneElement[
   const r = m.readings[option];
   const elements = new Map([...m.rep.elements, ...r.elements].map((e) => [e.id, e]));
   const d = new Draft(b, r.statements.filter(drawable), elements, { ...m.looks, ...r.looks });
+  d.context = m.rep.statements;
   const out = withWords(m.words, () => withSupported(extrasOf(d), () => drawSet(d, option, r.elements, true)));
   return out.length ? out : cannotDraw(option, b);
 }
@@ -580,6 +583,48 @@ function drawSet(d: Draft, option: string, own: readonly RepElement[], openWhenE
     d.add([kit.label(`${say.what}-feature`, featureKey(say.feature), [z.x, z.floor - 70], 'middle', [s.id], 'How it is, in the text’s word.', { width: 100, tone: 'label-soft', names: it.filter((e) => e.kind !== 'label').map((e) => e.id) })]);
   }
 
+  // One thing as what would bring about another (causes, 2026-12-02): the cause on the left, what it
+  // would explain on the right, a line with a head from one to the other. An explanation is rarely a
+  // thing with a picture (bad weather, a technical error), so each end is named, or a person when it is
+  // one. An end that is a statement is drawn as what that statement is about, never as the statement:
+  // the frame says "this, because of that", the statement itself stays with what happened. An end
+  // already drawn isn't drawn again; then there is no line, since where it stands isn't known here.
+  for (const { s, say } of d.all('causes').slice(0, 1)) {
+    const end = (ref: string): string | undefined => {
+      if (elements.has(ref)) return ref;
+      const st = [...d.ss, ...d.context].find((x) => x.id === ref);
+      if (!st) return undefined;
+      return Object.entries(st.say).find(([k, v]) => k !== 'p' && typeof v === 'string' && elements.has(v))?.[1] as string | undefined;
+    };
+    const [from, to] = [end(say.cause), end(say.effect)];
+    if (!from || !to || from === to) continue;
+    const has = (id: string) => d.out.some((e) => e.id === id || e.id.startsWith(`${id}-`));
+    const place = (id: string, prefs: Zone[], why: string): { x: number; y: number; w: number } | undefined => {
+      if (has(id)) return undefined;
+      const z = d.take(...prefs);
+      if (!z) return undefined;
+      if (d.figure(id)) {
+        d.add(person(id, z.x, z.floor, 'standing', 0.8, [s.id], why));
+        d.add([nameAbove(id, d.out.filter((e) => e.id === id || e.id.startsWith(`${id}-`)), z.x, z.floor - 146, [s.id])]);
+        return { x: z.x, y: z.floor - 70, w: 50 };
+      }
+      const w = Math.max(100, Math.min(150, NAME_WIDTH(id)));
+      const y = z.floor === d.floor ? b.y + b.h / 2 - 17 : z.floor - 40;
+      d.add(standIn(id, z.x - w / 2, y, w, 34, [s.id], why));
+      return { x: z.x, y: y + 17, w };
+    };
+    const a = place(from, ['floor-left', 'top-left'], 'What might have brought it about: suggested, not known.');
+    const c = place(to, ['floor-right', 'top-right'], 'What it would explain.');
+    if (!a || !c) continue;
+    const [x0, x1, y] = [a.x + a.w / 2 + 10, c.x - c.w / 2 - 10, (a.y + c.y) / 2];
+    if (x1 - x0 < 30) continue;
+    d.claim('floor-mid');
+    d.add([
+      line(`${from}-brings`, [x0, y], [x1, y], STYLE.fine, [s.id], 'Would bring about.'),
+      line(`${from}-brings-head-1`, [x1 - 9, y - 6], [x1, y], STYLE.fine, [s.id], 'Towards what it would explain.'),
+      line(`${from}-brings-head-2`, [x1 - 9, y + 6], [x1, y], STYLE.fine, [s.id], 'Towards what it would explain.'),
+    ]);
+  }
   return d.out;
 }
 
