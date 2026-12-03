@@ -48,6 +48,13 @@ export const routes: Routes = [
     title: 'What happened, and what might explain it',
     canActivate: [notInBooth],
   },
+  // CS3 Stage 1a (2026-12-03): CS3's Steps 2–5 beside one scene kept in place. Lab only, development build only (the page checks).
+  {
+    path: 'lab/cs3',
+    loadComponent: () => import('./pages/lab/cs3/lab-cs3-page').then((m) => m.LabCs3Page),
+    title: 'CS3 in one scene',
+    canActivate: [notInBooth],
+  },
   // The representation study (docs/visual-study): study code, development build only (the page checks).
   {
     path: 'lab/study/match',
