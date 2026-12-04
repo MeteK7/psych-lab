@@ -2,7 +2,7 @@
 
 **Covers:** Stage 1b. The in-place direction reviewed in Stage 1a, carried to CS3's second situation, "In a group chat, your suggestion gets no reactions", through Steps 2–5. The first situation ("Your manager moves your weekly meeting without saying why") keeps working unchanged, and both can be chosen on the same page.
 **Where:** the Lab page `/lab/cs3` (development build only). It records nothing.
-**Status:** **stopped for your approval.** Nothing has been proposed for CS3 integration yet. That waits for your approval of this stage, and then needs its own approval and the psychological-content review.
+**Status:** superseded in part by the refinement: [`cs3-stage-1b-refinement.md`](cs3-stage-1b-refinement.md) fixes findings 1, 2 and 4 below and measures what this review couldn't. Nothing has been proposed for CS3 integration yet.
 
 Screenshots are in [`cs3-stage-1b/`](cs3-stage-1b/). Unlike Stage 1a, they were taken at the Browser pane's own size (496 × 364), because the pane could no longer be widened. The lines stay sharp, because strokes don't scale, but the whole scene is small. Small details are shown again in a cropped close-up where it matters (screenshot 07). Reduced motion was emulated, and the page was stacked into one column for capture, as in 1a.
 

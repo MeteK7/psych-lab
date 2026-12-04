@@ -1,0 +1,435 @@
+{
+ "sizes": {},
+ "contrast": {},
+ "motion": {
+  "full": {
+   "no_reactions: none -> buried": {
+    "frames": 76,
+    "changed": [
+     "buried:later-0-shape",
+     "buried:later-0-line-0",
+     "buried:later-1-shape",
+     "buried:later-1-line-0",
+     "buried:later-2-shape",
+     "buried:later-2-line-0",
+     "mark-ring",
+     "buried:caption"
+    ],
+    "startMs": 49,
+    "endMs": 418,
+    "settledMs": 418,
+    "inBetween": 4
+   },
+   "no_reactions: buried -> bad_idea": {
+    "frames": 91,
+    "changed": [
+     "buried:later-0-shape",
+     "buried:later-0-line-0",
+     "buried:later-1-shape",
+     "buried:later-1-line-0",
+     "buried:later-2-shape",
+     "buried:later-2-line-0",
+     "mark-ring",
+     "buried:caption",
+     "bad_idea:group-held-shape",
+     "bad_idea:caption"
+    ],
+    "startMs": 55,
+    "endMs": 428,
+    "settledMs": 428,
+    "inBetween": 19
+   },
+   "no_reactions: step 4 none -> ask": {
+    "frames": 53,
+    "changed": [
+     "step-ask:asking-shape"
+    ],
+    "startMs": 91,
+    "endMs": 403,
+    "settledMs": 403,
+    "inBetween": 9
+   },
+   "no_reactions: step 4 ask -> leave": {
+    "frames": 53,
+    "changed": [
+     "step-ask:asking-shape"
+    ],
+    "startMs": 89,
+    "endMs": 121,
+    "settledMs": 121,
+    "inBetween": 0
+   },
+   "no_reactions: step 5 rating given": {
+    "frames": 53,
+    "changed": [
+     "around",
+     "around-edge",
+     "event",
+     "own-head",
+     "own-part-0",
+     "own-part-1",
+     "own-part-2",
+     "own-part-3",
+     "own-part-4",
+     "own-who",
+     "group-0-head",
+     "group-0-part-0",
+     "group-0-part-1",
+     "group-0-part-2",
+     "group-0-part-3",
+     "group-0-part-4",
+     "group-1-head",
+     "group-1-part-0",
+     "group-1-part-1",
+     "group-1-part-2",
+     "group-1-part-3",
+     "group-1-part-4",
+     "group-2-head",
+     "group-2-part-0",
+     "group-2-part-1",
+     "group-2-part-2",
+     "group-2-part-3",
+     "group-2-part-4",
+     "group-who",
+     "thread",
+     "thread-edge",
+     "suggestion-shape",
+     "suggestion-line-0",
+     "suggestion-line-1",
+     "suggestion-none",
+     "mark-buried",
+     "mark-bad_idea",
+     "mark-waiting",
+     "mark-unclear",
+     "mark-agree",
+     "mark-unnamed",
+     "observed-heading",
+     "observed-caption",
+     "possible-note"
+    ],
+    "startMs": 92,
+    "endMs": 124,
+    "settledMs": 124,
+    "inBetween": 0
+   },
+   "meeting_moved: none -> slot": {
+    "frames": 52,
+    "changed": [
+     "slot:other-shape",
+     "slot:other-line-0",
+     "mark-ring",
+     "slot:caption"
+    ],
+    "startMs": 92,
+    "endMs": 408,
+    "settledMs": 408,
+    "inBetween": 9
+   },
+   "meeting_moved: slot -> bad_coming": {
+    "frames": 49,
+    "changed": [
+     "slot:other-shape",
+     "slot:other-line-0",
+     "mark-ring",
+     "slot:caption",
+     "bad_coming:something-shape",
+     "bad_coming:something-line-0",
+     "bad_coming:something-toward",
+     "bad_coming:caption"
+    ],
+    "startMs": 90,
+    "endMs": 464,
+    "settledMs": 464,
+    "inBetween": 7
+   },
+   "meeting_moved: step 4 none -> ask": {
+    "frames": 53,
+    "changed": [
+     "step-ask:asking-shape",
+     "step-ask:asking-line-0",
+     "step-ask:asking-line-1"
+    ],
+    "startMs": 93,
+    "endMs": 405,
+    "settledMs": 405,
+    "inBetween": 9
+   },
+   "meeting_moved: step 4 ask -> leave": {
+    "frames": 53,
+    "changed": [
+     "step-ask:asking-shape",
+     "step-ask:asking-line-0",
+     "step-ask:asking-line-1"
+    ],
+    "startMs": 90,
+    "endMs": 122,
+    "settledMs": 122,
+    "inBetween": 0
+   },
+   "meeting_moved: step 5 rating given": {
+    "frames": 53,
+    "changed": [
+     "around",
+     "around-edge",
+     "event",
+     "own-head",
+     "own-part-0",
+     "own-part-1",
+     "own-part-2",
+     "own-part-3",
+     "own-part-4",
+     "own-who",
+     "manager-head",
+     "manager-part-0",
+     "manager-part-1",
+     "manager-part-2",
+     "manager-part-3",
+     "manager-part-4",
+     "manager-who",
+     "days-page",
+     "days-head",
+     "days-cell-0-0",
+     "days-cell-0-1",
+     "days-cell-0-2",
+     "days-cell-0-3",
+     "days-cell-0-4",
+     "days-edge",
+     "usual-left",
+     "meeting-shape",
+     "meeting-line-0",
+     "meeting-line-1",
+     "meeting-lifted",
+     "manager-unsaid-shape",
+     "mark-slot",
+     "mark-bad_coming",
+     "mark-attention",
+     "mark-pressure",
+     "mark-priority",
+     "mark-unnamed",
+     "observed-heading",
+     "observed-caption",
+     "possible-note"
+    ],
+    "startMs": 92,
+    "endMs": 122,
+    "settledMs": 122,
+    "inBetween": 0
+   }
+  },
+  "reduced": {
+   "no_reactions: none -> buried": {
+    "frames": 52,
+    "changed": [
+     "buried:later-0-shape",
+     "buried:later-0-line-0",
+     "buried:later-1-shape",
+     "buried:later-1-line-0",
+     "buried:later-2-shape",
+     "buried:later-2-line-0",
+     "mark-ring",
+     "buried:caption"
+    ],
+    "startMs": 91,
+    "endMs": 133,
+    "settledMs": 133,
+    "inBetween": 0
+   },
+   "no_reactions: buried -> bad_idea": {
+    "frames": 53,
+    "changed": [
+     "buried:later-0-shape",
+     "buried:later-0-line-0",
+     "buried:later-1-shape",
+     "buried:later-1-line-0",
+     "buried:later-2-shape",
+     "buried:later-2-line-0",
+     "mark-ring",
+     "buried:caption",
+     "bad_idea:group-held-shape",
+     "bad_idea:caption"
+    ],
+    "startMs": 90,
+    "endMs": 121,
+    "settledMs": 121,
+    "inBetween": 0
+   },
+   "no_reactions: step 4 none -> ask": {
+    "frames": 53,
+    "changed": [
+     "step-ask:asking-shape"
+    ],
+    "startMs": 93,
+    "endMs": 125,
+    "settledMs": 125,
+    "inBetween": 0
+   },
+   "no_reactions: step 4 ask -> leave": {
+    "frames": 53,
+    "changed": [
+     "step-ask:asking-shape"
+    ],
+    "startMs": 91,
+    "endMs": 123,
+    "settledMs": 123,
+    "inBetween": 0
+   },
+   "no_reactions: step 5 rating given": {
+    "frames": 53,
+    "changed": [
+     "around",
+     "around-edge",
+     "event",
+     "own-head",
+     "own-part-0",
+     "own-part-1",
+     "own-part-2",
+     "own-part-3",
+     "own-part-4",
+     "own-who",
+     "group-0-head",
+     "group-0-part-0",
+     "group-0-part-1",
+     "group-0-part-2",
+     "group-0-part-3",
+     "group-0-part-4",
+     "group-1-head",
+     "group-1-part-0",
+     "group-1-part-1",
+     "group-1-part-2",
+     "group-1-part-3",
+     "group-1-part-4",
+     "group-2-head",
+     "group-2-part-0",
+     "group-2-part-1",
+     "group-2-part-2",
+     "group-2-part-3",
+     "group-2-part-4",
+     "group-who",
+     "thread",
+     "thread-edge",
+     "suggestion-shape",
+     "suggestion-line-0",
+     "suggestion-line-1",
+     "suggestion-none",
+     "mark-buried",
+     "mark-bad_idea",
+     "mark-waiting",
+     "mark-unclear",
+     "mark-agree",
+     "mark-unnamed",
+     "observed-heading",
+     "observed-caption",
+     "possible-note"
+    ],
+    "startMs": 92,
+    "endMs": 124,
+    "settledMs": 124,
+    "inBetween": 0
+   },
+   "meeting_moved: none -> slot": {
+    "frames": 52,
+    "changed": [
+     "slot:other-shape",
+     "slot:other-line-0",
+     "mark-ring",
+     "slot:caption"
+    ],
+    "startMs": 92,
+    "endMs": 124,
+    "settledMs": 124,
+    "inBetween": 0
+   },
+   "meeting_moved: slot -> bad_coming": {
+    "frames": 53,
+    "changed": [
+     "slot:other-shape",
+     "slot:other-line-0",
+     "mark-ring",
+     "slot:caption",
+     "bad_coming:something-shape",
+     "bad_coming:something-line-0",
+     "bad_coming:something-toward",
+     "bad_coming:caption"
+    ],
+    "startMs": 90,
+    "endMs": 121,
+    "settledMs": 121,
+    "inBetween": 0
+   },
+   "meeting_moved: step 4 none -> ask": {
+    "frames": 53,
+    "changed": [
+     "step-ask:asking-shape",
+     "step-ask:asking-line-0",
+     "step-ask:asking-line-1"
+    ],
+    "startMs": 92,
+    "endMs": 123,
+    "settledMs": 123,
+    "inBetween": 0
+   },
+   "meeting_moved: step 4 ask -> leave": {
+    "frames": 53,
+    "changed": [
+     "step-ask:asking-shape",
+     "step-ask:asking-line-0",
+     "step-ask:asking-line-1"
+    ],
+    "startMs": 89,
+    "endMs": 120,
+    "settledMs": 120,
+    "inBetween": 0
+   },
+   "meeting_moved: step 5 rating given": {
+    "frames": 53,
+    "changed": [
+     "around",
+     "around-edge",
+     "event",
+     "own-head",
+     "own-part-0",
+     "own-part-1",
+     "own-part-2",
+     "own-part-3",
+     "own-part-4",
+     "own-who",
+     "manager-head",
+     "manager-part-0",
+     "manager-part-1",
+     "manager-part-2",
+     "manager-part-3",
+     "manager-part-4",
+     "manager-who",
+     "days-page",
+     "days-head",
+     "days-cell-0-0",
+     "days-cell-0-1",
+     "days-cell-0-2",
+     "days-cell-0-3",
+     "days-cell-0-4",
+     "days-edge",
+     "usual-left",
+     "meeting-shape",
+     "meeting-line-0",
+     "meeting-line-1",
+     "meeting-lifted",
+     "manager-unsaid-shape",
+     "mark-slot",
+     "mark-bad_coming",
+     "mark-attention",
+     "mark-pressure",
+     "mark-priority",
+     "mark-unnamed",
+     "observed-heading",
+     "observed-caption",
+     "possible-note"
+    ],
+    "startMs": 92,
+    "endMs": 122,
+    "settledMs": 122,
+    "inBetween": 0
+   }
+  }
+ },
+ "axe": {}
+}
