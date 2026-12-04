@@ -75,7 +75,7 @@ describe(`Lab: CS3 in place, ${scene.id}`, () => {
   it('shows nothing of any explanation before exploring: no marks, no caption, no note, nothing around the event', () => {
     const ids = els(draw(states[0][1])).map((e) => e.id);
     expect(ids.filter((id) => id.startsWith('mark-') || id.includes(':') || id === 'possible-note')).toEqual([]);
-    expect(ids.filter((id) => !eventIds.has(id))).toEqual(['around', 'event', 'observed-heading', 'observed-caption']);
+    expect(ids.filter((id) => !eventIds.has(id))).toEqual(['around', 'around-edge', 'event', 'observed-heading', 'observed-caption']);
   });
 
   it('draws each explanation from its own statements only, around the event, and the open one as an open figure', () => {
@@ -91,8 +91,13 @@ describe(`Lab: CS3 in place, ${scene.id}`, () => {
     const marks = (c: Composed) => els(c).filter((e) => e.id.startsWith('mark-') && e.id !== 'mark-ring');
     const looks = readings.map((id) => JSON.stringify(marks(draw({ phase: 'explore', shown: readings, focus: id })).map((e) => ({ ...e, id: '', purpose: undefined }))));
     expect(new Set(looks).size).toBe(1);
-    const drawn = readings.map((id) => els(draw({ phase: 'explore', shown: readings, focus: id })).filter((e) => e.id.startsWith(`${id}:`) && e.kind !== 'label').map((e) => e.id.slice(id.length + 1)).sort().join());
-    expect(new Set(drawn).size).toBe(readings.length);
+    // Compared as drawn (shapes and styles, not names): two readings are drawn alike only where the scene
+    // says so, because telling them apart would mean drawing a mind; and those are.
+    const strip = (e: SceneElement) => JSON.stringify({ ...e, id: '', purpose: undefined, enter: undefined, exit: undefined, names: undefined });
+    const drawn = Object.fromEntries(readings.map((id) => [id, els(draw({ phase: 'explore', shown: readings, focus: id })).filter((e) => e.id.startsWith(`${id}:`) && e.kind !== 'label').map(strip).sort().join()]));
+    const alike = scene.alike ?? [];
+    for (const [a, b] of alike) expect(drawn[a], `${a} and ${b} are listed as alike`).toBe(drawn[b]);
+    expect(new Set(Object.values(drawn)).size).toBe(readings.length - alike.length);
   });
 
   it('draws the viewer’s own step at their side, and reveals nothing: no explanation drawn, no mark singled out', () => {

@@ -25,8 +25,15 @@ const NONE: Values = {};
   imports: [CardPick, RatingScale, InteractiveFigure, RouterLink],
   styleUrls: ['../lab.css'],
   styles: `
-    .layout { display: grid; grid-template-columns: 26rem minmax(0, 1fr); gap: 1.75rem; align-items: start; margin-top: 1rem;
-              width: min(1320px, calc(100vw - 3rem)); position: relative; left: 50%; transform: translateX(-50%); }
+    /* The scene is laid out at 960 units with 13-unit words: it needs about 960 px to be read at that size.
+       Side by side only where the window gives it that room; below, the picture goes under the steps at full
+       width (same order for keyboard and eye), not squeezed beside them. */
+    .layout { display: grid; grid-template-columns: 24rem minmax(0, 1fr); gap: 1.75rem; align-items: start; margin-top: 1rem;
+              width: min(1460px, calc(100vw - 3rem)); position: relative; left: 50%; transform: translateX(-50%); }
+    @media (max-width: 1399px) {
+      .layout { grid-template-columns: minmax(0, 1fr); width: min(1000px, calc(100vw - 3rem)); }
+      .layout .stage { position: static; }
+    }
     .tools { display: flex; gap: 1.25rem; flex-wrap: wrap; align-items: end; margin: 0.75rem 0 0; }
     .tools label { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.9rem; }
     select { font: inherit; }
@@ -72,7 +79,7 @@ const NONE: Values = {};
   template: `
     <h1>CS3 · Not enough to go on, in one scene</h1>
     @if (env.showsDevelopment()) {
-      <p class="lead">Stages 1a–1b. CS3’s Steps 2–5, with one scene that stays in place, for two of CS3’s situations.</p>
+      <p class="lead">Stages 1a–1c. CS3’s Steps 2–5, with one scene that stays in place, for each of CS3’s six situations.</p>
       <ul class="notes muted">
         <li>CS3’s own wording and controls. Nothing here is saved or sent; leaving the page forgets it. Step 1 (choosing a situation) has no picture and isn’t repeated here.</li>
         <li>What happened stays fixed in the middle. An explanation is drawn around it only when you choose to look at it, below the picture; the tick boxes stay as CS3 has them, and looking never ticks.</li>
@@ -213,7 +220,7 @@ const NONE: Values = {};
               <div class="look-list">
                 @for (id of shown(); track id) {
                   <button type="button" [attr.aria-pressed]="looked() === id" (click)="look(id)" [attr.data-cs3]="'look-' + id">
-                    {{ meaning().words[id] }}@if (id === firstReading()) { <span class="first-tag"> · your first reading</span> }
+                    {{ lookName(id) }}@if (id === firstReading()) { <span class="first-tag"> · your first reading</span> }
                   </button>
                 }
               </div>
@@ -256,6 +263,10 @@ export class LabCs3Page {
   protected readonly state = computed<LabState>(() => ({ step: this.step(), first: this.first(), looked: this.looked(), own: this.own(), find: this.find(), after: this.after() }));
   protected readonly meaning = computed(() => withOwnReadings(this.m(), ownReadings(this.state())));
   protected readonly shown = computed(() => explorable(this.meaning()));
+  /** A look button's name: the reading's text, or the viewer's own words for their own (the picture never has them). */
+  protected lookName(id: string): string {
+    return ownReadings(this.state()).find((o) => o.id === id)?.text ?? this.meaning().words[id];
+  }
   protected readonly firstReading = computed(() => firstId(this.state()));
   /** CS3's tick boxes: every reading but the first. */
   protected readonly others = computed(() => this.cards().filter((r) => r.id !== this.first()?.id));

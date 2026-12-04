@@ -50,7 +50,7 @@ export interface Placed {
   /** The figures of a group, one box each (a reading may single some out). */
   members: ReadonlyMap<string, readonly Box[]>;
   /** A surface where things are said (look `thread`): its box, and the free room left in it below what is there. */
-  surface?: { id: string; box: Box; free: Box };
+  surface?: { id: string; box: Box; free: Box; page?: boolean; lines?: readonly Box[] };
 }
 
 const mentions = (s: Statement, id: string) => Object.entries(s.say).some(([k, v]) => k !== 'p' && (v === id || (Array.isArray(v) && v.includes(id))));
@@ -73,9 +73,12 @@ export function depictEvent(m: Meaning): Placed {
   const viewer = people.find((e) => e.own);
   const rest = people.filter((e) => !e.own).slice(0, 2);
   const members = new Map<string, Box[]>();
+  // Someone who passes by (`passes`, reported, with them as the one moving): drawn walking on, past the viewer.
+  const passing = ss.filter((s) => s.say.p === 'passes' && (s.say as { mover?: string }).mover);
+  const moverOf = (id: string) => passing.find((s) => (s.say as { mover?: string }).mover === id);
   const stand = (e: RepElement, x: number, side: Side) => {
     const cites = about(e.id);
-    const fig = person(e.id, x, FLOOR, 'standing', 0.95, cites, e.own ? 'The one it happened to.' : 'The other one in what happened.');
+    const fig = person(e.id, x, FLOOR, moverOf(e.id) ? 'walking' : 'standing', 0.95, cites, e.own ? 'The one it happened to: in the area colour, told apart by colour and name, never by size or detail.' : 'The other one in what happened.', false, undefined, !!e.own);
     els.push(...fig, kit.label(`${e.id}-who`, nameKey(e.id), [x, FLOOR - 172], 'middle', cites, 'Says who this is.', { width: 80, tone: 'label-soft', names: fig.map((f) => f.id) }));
     at.set(e.id, { x: x - 26, y: FLOOR - 162, w: 52, h: 162, side });
   };
@@ -85,10 +88,11 @@ export function depictEvent(m: Meaning): Placed {
     const n = countOf(e);
     const scale = 0.72;
     const boxes: Box[] = [];
-    const variants = [undefined, 'b', 'c'] as const;
     for (let k = 0; k < n; k++) {
-      const x = EVENT.x + EVENT.w - 40 - k * 40;
-      els.push(...person(`${e.id}-${k}`, x, FLOOR, 'standing', scale, cites, 'One of them.', false, variants[k % 3]));
+      // Apart enough that each reads as one person (their shoulders don't touch).
+      const x = EVENT.x + EVENT.w - 40 - k * 50;
+      // The same figure each time: people in a situation carry no clothing, hair, age or gender cues (visual-policy §3).
+      els.push(...person(`${e.id}-${k}`, x, FLOOR, 'standing', scale, cites, 'One of them.'));
       boxes.push({ x: x - 20, y: FLOOR - 162 * scale, w: 40, h: 162 * scale });
     }
     const x0 = Math.min(...boxes.map((b) => b.x));
@@ -100,23 +104,37 @@ export function depictEvent(m: Meaning): Placed {
   };
   if (viewer) stand(viewer, EVENT.x + 58, 'left');
   rest.forEach((e, k) => (countOf(e) > 1 ? standTogether(e) : stand(e, EVENT.x + EVENT.w - 58 - k * 70, 'right')));
+  // The way they came, past the viewer: a track on the ground behind them, from beside the viewer.
+  for (const s of passing) {
+    const who = at.get((s.say as { mover: string }).mover);
+    const by = viewer && at.get(viewer.id);
+    if (!who || !by || who === by) continue;
+    const [x0, x1] = by.x < who.x ? [by.x + by.w + 18, who.x - 14] : [who.x + who.w + 14, by.x - 18];
+    if (x1 - x0 > 20) els.push(line(`${(s.say as { mover: string }).mover}-track`, [x0, FLOOR + 6], [x1, FLOOR + 6], STYLE.hair, [s.id], 'The way they came: past the viewer, walking on.'));
+  }
 
-  // A surface where things are said (look `thread`), between the viewer and the others; what is said in it,
-  // on the side of the one who said it, from the top down.
+  // A surface between the viewer and the others: where things are said (look `thread`), or a page of
+  // written work (look `page`). What is put on it, on the side of the one who put it there, from the top down.
   let surface: Placed['surface'];
-  const surfaceId = m.rep.elements.find((e) => e.kind === 'place' && look(e.id) === 'thread' && about(e.id).length)?.id;
+  const surfaceEl = m.rep.elements.find((e) => e.kind === 'place' && (look(e.id) === 'thread' || look(e.id) === 'page') && about(e.id).length);
+  const surfaceId = surfaceEl?.id;
   if (surfaceId) {
-    const box: Box = { x: EVENT.x + 120, y: EVENT.y + 36, w: EVENT.w - 120 - 168, h: FLOOR - 6 - (EVENT.y + 36) };
-    els.push(rect(surfaceId, box.x, box.y, box.w, box.h, 12, STYLE.plane, about(surfaceId), 'Where it was said: a surface of its own, set apart from the ground.'));
+    const page = look(surfaceId) === 'page';
+    const top = EVENT.y + (page ? 42 : 36);
+    const box: Box = { x: EVENT.x + 120, y: top, w: EVENT.w - 120 - 168, h: FLOOR - 6 - top };
+    els.push(rect(surfaceId, box.x, box.y, box.w, box.h, page ? 4 : 12, page ? STYLE.screen : STYLE.plane, about(surfaceId), page ? 'The work: a page of its own.' : 'Where it was said: a surface of its own, set apart from the ground.'));
+    // Its edge in the people's line, so the surface keeps 3:1 against the ground (its own edge tone doesn't).
+    els.push(rect(`${surfaceId}-edge`, box.x, box.y, box.w, box.h, 12, STYLE.fine, about(surfaceId), 'Where it ends.'));
     let y = box.y + 16;
     for (const s of ss.filter((x) => x.say.p === 'sends')) {
       const say = s.say as { from: string; item: string; to: string };
       const inside = ss.find((x) => x.say.p === 'located-in' && (x.say as { what: string }).what === say.item && (x.say as { place: string }).place === surfaceId);
       if (!inside) continue;
       const side = at.get(say.from)?.side ?? 'left';
-      const w = Math.min(160, box.w - 40);
+      const w = Math.min(page ? 120 : 160, box.w - 40);
       const bx = side === 'left' ? box.x + 14 : box.x + box.w - 14 - w;
-      els.push(...bubble(say.item, bx, y, w, 2, side, STYLE.key, [s.id, inside.id], 'What was said, by them, here.'));
+      // On a page, what was written on it: a note, on the writer's side; in a conversation, a message.
+      els.push(...(page ? card(say.item, bx, y, w, 40, STYLE.key, [s.id, inside.id], 'What was written on it, by them.') : bubble(say.item, bx, y, w, 2, side, STYLE.key, [s.id, inside.id], 'What was said, by them, here.')));
       at.set(say.item, { x: bx, y, w, h: 40, side });
       y += 40 + 14;
       // Answered with nothing: where the answers would be, empty.
@@ -125,7 +143,15 @@ export function depictEvent(m: Meaning): Placed {
         y += 18 + 10;
       }
     }
-    surface = { id: surfaceId, box, free: { x: box.x + 14, y: y + 6, w: box.w - 28, h: box.y + box.h - 10 - (y + 6) } };
+    // A page's own writing below: its lines, which a reading may single one out of.
+    const lines: Box[] = [];
+    if (page)
+      for (let ly = Math.max(y + 10, box.y + 70), k = 0; ly < box.y + box.h - 16; ly += 24, k++) {
+        const lw = (box.w - 32) * (k % 3 === 2 ? 0.6 : 1);
+        els.push(line(`${surfaceId}-text-${k}`, [box.x + 16, ly], [box.x + 16 + lw, ly], STYLE.hair, about(surfaceId), 'The work itself: its writing.'));
+        lines.push({ x: box.x + 16, y: ly, w: lw, h: 0 });
+      }
+    surface = { id: surfaceId, box, free: { x: box.x + 14, y: y + 6, w: box.w - 28, h: box.y + box.h - 10 - (y + 6) }, page, lines };
     at.set(surfaceId, box);
   }
 
@@ -135,14 +161,16 @@ export function depictEvent(m: Meaning): Placed {
   const row: Box = { x: EVENT.x + 124, y: FLOOR - 150, w: EVENT.w - 248, h: 92 };
   const cellAt = new Map<string, Box>();
   if (whole) {
-    const cal = calendar(whole, row.x, row.y, row.w, row.h, 1, 5, parts.map((s) => s.id), 'A run of places, in order.');
-    els.push(...cal.els);
+    const cal = calendar(whole, row.x, row.y, row.w, row.h, 1, 5, parts.map((s) => s.id), 'A run of places, in order.', true);
+    // Its edge in the people's line, so the run keeps 3:1 against the ground (its own edge tone doesn't).
+    els.push(...cal.els, rect(`${whole}-edge`, row.x, row.y, row.w, row.h, 10, STYLE.fine, parts.map((s) => s.id), 'Where the run ends.'));
     at.set(whole, row);
     // Its parts, from the middle outwards; where in the run they are isn't said, so the first is put in the middle.
     const order = [2, 1, 3, 0, 4];
     parts.forEach((s, k) => {
       const [cx, cy] = cal.cell(0, order[k % 5]);
-      const box = { x: cx - 24, y: cy - 22, w: 48, h: 44 };
+      // Inside the cell, on the ground, so a line drawn in it keeps its contrast (not on the run's tint).
+      const box = { x: cx - 18, y: cy - 22, w: 36, h: 44 };
       cellAt.set((s.say as { part: string }).part, box);
       at.set((s.say as { part: string }).part, box);
     });
@@ -216,7 +244,8 @@ export function depictAround(m: Meaning, r: Reading, placed: Placed, step = fals
     for (let k = 0; k < n; k++) out.push(...card(n > 1 ? `${id}-${k}` : id, x - 42, y + k * 34, 84, 28, thing, cites, why));
   };
   // Room left on the surface where things are said, taken from the top down.
-  let free = placed.surface?.free;
+  // A page is written on, not talked in: nothing said goes on it.
+  let free = placed.surface && !placed.surface.page ? placed.surface.free : undefined;
   const said = (id: string, side: Side, cites: readonly string[], why: string, w = 140): boolean => {
     if (!free || free.h < 44) return false;
     const x = side === 'left' ? free.x : free.x + free.w - w;
@@ -269,13 +298,30 @@ export function depictAround(m: Meaning, r: Reading, placed: Placed, step = fals
       case 'sends': {
         const from = at(say['from']);
         const to = at(say['to']);
-        if (from && to && placed.surface && said(say['item'], sideOf(from), [s.id], step ? 'What they would say there: not yet said.' : 'Something said there: possibly.')) {
+        if (from && to && free && said(say['item'], sideOf(from), [s.id], step ? 'What they would say there: not yet said.' : 'Something said there: possibly.')) {
           // Where things are said: there, on the sender's side, below what is already there.
         } else if (from && to) {
           // Between two in the event: a message on its way, from the first.
           const w = 104;
           const x = from.side === 'right' ? from.x - w - 10 : from.x + from.w + 10;
-          out.push(...bubble(say['item'], x, from.y - 40, w, 2, from.side === 'right' ? 'right' : 'left', thing, [s.id], step ? 'What they would send: not yet sent.' : 'Something sent: possibly.'));
+          const why = step ? 'What they would send: not yet sent.' : 'Something sent: possibly.';
+          const page = placed.surface?.box;
+          if (page && x < page.x + page.w && x + w > page.x && from.y - 40 < page.y + page.h && from.y > page.y) {
+            // Something is between them where it would go: beside the sender instead, outside, pointing in.
+            const side = sideOf(from);
+            const p = stack(side, 44);
+            out.push(...bubble(say['item'], p.x - w / 2, p.y, w, 2, side === 'left' ? 'right' : 'left', thing, [s.id], why));
+          } else out.push(...bubble(say['item'], x, from.y - 40, w, 2, from.side === 'right' ? 'right' : 'left', thing, [s.id], why));
+        } else if (from && !to) {
+          // To others who aren't in what happened: a few of them, open, beyond the sender, each with what was sent.
+          const side = sideOf(from);
+          const n = countOf(elements.get(say['to']));
+          const cx = (SIDE[side].x0 + SIDE[side].x1) / 2;
+          for (let k = 0; k < n; k++) {
+            const x = cx + (k - (n - 1) / 2) * 44;
+            out.push(...person(n > 1 ? `${say['to']}-${k}` : say['to'], x, FLOOR, 'standing', 0.5, [s.id], 'More people it went to as well: possible, so open.', true));
+            out.push(...card(n > 1 ? `${say['item']}-${k}` : say['item'], x - 16, FLOOR - 128, 32, 22, thing, [s.id], 'The same, to each of them.'));
+          }
         } else if (to && !from) {
           const side = sideOf(to);
           const raised = ss.some((x) => x.say.p === 'above' && (x.say as { a: string }).a === say['from']);
@@ -330,24 +376,50 @@ export function depictAround(m: Meaning, r: Reading, placed: Placed, step = fals
         out.push(...bubble(`${say['from']}-held`, x - 56, y, 112, 2, side === 'right' ? 'left' : 'right', thing, [s.id], 'Something not said to them: held back, its place empty.').filter((e) => e.id.endsWith('-shape')));
         break;
       }
-      // A feature of something in the event: an open ring by it, with the content's own mark for the feature.
+      // A feature of something in the event: an open ring around it, with the content's own mark for the feature (`mark.<feature>`), if it has one.
       case 'form': {
         const a = at(say['what']);
-        const key = `ft.${say['feature']}`;
-        if (!a || !m.words[key]) break;
-        const [cx, cy] = [a.x + a.w + 20, a.y + 6];
-        out.push(circle(`${say['what']}-feature`, cx, cy, 14, thing, [s.id], 'Something about how it is: possibly.'));
-        out.push(kit.label(`${say['what']}-feature-mark`, key, [cx, cy + 6], 'middle', [s.id], 'Which feature, in the content’s own mark.', { tone: 'label-soft', names: [`${say['what']}-feature`] }));
+        const key = `mark.${say['feature']}`;
+        if (!a) break;
+        // The whole of it ringed (it is about the thing itself, not about anyone), and the mark beside the
+        // ring, away from the side it stands on, large enough to be seen at a glance.
+        const pad = 4;
+        const r = 16;
+        const away = sideOf(a) === 'right' ? -1 : 1;
+        const edge = away > 0 ? a.x + a.w + pad : a.x - pad;
+        const [cx, cy] = [edge + away * (8 + r), a.y + a.h / 2 - 2];
+        out.push(rect(`${say['what']}-feature-ring`, a.x - pad, a.y - pad, a.w + 2 * pad, a.h + 2 * pad, 14, thing, [s.id], 'Something about how it is, all of it: possibly.'));
+        // The content's own mark for the feature, when it has one; without one, the ring alone.
+        if (!m.words[key]) break;
+        out.push(circle(`${say['what']}-feature`, cx, cy, r, thing, [s.id], 'Something about how it is: possibly.'));
+        out.push(kit.label(`${say['what']}-feature-mark`, key, [cx, cy + 6], 'middle', [s.id], 'Which feature, in the content’s own mark.', { tone: 'label', names: [`${say['what']}-feature`, `${say['what']}-feature-ring`] }));
         break;
       }
       // Some of a group: those of its figures, ringed (never all of them).
       case 'part-of': {
+        // A part of a page of work: its first line, ringed (where the work starts; the reading doesn't say which).
+        const lines = placed.surface?.id === say['whole'] ? placed.surface.lines : undefined;
+        if (lines?.length && !at(say['part'])) {
+          const l = lines[0];
+          out.push(rect(`${say['part']}-ring`, l.x - 8, l.y - 9, l.w + 16, 18, 9, thing, [s.id], 'One part of it, not all.'));
+          break;
+        }
         const group = placed.members.get(say['whole']);
         if (!group || group.length < 2 || at(say['part'])) break;
         const some = group.slice(0, Math.min(group.length - 1, countOf(elements.get(say['part']))));
         const x0 = Math.min(...some.map((b) => b.x));
         const x1 = Math.max(...some.map((b) => b.x + b.w));
         out.push(rect(`${say['part']}-ring`, x0 - 6, some[0].y - 2, x1 - x0 + 12, some[0].h + 6, 14, thing, [s.id], 'Some of them, not all.'));
+        break;
+      }
+      // Two in what happened, apart: a dotted divide between them (nothing passed between them).
+      case 'apart': {
+        const a = at(say['a']);
+        const b = at(say['b']);
+        if (!a || !b) break;
+        const [l, r] = a.x < b.x ? [a, b] : [b, a];
+        const x = (l.x + l.w + r.x) / 2;
+        out.push(line(`${say['a']}-apart`, [x, Math.min(a.y, b.y) - 10], [x, FLOOR - 16], thing, [s.id], 'Between them: apart, possibly.'));
         break;
       }
       default:
@@ -386,7 +458,11 @@ function together(id: string, els: SceneElement[], entering: string): SceneEleme
   );
 }
 
-export function composeInPlace(m: Meaning, view: InPlaceView, alt: string): Composed {
+/**
+ * The scene for one state. `as` names the composition when a caller needs one name for every situation
+ * (a review's baselines, an exercise's visual source); by default each meaning is its own.
+ */
+export function composeInPlace(m: Meaning, view: InPlaceView, alt: string, as?: { id: string; version: number }): Composed {
   const { label, path } = kit;
   const placed = depictEvent(m);
   const explore = view.phase === 'explore';
@@ -394,15 +470,20 @@ export function composeInPlace(m: Meaning, view: InPlaceView, alt: string): Comp
   const shown = view.phase === 'event' ? [] : view.shown.filter((id) => m.readings[id]);
 
   const planes: SceneElement[] = [
-    path('around', kit.roundedRect(AROUND.x, AROUND.y, AROUND.w, AROUND.h, 20), { role: 'subject', material: 'translucent', line: 'fine', dash: 'tentative' }, ['base:possible'], 'What isn’t known: around what happened. Closed until an explanation is looked at.', {}, ['concept']),
+    // Its tint is the lightest that still sets it apart, so the possible lines drawn in it keep 3:1 against it (measured);
+    // its edge, dotted, says it is closed.
+    path('around', kit.roundedRect(AROUND.x, AROUND.y, AROUND.w, AROUND.h, 20), { role: 'mid', material: 'tonal', line: 'hair' }, ['base:possible'], 'What isn’t known: around what happened. Closed until an explanation is looked at.', {}, ['concept']),
+    path('around-edge', kit.roundedRect(AROUND.x, AROUND.y, AROUND.w, AROUND.h, 20), { role: 'subject', line: 'fine', dash: 'tentative' }, ['base:possible'], 'Its edge: closed, and only possible.', {}, ['concept']),
     path('event', kit.roundedRect(EVENT.x, EVENT.y, EVENT.w, EVENT.h, 14), { role: 'ground', material: 'tonal', line: 'fine' }, ['base:observed'], 'What happened: solid, in the middle, the same in every state.', {}, ['concept']),
   ];
   const forms: SceneElement[] = [...placed.els];
   const around = focus ? together(focus, depictAround(m, m.readings[focus], placed), 'Another explanation is looked at: it is drawn around what happened, which stays as it is.') : [];
   forms.push(...around);
-  // The caption names the drawn explanation, so it comes and goes with it: one change, not two.
+  // The caption names the drawn explanation, so it comes with it: one change, not two.
   const lead = around.find((e) => e.kind !== 'label')?.id;
-  const captionChange = lead ? { enter: { with: lead }, exit: { with: lead } } : { enter: { effect: 'fade', why: 'Names the explanation now looked at.' }, exit: { effect: 'fade', why: 'Its explanation is no longer looked at.' } };
+  // The old caption goes at once (no exit), so two captions never overlap mid-change and the words are
+  // always readable; the new one comes with its drawing.
+  const captionChange = lead ? { enter: { with: lead } } : { enter: { effect: 'fade', why: 'Names the explanation now looked at.' } };
   if (view.phase === 'step' && view.step) forms.push(...together(view.step.id, depictAround(m, view.step.reading, placed, true), 'Their own next step, at their side: not an outcome.'));
 
   // One equal mark for each explanation in view; a ring on the one looked at.
@@ -426,5 +507,5 @@ export function composeInPlace(m: Meaning, view: InPlaceView, alt: string): Comp
     { id: 'forms', plane: 'subject', elements: forms },
     { id: 'labels', plane: 'annotation', elements: labels },
   ];
-  return composeScene({ id: `${m.id}.in-place`, version: 1, theme: m.theme, size: IN_PLACE_FRAME, layers, alt, seed: m.id }, m.words);
+  return composeScene({ id: as?.id ?? `${m.id}.in-place`, version: as?.version ?? 1, theme: m.theme, size: IN_PLACE_FRAME, layers, alt, seed: m.id }, m.words);
 }

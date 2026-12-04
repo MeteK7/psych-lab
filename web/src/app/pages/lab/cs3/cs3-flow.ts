@@ -42,9 +42,15 @@ export const OWN_ADDED = 'own_added';
 const OPEN = 'unnamed';
 
 /**
- * The meaning with the viewer's own readings added: each is an open figure with the viewer's words
- * and nothing else, as "something I haven't thought of" is. Nothing is said about them, so nothing
- * more is drawn.
+ * DRAFT, for the content review: what the picture calls a reading the viewer wrote. Their own words never
+ * go into the picture (a visual request carries no typed text; shared/visual/visual.ts): the page's own
+ * button carries them.
+ */
+export const OWN_CAPTION = 'Your own explanation';
+
+/**
+ * The meaning with the viewer's own readings added: each is an open figure, as "something I haven't
+ * thought of" is, named only "Your own explanation". Nothing is said about them, so nothing more is drawn.
  */
 export function withOwnReadings(m: Meaning, own: readonly LabPick[]): Meaning {
   if (!own.length) return m;
@@ -54,7 +60,7 @@ export function withOwnReadings(m: Meaning, own: readonly LabPick[]): Meaning {
   const statements = m.rep.statements.map((s) =>
     s.say.p === 'alternatives' ? ({ ...s, say: { ...s.say, options: [...optionsOf(s).filter((x) => x !== OPEN), ...own.map((o) => o.id), OPEN] } } as Statement) : s,
   );
-  return { ...m, rep: { ...m.rep, statements }, readings, words: { ...m.words, ...Object.fromEntries(own.map((o) => [o.id, o.text])) } };
+  return { ...m, rep: { ...m.rep, statements }, readings, words: { ...m.words, ...Object.fromEntries(own.map((o) => [o.id, OWN_CAPTION])) } };
 }
 
 /** The viewer's own readings, as readings of the meaning. */

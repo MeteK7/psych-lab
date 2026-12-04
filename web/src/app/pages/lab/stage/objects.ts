@@ -96,16 +96,18 @@ export function carries(pose: Pose, thing: 'chair' | 'bag' | 'phone'): boolean {
  * A person, feet at (x, y), `s` the scale (1 is about 150 units tall), facing right. Poses:
  * standing, seated (on something at seat height), walking, holding something up in front, and
  * pointing (one arm raised forward, reaching to something). `open` draws only an outline in the
- * tentative dash: someone not yet known. `variant`: another person in the same pose.
+ * tentative dash: someone not yet known. `variant`: another person in the same pose. `own`: the person
+ * the exercise is about, told apart by the area colour (visual-policy §3, people in a situation), never
+ * by size or detail.
  */
-export function person(id: string, x: number, y: number, pose: Pose, s: number, cites: Cites, why: string, open = false, variant?: Variant): SceneElement[] {
+export function person(id: string, x: number, y: number, pose: Pose, s: number, cites: Cites, why: string, open = false, variant?: Variant, own = false): SceneElement[] {
   // Prepared art for this pose, when there is any: placed by its feet, as tall as the drawn figure;
   // open, its silhouette alone.
   // Not when it would bring what the meaning doesn't support: then a variant without it, if there is one.
   const art = allowed(pose) ? preparedPerson(pose, variant) : pose === 'walking' ? PREPARED['person-walking-free'] : undefined;
   if (art && (!open || art.outline)) {
     ART_USED.push({ id, pose, brings: allowed(pose) ? (BRINGS[pose] ?? []) : [] });
-    return placeAsset(art, id, [x, y], 'foot', POSE_HEIGHT[pose] * s, 'context', cites, why, false, open);
+    return placeAsset(art, id, [x, y], 'foot', POSE_HEIGHT[pose] * s, own && !open ? 'subject' : 'context', cites, why, false, open);
   }
   // Otherwise one silhouette in one tone, no seams: a head, a rounded body, and limbs as rounded strokes.
   const P = (px: number, py: number): Pt => [x + px * s, y + py * s];
@@ -123,26 +125,35 @@ export function person(id: string, x: number, y: number, pose: Pose, s: number, 
   } else if (pose === 'walking') {
     head = [6, -154];
     body(-14, -134, 18, -64);
-    limb([8, -70], [28, -5], 7);
-    limb([-4, -70], [-22, -7], 7);
-    limb([14, -126], [30, -88], 6);
-    limb([-10, -126], [-26, -92], 6);
+    // Legs apart where they leave the body, and arms that leave it on their outer side only: no thin
+    // wedge between two parts, which SVG and canvas would smooth differently.
+    limb([10, -70], [28, -5], 7);
+    limb([-6, -70], [-22, -7], 7);
+    limb([12, -126], [22, -88], 6);
+    limb([-8, -126], [-18, -92], 6);
   } else {
     head = [0, -154];
     body(-17, -134, 17, -64);
-    limb([-8, -70], [-9, -5], 7);
-    limb([8, -70], [9, -5], 7);
-    limb([-17, -126], [-23, -80], 6);
+    // As for walking: the legs a clear gap apart, each arm overlapping the body along its inner side.
+    limb([-9, -70], [-10, -5], 7);
+    limb([9, -70], [10, -5], 7);
+    limb([-20, -126], [-20, -80], 6);
     if (pose === 'holding') {
       limb([17, -126], [40, -102], 6);
       limb([40, -102], [54, -120], 5);
     } else if (pose === 'pointing') limb(DRAWN_REACH_FROM, DRAWN_REACH, 6);
-    else limb([17, -126], [23, -80], 6);
+    else limb([20, -126], [20, -80], 6);
   }
-  const st = open ? STYLE.open : STYLE.figure;
-  // Each part its own shape: a solid fill has no outline, so overlapping parts show no seams (and
-  // parts never cancel each other out, as subpaths of one shape could).
-  return [circle(`${id}-head`, ...P(...head), 15 * s, st, cites, why), ...parts.map((d, k) => path(`${id}-part-${k}`, d, st, cites, why))];
+  const st = open ? STYLE.open : own ? STYLE.mark : STYLE.figure;
+  const [hx, hy] = P(...head);
+  const hr = r2(15 * s);
+  parts.unshift(`M${r2(hx - hr)} ${r2(hy)}A${hr} ${hr} 0 1 1 ${r2(hx + hr)} ${r2(hy)}A${hr} ${hr} 0 1 1 ${r2(hx - hr)} ${r2(hy)}Z`);
+  // One shape: every part turns the same way, so together they fill as one silhouette. A solid one is
+  // written twice over: where parts' outlines cross inside it, a renderer's smoothing loses a little
+  // coverage (a faint seam, drawn differently by SVG and canvas); filled twice, it sums past full there.
+  // An open one is only its outlines, drawn once.
+  const d = parts.join('');
+  return [path(`${id}-figure`, open ? d : d + d, st, cites, why)];
 }
 
 /** The drawn pointing arm: from the shoulder, straight forward. */
@@ -165,10 +176,13 @@ export function reachOffset(pose: Pose, s: number): Pt {
   return got ?? [DRAWN_REACH[0] * s, DRAWN_REACH[1] * s];
 }
 
-/** A rounded stroke from a to b, `r` thick on each side: a limb. */
+/**
+ * A rounded stroke from a to b, `r` thick on each side: a limb. Clockwise, as a rounded rect and the
+ * head are, so in one path they fill as one; each end turns outwards (a round end, never a bite).
+ */
 function capsule(a: Pt, b: Pt, r: number): string {
   const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-  const n: Pt = [((a[1] - b[1]) / len) * r, ((b[0] - a[0]) / len) * r];
+  const n: Pt = [((b[1] - a[1]) / len) * r, ((a[0] - b[0]) / len) * r];
   const f = (p: Pt) => `${r2(p[0])} ${r2(p[1])}`;
   return `M${f([a[0] + n[0], a[1] + n[1]])}L${f([b[0] + n[0], b[1] + n[1]])}A${r2(r)} ${r2(r)} 0 0 1 ${f([b[0] - n[0], b[1] - n[1]])}L${f([a[0] - n[0], a[1] - n[1]])}A${r2(r)} ${r2(r)} 0 0 1 ${f([a[0] + n[0], a[1] + n[1]])}Z`;
 }
@@ -270,18 +284,26 @@ export function card(id: string, x: number, y: number, w: number, h: number, sty
     rect(`${id}-shape`, x, y, w, h, 6, style, cites, why),
     ...(style.dash
       ? [line(`${id}-line-0`, [x + 10, y + h * 0.4], [x + w - 12, y + h * 0.4], ink, cites, why)]
-      : [rect(`${id}-line-0`, x + 10, y + h * 0.3, w - 22, 5, 2.5, ink, cites, why), rect(`${id}-line-1`, x + 10, y + h * 0.3 + 11, (w - 22) * 0.6, 5, 2.5, ink, cites, why)]),
+      : [rect(`${id}-line-0`, x + 10, y + h * 0.3, w - 22, 5, 2.5, ink, cites, why), rect(`${id}-line-1`, x + 10, y + h * 0.3 + 11, (w - 22) * 0.75, 5, 2.5, ink, cites, why)]),
   ];
 }
 
-/** A calendar of `weeks` rows of `days` columns; returns its elements and the centre of each day's cell. */
-export function calendar(id: string, x: number, y: number, w: number, h: number, weeks: number, days: number, cites: Cites, why: string): { els: SceneElement[]; cell: (week: number, day: number) => Pt } {
+/**
+ * A calendar of `weeks` rows of `days` columns; returns its elements and the centre of each day's cell.
+ * `edged`: each day outlined in the people's line, on a lighter page with its head in the same tint, so every
+ * day, and any line crossing the head, keeps 3:1 (measured);
+ * off by default, so scenes that don't ask for it are unchanged.
+ */
+export function calendar(id: string, x: number, y: number, w: number, h: number, weeks: number, days: number, cites: Cites, why: string, edged = false): { els: SceneElement[]; cell: (week: number, day: number) => Pt } {
   const head = 22;
   const cw = w / days;
   const ch = (h - head) / weeks;
-  const els: SceneElement[] = [rect(`${id}-page`, x, y, w, h, 10, STYLE.surface, cites, why), rect(`${id}-head`, x, y, w, head, 10, STYLE.plane, cites, why)];
+  const els: SceneElement[] = [rect(`${id}-page`, x, y, w, h, 10, edged ? STYLE.plane : STYLE.surface, cites, why), rect(`${id}-head`, x, y, w, head, 10, STYLE.plane, cites, why)];
   for (let wk = 0; wk < weeks; wk++)
-    for (let d = 0; d < days; d++) els.push(rect(`${id}-cell-${wk}-${d}`, x + d * cw + 4, y + head + wk * ch + 4, cw - 8, ch - 8, 4, STYLE.screen, cites, why));
+    for (let d = 0; d < days; d++) {
+      els.push(rect(`${id}-cell-${wk}-${d}`, x + d * cw + 4, y + head + wk * ch + 4, cw - 8, ch - 8, 4, STYLE.screen, cites, why));
+      if (edged) els.push(rect(`${id}-cell-${wk}-${d}-edge`, x + d * cw + 4, y + head + wk * ch + 4, cw - 8, ch - 8, 4, STYLE.hair, cites, 'Where one day ends.'));
+    }
   return { els, cell: (wk, d) => [x + d * cw + cw / 2, y + head + wk * ch + ch / 2] };
 }
 

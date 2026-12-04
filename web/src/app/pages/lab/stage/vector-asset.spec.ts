@@ -58,13 +58,13 @@ describe('Lab: prepared artwork as vector parts', () => {
 
   it('is used in place of the drawn person when prepared art for that pose is there', () => {
     const drawn = person('p', 100, 200, 'standing', 1, ['t'], 'A person.');
-    expect(drawn.some((e) => e.id === 'p-head')).toBe(true);
+    expect(drawn.some((e) => e.id === 'p-figure')).toBe(true);
     PREPARED['person-standing'] = traced();
     try {
       const prepared = person('p', 100, 200, 'standing', 1, ['t'], 'A person.');
       expect(prepared.map((e) => e.id)).toEqual(['p-0', 'p-1', 'p-2']);
       // Open (not yet known), without a silhouette: the drawn outline.
-      expect(person('q', 100, 200, 'standing', 1, ['t'], 'Not yet known.', true).some((e) => e.id === 'q-head')).toBe(true);
+      expect(person('q', 100, 200, 'standing', 1, ['t'], 'Not yet known.', true).some((e) => e.id === 'q-figure')).toBe(true);
       // With one: the silhouette alone, in the tentative dash.
       PREPARED['person-standing'] = { ...traced(), outline: outlineFromTrace(tracer.imagedataToTracedata(picture(), OUTLINE_OPTIONS) as TraceData) };
       const open = person('q', 100, 200, 'standing', 1, ['t'], 'Not yet known.', true);

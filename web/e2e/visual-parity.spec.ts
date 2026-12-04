@@ -52,6 +52,16 @@ interface CaseInfo {
   exportable: boolean;
 }
 
+/**
+ * The cases in parts, each its own test, so no test passes its time limit: everything else, then
+ * CS3's in-place scene one situation at a time (fifteen states each, in large frames).
+ */
+const CS3_SITUATIONS = ['teacher_note', 'no_reply', 'meeting_moved', 'no_reactions', 'essay_comment', 'no_hello'];
+const PARTS: readonly { name: string; pick: (c: CaseInfo) => boolean }[] = [
+  { name: '', pick: (c) => c.group !== 'CS3 in place' },
+  ...CS3_SITUATIONS.map((id) => ({ name: `, CS3 in place, ${id}`, pick: (c: CaseInfo) => c.group === 'CS3 in place' && c.key.startsWith(`cs3.${id}.`) })),
+];
+
 const harness = async (page: Page) => {
   await page.goto('/lab/parity?harness');
   await page.waitForFunction(() => '__parity' in globalThis);
@@ -267,14 +277,16 @@ for (const dpr of [1, 1.5, 2]) {
     test.use({ deviceScaleFactor: dpr });
     test.describe.configure({ timeout: 600_000 });
 
-    test(`still frames: shapes and fills (×${dpr})`, async ({ page }) => {
-      const cases = (await harness(page)).filter((c) => !c.change);
-      for (const scheme of ['light', 'dark'] as const)
-        for (const c of cases) {
-          await show(page, c.key, scheme);
-          await expectSameShapes(page, c, dpr, `${c.key} (${scheme}, ×${dpr})`);
-        }
-    });
+    for (const part of PARTS)
+      test(`still frames: shapes and fills${part.name} (×${dpr})`, async ({ page }) => {
+        const cases = (await harness(page)).filter((c) => !c.change && part.pick(c));
+        expect(cases.length).toBeGreaterThan(0);
+        for (const scheme of ['light', 'dark'] as const)
+          for (const c of cases) {
+            await show(page, c.key, scheme);
+            await expectSameShapes(page, c, dpr, `${c.key} (${scheme}, ×${dpr})`);
+          }
+      });
 
     test(`changes, at a quarter, half and three quarters (×${dpr})`, async ({ page }) => {
       const cases = (await harness(page)).filter((c) => c.change);
@@ -289,12 +301,13 @@ for (const dpr of [1, 1.5, 2]) {
     });
 
     if (dpr !== 1.5)
-      test(`labels, small marks and the subject are visibly drawn by both (×${dpr})`, async ({ page }) => {
-        const cases = (await harness(page)).filter((c) => !c.change && !c.key.startsWith('calibration.'));
-        const covered: string[] = [];
-        for (const c of cases) covered.push(...(await expectVisibleAndText(page, c, 'light', dpr)).map((id) => `${c.key}: ${id}`));
-        test.info().annotations.push({ type: 'covered by design', description: covered.join('; ') || 'none' });
-      });
+      for (const part of PARTS)
+        test(`labels, small marks and the subject are visibly drawn by both${part.name} (×${dpr})`, async ({ page }) => {
+          const cases = (await harness(page)).filter((c) => !c.change && !c.key.startsWith('calibration.') && part.pick(c));
+          const covered: string[] = [];
+          for (const c of cases) covered.push(...(await expectVisibleAndText(page, c, 'light', dpr)).map((id) => `${c.key}: ${id}`));
+          test.info().annotations.push({ type: 'covered by design', description: covered.join('; ') || 'none' });
+        });
   });
 }
 
@@ -445,9 +458,10 @@ for (const dpr of [1, 2]) {
     test.use({ deviceScaleFactor: dpr });
     test.describe.configure({ timeout: 600_000 });
 
-    test(`an exported SVG, drawn in the page, is the figure on screen (×${dpr})`, async ({ page }) => {
-      const cases = (await harness(page)).filter((c) => c.exportable);
-      expect(cases.length).toBeGreaterThan(60);
+    for (const part of PARTS)
+    test(`an exported SVG, drawn in the page, is the figure on screen${part.name} (×${dpr})`, async ({ page }) => {
+      const cases = (await harness(page)).filter((c) => c.exportable && part.pick(c));
+      expect(cases.length).toBeGreaterThan(part.name ? 0 : 60);
       for (const scheme of ['light', 'dark'] as const)
         for (const c of cases) {
           await show(page, c.key, scheme, { exported: 'svg-inline' });
@@ -470,8 +484,9 @@ for (const dpr of [1, 2]) {
         }
     });
 
-    test(`an exported PNG is the figure on screen, as the canvas is (×${dpr})`, async ({ page }) => {
-      const cases = (await harness(page)).filter((c) => c.exportable);
+    for (const part of PARTS)
+    test(`an exported PNG is the figure on screen, as the canvas is${part.name} (×${dpr})`, async ({ page }) => {
+      const cases = (await harness(page)).filter((c) => c.exportable && part.pick(c));
       for (const scheme of ['light', 'dark'] as const)
         for (const c of cases) {
           await show(page, c.key, scheme, { exported: 'png' });

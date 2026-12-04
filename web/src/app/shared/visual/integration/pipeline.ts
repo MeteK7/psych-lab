@@ -2,6 +2,7 @@ import { boundsOf } from '../composition/bounds';
 import { Composed, SHOWN, lookupOf } from '../composition/compose';
 import { ElementId, SceneDefinition, StateName, TextLookup } from '../composition/scene';
 import { dotsPath, poissonDisc } from '../generation/distributions';
+import { tightPathBounds } from '../generation/curves';
 import { generate, generateEdge } from '../generation/registry';
 import { deriveSeed } from '../generation/random';
 import { Pace, QualityTier, Track, planChange, planMotion } from '../motion/plan-motion';
@@ -22,10 +23,19 @@ import { Emphasis, FOCUS_RING, GRAIN, frameSize } from '../styling/vocabulary';
  */
 const generated = new Map<string, string>();
 
-/** A gradient carries its shape's bounding box, so a canvas backend needn't work it out. */
+/**
+ * A gradient carries its shape's bounding box, so a canvas backend needn't work it out: for a path,
+ * its tight box, the one SVG fills across (the layout box counts an arc's radius and a curve's
+ * control points, which would shift the gradient on canvas).
+ */
 function withBox(scene: SceneDefinition, element: SceneDefinition['layers'][number]['elements'][number], paint: ReturnType<typeof resolveStyle>) {
   if (!paint.gradient) return paint;
-  const box = boundsOf(scene, element);
+  const box =
+    element.kind === 'generated'
+      ? tightPathBounds(generatedPath(scene, element))
+      : element.kind !== 'label' && element.geometry.type === 'path'
+        ? tightPathBounds(element.geometry.d)
+        : boundsOf(scene, element);
   return box ? { ...paint, gradient: { ...paint.gradient, box } } : paint;
 }
 function generatedPath(scene: SceneDefinition, element: Extract<SceneDefinition['layers'][number]['elements'][number], { kind: 'generated' }>): string {

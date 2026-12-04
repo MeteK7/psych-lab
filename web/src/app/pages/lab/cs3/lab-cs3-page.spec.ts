@@ -7,7 +7,7 @@ import { CsStore } from '../../../experiences/cognitive-shifts/cs-store';
 import { AppEnvironment } from '../../../shared/app-environment';
 import { Composed, SceneElement, lookupOf, spacingWarnings, validateScene } from '../../../shared/visual';
 import { CS3_SCENES, FIND_STEPS, MEETING_MOVED } from '../stage/semantic/cs3-meanings';
-import { Direction, LabState, OWN_ADDED, OWN_FIRST, explorable, figureFor, ownReadings, withOwnReadings } from './cs3-flow';
+import { Direction, LabState, OWN_ADDED, OWN_CAPTION, OWN_FIRST, explorable, figureFor, ownReadings, withOwnReadings } from './cs3-flow';
 import { LabCs3Page } from './lab-cs3-page';
 
 // @ts-expect-error: the spec runs in Node; the app's types don't include Node's.
@@ -60,7 +60,13 @@ describe('Lab: CS3 in one scene', () => {
   it('offers every reading to look at, the first included, the viewer’s own after them and the open one last', () => {
     const m = withOwnReadings(MEETING_MOVED, ownReadings(owns[1].state));
     expect(explorable(m)).toEqual(['slot', 'bad_coming', 'attention', 'pressure', 'priority', OWN_FIRST, OWN_ADDED, 'unnamed']);
-    expect(m.words[OWN_FIRST]).toBe('Written first, by me');
+    // The viewer's words never go into the picture (a visual request carries no typed text): it names them only as their own.
+    expect(m.words[OWN_FIRST]).toBe(OWN_CAPTION);
+    expect(Object.values(m.words)).not.toContain('Written first, by me');
+    for (const looked of [OWN_FIRST, OWN_ADDED]) {
+      const c = figureFor(m, { ...base, ...owns[1].state, step: 3, looked }, 'in-place', FIND_STEPS)!;
+      expect(JSON.stringify(c), looked).not.toMatch(/by me/);
+    }
   });
 
   it('keeps the steps’ order: nothing of an explanation in Step 2 (the baseline always shows its note), and no closing frame before Step 5’s rating', () => {
@@ -102,14 +108,15 @@ describe('Lab: CS3 in one scene', () => {
 
       // Step 3: look at each, the first included; no tick changes.
       const looks = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-cs3^="look-"]'));
-      expect(looks.map((b) => b.dataset['cs3'])).toEqual(['look-slot', 'look-bad_coming', 'look-attention', 'look-pressure', 'look-priority', 'look-unnamed']);
+      const first = CS3_SCENES[0].meaning;
+      expect(looks.map((b) => b.dataset['cs3'])).toEqual(explorable(first).map((id) => `look-${id}`));
       expect(looks[0].textContent).toContain('your first reading');
       for (const b of looks) {
         await act(b);
         expect(b.getAttribute('aria-pressed')).toBe('true');
         expect(Array.from(root.querySelectorAll<HTMLInputElement>('[data-cs3^="tick-"]')).filter((t) => t.checked)).toEqual([]);
       }
-      await act(q('[data-cs3="tick-attention"]'));
+      await act(q(`[data-cs3="tick-${explorable(first)[2]}"]`));
       expect(looks.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.dataset['cs3'])).toEqual(['look-unnamed']);
       await act(q('[data-cs3="done"]'));
       await act(q('[data-cs3="next"]'));
