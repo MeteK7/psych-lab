@@ -1,5 +1,6 @@
 import { Composed, SceneElement, lookupOf, spacingWarnings, validateScene } from '../../../shared/visual';
 import { changeMovers, changeProblems } from '../../../shared/visual/motion/plan-motion';
+import { ART_SETS, usePrepared } from './prepared';
 import { composeStage } from './stage';
 import { scenarios } from './scenarios';
 
@@ -68,5 +69,56 @@ describe('Lab: the stage for what happened and what might explain it', () => {
     expect(marks.map((e) => e.id)).toEqual(['mark-dont_want', 'mark-busy', 'mark-forgot']);
     expect(new Set(marks.map((e) => (e.kind === 'shape' && e.geometry.type === 'circle' ? e.geometry.r : 0))).size).toBe(1);
     expect(els(c).some((e) => e.id === 'mark-ring')).toBe(true);
+  });
+
+  for (const set of ART_SETS)
+  describe(`with prepared art in place of the drawn objects: ${set.name}`, () => {
+    beforeAll(() => usePrepared(set));
+    afterAll(() => usePrepared(undefined));
+
+    it('keeps every scene valid, with no spacing warnings, whichever candidate of each subject is looked at', () => {
+      for (const [key, list] of Object.entries(set.subjects))
+        for (let k = 0; k < (list?.length ?? 0); k++) {
+          usePrepared(set, { [key]: k });
+          for (const s of all)
+            for (const p of s.spec.possibilities) {
+              const c = draw(s, p.id);
+              expect(validateScene(c.scene, lookupOf(c)), `${key} ${k + 1}, ${p.id}`).toEqual([]);
+              expect(spacingWarnings(c.scene, lookupOf(c)), `${key} ${k + 1}, ${p.id}`).toEqual([]);
+            }
+        }
+      usePrepared(set);
+      // Every candidate of every subject, in every scene of both situations: longer than the default.
+    }, 120_000);
+
+    it('draws someone not yet known as a silhouette in the tentative dash alone, never in the shaded tones', () => {
+      const [chat, release] = all;
+      const open = [...els(draw(chat, 'unnamed')).filter((e) => e.id.startsWith('unnamed:someone')), ...els(draw(release, 'absence')).filter((e) => e.id.startsWith('absence:member-2'))];
+      expect(open.length).toBeGreaterThan(0);
+      for (const e of open) expect(e.kind === 'shape' && e.style, e.id).toMatchObject({ line: 'fine', dash: 'tentative' });
+      for (const e of open) expect(e.kind === 'shape' && e.style.material, e.id).toBeUndefined();
+    });
+
+    for (const s of all)
+      it(`${s.name}: what happened is the same whichever possibility is looked at`, () => {
+        const ids = s.spec.possibilities.map((p) => p.id);
+        const observed = (id: string) => els(draw(s, id)).filter((e) => !ids.some((x) => e.id.startsWith(`${x}:`)) && !e.id.startsWith('mark'));
+        for (const id of ids) expect(observed(id)).toEqual(observed(ids[0]));
+      });
+
+    for (const s of all)
+      it(`${s.name}: every possibility is still a valid scene, with no spacing warnings, and changes within the motion budget`, () => {
+        const ids = s.spec.possibilities.map((p) => p.id);
+        for (const [k, id] of ids.entries()) {
+          const c = draw(s, id);
+          expect(validateScene(c.scene, lookupOf(c)), id).toEqual([]);
+          expect(spacingWarnings(c.scene, lookupOf(c)), id).toEqual([]);
+          if (k) {
+            const before = draw(s, ids[k - 1]).scene;
+            expect(changeProblems(before, c.scene), id).toEqual([]);
+            expect(changeMovers(before, c.scene).length).toBeLessThanOrEqual(3);
+          }
+        }
+      });
   });
 });

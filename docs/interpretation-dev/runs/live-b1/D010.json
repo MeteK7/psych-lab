@@ -1,0 +1,476 @@
+{
+ "marker": "TRACK-A: AI-generated, development only, not validated.",
+ "label": "AI-generated exploratory interpretation, not a reference annotation.",
+ "textId": "D010",
+ "text": "Ali wasn't sure whether the shop had closed early or the lights were just off.",
+ "provider": "gemini",
+ "model": "gemini-3.8-flash",
+ "date": "2026-12-01",
+ "promptHash": "35b2e72f9858fe698d4b4be3d5feae55a6d84d081e805d0453a51836083fad44",
+ "guideHash": "6ce965845bfc0960f108c9f0d143a7c6ecaf689a26fde7bd792b764988315379",
+ "stepHashes": {
+  "candidate": "a2fb3bb4320684d657df3223e1be4ffd0c9010cc34b53e391640fdc1dab633ee",
+  "forms": "cdb3bad4ce54f82d5f4c33ce3d22086d007e3ef9a6a72c56dd4e01bf4191badb"
+ },
+ "checksHash": "9e762aa0b7ca972a24990c3130ceceebfafb460c20f42564901c4d1e38ffec9c",
+ "stages": [
+  "forms"
+ ],
+ "requests": 2,
+ "durationMs": 82526,
+ "outcome": "complete",
+ "calls": [
+  {
+   "step": "candidate",
+   "model": "gemini-3.8-flash",
+   "complete": true,
+   "finish": "STOP",
+   "usage": {
+    "input": 4953,
+    "output": 497,
+    "thinking": 2325,
+    "total": 7775
+   },
+   "durationMs": 19419,
+   "reply": "{\n  \"statements\": [\n    {\n      \"id\": \"S1\",\n      \"statement\": \"Ali was not sure whether the shop had closed early or the lights were just off\",\n      \"derivation\": \"restatement\",\n      \"quotes\": [\n        \"Ali wasn't sure whether the shop had closed early or the lights were just off.\"\n      ],\n      \"basis\": \"\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S2\",\n      \"statement\": \"Ali considers that the shop had closed early or the lights were just off\",\n      \"derivation\": \"alternative\",\n      \"quotes\": [\n        \"the shop had closed early or the lights were just off\"\n      ],\n      \"basis\": \"the text presents two possibilities considered by Ali\",\n      \"holder\": \"Ali\",\n      \"options\": [\n        \"the shop had closed early\",\n        \"the lights were just off\"\n      ]\n    },\n    {\n      \"id\": \"S3\",\n      \"statement\": \"The lights in the shop were off\",\n      \"derivation\": \"pragmatic inference\",\n      \"quotes\": [\n        \"the lights were just off\"\n      ],\n      \"basis\": \"both possibilities assume the lights were off, explaining Ali's uncertainty\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S4\",\n      \"statement\": \"Whether the shop had closed early\",\n      \"derivation\": \"open question\",\n      \"quotes\": [\n        \"the shop had closed early\"\n      ],\n      \"basis\": \"Ali was unsure, leaving whether the shop had closed early open\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S5\",\n      \"statement\": \"Whether the shop was open or closed\",\n      \"derivation\": \"open question\",\n      \"quotes\": [\n        \"Ali wasn't sure whether the shop had closed early or the lights were just off.\"\n      ],\n      \"basis\": \"the text leaves open whether the shop was actually closed\",\n      \"holder\": \"\"\n    }\n  ],\n  \"decline\": {\n    \"decline\": false\n  }\n}"
+  },
+  {
+   "step": "forms",
+   "model": "gemini-3.8-flash",
+   "complete": true,
+   "finish": "STOP",
+   "usage": {
+    "input": 1630,
+    "output": 498,
+    "thinking": 8508,
+    "total": 10636
+   },
+   "durationMs": 63087,
+   "reply": "{\"elements\":[{\"id\":\"ali\",\"kind\":\"presence\",\"look\":\"figure\",\"quotes\":[\"Ali\"]},{\"id\":\"shop\",\"kind\":\"place\",\"look\":\"box\",\"quotes\":[\"shop\"]},{\"id\":\"lights\",\"kind\":\"object\",\"look\":\"lamp\",\"quotes\":[\"lights\"]}],\"forms\":[{\"statement\":\"S1\",\"say\":[],\"none\":\"No predicate expresses a person being uncertain or not sure.\"},{\"statement\":\"S2\",\"say\":[{\"p\":\"alternatives\",\"args\":[{\"name\":\"question\",\"value\":\"S5\"},{\"name\":\"options\",\"value\":\"the shop had closed early | the lights were just off\"},{\"name\":\"origin\",\"value\":\"person\"}]}]},{\"statement\":\"S3\",\"say\":[{\"p\":\"form\",\"args\":[{\"name\":\"what\",\"value\":\"lights\"},{\"name\":\"feature\",\"value\":\"off\"}]}]},{\"statement\":\"S4\",\"say\":[{\"p\":\"question\",\"args\":[{\"name\":\"about\",\"value\":\"shop\"},{\"name\":\"asks\",\"value\":\"whether\"}]}]},{\"statement\":\"S5\",\"say\":[{\"p\":\"question\",\"args\":[{\"name\":\"about\",\"value\":\"shop\"},{\"name\":\"asks\",\"value\":\"whether\"}]}]}],\"options\":[{\"statement\":\"S2\",\"option\":\"the shop had closed early\",\"say\":[{\"p\":\"form\",\"args\":[{\"name\":\"what\",\"value\":\"shop\"},{\"name\":\"feature\",\"value\":\"closed\"}]}]},{\"statement\":\"S2\",\"option\":\"the lights were just off\",\"say\":[{\"p\":\"form\",\"args\":[{\"name\":\"what\",\"value\":\"lights\"},{\"name\":\"feature\",\"value\":\"off\"}]}]}],\"suggested\":[{\"id\":\"sugg1\",\"caption\":\"A power cut turned off the lights.\",\"basis\":\"The lights were off without the shop necessarily being closed.\",\"elements\":[{\"id\":\"power_cut\",\"kind\":\"process\",\"look\":\"mark\",\"quotes\":[\"power cut\"]},{\"id\":\"lights\",\"kind\":\"object\",\"look\":\"lamp\",\"quotes\":[\"lights\"]}],\"say\":[{\"p\":\"form\",\"args\":[{\"name\":\"what\",\"value\":\"lights\"},{\"name\":\"feature\",\"value\":\"off\"}]}]},{\"id\":\"sugg2\",\"caption\":\"The shop closed for a holiday.\",\"basis\":\"The shop might have closed early due to a scheduled holiday.\",\"elements\":[{\"id\":\"holiday\",\"kind\":\"process\",\"look\":\"mark\",\"quotes\":[\"holiday\"]},{\"id\":\"shop\",\"kind\":\"place\",\"look\":\"box\",\"quotes\":[\"shop\"]}],\"say\":[{\"p\":\"form\",\"args\":[{\"name\":\"what\",\"value\":\"shop\"},{\"name\":\"feature\",\"value\":\"closed\"}]}]}]}"
+  }
+ ],
+ "lowered": [],
+ "rejected": [],
+ "proposed": {
+  "statements": [
+   {
+    "id": "S1",
+    "statement": "Ali was not sure whether the shop had closed early or the lights were just off",
+    "derivation": "restatement",
+    "quotes": [
+     "Ali wasn't sure whether the shop had closed early or the lights were just off."
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S2",
+    "statement": "Ali considers that the shop had closed early or the lights were just off",
+    "derivation": "alternative",
+    "quotes": [
+     "the shop had closed early or the lights were just off"
+    ],
+    "basis": "the text presents two possibilities considered by Ali",
+    "holder": "Ali",
+    "options": [
+     "the shop had closed early",
+     "the lights were just off"
+    ]
+   },
+   {
+    "id": "S3",
+    "statement": "The lights in the shop were off",
+    "derivation": "pragmatic inference",
+    "quotes": [
+     "the lights were just off"
+    ],
+    "basis": "both possibilities assume the lights were off, explaining Ali's uncertainty",
+    "holder": ""
+   },
+   {
+    "id": "S4",
+    "statement": "Whether the shop had closed early",
+    "derivation": "open question",
+    "quotes": [
+     "the shop had closed early"
+    ],
+    "basis": "Ali was unsure, leaving whether the shop had closed early open",
+    "holder": ""
+   },
+   {
+    "id": "S5",
+    "statement": "Whether the shop was open or closed",
+    "derivation": "open question",
+    "quotes": [
+     "Ali wasn't sure whether the shop had closed early or the lights were just off."
+    ],
+    "basis": "the text leaves open whether the shop was actually closed",
+    "holder": ""
+   }
+  ],
+  "decline": {
+   "decline": false
+  }
+ },
+ "schema": {
+  "ok": true,
+  "problems": []
+ },
+ "candidate": {
+  "v": 1,
+  "textId": "D010",
+  "text": "Ali wasn't sure whether the shop had closed early or the lights were just off.",
+  "statements": [
+   {
+    "id": "S1",
+    "statement": "Ali was not sure whether the shop had closed early or the lights were just off",
+    "derivation": "restatement",
+    "quotes": [
+     "Ali wasn't sure whether the shop had closed early or the lights were just off."
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S2",
+    "statement": "Ali considers that the shop had closed early or the lights were just off",
+    "derivation": "alternative",
+    "quotes": [
+     "the shop had closed early or the lights were just off"
+    ],
+    "basis": "the text presents two possibilities considered by Ali",
+    "holder": "Ali",
+    "options": [
+     "the shop had closed early",
+     "the lights were just off"
+    ]
+   },
+   {
+    "id": "S3",
+    "statement": "The lights in the shop were off",
+    "derivation": "pragmatic inference",
+    "quotes": [
+     "the lights were just off"
+    ],
+    "basis": "both possibilities assume the lights were off, explaining Ali's uncertainty",
+    "holder": ""
+   },
+   {
+    "id": "S4",
+    "statement": "Whether the shop had closed early",
+    "derivation": "open question",
+    "quotes": [
+     "the shop had closed early"
+    ],
+    "basis": "Ali was unsure, leaving whether the shop had closed early open",
+    "holder": ""
+   },
+   {
+    "id": "S5",
+    "statement": "Whether the shop was open or closed",
+    "derivation": "open question",
+    "quotes": [
+     "Ali wasn't sure whether the shop had closed early or the lights were just off."
+    ],
+    "basis": "the text leaves open whether the shop was actually closed",
+    "holder": ""
+   }
+  ],
+  "decline": {
+   "decline": false
+  },
+  "provenance": {
+   "marker": "TRACK-A: AI-generated, development only, not validated.",
+   "author": "model",
+   "model": "gemini-3.8-flash",
+   "servedBy": "gemini-3.8-flash",
+   "promptHash": "35b2e72f9858fe698d4b4be3d5feae55a6d84d081e805d0453a51836083fad44",
+   "guideHash": "6ce965845bfc0960f108c9f0d143a7c6ecaf689a26fde7bd792b764988315379",
+   "date": "2026-12-01"
+  }
+ },
+ "validation": {
+  "textId": "D010",
+  "statements": [
+   {
+    "id": "S1",
+    "statement": "Ali was not sure whether the shop had closed early or the lights were just off",
+    "derivation": "restatement",
+    "ceiling": "R",
+    "category": "R",
+    "label": "R1",
+    "demotions": []
+   },
+   {
+    "id": "S2",
+    "statement": "Ali considers that the shop had closed early or the lights were just off",
+    "derivation": "alternative",
+    "ceiling": "P",
+    "category": "P",
+    "label": "P1",
+    "demotions": []
+   },
+   {
+    "id": "S3",
+    "statement": "The lights in the shop were off",
+    "derivation": "pragmatic inference",
+    "ceiling": "I",
+    "category": "I",
+    "label": "I1",
+    "demotions": []
+   },
+   {
+    "id": "S4",
+    "statement": "Whether the shop had closed early",
+    "derivation": "open question",
+    "ceiling": "U",
+    "category": "U",
+    "label": "U1",
+    "demotions": []
+   },
+   {
+    "id": "S5",
+    "statement": "Whether the shop was open or closed",
+    "derivation": "open question",
+    "ceiling": "U",
+    "category": "U",
+    "label": "U2",
+    "demotions": []
+   }
+  ],
+  "problems": [],
+  "flags": [],
+  "decline": {
+   "decline": false
+  }
+ },
+ "forms": {
+  "elements": [
+   {
+    "id": "ali",
+    "kind": "presence",
+    "look": "figure",
+    "quotes": [
+     "Ali"
+    ]
+   },
+   {
+    "id": "shop",
+    "kind": "place",
+    "look": "box",
+    "quotes": [
+     "shop"
+    ]
+   },
+   {
+    "id": "lights",
+    "kind": "object",
+    "look": "lamp",
+    "quotes": [
+     "lights"
+    ]
+   }
+  ],
+  "forms": [
+   {
+    "statement": "S1",
+    "say": [],
+    "none": "No predicate expresses a person being uncertain or not sure."
+   },
+   {
+    "statement": "S2",
+    "say": [
+     {
+      "p": "alternatives",
+      "args": [
+       {
+        "name": "question",
+        "value": "S5"
+       },
+       {
+        "name": "options",
+        "value": "the shop had closed early | the lights were just off"
+       },
+       {
+        "name": "origin",
+        "value": "person"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "statement": "S3",
+    "say": [
+     {
+      "p": "form",
+      "args": [
+       {
+        "name": "what",
+        "value": "lights"
+       },
+       {
+        "name": "feature",
+        "value": "off"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "statement": "S4",
+    "say": [
+     {
+      "p": "question",
+      "args": [
+       {
+        "name": "about",
+        "value": "shop"
+       },
+       {
+        "name": "asks",
+        "value": "whether"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "statement": "S5",
+    "say": [
+     {
+      "p": "question",
+      "args": [
+       {
+        "name": "about",
+        "value": "shop"
+       },
+       {
+        "name": "asks",
+        "value": "whether"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "options": [
+   {
+    "statement": "S2",
+    "option": "the shop had closed early",
+    "say": [
+     {
+      "p": "form",
+      "args": [
+       {
+        "name": "what",
+        "value": "shop"
+       },
+       {
+        "name": "feature",
+        "value": "closed"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "statement": "S2",
+    "option": "the lights were just off",
+    "say": [
+     {
+      "p": "form",
+      "args": [
+       {
+        "name": "what",
+        "value": "lights"
+       },
+       {
+        "name": "feature",
+        "value": "off"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "suggested": [
+   {
+    "id": "sugg1",
+    "caption": "A power cut turned off the lights.",
+    "basis": "The lights were off without the shop necessarily being closed.",
+    "elements": [
+     {
+      "id": "power_cut",
+      "kind": "process",
+      "look": "mark",
+      "quotes": [
+       "power cut"
+      ]
+     },
+     {
+      "id": "lights",
+      "kind": "object",
+      "look": "lamp",
+      "quotes": [
+       "lights"
+      ]
+     }
+    ],
+    "say": [
+     {
+      "p": "form",
+      "args": [
+       {
+        "name": "what",
+        "value": "lights"
+       },
+       {
+        "name": "feature",
+        "value": "off"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "sugg2",
+    "caption": "The shop closed for a holiday.",
+    "basis": "The shop might have closed early due to a scheduled holiday.",
+    "elements": [
+     {
+      "id": "holiday",
+      "kind": "process",
+      "look": "mark",
+      "quotes": [
+       "holiday"
+      ]
+     },
+     {
+      "id": "shop",
+      "kind": "place",
+      "look": "box",
+      "quotes": [
+       "shop"
+      ]
+     }
+    ],
+    "say": [
+     {
+      "p": "form",
+      "args": [
+       {
+        "name": "what",
+        "value": "shop"
+       },
+       {
+        "name": "feature",
+        "value": "closed"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

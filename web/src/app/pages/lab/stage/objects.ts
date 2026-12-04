@@ -1,4 +1,5 @@
-import { SceneElement, StyleRef, kit } from '../../../shared/visual';
+import { SceneElement, StyleRef, artwork, kit } from '../../../shared/visual';
+import { VectorAsset, anchorAt, boxOf, placeAsset } from './vector-asset';
 
 /**
  * Visual Lab, experimental (2026-11-30): reusable scene objects. Each is a small, recognizable thing
@@ -42,15 +43,73 @@ export const STYLE = {
   intended: { role: 'context', line: 'fine', dash: 'intended' } as StyleRef,
 };
 
-export type Pose = 'standing' | 'seated' | 'walking' | 'holding';
+export type Pose = 'standing' | 'seated' | 'walking' | 'holding' | 'pointing';
+/** Another person in the same pose, told apart by hair and clothing (prepared art only; drawn, they are the same). */
+export type Variant = 'b' | 'c';
+
+/** How tall a person stands at scale 1, head to foot. */
+export const PERSON_HEIGHT = 170;
+/** How tall each pose's prepared figure is at scale 1, top to floor: seated, with its own chair, is lower. */
+const POSE_HEIGHT: Record<Pose, number> = { standing: 170, holding: 170, pointing: 170, walking: 168, seated: 142 };
+
+/**
+ * Prepared art (vector-asset.ts), by what it shows, used in place of the drawn object when present.
+ * Empty by default: the Lab's stage page fills it from the drafts when asked (prepared.ts), and the
+ * drawn objects stay the fallback.
+ */
+export const PREPARED: Partial<Record<PreparedKey, VectorAsset>> = {};
+export type PreparedKey = `person-${Pose}` | `person-seated-${Variant}` | 'person-walking-free' | 'laptop' | 'phone' | 'parcel';
+
+/** What a prepared figure in each pose brings besides itself (the engine's ART_BRINGS). */
+const BRINGS: Partial<Record<Pose, readonly string[]>> = { seated: artwork.ART_BRINGS['figure-seated'], walking: artwork.ART_BRINGS['figure-walking'], holding: artwork.ART_BRINGS['figure-holding'] };
+
+/**
+ * What the meaning being drawn supports, of what prepared figures bring: undefined while a
+ * hand-composed scene draws (it says what it means, bag and all), a set while a scene generated from
+ * meaning draws. A figure that would bring something unsupported isn't used.
+ */
+let SUPPORTED: ReadonlySet<string> | undefined;
+export function withSupported<T>(extras: ReadonlySet<string> | undefined, draw: () => T): T {
+  const was = SUPPORTED;
+  SUPPORTED = extras;
+  try {
+    return draw();
+  } finally {
+    SUPPORTED = was;
+  }
+}
+
+/** Prepared figures drawn, with what they bring, since it was last emptied (the fidelity check reads it). */
+export const ART_USED: { id: string; pose: Pose; brings: readonly string[] }[] = [];
+
+const allowed = (pose: Pose) => !SUPPORTED || (BRINGS[pose] ?? []).every((x) => SUPPORTED!.has(x));
+
+/** What each prepared figure brings with it (its picture includes it), so a scene doesn't draw it twice. */
+const CARRIED: Partial<Record<Pose, 'chair' | 'bag' | 'phone'>> = { seated: 'chair', walking: 'bag', holding: 'phone' };
+
+/** Whether the person drawn in `pose` already brings `thing`: true only with prepared art in place, and allowed. */
+export function carries(pose: Pose, thing: 'chair' | 'bag' | 'phone'): boolean {
+  return !!PREPARED[`person-${pose}`] && allowed(pose) && CARRIED[pose] === thing;
+}
 
 /**
  * A person, feet at (x, y), `s` the scale (1 is about 150 units tall), facing right. Poses:
- * standing, seated (on something at seat height), walking, and holding something up in front.
- * `open` draws only an outline in the tentative dash: someone not yet known.
+ * standing, seated (on something at seat height), walking, holding something up in front, and
+ * pointing (one arm raised forward, reaching to something). `open` draws only an outline in the
+ * tentative dash: someone not yet known. `variant`: another person in the same pose. `own`: the person
+ * the exercise is about, told apart by the area colour (visual-policy §3, people in a situation), never
+ * by size or detail.
  */
-export function person(id: string, x: number, y: number, pose: Pose, s: number, cites: Cites, why: string, open = false): SceneElement[] {
-  // One silhouette in one tone, no seams: a head, a rounded body, and limbs as rounded strokes.
+export function person(id: string, x: number, y: number, pose: Pose, s: number, cites: Cites, why: string, open = false, variant?: Variant, own = false): SceneElement[] {
+  // Prepared art for this pose, when there is any: placed by its feet, as tall as the drawn figure;
+  // open, its silhouette alone.
+  // Not when it would bring what the meaning doesn't support: then a variant without it, if there is one.
+  const art = allowed(pose) ? preparedPerson(pose, variant) : pose === 'walking' ? PREPARED['person-walking-free'] : undefined;
+  if (art && (!open || art.outline)) {
+    ART_USED.push({ id, pose, brings: allowed(pose) ? (BRINGS[pose] ?? []) : [] });
+    return placeAsset(art, id, [x, y], 'foot', POSE_HEIGHT[pose] * s, own && !open ? 'subject' : 'context', cites, why, false, open);
+  }
+  // Otherwise one silhouette in one tone, no seams: a head, a rounded body, and limbs as rounded strokes.
   const P = (px: number, py: number): Pt => [x + px * s, y + py * s];
   const parts: string[] = [];
   const limb = (a: Pt, b: Pt, r: number) => parts.push(capsule(P(...a), P(...b), r * s));
@@ -66,37 +125,87 @@ export function person(id: string, x: number, y: number, pose: Pose, s: number, 
   } else if (pose === 'walking') {
     head = [6, -154];
     body(-14, -134, 18, -64);
-    limb([8, -70], [28, -5], 7);
-    limb([-4, -70], [-22, -7], 7);
-    limb([14, -126], [30, -88], 6);
-    limb([-10, -126], [-26, -92], 6);
+    // Legs apart where they leave the body, and arms that leave it on their outer side only: no thin
+    // wedge between two parts, which SVG and canvas would smooth differently.
+    limb([10, -70], [28, -5], 7);
+    limb([-6, -70], [-22, -7], 7);
+    limb([12, -126], [22, -88], 6);
+    limb([-8, -126], [-18, -92], 6);
   } else {
     head = [0, -154];
     body(-17, -134, 17, -64);
-    limb([-8, -70], [-9, -5], 7);
-    limb([8, -70], [9, -5], 7);
-    limb([-17, -126], [-23, -80], 6);
+    // As for walking: the legs a clear gap apart, each arm overlapping the body along its inner side.
+    limb([-9, -70], [-10, -5], 7);
+    limb([9, -70], [10, -5], 7);
+    limb([-20, -126], [-20, -80], 6);
     if (pose === 'holding') {
       limb([17, -126], [40, -102], 6);
       limb([40, -102], [54, -120], 5);
-    } else limb([17, -126], [23, -80], 6);
+    } else if (pose === 'pointing') limb(DRAWN_REACH_FROM, DRAWN_REACH, 6);
+    else limb([20, -126], [20, -80], 6);
   }
-  const st = open ? STYLE.open : STYLE.figure;
-  // Each part its own shape: a solid fill has no outline, so overlapping parts show no seams (and
-  // parts never cancel each other out, as subpaths of one shape could).
-  return [circle(`${id}-head`, ...P(...head), 15 * s, st, cites, why), ...parts.map((d, k) => path(`${id}-part-${k}`, d, st, cites, why))];
+  const st = open ? STYLE.open : own ? STYLE.mark : STYLE.figure;
+  const [hx, hy] = P(...head);
+  const hr = r2(15 * s);
+  parts.unshift(`M${r2(hx - hr)} ${r2(hy)}A${hr} ${hr} 0 1 1 ${r2(hx + hr)} ${r2(hy)}A${hr} ${hr} 0 1 1 ${r2(hx - hr)} ${r2(hy)}Z`);
+  // One shape: every part turns the same way, so together they fill as one silhouette. A solid one is
+  // written twice over: where parts' outlines cross inside it, a renderer's smoothing loses a little
+  // coverage (a faint seam, drawn differently by SVG and canvas); filled twice, it sums past full there.
+  // An open one is only its outlines, drawn once.
+  const d = parts.join('');
+  return [path(`${id}-figure`, open ? d : d + d, st, cites, why)];
 }
 
-/** A rounded stroke from a to b, `r` thick on each side: a limb. */
+/** The drawn pointing arm: from the shoulder, straight forward. */
+const DRAWN_REACH_FROM: Pt = [17, -126];
+const DRAWN_REACH: Pt = [62, -124];
+
+/** The prepared art for a person, if any: the variant's own, or else the pose's. */
+function preparedPerson(pose: Pose, variant?: Variant): VectorAsset | undefined {
+  return (variant && pose === 'seated' ? PREPARED[`person-seated-${variant}`] : undefined) ?? PREPARED[`person-${pose}`];
+}
+
+/**
+ * How far a person's raised hand reaches, from where they stand (feet at 0, 0), at scale `s`: the
+ * prepared art's `reach` anchor, or the drawn arm's end. So a scene can stand them where their
+ * hand meets what they reach for.
+ */
+export function reachOffset(pose: Pose, s: number): Pt {
+  const art = preparedPerson(pose);
+  const got = art && anchorAt(art, 'reach', [0, 0], 'foot', POSE_HEIGHT[pose] * s);
+  return got ?? [DRAWN_REACH[0] * s, DRAWN_REACH[1] * s];
+}
+
+/**
+ * A rounded stroke from a to b, `r` thick on each side: a limb. Clockwise, as a rounded rect and the
+ * head are, so in one path they fill as one; each end turns outwards (a round end, never a bite).
+ */
 function capsule(a: Pt, b: Pt, r: number): string {
   const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-  const n: Pt = [((a[1] - b[1]) / len) * r, ((b[0] - a[0]) / len) * r];
+  const n: Pt = [((b[1] - a[1]) / len) * r, ((a[0] - b[0]) / len) * r];
   const f = (p: Pt) => `${r2(p[0])} ${r2(p[1])}`;
   return `M${f([a[0] + n[0], a[1] + n[1]])}L${f([b[0] + n[0], b[1] + n[1]])}A${r2(r)} ${r2(r)} 0 0 1 ${f([b[0] - n[0], b[1] - n[1]])}L${f([a[0] - n[0], a[1] - n[1]])}A${r2(r)} ${r2(r)} 0 0 1 ${f([a[0] + n[0], a[1] + n[1]])}Z`;
 }
 
-/** A handheld device, upright, its screen inset; returns its elements and the screen's box for what it shows. */
+/**
+ * A handheld device, upright, its screen inset; returns its elements and the screen's box for what it
+ * shows. Prepared art, when there is any with a screen, fitted inside the w × h box and centred, its
+ * screen (`screen-tl`, `screen-br`) covered in the screen's own tone so what it shows reads the same.
+ */
 export function device(id: string, x: number, y: number, w: number, h: number, cites: Cites, why: string): { els: SceneElement[]; screen: Box } {
+  const art = PREPARED.phone;
+  if (art?.anchors['screen-tl'] && art.anchors['screen-br']) {
+    const b = boxOf(art);
+    const s = Math.min(w / (b.x1 - b.x0), h / (b.y1 - b.y0));
+    const ah = s * (b.y1 - b.y0);
+    const at: Pt = [x + w / 2 + (art.anchors['foot'][0] - (b.x0 + b.x1) / 2) * s, y + ah];
+    const tl = anchorAt(art, 'screen-tl', at, 'foot', ah)!;
+    const br = anchorAt(art, 'screen-br', at, 'foot', ah)!;
+    const screen: Box = { x: tl[0], y: tl[1], w: br[0] - tl[0], h: br[1] - tl[1] };
+    // Drawn in the people's role (context): the surface role's shaded tones are too close to the
+    // possible frame's wash, in dark and in light (measured 1.0–1.9:1); these meet 3:1 (styling.spec).
+    return { els: [...placeAsset(art, id, at, 'foot', ah, 'context', cites, why), rect(`${id}-screen`, screen.x, screen.y, screen.w, screen.h, Math.min(screen.w, screen.h) * 0.06, STYLE.screen, cites, why)], screen };
+  }
   const screen: Box = { x: x + w * 0.07, y: y + h * 0.09, w: w * 0.86, h: h * 0.82 };
   return {
     els: [
@@ -140,6 +249,13 @@ export function desk(id: string, x: number, y: number, w: number, h: number, cit
 
 /** An open laptop from the front, its base resting on y. */
 export function laptop(id: string, x: number, y: number, w: number, cites: Cites, why: string): SceneElement[] {
+  // Prepared art, when there is any: `w` wide, standing on y, in proportion.
+  const art = PREPARED.laptop;
+  if (art) {
+    const b = boxOf(art);
+    // In the people's role (context), for contrast on the possible frame (see device()).
+    return placeAsset(art, id, [x + w / 2, y], 'foot', (w * (b.y1 - b.y0)) / (b.x1 - b.x0), 'context', cites, why);
+  }
   const h = w * 0.62;
   return [
     rect(`${id}-lid`, x + w * 0.06, y - h, w * 0.88, h - 4, 5, STYLE.plane, cites, why),
@@ -149,6 +265,9 @@ export function laptop(id: string, x: number, y: number, w: number, cites: Cites
 
 /** A chair, side view, seat at height `seat` above y, its back to the left. */
 export function chair(id: string, x: number, y: number, seat: number, cites: Cites, why: string, open = false): SceneElement[] {
+  // The prepared seated figure brings its own chair, and its silhouette (open) has one too; without
+  // a silhouette, an empty (open) place is still drawn.
+  if (carries('seated', 'chair') && (!open || PREPARED['person-seated']?.outline)) return [];
   const st = open ? STYLE.open : STYLE.surface;
   return [
     rect(`${id}-seat`, x - 22, y - seat, 56, 8, 3, st, cites, why),
@@ -165,18 +284,26 @@ export function card(id: string, x: number, y: number, w: number, h: number, sty
     rect(`${id}-shape`, x, y, w, h, 6, style, cites, why),
     ...(style.dash
       ? [line(`${id}-line-0`, [x + 10, y + h * 0.4], [x + w - 12, y + h * 0.4], ink, cites, why)]
-      : [rect(`${id}-line-0`, x + 10, y + h * 0.3, w - 22, 5, 2.5, ink, cites, why), rect(`${id}-line-1`, x + 10, y + h * 0.3 + 11, (w - 22) * 0.6, 5, 2.5, ink, cites, why)]),
+      : [rect(`${id}-line-0`, x + 10, y + h * 0.3, w - 22, 5, 2.5, ink, cites, why), rect(`${id}-line-1`, x + 10, y + h * 0.3 + 11, (w - 22) * 0.75, 5, 2.5, ink, cites, why)]),
   ];
 }
 
-/** A calendar of `weeks` rows of `days` columns; returns its elements and the centre of each day's cell. */
-export function calendar(id: string, x: number, y: number, w: number, h: number, weeks: number, days: number, cites: Cites, why: string): { els: SceneElement[]; cell: (week: number, day: number) => Pt } {
+/**
+ * A calendar of `weeks` rows of `days` columns; returns its elements and the centre of each day's cell.
+ * `edged`: each day outlined in the people's line, on a lighter page with its head in the same tint, so every
+ * day, and any line crossing the head, keeps 3:1 (measured);
+ * off by default, so scenes that don't ask for it are unchanged.
+ */
+export function calendar(id: string, x: number, y: number, w: number, h: number, weeks: number, days: number, cites: Cites, why: string, edged = false): { els: SceneElement[]; cell: (week: number, day: number) => Pt } {
   const head = 22;
   const cw = w / days;
   const ch = (h - head) / weeks;
-  const els: SceneElement[] = [rect(`${id}-page`, x, y, w, h, 10, STYLE.surface, cites, why), rect(`${id}-head`, x, y, w, head, 10, STYLE.plane, cites, why)];
+  const els: SceneElement[] = [rect(`${id}-page`, x, y, w, h, 10, edged ? STYLE.plane : STYLE.surface, cites, why), rect(`${id}-head`, x, y, w, head, 10, STYLE.plane, cites, why)];
   for (let wk = 0; wk < weeks; wk++)
-    for (let d = 0; d < days; d++) els.push(rect(`${id}-cell-${wk}-${d}`, x + d * cw + 4, y + head + wk * ch + 4, cw - 8, ch - 8, 4, STYLE.screen, cites, why));
+    for (let d = 0; d < days; d++) {
+      els.push(rect(`${id}-cell-${wk}-${d}`, x + d * cw + 4, y + head + wk * ch + 4, cw - 8, ch - 8, 4, STYLE.screen, cites, why));
+      if (edged) els.push(rect(`${id}-cell-${wk}-${d}-edge`, x + d * cw + 4, y + head + wk * ch + 4, cw - 8, ch - 8, 4, STYLE.hair, cites, 'Where one day ends.'));
+    }
   return { els, cell: (wk, d) => [x + d * cw + cw / 2, y + head + wk * ch + ch / 2] };
 }
 
@@ -188,8 +315,16 @@ export function flag(id: string, x: number, y: number, h: number, cites: Cites, 
   ];
 }
 
-/** A parcel, its foot at (x, y), `s` wide, with its tape. */
-export function parcel(id: string, x: number, y: number, s: number, cites: Cites, why: string): SceneElement[] {
+/** A parcel, its foot at (x, y), `s` wide, with its tape. `open`: only its outline, dashed: one that isn't there. */
+export function parcel(id: string, x: number, y: number, s: number, cites: Cites, why: string, open = false): SceneElement[] {
+  // Prepared art, when there is any: `s` wide, standing on y, in proportion.
+  const art = PREPARED.parcel;
+  if (art && (!open || art.outline)) {
+    const b = boxOf(art);
+    // In the people's role (context), for contrast on the possible frame (see device()).
+    return placeAsset(art, id, [x, y], 'foot', (s * (b.y1 - b.y0)) / (b.x1 - b.x0), 'context', cites, why, false, open);
+  }
+  if (open) return [rect(`${id}-box`, x - s / 2, y - s, s, s, 4, STYLE.open, cites, why)];
   return [rect(`${id}-box`, x - s / 2, y - s, s, s, 4, STYLE.surface, cites, why), line(`${id}-tape`, [x, y - s], [x, y], STYLE.fine, cites, why)];
 }
 

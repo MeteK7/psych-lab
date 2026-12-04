@@ -1,0 +1,8 @@
+{
+  "_note": "A no-cost check of the authoring script (local-test provider, no network): a batch, a reference read and checked, and its own output folder. The local-test provider ignores the reference and returns its fixed picture.",
+  "provider": "local-test",
+  "batch": [
+    { "id": "dry.person-standing", "seed": "dry-1", "alt": "asset.dry.person-standing", "brief": { "area": "cognitive", "frame": "square", "subject": "person-standing" } },
+    { "id": "dry.person-seated-b", "seed": "dry-1", "alt": "asset.dry.person-seated-b", "brief": { "area": "cognitive", "frame": "square", "subject": "person-seated-b" }, "reference": "generated/pilot-request/stage.person-standing.light.png" }
+  ]
+}

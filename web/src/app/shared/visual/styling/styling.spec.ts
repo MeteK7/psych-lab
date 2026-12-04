@@ -119,6 +119,9 @@ const PAIRS: [fg: string, bg: string, min: number][] = [
   ...['context-face-lit', 'context-face', 'context-face-shade', 'subject-face-lit', 'subject-face', 'subject-face-shade'].flatMap((fg) =>
     ['far-face-lit', 'far-face', 'far-face-shade', 'mid-face-lit'].map((bg) => [fg, bg, 3] as [string, string, number]),
   ),
+  // Prepared artwork (2026-12-01): people and things stand on the plain ground and on the planes, not
+  // only on walls. Their body tones (base and shade) meet 3:1 there; the lit tone is a highlight inside them.
+  ...['context-face', 'context-face-shade'].flatMap((fg) => ['ground', 'far', 'mid'].map((bg) => [fg, bg, 3] as [string, string, number])),
 ];
 
 describe('tokens.css', () => {

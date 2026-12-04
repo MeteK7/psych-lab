@@ -1,0 +1,613 @@
+{
+ "marker": "TRACK-A: AI-generated, development only, not validated.",
+ "label": "AI-generated exploratory interpretation, not a reference annotation.",
+ "textId": "D006",
+ "text": "Mina has left three voicemails for her landlord about the broken heater. The flat is still cold, and he hasn't called back.",
+ "provider": "gemini",
+ "model": "gemini-3.8-flash",
+ "date": "2026-12-01",
+ "promptHash": "35b2e72f9858fe698d4b4be3d5feae55a6d84d081e805d0453a51836083fad44",
+ "guideHash": "6ce965845bfc0960f108c9f0d143a7c6ecaf689a26fde7bd792b764988315379",
+ "stepHashes": {
+  "candidate": "a2fb3bb4320684d657df3223e1be4ffd0c9010cc34b53e391640fdc1dab633ee",
+  "forms": "cdb3bad4ce54f82d5f4c33ce3d22086d007e3ef9a6a72c56dd4e01bf4191badb"
+ },
+ "checksHash": "9e762aa0b7ca972a24990c3130ceceebfafb460c20f42564901c4d1e38ffec9c",
+ "stages": [
+  "forms"
+ ],
+ "requests": 2,
+ "durationMs": 169723,
+ "outcome": "complete",
+ "calls": [
+  {
+   "step": "candidate",
+   "model": "gemini-3.8-flash",
+   "complete": true,
+   "finish": "STOP",
+   "usage": {
+    "input": 4964,
+    "output": 690,
+    "thinking": 1431,
+    "total": 7085
+   },
+   "durationMs": 90053,
+   "reply": "{\n  \"statements\": [\n    {\n      \"id\": \"S1\",\n      \"statement\": \"Mina has left three voicemails for her landlord about the broken heater\",\n      \"derivation\": \"restatement\",\n      \"quotes\": [\n        \"Mina has left three voicemails for her landlord about the broken heater\"\n      ],\n      \"basis\": \"\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S2\",\n      \"statement\": \"The heater is broken\",\n      \"derivation\": \"presupposition\",\n      \"quotes\": [\n        \"the broken heater\"\n      ],\n      \"basis\": \"the noun phrase 'the broken heater' takes for granted that the heater is broken; no row licenses it\",\n      \"holder\": \"\",\n      \"wouldLicense\": true\n    },\n    {\n      \"id\": \"S3\",\n      \"statement\": \"The flat is still cold\",\n      \"derivation\": \"restatement\",\n      \"quotes\": [\n        \"The flat is still cold\"\n      ],\n      \"basis\": \"\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S4\",\n      \"statement\": \"The flat was cold previously\",\n      \"derivation\": \"presupposition\",\n      \"quotes\": [\n        \"still\"\n      ],\n      \"basis\": \"'still' takes for granted that the state existed previously; no row licenses it\",\n      \"holder\": \"\",\n      \"wouldLicense\": true\n    },\n    {\n      \"id\": \"S5\",\n      \"statement\": \"The landlord has not called back\",\n      \"derivation\": \"restatement\",\n      \"quotes\": [\n        \"he hasn't called back\"\n      ],\n      \"basis\": \"\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S6\",\n      \"statement\": \"The heater has not been repaired\",\n      \"derivation\": \"pragmatic inference\",\n      \"quotes\": [\n        \"The flat is still cold\"\n      ],\n      \"basis\": \"the flat remaining cold suggests the broken heater has not been fixed\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S7\",\n      \"statement\": \"Why the landlord hasn't called back\",\n      \"derivation\": \"open question\",\n      \"quotes\": [\n        \"he hasn't called back\"\n      ],\n      \"basis\": \"the text states the landlord has not called back but leaves the reason open\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S8\",\n      \"statement\": \"When or whether the heater will be fixed\",\n      \"derivation\": \"open question\",\n      \"quotes\": [\n        \"The flat is still cold, and he hasn't called back.\"\n      ],\n      \"basis\": \"the text leaves the resolution of the broken heater open\",\n      \"holder\": \"\"\n    }\n  ],\n  \"decline\": {\n    \"decline\": false\n  }\n}"
+  },
+  {
+   "step": "forms",
+   "model": "gemini-3.8-flash",
+   "complete": true,
+   "finish": "STOP",
+   "usage": {
+    "input": 1760,
+    "output": 1410,
+    "thinking": 13136,
+    "total": 16306
+   },
+   "durationMs": 79654,
+   "reply": "{\n  \"elements\": [\n    {\n      \"id\": \"mina\",\n      \"kind\": \"presence\",\n      \"look\": \"figure\",\n      \"quotes\": [\"Mina\"]\n    },\n    {\n      \"id\": \"landlord\",\n      \"kind\": \"presence\",\n      \"look\": \"figure\",\n      \"quotes\": [\"landlord\", \"he\"]\n    },\n    {\n      \"id\": \"voicemails\",\n      \"kind\": \"object\",\n      \"look\": \"bubble\",\n      \"quotes\": [\"voicemails\"],\n      \"count\": \"3\"\n    },\n    {\n      \"id\": \"heater\",\n      \"kind\": \"object\",\n      \"look\": \"heater\",\n      \"quotes\": [\"heater\"]\n    },\n    {\n      \"id\": \"flat\",\n      \"kind\": \"place\",\n      \"look\": \"flat\",\n      \"quotes\": [\"flat\"]\n    }\n  ],\n  \"forms\": [\n    {\n      \"statement\": \"S1\",\n      \"say\": [\n        {\n          \"p\": \"sends\",\n          \"args\": [\n            {\n              \"name\": \"from\",\n              \"value\": \"mina\"\n            },\n            {\n              \"name\": \"item\",\n              \"value\": \"voicemails\"\n            },\n            {\n              \"name\": \"to\",\n              \"value\": \"landlord\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"statement\": \"S2\",\n      \"say\": [\n        {\n          \"p\": \"form\",\n          \"args\": [\n            {\n              \"name\": \"what\",\n              \"value\": \"heater\"\n            },\n            {\n              \"name\": \"feature\",\n              \"value\": \"broken\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"statement\": \"S3\",\n      \"say\": [],\n      \"none\": \"No predicate represents ambient temperature or coldness.\"\n    },\n    {\n      \"statement\": \"S4\",\n      \"say\": [],\n      \"none\": \"The quote contains no elements to form a predicate.\"\n    },\n    {\n      \"statement\": \"S5\",\n      \"say\": [],\n      \"none\": \"The quote does not mention a recipient for the missed call.\"\n    },\n    {\n      \"statement\": \"S6\",\n      \"say\": [],\n      \"none\": \"The quote mentions the flat but not the heater.\"\n    },\n    {\n      \"statement\": \"S7\",\n      \"say\": [\n        {\n          \"p\": \"question\",\n          \"args\": [\n            {\n              \"name\": \"about\",\n              \"value\": \"landlord\"\n            },\n            {\n              \"name\": \"asks\",\n              \"value\": \"cause\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"statement\": \"S8\",\n      \"say\": [],\n      \"none\": \"The quote does not mention the heater to ask about its repair.\"\n    }\n  ],\n  \"options\": [],\n  \"suggested\": [\n    {\n      \"id\": \"sug1\",\n      \"caption\": \"The landlord is away from the flat.\",\n      \"basis\": \"The flat is still cold and the landlord has not responded to three voicemails.\",\n      \"elements\": [\n        {\n          \"id\": \"landlord\",\n          \"kind\": \"presence\",\n          \"look\": \"figure\",\n          \"quotes\": [\"landlord\"]\n        },\n        {\n          \"id\": \"flat\",\n          \"kind\": \"place\",\n          \"look\": \"flat\",\n          \"quotes\": [\"flat\"]\n        }\n      ],\n      \"say\": [\n        {\n          \"p\": \"apart\",\n          \"args\": [\n            {\n              \"name\": \"a\",\n              \"value\": \"landlord\"\n            },\n            {\n              \"name\": \"b\",\n              \"value\": \"flat\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"id\": \"sug2\",\n      \"caption\": \"The landlord is waiting for a technician.\",\n      \"basis\": \"The broken heater requires professional repair before the landlord can resolve the issue.\",\n      \"elements\": [\n        {\n          \"id\": \"landlord\",\n          \"kind\": \"presence\",\n          \"look\": \"figure\",\n          \"quotes\": [\"landlord\"]\n        },\n        {\n          \"id\": \"technician\",\n          \"kind\": \"presence\",\n          \"look\": \"figure\",\n          \"quotes\": [\"technician\"]\n        }\n      ],\n      \"say\": [\n        {\n          \"p\": \"waiting\",\n          \"args\": [\n            {\n              \"name\": \"what\",\n              \"value\": \"landlord\"\n            },\n            {\n              \"name\": \"for\",\n              \"value\": \"technician\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"id\": \"sug3\",\n      \"caption\": \"The landlord did not receive the voicemails from Mina.\",\n      \"basis\": \"Mina left three voicemails but received no call back.\",\n      \"elements\": [\n        {\n          \"id\": \"landlord\",\n          \"kind\": \"presence\",\n          \"look\": \"figure\",\n          \"quotes\": [\"landlord\"]\n        },\n        {\n          \"id\": \"mina\",\n          \"kind\": \"presence\",\n          \"look\": \"figure\",\n          \"quotes\": [\"Mina\"]\n        }\n      ],\n      \"say\": [\n        {\n          \"p\": \"exchange-absent\",\n          \"args\": [\n            {\n              \"name\": \"kind\",\n              \"value\": \"voicemail\"\n            },\n            {\n              \"name\": \"from\",\n              \"value\": \"mina\"\n            },\n            {\n              \"name\": \"to\",\n              \"value\": \"landlord\"\n            }\n          ]\n        }\n      ]\n    }\n  ]\n}"
+  }
+ ],
+ "lowered": [
+  {
+   "id": "S2",
+   "from": "L",
+   "to": "I",
+   "rule": "unlicensed",
+   "why": "no licensed pattern covers it"
+  },
+  {
+   "id": "S4",
+   "from": "L",
+   "to": "I",
+   "rule": "unlicensed",
+   "why": "no licensed pattern covers it"
+  }
+ ],
+ "rejected": [],
+ "proposed": {
+  "statements": [
+   {
+    "id": "S1",
+    "statement": "Mina has left three voicemails for her landlord about the broken heater",
+    "derivation": "restatement",
+    "quotes": [
+     "Mina has left three voicemails for her landlord about the broken heater"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S2",
+    "statement": "The heater is broken",
+    "derivation": "presupposition",
+    "quotes": [
+     "the broken heater"
+    ],
+    "basis": "the noun phrase 'the broken heater' takes for granted that the heater is broken; no row licenses it",
+    "holder": "",
+    "wouldLicense": true
+   },
+   {
+    "id": "S3",
+    "statement": "The flat is still cold",
+    "derivation": "restatement",
+    "quotes": [
+     "The flat is still cold"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S4",
+    "statement": "The flat was cold previously",
+    "derivation": "presupposition",
+    "quotes": [
+     "still"
+    ],
+    "basis": "'still' takes for granted that the state existed previously; no row licenses it",
+    "holder": "",
+    "wouldLicense": true
+   },
+   {
+    "id": "S5",
+    "statement": "The landlord has not called back",
+    "derivation": "restatement",
+    "quotes": [
+     "he hasn't called back"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S6",
+    "statement": "The heater has not been repaired",
+    "derivation": "pragmatic inference",
+    "quotes": [
+     "The flat is still cold"
+    ],
+    "basis": "the flat remaining cold suggests the broken heater has not been fixed",
+    "holder": ""
+   },
+   {
+    "id": "S7",
+    "statement": "Why the landlord hasn't called back",
+    "derivation": "open question",
+    "quotes": [
+     "he hasn't called back"
+    ],
+    "basis": "the text states the landlord has not called back but leaves the reason open",
+    "holder": ""
+   },
+   {
+    "id": "S8",
+    "statement": "When or whether the heater will be fixed",
+    "derivation": "open question",
+    "quotes": [
+     "The flat is still cold, and he hasn't called back."
+    ],
+    "basis": "the text leaves the resolution of the broken heater open",
+    "holder": ""
+   }
+  ],
+  "decline": {
+   "decline": false
+  }
+ },
+ "schema": {
+  "ok": true,
+  "problems": []
+ },
+ "candidate": {
+  "v": 1,
+  "textId": "D006",
+  "text": "Mina has left three voicemails for her landlord about the broken heater. The flat is still cold, and he hasn't called back.",
+  "statements": [
+   {
+    "id": "S1",
+    "statement": "Mina has left three voicemails for her landlord about the broken heater",
+    "derivation": "restatement",
+    "quotes": [
+     "Mina has left three voicemails for her landlord about the broken heater"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S2",
+    "statement": "The heater is broken",
+    "derivation": "presupposition",
+    "quotes": [
+     "the broken heater"
+    ],
+    "basis": "the noun phrase 'the broken heater' takes for granted that the heater is broken; no row licenses it",
+    "holder": "",
+    "wouldLicense": true
+   },
+   {
+    "id": "S3",
+    "statement": "The flat is still cold",
+    "derivation": "restatement",
+    "quotes": [
+     "The flat is still cold"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S4",
+    "statement": "The flat was cold previously",
+    "derivation": "presupposition",
+    "quotes": [
+     "still"
+    ],
+    "basis": "'still' takes for granted that the state existed previously; no row licenses it",
+    "holder": "",
+    "wouldLicense": true
+   },
+   {
+    "id": "S5",
+    "statement": "The landlord has not called back",
+    "derivation": "restatement",
+    "quotes": [
+     "he hasn't called back"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S6",
+    "statement": "The heater has not been repaired",
+    "derivation": "pragmatic inference",
+    "quotes": [
+     "The flat is still cold"
+    ],
+    "basis": "the flat remaining cold suggests the broken heater has not been fixed",
+    "holder": ""
+   },
+   {
+    "id": "S7",
+    "statement": "Why the landlord hasn't called back",
+    "derivation": "open question",
+    "quotes": [
+     "he hasn't called back"
+    ],
+    "basis": "the text states the landlord has not called back but leaves the reason open",
+    "holder": ""
+   },
+   {
+    "id": "S8",
+    "statement": "When or whether the heater will be fixed",
+    "derivation": "open question",
+    "quotes": [
+     "The flat is still cold, and he hasn't called back."
+    ],
+    "basis": "the text leaves the resolution of the broken heater open",
+    "holder": ""
+   }
+  ],
+  "decline": {
+   "decline": false
+  },
+  "provenance": {
+   "marker": "TRACK-A: AI-generated, development only, not validated.",
+   "author": "model",
+   "model": "gemini-3.8-flash",
+   "servedBy": "gemini-3.8-flash",
+   "promptHash": "35b2e72f9858fe698d4b4be3d5feae55a6d84d081e805d0453a51836083fad44",
+   "guideHash": "6ce965845bfc0960f108c9f0d143a7c6ecaf689a26fde7bd792b764988315379",
+   "date": "2026-12-01"
+  }
+ },
+ "validation": {
+  "textId": "D006",
+  "statements": [
+   {
+    "id": "S1",
+    "statement": "Mina has left three voicemails for her landlord about the broken heater",
+    "derivation": "restatement",
+    "ceiling": "R",
+    "category": "R",
+    "label": "R1",
+    "demotions": []
+   },
+   {
+    "id": "S2",
+    "statement": "The heater is broken",
+    "derivation": "presupposition",
+    "ceiling": "L",
+    "category": "I",
+    "label": "I1",
+    "demotions": [
+     {
+      "from": "L",
+      "to": "I",
+      "rule": "unlicensed",
+      "why": "no licensed pattern covers it"
+     }
+    ],
+    "wouldLicense": true
+   },
+   {
+    "id": "S3",
+    "statement": "The flat is still cold",
+    "derivation": "restatement",
+    "ceiling": "R",
+    "category": "R",
+    "label": "R2",
+    "demotions": []
+   },
+   {
+    "id": "S4",
+    "statement": "The flat was cold previously",
+    "derivation": "presupposition",
+    "ceiling": "L",
+    "category": "I",
+    "label": "I2",
+    "demotions": [
+     {
+      "from": "L",
+      "to": "I",
+      "rule": "unlicensed",
+      "why": "no licensed pattern covers it"
+     }
+    ],
+    "wouldLicense": true
+   },
+   {
+    "id": "S5",
+    "statement": "The landlord has not called back",
+    "derivation": "restatement",
+    "ceiling": "R",
+    "category": "R",
+    "label": "R3",
+    "demotions": []
+   },
+   {
+    "id": "S6",
+    "statement": "The heater has not been repaired",
+    "derivation": "pragmatic inference",
+    "ceiling": "I",
+    "category": "I",
+    "label": "I3",
+    "demotions": []
+   },
+   {
+    "id": "S7",
+    "statement": "Why the landlord hasn't called back",
+    "derivation": "open question",
+    "ceiling": "U",
+    "category": "U",
+    "label": "U1",
+    "demotions": []
+   },
+   {
+    "id": "S8",
+    "statement": "When or whether the heater will be fixed",
+    "derivation": "open question",
+    "ceiling": "U",
+    "category": "U",
+    "label": "U2",
+    "demotions": []
+   }
+  ],
+  "problems": [],
+  "flags": [],
+  "decline": {
+   "decline": false
+  }
+ },
+ "forms": {
+  "elements": [
+   {
+    "id": "mina",
+    "kind": "presence",
+    "look": "figure",
+    "quotes": [
+     "Mina"
+    ]
+   },
+   {
+    "id": "landlord",
+    "kind": "presence",
+    "look": "figure",
+    "quotes": [
+     "landlord",
+     "he"
+    ]
+   },
+   {
+    "id": "voicemails",
+    "kind": "object",
+    "look": "bubble",
+    "quotes": [
+     "voicemails"
+    ],
+    "count": "3"
+   },
+   {
+    "id": "heater",
+    "kind": "object",
+    "look": "heater",
+    "quotes": [
+     "heater"
+    ]
+   },
+   {
+    "id": "flat",
+    "kind": "place",
+    "look": "flat",
+    "quotes": [
+     "flat"
+    ]
+   }
+  ],
+  "forms": [
+   {
+    "statement": "S1",
+    "say": [
+     {
+      "p": "sends",
+      "args": [
+       {
+        "name": "from",
+        "value": "mina"
+       },
+       {
+        "name": "item",
+        "value": "voicemails"
+       },
+       {
+        "name": "to",
+        "value": "landlord"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "statement": "S2",
+    "say": [
+     {
+      "p": "form",
+      "args": [
+       {
+        "name": "what",
+        "value": "heater"
+       },
+       {
+        "name": "feature",
+        "value": "broken"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "statement": "S3",
+    "say": [],
+    "none": "No predicate represents ambient temperature or coldness."
+   },
+   {
+    "statement": "S4",
+    "say": [],
+    "none": "The quote contains no elements to form a predicate."
+   },
+   {
+    "statement": "S5",
+    "say": [],
+    "none": "The quote does not mention a recipient for the missed call."
+   },
+   {
+    "statement": "S6",
+    "say": [],
+    "none": "The quote mentions the flat but not the heater."
+   },
+   {
+    "statement": "S7",
+    "say": [
+     {
+      "p": "question",
+      "args": [
+       {
+        "name": "about",
+        "value": "landlord"
+       },
+       {
+        "name": "asks",
+        "value": "cause"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "statement": "S8",
+    "say": [],
+    "none": "The quote does not mention the heater to ask about its repair."
+   }
+  ],
+  "options": [],
+  "suggested": [
+   {
+    "id": "sug1",
+    "caption": "The landlord is away from the flat.",
+    "basis": "The flat is still cold and the landlord has not responded to three voicemails.",
+    "elements": [
+     {
+      "id": "landlord",
+      "kind": "presence",
+      "look": "figure",
+      "quotes": [
+       "landlord"
+      ]
+     },
+     {
+      "id": "flat",
+      "kind": "place",
+      "look": "flat",
+      "quotes": [
+       "flat"
+      ]
+     }
+    ],
+    "say": [
+     {
+      "p": "apart",
+      "args": [
+       {
+        "name": "a",
+        "value": "landlord"
+       },
+       {
+        "name": "b",
+        "value": "flat"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "sug2",
+    "caption": "The landlord is waiting for a technician.",
+    "basis": "The broken heater requires professional repair before the landlord can resolve the issue.",
+    "elements": [
+     {
+      "id": "landlord",
+      "kind": "presence",
+      "look": "figure",
+      "quotes": [
+       "landlord"
+      ]
+     },
+     {
+      "id": "technician",
+      "kind": "presence",
+      "look": "figure",
+      "quotes": [
+       "technician"
+      ]
+     }
+    ],
+    "say": [
+     {
+      "p": "waiting",
+      "args": [
+       {
+        "name": "what",
+        "value": "landlord"
+       },
+       {
+        "name": "for",
+        "value": "technician"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "sug3",
+    "caption": "The landlord did not receive the voicemails from Mina.",
+    "basis": "Mina left three voicemails but received no call back.",
+    "elements": [
+     {
+      "id": "landlord",
+      "kind": "presence",
+      "look": "figure",
+      "quotes": [
+       "landlord"
+      ]
+     },
+     {
+      "id": "mina",
+      "kind": "presence",
+      "look": "figure",
+      "quotes": [
+       "Mina"
+      ]
+     }
+    ],
+    "say": [
+     {
+      "p": "exchange-absent",
+      "args": [
+       {
+        "name": "kind",
+        "value": "voicemail"
+       },
+       {
+        "name": "from",
+        "value": "mina"
+       },
+       {
+        "name": "to",
+        "value": "landlord"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

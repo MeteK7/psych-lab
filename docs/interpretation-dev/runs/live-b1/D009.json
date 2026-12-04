@@ -1,0 +1,515 @@
+{
+ "marker": "TRACK-A: AI-generated, development only, not validated.",
+ "label": "AI-generated exploratory interpretation, not a reference annotation.",
+ "textId": "D009",
+ "text": "The football match was called off an hour before kick-off, although the pitch looked fine from the car park.",
+ "provider": "gemini",
+ "model": "gemini-3.8-flash",
+ "date": "2026-12-01",
+ "promptHash": "35b2e72f9858fe698d4b4be3d5feae55a6d84d081e805d0453a51836083fad44",
+ "guideHash": "6ce965845bfc0960f108c9f0d143a7c6ecaf689a26fde7bd792b764988315379",
+ "stepHashes": {
+  "candidate": "a2fb3bb4320684d657df3223e1be4ffd0c9010cc34b53e391640fdc1dab633ee",
+  "forms": "cdb3bad4ce54f82d5f4c33ce3d22086d007e3ef9a6a72c56dd4e01bf4191badb"
+ },
+ "checksHash": "9e762aa0b7ca972a24990c3130ceceebfafb460c20f42564901c4d1e38ffec9c",
+ "stages": [
+  "forms"
+ ],
+ "requests": 2,
+ "durationMs": 123312,
+ "outcome": "complete",
+ "calls": [
+  {
+   "step": "candidate",
+   "model": "gemini-3.8-flash",
+   "complete": true,
+   "finish": "STOP",
+   "usage": {
+    "input": 4958,
+    "output": 647,
+    "thinking": 1079,
+    "total": 6684
+   },
+   "durationMs": 86248,
+   "reply": "{\n  \"statements\": [\n    {\n      \"id\": \"S1\",\n      \"statement\": \"The football match was called off an hour before kick-off.\",\n      \"derivation\": \"restatement\",\n      \"quotes\": [\n        \"The football match was called off an hour before kick-off\"\n      ],\n      \"basis\": \"\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S2\",\n      \"statement\": \"The pitch looked fine from the car park.\",\n      \"derivation\": \"restatement\",\n      \"quotes\": [\n        \"the pitch looked fine from the car park\"\n      ],\n      \"basis\": \"\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S3\",\n      \"statement\": \"The writer sets the pitch looking fine against the match being called off.\",\n      \"derivation\": \"conventional meaning\",\n      \"quotes\": [\n        \"although\"\n      ],\n      \"basis\": \"\\\"although\\\" marks a concession or contrast; no pattern licenses it\",\n      \"holder\": \"\",\n      \"wouldLicense\": true\n    },\n    {\n      \"id\": \"S4\",\n      \"statement\": \"The football match did not take place at the scheduled kick-off time.\",\n      \"derivation\": \"entailment\",\n      \"quotes\": [\n        \"The football match was called off an hour before kick-off\"\n      ],\n      \"basis\": \"\\\"called off\\\" entails cancellation of the scheduled event; no pattern licenses it\",\n      \"holder\": \"\",\n      \"wouldLicense\": true\n    },\n    {\n      \"id\": \"S5\",\n      \"statement\": \"The observer or writer viewed the pitch from the car park.\",\n      \"derivation\": \"pragmatic inference\",\n      \"quotes\": [\n        \"from the car park\"\n      ],\n      \"basis\": \"the viewpoint specified suggests someone observed it from there\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S6\",\n      \"statement\": \"Why the football match was called off.\",\n      \"derivation\": \"open question\",\n      \"quotes\": [\n        \"The football match was called off an hour before kick-off, although the pitch looked fine from the car park.\"\n      ],\n      \"basis\": \"the text leaves the reason for calling off the match unexplained\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S7\",\n      \"statement\": \"Whether the pitch was actually fit for play.\",\n      \"derivation\": \"open question\",\n      \"quotes\": [\n        \"the pitch looked fine from the car park\"\n      ],\n      \"basis\": \"the text only reports how the pitch looked from a distance\",\n      \"holder\": \"\"\n    }\n  ],\n  \"decline\": {\n    \"decline\": false\n  }\n}"
+  },
+  {
+   "step": "forms",
+   "model": "gemini-3.8-flash",
+   "complete": true,
+   "finish": "STOP",
+   "usage": {
+    "input": 1735,
+    "output": 1085,
+    "thinking": 4271,
+    "total": 7091
+   },
+   "durationMs": 37045,
+   "reply": "{\n  \"elements\": [\n    {\n      \"id\": \"match\",\n      \"kind\": \"process\",\n      \"look\": \"mark\",\n      \"quotes\": [\n        \"football match\"\n      ]\n    },\n    {\n      \"id\": \"pitch\",\n      \"kind\": \"place\",\n      \"look\": \"board\",\n      \"quotes\": [\n        \"pitch\"\n      ]\n    },\n    {\n      \"id\": \"car_park\",\n      \"kind\": \"place\",\n      \"look\": \"box\",\n      \"quotes\": [\n        \"car park\"\n      ]\n    }\n  ],\n  \"forms\": [\n    {\n      \"statement\": \"S1\",\n      \"say\": [],\n      \"none\": \"No predicate form represents calling off a match before kick-off.\"\n    },\n    {\n      \"statement\": \"S2\",\n      \"say\": [],\n      \"none\": \"No predicate form represents an apparent visual condition from a remote viewpoint.\"\n    },\n    {\n      \"statement\": \"S3\",\n      \"say\": [\n        {\n          \"p\": \"contrasts\",\n          \"args\": [\n            {\n              \"name\": \"a\",\n              \"value\": \"S1\"\n            },\n            {\n              \"name\": \"b\",\n              \"value\": \"S2\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"statement\": \"S4\",\n      \"say\": [],\n      \"none\": \"No predicate form represents an event failing to occur at a scheduled time.\"\n    },\n    {\n      \"statement\": \"S5\",\n      \"say\": [],\n      \"none\": \"No predicate form represents visual observation from a location without an explicit observer.\"\n    },\n    {\n      \"statement\": \"S6\",\n      \"say\": [\n        {\n          \"p\": \"question\",\n          \"args\": [\n            {\n              \"name\": \"about\",\n              \"value\": \"match\"\n            },\n            {\n              \"name\": \"asks\",\n              \"value\": \"cause\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"statement\": \"S7\",\n      \"say\": [\n        {\n          \"p\": \"question\",\n          \"args\": [\n            {\n              \"name\": \"about\",\n              \"value\": \"pitch\"\n            },\n            {\n              \"name\": \"asks\",\n              \"value\": \"whether\"\n            }\n          ]\n        }\n      ]\n    }\n  ],\n  \"options\": [],\n  \"suggested\": [\n    {\n      \"id\": \"sug1\",\n      \"caption\": \"Frozen turf caused the cancellation.\",\n      \"basis\": \"The surface might look green and intact from afar while remaining too hard or dangerous to play on.\",\n      \"elements\": [\n        {\n          \"id\": \"frozen_turf\",\n          \"kind\": \"object\",\n          \"look\": \"board\",\n          \"quotes\": [\n            \"Frozen turf\"\n          ]\n        },\n        {\n          \"id\": \"cancellation\",\n          \"kind\": \"process\",\n          \"look\": \"mark\",\n          \"quotes\": [\n            \"cancellation\"\n          ]\n        }\n      ],\n      \"say\": [\n        {\n          \"p\": \"causes\",\n          \"args\": [\n            {\n              \"name\": \"cause\",\n              \"value\": \"frozen_turf\"\n            },\n            {\n              \"name\": \"effect\",\n              \"value\": \"cancellation\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"id\": \"sug2\",\n      \"caption\": \"A power failure caused the cancellation.\",\n      \"basis\": \"Match cancellations close to kick-off can arise from infrastructure issues rather than pitch unfitness.\",\n      \"elements\": [\n        {\n          \"id\": \"power_failure\",\n          \"kind\": \"process\",\n          \"look\": \"mark\",\n          \"quotes\": [\n            \"power failure\"\n          ]\n        },\n        {\n          \"id\": \"infra_cancellation\",\n          \"kind\": \"process\",\n          \"look\": \"mark\",\n          \"quotes\": [\n            \"cancellation\"\n          ]\n        }\n      ],\n      \"say\": [\n        {\n          \"p\": \"causes\",\n          \"args\": [\n            {\n              \"name\": \"cause\",\n              \"value\": \"power_failure\"\n            },\n            {\n              \"name\": \"effect\",\n              \"value\": \"infra_cancellation\"\n            }\n          ]\n        }\n      ]\n    }\n  ]\n}"
+  }
+ ],
+ "lowered": [
+  {
+   "id": "S3",
+   "from": "L",
+   "to": "I",
+   "rule": "unlicensed",
+   "why": "no licensed pattern covers it"
+  },
+  {
+   "id": "S4",
+   "from": "L",
+   "to": "I",
+   "rule": "unlicensed",
+   "why": "no licensed pattern covers it"
+  }
+ ],
+ "rejected": [],
+ "proposed": {
+  "statements": [
+   {
+    "id": "S1",
+    "statement": "The football match was called off an hour before kick-off.",
+    "derivation": "restatement",
+    "quotes": [
+     "The football match was called off an hour before kick-off"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S2",
+    "statement": "The pitch looked fine from the car park.",
+    "derivation": "restatement",
+    "quotes": [
+     "the pitch looked fine from the car park"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S3",
+    "statement": "The writer sets the pitch looking fine against the match being called off.",
+    "derivation": "conventional meaning",
+    "quotes": [
+     "although"
+    ],
+    "basis": "\"although\" marks a concession or contrast; no pattern licenses it",
+    "holder": "",
+    "wouldLicense": true
+   },
+   {
+    "id": "S4",
+    "statement": "The football match did not take place at the scheduled kick-off time.",
+    "derivation": "entailment",
+    "quotes": [
+     "The football match was called off an hour before kick-off"
+    ],
+    "basis": "\"called off\" entails cancellation of the scheduled event; no pattern licenses it",
+    "holder": "",
+    "wouldLicense": true
+   },
+   {
+    "id": "S5",
+    "statement": "The observer or writer viewed the pitch from the car park.",
+    "derivation": "pragmatic inference",
+    "quotes": [
+     "from the car park"
+    ],
+    "basis": "the viewpoint specified suggests someone observed it from there",
+    "holder": ""
+   },
+   {
+    "id": "S6",
+    "statement": "Why the football match was called off.",
+    "derivation": "open question",
+    "quotes": [
+     "The football match was called off an hour before kick-off, although the pitch looked fine from the car park."
+    ],
+    "basis": "the text leaves the reason for calling off the match unexplained",
+    "holder": ""
+   },
+   {
+    "id": "S7",
+    "statement": "Whether the pitch was actually fit for play.",
+    "derivation": "open question",
+    "quotes": [
+     "the pitch looked fine from the car park"
+    ],
+    "basis": "the text only reports how the pitch looked from a distance",
+    "holder": ""
+   }
+  ],
+  "decline": {
+   "decline": false
+  }
+ },
+ "schema": {
+  "ok": true,
+  "problems": []
+ },
+ "candidate": {
+  "v": 1,
+  "textId": "D009",
+  "text": "The football match was called off an hour before kick-off, although the pitch looked fine from the car park.",
+  "statements": [
+   {
+    "id": "S1",
+    "statement": "The football match was called off an hour before kick-off.",
+    "derivation": "restatement",
+    "quotes": [
+     "The football match was called off an hour before kick-off"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S2",
+    "statement": "The pitch looked fine from the car park.",
+    "derivation": "restatement",
+    "quotes": [
+     "the pitch looked fine from the car park"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S3",
+    "statement": "The writer sets the pitch looking fine against the match being called off.",
+    "derivation": "conventional meaning",
+    "quotes": [
+     "although"
+    ],
+    "basis": "\"although\" marks a concession or contrast; no pattern licenses it",
+    "holder": "",
+    "wouldLicense": true
+   },
+   {
+    "id": "S4",
+    "statement": "The football match did not take place at the scheduled kick-off time.",
+    "derivation": "entailment",
+    "quotes": [
+     "The football match was called off an hour before kick-off"
+    ],
+    "basis": "\"called off\" entails cancellation of the scheduled event; no pattern licenses it",
+    "holder": "",
+    "wouldLicense": true
+   },
+   {
+    "id": "S5",
+    "statement": "The observer or writer viewed the pitch from the car park.",
+    "derivation": "pragmatic inference",
+    "quotes": [
+     "from the car park"
+    ],
+    "basis": "the viewpoint specified suggests someone observed it from there",
+    "holder": ""
+   },
+   {
+    "id": "S6",
+    "statement": "Why the football match was called off.",
+    "derivation": "open question",
+    "quotes": [
+     "The football match was called off an hour before kick-off, although the pitch looked fine from the car park."
+    ],
+    "basis": "the text leaves the reason for calling off the match unexplained",
+    "holder": ""
+   },
+   {
+    "id": "S7",
+    "statement": "Whether the pitch was actually fit for play.",
+    "derivation": "open question",
+    "quotes": [
+     "the pitch looked fine from the car park"
+    ],
+    "basis": "the text only reports how the pitch looked from a distance",
+    "holder": ""
+   }
+  ],
+  "decline": {
+   "decline": false
+  },
+  "provenance": {
+   "marker": "TRACK-A: AI-generated, development only, not validated.",
+   "author": "model",
+   "model": "gemini-3.8-flash",
+   "servedBy": "gemini-3.8-flash",
+   "promptHash": "35b2e72f9858fe698d4b4be3d5feae55a6d84d081e805d0453a51836083fad44",
+   "guideHash": "6ce965845bfc0960f108c9f0d143a7c6ecaf689a26fde7bd792b764988315379",
+   "date": "2026-12-01"
+  }
+ },
+ "validation": {
+  "textId": "D009",
+  "statements": [
+   {
+    "id": "S1",
+    "statement": "The football match was called off an hour before kick-off.",
+    "derivation": "restatement",
+    "ceiling": "R",
+    "category": "R",
+    "label": "R1",
+    "demotions": []
+   },
+   {
+    "id": "S2",
+    "statement": "The pitch looked fine from the car park.",
+    "derivation": "restatement",
+    "ceiling": "R",
+    "category": "R",
+    "label": "R2",
+    "demotions": []
+   },
+   {
+    "id": "S3",
+    "statement": "The writer sets the pitch looking fine against the match being called off.",
+    "derivation": "conventional meaning",
+    "ceiling": "L",
+    "category": "I",
+    "label": "I1",
+    "demotions": [
+     {
+      "from": "L",
+      "to": "I",
+      "rule": "unlicensed",
+      "why": "no licensed pattern covers it"
+     }
+    ],
+    "wouldLicense": true
+   },
+   {
+    "id": "S4",
+    "statement": "The football match did not take place at the scheduled kick-off time.",
+    "derivation": "entailment",
+    "ceiling": "L",
+    "category": "I",
+    "label": "I2",
+    "demotions": [
+     {
+      "from": "L",
+      "to": "I",
+      "rule": "unlicensed",
+      "why": "no licensed pattern covers it"
+     }
+    ],
+    "wouldLicense": true
+   },
+   {
+    "id": "S5",
+    "statement": "The observer or writer viewed the pitch from the car park.",
+    "derivation": "pragmatic inference",
+    "ceiling": "I",
+    "category": "I",
+    "label": "I3",
+    "demotions": []
+   },
+   {
+    "id": "S6",
+    "statement": "Why the football match was called off.",
+    "derivation": "open question",
+    "ceiling": "U",
+    "category": "U",
+    "label": "U1",
+    "demotions": []
+   },
+   {
+    "id": "S7",
+    "statement": "Whether the pitch was actually fit for play.",
+    "derivation": "open question",
+    "ceiling": "U",
+    "category": "U",
+    "label": "U2",
+    "demotions": []
+   }
+  ],
+  "problems": [],
+  "flags": [],
+  "decline": {
+   "decline": false
+  }
+ },
+ "forms": {
+  "elements": [
+   {
+    "id": "match",
+    "kind": "process",
+    "look": "mark",
+    "quotes": [
+     "football match"
+    ]
+   },
+   {
+    "id": "pitch",
+    "kind": "place",
+    "look": "board",
+    "quotes": [
+     "pitch"
+    ]
+   },
+   {
+    "id": "car_park",
+    "kind": "place",
+    "look": "box",
+    "quotes": [
+     "car park"
+    ]
+   }
+  ],
+  "forms": [
+   {
+    "statement": "S1",
+    "say": [],
+    "none": "No predicate form represents calling off a match before kick-off."
+   },
+   {
+    "statement": "S2",
+    "say": [],
+    "none": "No predicate form represents an apparent visual condition from a remote viewpoint."
+   },
+   {
+    "statement": "S3",
+    "say": [
+     {
+      "p": "contrasts",
+      "args": [
+       {
+        "name": "a",
+        "value": "S1"
+       },
+       {
+        "name": "b",
+        "value": "S2"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "statement": "S4",
+    "say": [],
+    "none": "No predicate form represents an event failing to occur at a scheduled time."
+   },
+   {
+    "statement": "S5",
+    "say": [],
+    "none": "No predicate form represents visual observation from a location without an explicit observer."
+   },
+   {
+    "statement": "S6",
+    "say": [
+     {
+      "p": "question",
+      "args": [
+       {
+        "name": "about",
+        "value": "match"
+       },
+       {
+        "name": "asks",
+        "value": "cause"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "statement": "S7",
+    "say": [
+     {
+      "p": "question",
+      "args": [
+       {
+        "name": "about",
+        "value": "pitch"
+       },
+       {
+        "name": "asks",
+        "value": "whether"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "options": [],
+  "suggested": [
+   {
+    "id": "sug1",
+    "caption": "Frozen turf caused the cancellation.",
+    "basis": "The surface might look green and intact from afar while remaining too hard or dangerous to play on.",
+    "elements": [
+     {
+      "id": "frozen_turf",
+      "kind": "object",
+      "look": "board",
+      "quotes": [
+       "Frozen turf"
+      ]
+     },
+     {
+      "id": "cancellation",
+      "kind": "process",
+      "look": "mark",
+      "quotes": [
+       "cancellation"
+      ]
+     }
+    ],
+    "say": [
+     {
+      "p": "causes",
+      "args": [
+       {
+        "name": "cause",
+        "value": "frozen_turf"
+       },
+       {
+        "name": "effect",
+        "value": "cancellation"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "sug2",
+    "caption": "A power failure caused the cancellation.",
+    "basis": "Match cancellations close to kick-off can arise from infrastructure issues rather than pitch unfitness.",
+    "elements": [
+     {
+      "id": "power_failure",
+      "kind": "process",
+      "look": "mark",
+      "quotes": [
+       "power failure"
+      ]
+     },
+     {
+      "id": "infra_cancellation",
+      "kind": "process",
+      "look": "mark",
+      "quotes": [
+       "cancellation"
+      ]
+     }
+    ],
+    "say": [
+     {
+      "p": "causes",
+      "args": [
+       {
+        "name": "cause",
+        "value": "power_failure"
+       },
+       {
+        "name": "effect",
+        "value": "infra_cancellation"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

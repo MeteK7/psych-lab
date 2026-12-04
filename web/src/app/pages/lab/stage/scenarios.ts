@@ -1,6 +1,8 @@
 import { CS_NOT_ENOUGH } from '../../../../content';
 import { SceneElement } from '../../../shared/visual';
-import { Box, STYLE, bubble, calendar, card, chair, circle, dayPassing, desk, device, deviceDown, flag, laptop, line, parcel, person, progress, rect } from './objects';
+import { Box, STYLE, bubble, calendar, card, carries, chair, circle, dayPassing, desk, device, deviceDown, flag, laptop, line, parcel, person, progress, reachOffset, rect } from './objects';
+import { MEANINGS } from './semantic/meanings';
+import { generatedScenario } from './semantic/generated';
 import { StagePossibility, StageSpec } from './stage';
 
 /**
@@ -16,6 +18,11 @@ export interface Scenario {
   words: Record<string, string>;
   /** The possibility held from the start (in CS3, the first reading), and the others the viewer may tick. */
   first: string;
+  /** When the scenes are generated from meaning (semantic/): the meaning they were drawn from. */
+  meaning?: import('./semantic/depict').Meaning;
+  /** When it came from free text (semantic/free-text.ts): the interpretation, step by step, and where its replies came from. */
+  interpreted?: import('../interpret/pipeline').Interpreted;
+  source?: 'fixture' | 'entered';
 }
 
 const floor = (b: Box) => b.y + b.h - 2;
@@ -103,7 +110,7 @@ const NO_REPLY_SCENES: Record<string, (b: Box) => SceneElement[]> = {
       ...card('notice', b.x + 30, b.y + 40, 150, 40, STYLE.open, ['forgot'], 'Your message as a notice: it came up, and went, unopened.'),
       circle('notice-mark', b.x + 176, b.y + 42, 5, STYLE.mark, ['forgot'], 'Unopened.'),
       ...person('them', b.x + 250, f, 'walking', 1.05, ['forgot'], 'Them, busy with something else.'),
-      ...parcel('bag', b.x + 290, f - 70, 30, ['forgot'], 'What they were carrying.'),
+      ...(carries('walking', 'bag') ? [] : parcel('bag', b.x + 290, f - 70, 30, ['forgot'], 'What they were carrying.')),
       rect('pocket', b.x + 240, f - 86, 10, 16, 3, STYLE.ink, ['forgot'], 'Their phone, in a pocket.'),
     ];
   },
@@ -147,7 +154,8 @@ const RELEASE_SCENES: Record<string, (b: Box) => SceneElement[]> = {
       rect('board', b.x + 150, b.y + 6, 170, f - b.y - 10, 10, STYLE.plane, ['scope'], 'The team’s board.'),
       ...[0, 1, 2].flatMap((k) => card(`planned-${k}`, b.x + 166, b.y + 20 + k * 40, 138, 32, STYLE.surface, ['scope'], 'A task planned for the sprint.')),
       ...[3, 4, 5].flatMap((k) => card(`added-${k}`, b.x + 166, b.y + 20 + k * 40, 138, 32, STYLE.key, ['scope'], 'A task added during the sprint.')),
-      ...person('lead', b.x + 80, f, 'holding', 1.05, ['scope'], 'Someone adding work.'),
+      // Standing where their raised hand meets the board's edge.
+      ...person('lead', b.x + 156 - reachOffset('pointing', 1.05)[0], f, 'pointing', 1.05, ['scope'], 'Someone adding work.'),
     ];
   },
   // The team at their desks, one place empty.
@@ -156,7 +164,8 @@ const RELEASE_SCENES: Record<string, (b: Box) => SceneElement[]> = {
     const xs = [40, 130, 220, 310].map((x) => b.x + x);
     return [
       ...xs.flatMap((x, k) => chair(`chair-${k}`, x, f, 50, ['absence'], 'A place in the team.', k === 2)),
-      ...xs.flatMap((x, k) => person(`member-${k}`, x, f - 2, 'seated', 0.9, ['absence'], k === 2 ? 'Someone off sick: their place empty.' : 'Someone on the team.', k === 2)),
+      // Three people, told apart (with prepared art) by hair and clothing; the fourth place empty.
+      ...xs.flatMap((x, k) => person(`member-${k}`, x, f - 2, 'seated', 0.9, ['absence'], k === 2 ? 'Someone off sick: their place empty.' : 'Someone on the team.', k === 2, ([undefined, 'b', undefined, 'c'] as const)[k])),
     ];
   },
   // What the team waited for, arriving after it was due.
@@ -205,4 +214,9 @@ function release(): Scenario {
 
 export function scenarios(): Scenario[] {
   return [noReply(), release()];
+}
+
+/** The same situations, and one more, with every scene generated from meaning (semantic/). */
+export function generatedScenarios(): Scenario[] {
+  return MEANINGS.map(generatedScenario);
 }

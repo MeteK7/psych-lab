@@ -166,6 +166,20 @@ export function pathBounds(d: string): { x: number; y: number; width: number; he
   return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
 }
 
+/**
+ * The tight bounding box of path data, as a browser measures one: curves and arcs along their length,
+ * control points left out. A gradient's box (the canvas backend fills across it, as SVG fills across
+ * the shape's own box); `pathBounds` stays the conservative box for layout.
+ */
+export function tightPathBounds(d: string): { x: number; y: number; width: number; height: number } | null {
+  const pts = flattenPath(d, 0.5).flatMap((p) => p.points);
+  if (!pts.length) return null;
+  const xs = pts.map((p) => p[0]);
+  const ys = pts.map((p) => p[1]);
+  const [x, y] = [Math.min(...xs), Math.min(...ys)];
+  return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
+}
+
 /** A path as polylines, one per subpath, with curves and arcs flattened. */
 export interface Polyline {
   points: Pt[];

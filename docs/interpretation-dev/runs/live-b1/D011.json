@@ -1,0 +1,517 @@
+{
+ "marker": "TRACK-A: AI-generated, development only, not validated.",
+ "label": "AI-generated exploratory interpretation, not a reference annotation.",
+ "textId": "D011",
+ "text": "Two of the five people invited to the book club came. One of them brought a cake for everyone.",
+ "provider": "gemini",
+ "model": "gemini-3.8-flash",
+ "date": "2026-12-01",
+ "promptHash": "35b2e72f9858fe698d4b4be3d5feae55a6d84d081e805d0453a51836083fad44",
+ "guideHash": "6ce965845bfc0960f108c9f0d143a7c6ecaf689a26fde7bd792b764988315379",
+ "stepHashes": {
+  "candidate": "a2fb3bb4320684d657df3223e1be4ffd0c9010cc34b53e391640fdc1dab633ee",
+  "forms": "cdb3bad4ce54f82d5f4c33ce3d22086d007e3ef9a6a72c56dd4e01bf4191badb"
+ },
+ "checksHash": "9e762aa0b7ca972a24990c3130ceceebfafb460c20f42564901c4d1e38ffec9c",
+ "stages": [
+  "forms"
+ ],
+ "requests": 2,
+ "durationMs": 169475,
+ "outcome": "complete",
+ "calls": [
+  {
+   "step": "candidate",
+   "model": "gemini-3.8-flash",
+   "complete": true,
+   "finish": "STOP",
+   "usage": {
+    "input": 4956,
+    "output": 637,
+    "thinking": 974,
+    "total": 6567
+   },
+   "durationMs": 19661,
+   "reply": "{\n  \"statements\": [\n    {\n      \"id\": \"S1\",\n      \"statement\": \"Five people were invited to the book club.\",\n      \"derivation\": \"restatement\",\n      \"quotes\": [\n        \"five people invited to the book club\"\n      ],\n      \"basis\": \"\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S2\",\n      \"statement\": \"Two of the five invited people came to the book club.\",\n      \"derivation\": \"restatement\",\n      \"quotes\": [\n        \"Two of the five people invited to the book club came.\"\n      ],\n      \"basis\": \"\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S3\",\n      \"statement\": \"Three of the invited people did not come to the book club.\",\n      \"derivation\": \"entailment\",\n      \"quotes\": [\n        \"Two of the five people invited to the book club came.\"\n      ],\n      \"basis\": \"arithmetical entailment from five invited and two attending; no row licenses numerical subtraction\",\n      \"holder\": \"\",\n      \"wouldLicense\": true\n    },\n    {\n      \"id\": \"S4\",\n      \"statement\": \"One of the people who came brought a cake for everyone.\",\n      \"derivation\": \"restatement\",\n      \"quotes\": [\n        \"One of them brought a cake for everyone.\"\n      ],\n      \"basis\": \"\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S5\",\n      \"statement\": \"The person who brought the cake intended it to be shared among the attendees.\",\n      \"derivation\": \"pragmatic inference\",\n      \"quotes\": [\n        \"brought a cake for everyone\"\n      ],\n      \"basis\": \"social convention of bringing food 'for everyone'\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S6\",\n      \"statement\": \"Why the other three invited people did not attend.\",\n      \"derivation\": \"open question\",\n      \"quotes\": [\n        \"Two of the five people invited to the book club came.\"\n      ],\n      \"basis\": \"the text notes low attendance without explaining why the others were absent\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S7\",\n      \"statement\": \"How many people in total were present at the book club.\",\n      \"derivation\": \"open question\",\n      \"quotes\": [\n        \"book club\",\n        \"for everyone\"\n      ],\n      \"basis\": \"the text specifies two invitees came, but does not specify if a host or other members were also there\",\n      \"holder\": \"\"\n    }\n  ],\n  \"decline\": {\n    \"decline\": false\n  }\n}"
+  },
+  {
+   "step": "forms",
+   "model": "gemini-3.8-flash",
+   "complete": true,
+   "finish": "STOP",
+   "usage": {
+    "input": 1730,
+    "output": 1162,
+    "thinking": 16093,
+    "total": 18985
+   },
+   "durationMs": 149792,
+   "reply": "{\n  \"elements\": [\n    {\n      \"id\": \"five_invited\",\n      \"kind\": \"presence\",\n      \"look\": \"figure\",\n      \"quotes\": [\n        \"five people\",\n        \"five\"\n      ],\n      \"count\": \"5\"\n    },\n    {\n      \"id\": \"attendees\",\n      \"kind\": \"presence\",\n      \"look\": \"figure\",\n      \"quotes\": [\n        \"Two\"\n      ],\n      \"count\": \"2\"\n    },\n    {\n      \"id\": \"book_club\",\n      \"kind\": \"place\",\n      \"look\": \"seat\",\n      \"quotes\": [\n        \"book club\"\n      ]\n    },\n    {\n      \"id\": \"bringer\",\n      \"kind\": \"presence\",\n      \"look\": \"figure\",\n      \"quotes\": [\n        \"One of them\",\n        \"One\"\n      ]\n    },\n    {\n      \"id\": \"cake\",\n      \"kind\": \"object\",\n      \"look\": \"cake\",\n      \"quotes\": [\n        \"cake\"\n      ]\n    }\n  ],\n  \"forms\": [\n    {\n      \"statement\": \"S1\",\n      \"say\": [],\n      \"none\": \"No predicate represents invitations.\"\n    },\n    {\n      \"statement\": \"S2\",\n      \"say\": [\n        {\n          \"p\": \"part-of\",\n          \"args\": [\n            {\n              \"name\": \"part\",\n              \"value\": \"attendees\"\n            },\n            {\n              \"name\": \"whole\",\n              \"value\": \"five_invited\"\n            }\n          ]\n        },\n        {\n          \"p\": \"located-in\",\n          \"args\": [\n            {\n              \"name\": \"what\",\n              \"value\": \"attendees\"\n            },\n            {\n              \"name\": \"place\",\n              \"value\": \"book_club\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"statement\": \"S3\",\n      \"say\": [],\n      \"none\": \"No element exists in the text for the three people who did not come.\"\n    },\n    {\n      \"statement\": \"S4\",\n      \"say\": [],\n      \"none\": \"No predicate represents bringing food for a group.\"\n    },\n    {\n      \"statement\": \"S5\",\n      \"say\": [\n        {\n          \"p\": \"intends\",\n          \"args\": [\n            {\n              \"name\": \"who\",\n              \"value\": \"bringer\"\n            },\n            {\n              \"name\": \"what\",\n              \"value\": \"share\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"statement\": \"S6\",\n      \"say\": [\n        {\n          \"p\": \"question\",\n          \"args\": [\n            {\n              \"name\": \"about\",\n              \"value\": \"S3\"\n            },\n            {\n              \"name\": \"asks\",\n              \"value\": \"cause\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"statement\": \"S7\",\n      \"say\": [],\n      \"none\": \"No question ask corresponds to a count of attendees.\"\n    }\n  ],\n  \"options\": [],\n  \"suggested\": [\n    {\n      \"id\": \"sug1\",\n      \"caption\": \"A scheduling conflict prevented the other three from attending.\",\n      \"basis\": \"Only two of the five invited people came to the book club.\",\n      \"elements\": [\n        {\n          \"id\": \"conflict\",\n          \"kind\": \"process\",\n          \"look\": \"notice\",\n          \"quotes\": [\n            \"scheduling conflict\"\n          ]\n        }\n      ],\n      \"say\": [\n        {\n          \"p\": \"causes\",\n          \"args\": [\n            {\n              \"name\": \"cause\",\n              \"value\": \"conflict\"\n            },\n            {\n              \"name\": \"effect\",\n              \"value\": \"S3\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"id\": \"sug2\",\n      \"caption\": \"Travel delays prevented the other invitees from arriving.\",\n      \"basis\": \"Three of the invited people did not attend the book club.\",\n      \"elements\": [\n        {\n          \"id\": \"travel_delays\",\n          \"kind\": \"process\",\n          \"look\": \"mark\",\n          \"quotes\": [\n            \"Travel delays\"\n          ]\n        }\n      ],\n      \"say\": [\n        {\n          \"p\": \"causes\",\n          \"args\": [\n            {\n              \"name\": \"cause\",\n              \"value\": \"travel_delays\"\n            },\n            {\n              \"name\": \"effect\",\n              \"value\": \"S3\"\n            }\n          ]\n        }\n      ]\n    }\n  ]\n}"
+  }
+ ],
+ "lowered": [
+  {
+   "id": "S3",
+   "from": "L",
+   "to": "I",
+   "rule": "unlicensed",
+   "why": "no licensed pattern covers it"
+  }
+ ],
+ "rejected": [],
+ "proposed": {
+  "statements": [
+   {
+    "id": "S1",
+    "statement": "Five people were invited to the book club.",
+    "derivation": "restatement",
+    "quotes": [
+     "five people invited to the book club"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S2",
+    "statement": "Two of the five invited people came to the book club.",
+    "derivation": "restatement",
+    "quotes": [
+     "Two of the five people invited to the book club came."
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S3",
+    "statement": "Three of the invited people did not come to the book club.",
+    "derivation": "entailment",
+    "quotes": [
+     "Two of the five people invited to the book club came."
+    ],
+    "basis": "arithmetical entailment from five invited and two attending; no row licenses numerical subtraction",
+    "holder": "",
+    "wouldLicense": true
+   },
+   {
+    "id": "S4",
+    "statement": "One of the people who came brought a cake for everyone.",
+    "derivation": "restatement",
+    "quotes": [
+     "One of them brought a cake for everyone."
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S5",
+    "statement": "The person who brought the cake intended it to be shared among the attendees.",
+    "derivation": "pragmatic inference",
+    "quotes": [
+     "brought a cake for everyone"
+    ],
+    "basis": "social convention of bringing food 'for everyone'",
+    "holder": ""
+   },
+   {
+    "id": "S6",
+    "statement": "Why the other three invited people did not attend.",
+    "derivation": "open question",
+    "quotes": [
+     "Two of the five people invited to the book club came."
+    ],
+    "basis": "the text notes low attendance without explaining why the others were absent",
+    "holder": ""
+   },
+   {
+    "id": "S7",
+    "statement": "How many people in total were present at the book club.",
+    "derivation": "open question",
+    "quotes": [
+     "book club",
+     "for everyone"
+    ],
+    "basis": "the text specifies two invitees came, but does not specify if a host or other members were also there",
+    "holder": ""
+   }
+  ],
+  "decline": {
+   "decline": false
+  }
+ },
+ "schema": {
+  "ok": true,
+  "problems": []
+ },
+ "candidate": {
+  "v": 1,
+  "textId": "D011",
+  "text": "Two of the five people invited to the book club came. One of them brought a cake for everyone.",
+  "statements": [
+   {
+    "id": "S1",
+    "statement": "Five people were invited to the book club.",
+    "derivation": "restatement",
+    "quotes": [
+     "five people invited to the book club"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S2",
+    "statement": "Two of the five invited people came to the book club.",
+    "derivation": "restatement",
+    "quotes": [
+     "Two of the five people invited to the book club came."
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S3",
+    "statement": "Three of the invited people did not come to the book club.",
+    "derivation": "entailment",
+    "quotes": [
+     "Two of the five people invited to the book club came."
+    ],
+    "basis": "arithmetical entailment from five invited and two attending; no row licenses numerical subtraction",
+    "holder": "",
+    "wouldLicense": true
+   },
+   {
+    "id": "S4",
+    "statement": "One of the people who came brought a cake for everyone.",
+    "derivation": "restatement",
+    "quotes": [
+     "One of them brought a cake for everyone."
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S5",
+    "statement": "The person who brought the cake intended it to be shared among the attendees.",
+    "derivation": "pragmatic inference",
+    "quotes": [
+     "brought a cake for everyone"
+    ],
+    "basis": "social convention of bringing food 'for everyone'",
+    "holder": ""
+   },
+   {
+    "id": "S6",
+    "statement": "Why the other three invited people did not attend.",
+    "derivation": "open question",
+    "quotes": [
+     "Two of the five people invited to the book club came."
+    ],
+    "basis": "the text notes low attendance without explaining why the others were absent",
+    "holder": ""
+   },
+   {
+    "id": "S7",
+    "statement": "How many people in total were present at the book club.",
+    "derivation": "open question",
+    "quotes": [
+     "book club",
+     "for everyone"
+    ],
+    "basis": "the text specifies two invitees came, but does not specify if a host or other members were also there",
+    "holder": ""
+   }
+  ],
+  "decline": {
+   "decline": false
+  },
+  "provenance": {
+   "marker": "TRACK-A: AI-generated, development only, not validated.",
+   "author": "model",
+   "model": "gemini-3.8-flash",
+   "servedBy": "gemini-3.8-flash",
+   "promptHash": "35b2e72f9858fe698d4b4be3d5feae55a6d84d081e805d0453a51836083fad44",
+   "guideHash": "6ce965845bfc0960f108c9f0d143a7c6ecaf689a26fde7bd792b764988315379",
+   "date": "2026-12-01"
+  }
+ },
+ "validation": {
+  "textId": "D011",
+  "statements": [
+   {
+    "id": "S1",
+    "statement": "Five people were invited to the book club.",
+    "derivation": "restatement",
+    "ceiling": "R",
+    "category": "R",
+    "label": "R1",
+    "demotions": []
+   },
+   {
+    "id": "S2",
+    "statement": "Two of the five invited people came to the book club.",
+    "derivation": "restatement",
+    "ceiling": "R",
+    "category": "R",
+    "label": "R2",
+    "demotions": []
+   },
+   {
+    "id": "S3",
+    "statement": "Three of the invited people did not come to the book club.",
+    "derivation": "entailment",
+    "ceiling": "L",
+    "category": "I",
+    "label": "I1",
+    "demotions": [
+     {
+      "from": "L",
+      "to": "I",
+      "rule": "unlicensed",
+      "why": "no licensed pattern covers it"
+     }
+    ],
+    "wouldLicense": true
+   },
+   {
+    "id": "S4",
+    "statement": "One of the people who came brought a cake for everyone.",
+    "derivation": "restatement",
+    "ceiling": "R",
+    "category": "R",
+    "label": "R3",
+    "demotions": []
+   },
+   {
+    "id": "S5",
+    "statement": "The person who brought the cake intended it to be shared among the attendees.",
+    "derivation": "pragmatic inference",
+    "ceiling": "I",
+    "category": "I",
+    "label": "I2",
+    "demotions": []
+   },
+   {
+    "id": "S6",
+    "statement": "Why the other three invited people did not attend.",
+    "derivation": "open question",
+    "ceiling": "U",
+    "category": "U",
+    "label": "U1",
+    "demotions": []
+   },
+   {
+    "id": "S7",
+    "statement": "How many people in total were present at the book club.",
+    "derivation": "open question",
+    "ceiling": "U",
+    "category": "U",
+    "label": "U2",
+    "demotions": []
+   }
+  ],
+  "problems": [],
+  "flags": [],
+  "decline": {
+   "decline": false
+  }
+ },
+ "forms": {
+  "elements": [
+   {
+    "id": "five_invited",
+    "kind": "presence",
+    "look": "figure",
+    "quotes": [
+     "five people",
+     "five"
+    ],
+    "count": "5"
+   },
+   {
+    "id": "attendees",
+    "kind": "presence",
+    "look": "figure",
+    "quotes": [
+     "Two"
+    ],
+    "count": "2"
+   },
+   {
+    "id": "book_club",
+    "kind": "place",
+    "look": "seat",
+    "quotes": [
+     "book club"
+    ]
+   },
+   {
+    "id": "bringer",
+    "kind": "presence",
+    "look": "figure",
+    "quotes": [
+     "One of them",
+     "One"
+    ]
+   },
+   {
+    "id": "cake",
+    "kind": "object",
+    "look": "cake",
+    "quotes": [
+     "cake"
+    ]
+   }
+  ],
+  "forms": [
+   {
+    "statement": "S1",
+    "say": [],
+    "none": "No predicate represents invitations."
+   },
+   {
+    "statement": "S2",
+    "say": [
+     {
+      "p": "part-of",
+      "args": [
+       {
+        "name": "part",
+        "value": "attendees"
+       },
+       {
+        "name": "whole",
+        "value": "five_invited"
+       }
+      ]
+     },
+     {
+      "p": "located-in",
+      "args": [
+       {
+        "name": "what",
+        "value": "attendees"
+       },
+       {
+        "name": "place",
+        "value": "book_club"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "statement": "S3",
+    "say": [],
+    "none": "No element exists in the text for the three people who did not come."
+   },
+   {
+    "statement": "S4",
+    "say": [],
+    "none": "No predicate represents bringing food for a group."
+   },
+   {
+    "statement": "S5",
+    "say": [
+     {
+      "p": "intends",
+      "args": [
+       {
+        "name": "who",
+        "value": "bringer"
+       },
+       {
+        "name": "what",
+        "value": "share"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "statement": "S6",
+    "say": [
+     {
+      "p": "question",
+      "args": [
+       {
+        "name": "about",
+        "value": "S3"
+       },
+       {
+        "name": "asks",
+        "value": "cause"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "statement": "S7",
+    "say": [],
+    "none": "No question ask corresponds to a count of attendees."
+   }
+  ],
+  "options": [],
+  "suggested": [
+   {
+    "id": "sug1",
+    "caption": "A scheduling conflict prevented the other three from attending.",
+    "basis": "Only two of the five invited people came to the book club.",
+    "elements": [
+     {
+      "id": "conflict",
+      "kind": "process",
+      "look": "notice",
+      "quotes": [
+       "scheduling conflict"
+      ]
+     }
+    ],
+    "say": [
+     {
+      "p": "causes",
+      "args": [
+       {
+        "name": "cause",
+        "value": "conflict"
+       },
+       {
+        "name": "effect",
+        "value": "S3"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "sug2",
+    "caption": "Travel delays prevented the other invitees from arriving.",
+    "basis": "Three of the invited people did not attend the book club.",
+    "elements": [
+     {
+      "id": "travel_delays",
+      "kind": "process",
+      "look": "mark",
+      "quotes": [
+       "Travel delays"
+      ]
+     }
+    ],
+    "say": [
+     {
+      "p": "causes",
+      "args": [
+       {
+        "name": "cause",
+        "value": "travel_delays"
+       },
+       {
+        "name": "effect",
+        "value": "S3"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

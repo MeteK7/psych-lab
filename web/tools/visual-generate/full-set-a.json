@@ -1,0 +1,10 @@
+{
+  "_note": "Full prepared-artwork set, Run A (docs/visual-stage-art.md §7), approved 2026-12-01: three standing figures only, one of which you pick as the reference for Run B. Run B needs its own approval. Model gemini-nano-banana-2.1 at 1K ($0.0336 per image, pricing page checked 2026-12-01), thinking 'minimal'; the caps count each request at $0.0436 (the image plus a $0.01 allowance for input and thinking tokens) until its reply says what it used. Run with GEMINI_API_KEY set in the window and VISUALS_REQUEST=full-set-a.json.",
+  "provider": "gemini-image",
+  "model": "gemini-nano-banana-2.1",
+  "caps": { "maxRequests": 3, "ceilingUsd": 0.15 },
+  "perBrief": 3,
+  "batch": [
+    { "id": "stage.person-standing", "seed": "full-set-a", "alt": "asset.stage.person-standing", "brief": { "area": "cognitive", "frame": "square", "subject": "person-standing" } }
+  ]
+}

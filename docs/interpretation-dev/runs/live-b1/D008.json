@@ -1,0 +1,352 @@
+{
+ "marker": "TRACK-A: AI-generated, development only, not validated.",
+ "label": "AI-generated exploratory interpretation, not a reference annotation.",
+ "textId": "D008",
+ "text": "Priya raised her hand twice during the lecture, and both times the lecturer moved on to the next slide.",
+ "provider": "gemini",
+ "model": "gemini-3.8-flash",
+ "date": "2026-12-01",
+ "promptHash": "35b2e72f9858fe698d4b4be3d5feae55a6d84d081e805d0453a51836083fad44",
+ "guideHash": "6ce965845bfc0960f108c9f0d143a7c6ecaf689a26fde7bd792b764988315379",
+ "stepHashes": {
+  "candidate": "a2fb3bb4320684d657df3223e1be4ffd0c9010cc34b53e391640fdc1dab633ee",
+  "forms": "cdb3bad4ce54f82d5f4c33ce3d22086d007e3ef9a6a72c56dd4e01bf4191badb"
+ },
+ "checksHash": "9e762aa0b7ca972a24990c3130ceceebfafb460c20f42564901c4d1e38ffec9c",
+ "stages": [
+  "forms"
+ ],
+ "requests": 2,
+ "durationMs": 295016,
+ "outcome": "complete",
+ "calls": [
+  {
+   "step": "candidate",
+   "model": "gemini-3.8-flash",
+   "complete": true,
+   "finish": "STOP",
+   "usage": {
+    "input": 4957,
+    "output": 458,
+    "thinking": 803,
+    "total": 6218
+   },
+   "durationMs": 113884,
+   "reply": "{\n  \"statements\": [\n    {\n      \"id\": \"S1\",\n      \"statement\": \"Priya raised her hand twice during the lecture.\",\n      \"derivation\": \"restatement\",\n      \"quotes\": [\n        \"Priya raised her hand twice during the lecture\"\n      ],\n      \"basis\": \"\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S2\",\n      \"statement\": \"Both times Priya raised her hand, the lecturer moved on to the next slide.\",\n      \"derivation\": \"restatement\",\n      \"quotes\": [\n        \"both times the lecturer moved on to the next slide\"\n      ],\n      \"basis\": \"\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S3\",\n      \"statement\": \"Priya wanted to ask a question or make a comment.\",\n      \"derivation\": \"world knowledge\",\n      \"quotes\": [\n        \"Priya raised her hand twice during the lecture\"\n      ],\n      \"basis\": \"raising a hand in a lecture conventionally signals wanting to speak\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S4\",\n      \"statement\": \"The lecturer did not acknowledge Priya's raised hand.\",\n      \"derivation\": \"pragmatic inference\",\n      \"quotes\": [\n        \"both times the lecturer moved on to the next slide\"\n      ],\n      \"basis\": \"moving to the next slide instead of pausing suggests Priya was not acknowledged\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S5\",\n      \"statement\": \"Whether the lecturer noticed Priya raising her hand.\",\n      \"derivation\": \"open question\",\n      \"quotes\": [\n        \"both times the lecturer moved on to the next slide\"\n      ],\n      \"basis\": \"the text does not say whether the lecturer saw Priya or was ignoring her\",\n      \"holder\": \"\"\n    }\n  ],\n  \"decline\": {\n    \"decline\": false\n  }\n}"
+  },
+  {
+   "step": "forms",
+   "model": "gemini-3.8-flash",
+   "complete": true,
+   "finish": "STOP",
+   "usage": {
+    "input": 1595,
+    "output": 618,
+    "thinking": 7366,
+    "total": 9579
+   },
+   "durationMs": 181113,
+   "reply": "{\n  \"elements\": [\n    {\n      \"id\": \"priya\",\n      \"kind\": \"presence\",\n      \"look\": \"figure\",\n      \"quotes\": [\"Priya\"]\n    },\n    {\n      \"id\": \"hand\",\n      \"kind\": \"object\",\n      \"look\": \"hand\",\n      \"quotes\": [\"hand\"]\n    },\n    {\n      \"id\": \"lecture\",\n      \"kind\": \"process\",\n      \"look\": \"lecture\",\n      \"quotes\": [\"lecture\"]\n    },\n    {\n      \"id\": \"lecturer\",\n      \"kind\": \"presence\",\n      \"look\": \"figure\",\n      \"quotes\": [\"lecturer\"]\n    },\n    {\n      \"id\": \"slide\",\n      \"kind\": \"object\",\n      \"look\": \"board\",\n      \"quotes\": [\"slide\"]\n    }\n  ],\n  \"forms\": [\n    {\n      \"statement\": \"S1\",\n      \"say\": [],\n      \"none\": \"No form for raising a hand repeatedly during an event.\"\n    },\n    {\n      \"statement\": \"S2\",\n      \"say\": [],\n      \"none\": \"No form for advancing a presentation slide in sequence.\"\n    },\n    {\n      \"statement\": \"S3\",\n      \"say\": [],\n      \"none\": \"No form expresses intending to ask a question or make a comment.\"\n    },\n    {\n      \"statement\": \"S4\",\n      \"say\": [],\n      \"none\": \"No form expresses failing to acknowledge someone.\"\n    },\n    {\n      \"statement\": \"S5\",\n      \"say\": [\n        {\n          \"p\": \"question\",\n          \"args\": [\n            {\n              \"name\": \"about\",\n              \"value\": \"lecturer\"\n            },\n            {\n              \"name\": \"asks\",\n              \"value\": \"attention\"\n            }\n          ]\n        }\n      ]\n    }\n  ],\n  \"options\": [],\n  \"suggested\": [\n    {\n      \"id\": \"sug1\",\n      \"caption\": \"The lecture was late.\",\n      \"basis\": \"both times the lecturer moved on to the next slide\",\n      \"elements\": [\n        {\n          \"id\": \"lecture\",\n          \"kind\": \"process\",\n          \"look\": \"lecture\",\n          \"quotes\": [\"lecture\"]\n        }\n      ],\n      \"say\": [\n        {\n          \"p\": \"late\",\n          \"args\": [\n            {\n              \"name\": \"what\",\n              \"value\": \"lecture\"\n            }\n          ]\n        }\n      ]\n    }\n  ]\n}"
+  }
+ ],
+ "lowered": [],
+ "rejected": [],
+ "proposed": {
+  "statements": [
+   {
+    "id": "S1",
+    "statement": "Priya raised her hand twice during the lecture.",
+    "derivation": "restatement",
+    "quotes": [
+     "Priya raised her hand twice during the lecture"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S2",
+    "statement": "Both times Priya raised her hand, the lecturer moved on to the next slide.",
+    "derivation": "restatement",
+    "quotes": [
+     "both times the lecturer moved on to the next slide"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S3",
+    "statement": "Priya wanted to ask a question or make a comment.",
+    "derivation": "world knowledge",
+    "quotes": [
+     "Priya raised her hand twice during the lecture"
+    ],
+    "basis": "raising a hand in a lecture conventionally signals wanting to speak",
+    "holder": ""
+   },
+   {
+    "id": "S4",
+    "statement": "The lecturer did not acknowledge Priya's raised hand.",
+    "derivation": "pragmatic inference",
+    "quotes": [
+     "both times the lecturer moved on to the next slide"
+    ],
+    "basis": "moving to the next slide instead of pausing suggests Priya was not acknowledged",
+    "holder": ""
+   },
+   {
+    "id": "S5",
+    "statement": "Whether the lecturer noticed Priya raising her hand.",
+    "derivation": "open question",
+    "quotes": [
+     "both times the lecturer moved on to the next slide"
+    ],
+    "basis": "the text does not say whether the lecturer saw Priya or was ignoring her",
+    "holder": ""
+   }
+  ],
+  "decline": {
+   "decline": false
+  }
+ },
+ "schema": {
+  "ok": true,
+  "problems": []
+ },
+ "candidate": {
+  "v": 1,
+  "textId": "D008",
+  "text": "Priya raised her hand twice during the lecture, and both times the lecturer moved on to the next slide.",
+  "statements": [
+   {
+    "id": "S1",
+    "statement": "Priya raised her hand twice during the lecture.",
+    "derivation": "restatement",
+    "quotes": [
+     "Priya raised her hand twice during the lecture"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S2",
+    "statement": "Both times Priya raised her hand, the lecturer moved on to the next slide.",
+    "derivation": "restatement",
+    "quotes": [
+     "both times the lecturer moved on to the next slide"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S3",
+    "statement": "Priya wanted to ask a question or make a comment.",
+    "derivation": "world knowledge",
+    "quotes": [
+     "Priya raised her hand twice during the lecture"
+    ],
+    "basis": "raising a hand in a lecture conventionally signals wanting to speak",
+    "holder": ""
+   },
+   {
+    "id": "S4",
+    "statement": "The lecturer did not acknowledge Priya's raised hand.",
+    "derivation": "pragmatic inference",
+    "quotes": [
+     "both times the lecturer moved on to the next slide"
+    ],
+    "basis": "moving to the next slide instead of pausing suggests Priya was not acknowledged",
+    "holder": ""
+   },
+   {
+    "id": "S5",
+    "statement": "Whether the lecturer noticed Priya raising her hand.",
+    "derivation": "open question",
+    "quotes": [
+     "both times the lecturer moved on to the next slide"
+    ],
+    "basis": "the text does not say whether the lecturer saw Priya or was ignoring her",
+    "holder": ""
+   }
+  ],
+  "decline": {
+   "decline": false
+  },
+  "provenance": {
+   "marker": "TRACK-A: AI-generated, development only, not validated.",
+   "author": "model",
+   "model": "gemini-3.8-flash",
+   "servedBy": "gemini-3.8-flash",
+   "promptHash": "35b2e72f9858fe698d4b4be3d5feae55a6d84d081e805d0453a51836083fad44",
+   "guideHash": "6ce965845bfc0960f108c9f0d143a7c6ecaf689a26fde7bd792b764988315379",
+   "date": "2026-12-01"
+  }
+ },
+ "validation": {
+  "textId": "D008",
+  "statements": [
+   {
+    "id": "S1",
+    "statement": "Priya raised her hand twice during the lecture.",
+    "derivation": "restatement",
+    "ceiling": "R",
+    "category": "R",
+    "label": "R1",
+    "demotions": []
+   },
+   {
+    "id": "S2",
+    "statement": "Both times Priya raised her hand, the lecturer moved on to the next slide.",
+    "derivation": "restatement",
+    "ceiling": "R",
+    "category": "R",
+    "label": "R2",
+    "demotions": []
+   },
+   {
+    "id": "S3",
+    "statement": "Priya wanted to ask a question or make a comment.",
+    "derivation": "world knowledge",
+    "ceiling": "I",
+    "category": "I",
+    "label": "I1",
+    "demotions": []
+   },
+   {
+    "id": "S4",
+    "statement": "The lecturer did not acknowledge Priya's raised hand.",
+    "derivation": "pragmatic inference",
+    "ceiling": "I",
+    "category": "I",
+    "label": "I2",
+    "demotions": []
+   },
+   {
+    "id": "S5",
+    "statement": "Whether the lecturer noticed Priya raising her hand.",
+    "derivation": "open question",
+    "ceiling": "U",
+    "category": "U",
+    "label": "U1",
+    "demotions": []
+   }
+  ],
+  "problems": [],
+  "flags": [],
+  "decline": {
+   "decline": false
+  }
+ },
+ "forms": {
+  "elements": [
+   {
+    "id": "priya",
+    "kind": "presence",
+    "look": "figure",
+    "quotes": [
+     "Priya"
+    ]
+   },
+   {
+    "id": "hand",
+    "kind": "object",
+    "look": "hand",
+    "quotes": [
+     "hand"
+    ]
+   },
+   {
+    "id": "lecture",
+    "kind": "process",
+    "look": "lecture",
+    "quotes": [
+     "lecture"
+    ]
+   },
+   {
+    "id": "lecturer",
+    "kind": "presence",
+    "look": "figure",
+    "quotes": [
+     "lecturer"
+    ]
+   },
+   {
+    "id": "slide",
+    "kind": "object",
+    "look": "board",
+    "quotes": [
+     "slide"
+    ]
+   }
+  ],
+  "forms": [
+   {
+    "statement": "S1",
+    "say": [],
+    "none": "No form for raising a hand repeatedly during an event."
+   },
+   {
+    "statement": "S2",
+    "say": [],
+    "none": "No form for advancing a presentation slide in sequence."
+   },
+   {
+    "statement": "S3",
+    "say": [],
+    "none": "No form expresses intending to ask a question or make a comment."
+   },
+   {
+    "statement": "S4",
+    "say": [],
+    "none": "No form expresses failing to acknowledge someone."
+   },
+   {
+    "statement": "S5",
+    "say": [
+     {
+      "p": "question",
+      "args": [
+       {
+        "name": "about",
+        "value": "lecturer"
+       },
+       {
+        "name": "asks",
+        "value": "attention"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "options": [],
+  "suggested": [
+   {
+    "id": "sug1",
+    "caption": "The lecture was late.",
+    "basis": "both times the lecturer moved on to the next slide",
+    "elements": [
+     {
+      "id": "lecture",
+      "kind": "process",
+      "look": "lecture",
+      "quotes": [
+       "lecture"
+      ]
+     }
+    ],
+    "say": [
+     {
+      "p": "late",
+      "args": [
+       {
+        "name": "what",
+        "value": "lecture"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

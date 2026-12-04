@@ -4,7 +4,7 @@
  * adapter (`providers/`) implements it; nothing outside the adapter knows which provider is used.
  * No SDK is imported here.
  */
-export type Step = 'connectivity' | 'candidate' | 'critic' | 'entailment';
+export type Step = 'connectivity' | 'candidate' | 'critic' | 'entailment' | 'forms';
 
 /** A JSON Schema, as the runner holds it; an adapter translates it to what its service supports. */
 export type JsonSchema = Record<string, unknown>;
