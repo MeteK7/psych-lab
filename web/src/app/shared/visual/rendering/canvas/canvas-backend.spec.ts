@@ -59,11 +59,11 @@ describe('canvas backend (S7)', () => {
     expect(calls).toEqual([
       'clearRect(0,0,480,320)',
       'beginPath()',
-      'arc(10,20,5,0,6.283185307179586)',
+      'arc(10,20,5,3.141592653589793,-3.141592653589793,true)',
       'setLineDash()',
       'stroke() resolved(var(--vis-subject))@5',
       'beginPath()',
-      'arc(10,20,2,0,6.283185307179586)',
+      'arc(10,20,2,3.141592653589793,-3.141592653589793,true)',
       'fill() resolved(var(--vis-ink))',
       'beginPath()',
       'moveTo(0,0)',

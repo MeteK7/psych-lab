@@ -8,6 +8,8 @@ export * from './forms';
 export * from './paths';
 export * from './spatial';
 export * from './field';
+// Prototypes under review (2026-11-30): one observation, several candidate accounts of it.
+export * from './candidates';
 
 // The idioms' shared parts, and the figure's composition and coverage (setting.ts).
 export { CX, CY, countOf, openRange, presence, ring, roundedRect } from '../idioms/kinetic';

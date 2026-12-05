@@ -1,0 +1,40 @@
+{
+ "marker": "TRACK-A: AI-generated, development only, not validated.",
+ "label": "AI-generated exploratory interpretation, not a reference annotation.",
+ "textId": "D017",
+ "text": "Kai cancelled dinner for the third time this month, each time an hour before.",
+ "provider": "gemini",
+ "model": "gemini-3.8-flash",
+ "date": "2026-12-01",
+ "promptHash": "35b2e72f9858fe698d4b4be3d5feae55a6d84d081e805d0453a51836083fad44",
+ "guideHash": "6ce965845bfc0960f108c9f0d143a7c6ecaf689a26fde7bd792b764988315379",
+ "stepHashes": {
+  "candidate": "a2fb3bb4320684d657df3223e1be4ffd0c9010cc34b53e391640fdc1dab633ee",
+  "forms": "cdb3bad4ce54f82d5f4c33ce3d22086d007e3ef9a6a72c56dd4e01bf4191badb"
+ },
+ "checksHash": "9e762aa0b7ca972a24990c3130ceceebfafb460c20f42564901c4d1e38ffec9c",
+ "stages": [
+  "forms"
+ ],
+ "requests": 1,
+ "durationMs": 70181,
+ "outcome": "stopped",
+ "calls": [
+  {
+   "step": "candidate",
+   "model": "gemini-3.8-flash",
+   "complete": false,
+   "durationMs": 70170,
+   "error": {
+    "kind": "failure",
+    "message": "fetch failed (ECONNRESET: read ECONNRESET)"
+   }
+  }
+ ],
+ "lowered": [],
+ "rejected": [],
+ "error": {
+  "kind": "failure",
+  "message": "fetch failed (ECONNRESET: read ECONNRESET)"
+ }
+}

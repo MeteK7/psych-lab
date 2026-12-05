@@ -1,0 +1,527 @@
+{
+ "marker": "TRACK-A: AI-generated, development only, not validated.",
+ "label": "AI-generated exploratory interpretation, not a reference annotation.",
+ "textId": "D014",
+ "text": "After Omar posted his drawing in the group chat, twelve people viewed it and nobody commented.",
+ "provider": "gemini",
+ "model": "gemini-3.8-flash",
+ "date": "2026-12-01",
+ "promptHash": "35b2e72f9858fe698d4b4be3d5feae55a6d84d081e805d0453a51836083fad44",
+ "guideHash": "6ce965845bfc0960f108c9f0d143a7c6ecaf689a26fde7bd792b764988315379",
+ "stepHashes": {
+  "candidate": "a2fb3bb4320684d657df3223e1be4ffd0c9010cc34b53e391640fdc1dab633ee",
+  "forms": "cdb3bad4ce54f82d5f4c33ce3d22086d007e3ef9a6a72c56dd4e01bf4191badb"
+ },
+ "checksHash": "9e762aa0b7ca972a24990c3130ceceebfafb460c20f42564901c4d1e38ffec9c",
+ "stages": [
+  "forms"
+ ],
+ "requests": 2,
+ "durationMs": 177137,
+ "outcome": "complete",
+ "calls": [
+  {
+   "step": "candidate",
+   "model": "gemini-3.8-flash",
+   "complete": true,
+   "finish": "STOP",
+   "usage": {
+    "input": 4953,
+    "output": 671,
+    "thinking": 1787,
+    "total": 7411
+   },
+   "durationMs": 78011,
+   "reply": "{\n  \"statements\": [\n    {\n      \"id\": \"S1\",\n      \"statement\": \"Omar posted his drawing in the group chat\",\n      \"derivation\": \"restatement\",\n      \"quotes\": [\n        \"Omar posted his drawing in the group chat\"\n      ],\n      \"basis\": \"\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S2\",\n      \"statement\": \"Twelve people viewed Omar's drawing\",\n      \"derivation\": \"restatement\",\n      \"quotes\": [\n        \"twelve people viewed it\"\n      ],\n      \"basis\": \"\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S3\",\n      \"statement\": \"Nobody commented on the drawing\",\n      \"derivation\": \"restatement\",\n      \"quotes\": [\n        \"nobody commented\"\n      ],\n      \"basis\": \"\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S4\",\n      \"statement\": \"The viewings and lack of comments occurred after Omar posted his drawing in the group chat\",\n      \"derivation\": \"restatement\",\n      \"quotes\": [\n        \"After Omar posted his drawing in the group chat, twelve people viewed it and nobody commented.\"\n      ],\n      \"basis\": \"\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S5\",\n      \"statement\": \"Omar hoped or expected people in the group chat would comment on his drawing\",\n      \"derivation\": \"pragmatic inference\",\n      \"quotes\": [\n        \"twelve people viewed it and nobody commented\"\n      ],\n      \"basis\": \"sharing creative work and contrasting views with zero comments implies an unmet expectation\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S6\",\n      \"statement\": \"Omar felt disappointed or ignored when nobody commented\",\n      \"derivation\": \"pragmatic inference\",\n      \"quotes\": [\n        \"twelve people viewed it and nobody commented\"\n      ],\n      \"basis\": \"noting that twelve people saw the post without any response suggests disappointment\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S7\",\n      \"statement\": \"Why nobody in the group chat commented on the drawing\",\n      \"derivation\": \"open question\",\n      \"quotes\": [\n        \"nobody commented\"\n      ],\n      \"basis\": \"the text notes the lack of comments but leaves the reason open\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S8\",\n      \"statement\": \"How Omar reacted to nobody commenting\",\n      \"derivation\": \"open question\",\n      \"quotes\": [\n        \"nobody commented\"\n      ],\n      \"basis\": \"the text reports what happened without stating Omar's reaction or feelings\",\n      \"holder\": \"\"\n    }\n  ],\n  \"decline\": {\n    \"decline\": false\n  }\n}"
+  },
+  {
+   "step": "forms",
+   "model": "gemini-3.8-flash",
+   "complete": true,
+   "finish": "STOP",
+   "usage": {
+    "input": 1767,
+    "output": 490,
+    "thinking": 5915,
+    "total": 8172
+   },
+   "durationMs": 99103,
+   "reply": "{\"elements\":[{\"id\":\"omar\",\"kind\":\"presence\",\"look\":\"figure\",\"quotes\":[\"Omar\"]},{\"id\":\"drawing\",\"kind\":\"object\",\"look\":\"drawing\",\"quotes\":[\"drawing\",\"it\"]},{\"id\":\"group_chat\",\"kind\":\"place\",\"look\":\"bubble\",\"quotes\":[\"group chat\"]},{\"id\":\"twelve_people\",\"kind\":\"presence\",\"look\":\"figure\",\"quotes\":[\"twelve people\"],\"count\":\"12\"}],\"forms\":[{\"statement\":\"S1\",\"say\":[{\"p\":\"sends\",\"args\":[{\"name\":\"from\",\"value\":\"omar\"},{\"name\":\"item\",\"value\":\"drawing\"},{\"name\":\"to\",\"value\":\"group_chat\"}]}]},{\"statement\":\"S2\",\"say\":[{\"p\":\"notices\",\"args\":[{\"name\":\"who\",\"value\":\"twelve_people\"},{\"name\":\"whom\",\"value\":\"drawing\"}]}]},{\"statement\":\"S3\",\"say\":[],\"none\":\"The statement quote does not name specific participants or items for an exchange form.\"},{\"statement\":\"S4\",\"say\":[],\"none\":\"precedes requires elements, but the statement relates events expressed in statements.\"},{\"statement\":\"S5\",\"say\":[],\"none\":\"The quote does not mention Omar to anchor an expectation.\"},{\"statement\":\"S6\",\"say\":[],\"none\":\"The quote does not mention Omar or feelings.\"},{\"statement\":\"S7\",\"say\":[{\"p\":\"question\",\"args\":[{\"name\":\"about\",\"value\":\"S3\"},{\"name\":\"asks\",\"value\":\"cause\"}]}]},{\"statement\":\"S8\",\"say\":[],\"none\":\"No question category fits a reaction, and Omar is not mentioned in the quote.\"}],\"options\":[],\"suggested\":[{\"id\":\"sugg1\",\"caption\":\"A technical error blocked comments from posting.\",\"basis\":\"Twelve people viewed the post but no comments were recorded.\",\"elements\":[{\"id\":\"technical_error\",\"kind\":\"process\",\"look\":\"mark\",\"quotes\":[\"technical error\"]}],\"say\":[{\"p\":\"causes\",\"args\":[{\"name\":\"cause\",\"value\":\"technical_error\"},{\"name\":\"effect\",\"value\":\"S3\"}]}]},{\"id\":\"sugg2\",\"caption\":\"The chat rules prohibited comments on shared artwork.\",\"basis\":\"Twelve people viewed the drawing without leaving any comments.\",\"elements\":[{\"id\":\"chat_rules\",\"kind\":\"object\",\"look\":\"notice\",\"quotes\":[\"chat rules\"]}],\"say\":[{\"p\":\"causes\",\"args\":[{\"name\":\"cause\",\"value\":\"chat_rules\"},{\"name\":\"effect\",\"value\":\"S3\"}]}]}]}"
+  }
+ ],
+ "lowered": [
+  {
+   "id": "S4",
+   "from": "R",
+   "to": "I",
+   "rule": "wording",
+   "why": "it drops a negation its quotes have"
+  }
+ ],
+ "rejected": [],
+ "proposed": {
+  "statements": [
+   {
+    "id": "S1",
+    "statement": "Omar posted his drawing in the group chat",
+    "derivation": "restatement",
+    "quotes": [
+     "Omar posted his drawing in the group chat"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S2",
+    "statement": "Twelve people viewed Omar's drawing",
+    "derivation": "restatement",
+    "quotes": [
+     "twelve people viewed it"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S3",
+    "statement": "Nobody commented on the drawing",
+    "derivation": "restatement",
+    "quotes": [
+     "nobody commented"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S4",
+    "statement": "The viewings and lack of comments occurred after Omar posted his drawing in the group chat",
+    "derivation": "restatement",
+    "quotes": [
+     "After Omar posted his drawing in the group chat, twelve people viewed it and nobody commented."
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S5",
+    "statement": "Omar hoped or expected people in the group chat would comment on his drawing",
+    "derivation": "pragmatic inference",
+    "quotes": [
+     "twelve people viewed it and nobody commented"
+    ],
+    "basis": "sharing creative work and contrasting views with zero comments implies an unmet expectation",
+    "holder": ""
+   },
+   {
+    "id": "S6",
+    "statement": "Omar felt disappointed or ignored when nobody commented",
+    "derivation": "pragmatic inference",
+    "quotes": [
+     "twelve people viewed it and nobody commented"
+    ],
+    "basis": "noting that twelve people saw the post without any response suggests disappointment",
+    "holder": ""
+   },
+   {
+    "id": "S7",
+    "statement": "Why nobody in the group chat commented on the drawing",
+    "derivation": "open question",
+    "quotes": [
+     "nobody commented"
+    ],
+    "basis": "the text notes the lack of comments but leaves the reason open",
+    "holder": ""
+   },
+   {
+    "id": "S8",
+    "statement": "How Omar reacted to nobody commenting",
+    "derivation": "open question",
+    "quotes": [
+     "nobody commented"
+    ],
+    "basis": "the text reports what happened without stating Omar's reaction or feelings",
+    "holder": ""
+   }
+  ],
+  "decline": {
+   "decline": false
+  }
+ },
+ "schema": {
+  "ok": true,
+  "problems": []
+ },
+ "candidate": {
+  "v": 1,
+  "textId": "D014",
+  "text": "After Omar posted his drawing in the group chat, twelve people viewed it and nobody commented.",
+  "statements": [
+   {
+    "id": "S1",
+    "statement": "Omar posted his drawing in the group chat",
+    "derivation": "restatement",
+    "quotes": [
+     "Omar posted his drawing in the group chat"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S2",
+    "statement": "Twelve people viewed Omar's drawing",
+    "derivation": "restatement",
+    "quotes": [
+     "twelve people viewed it"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S3",
+    "statement": "Nobody commented on the drawing",
+    "derivation": "restatement",
+    "quotes": [
+     "nobody commented"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S4",
+    "statement": "The viewings and lack of comments occurred after Omar posted his drawing in the group chat",
+    "derivation": "restatement",
+    "quotes": [
+     "After Omar posted his drawing in the group chat, twelve people viewed it and nobody commented."
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S5",
+    "statement": "Omar hoped or expected people in the group chat would comment on his drawing",
+    "derivation": "pragmatic inference",
+    "quotes": [
+     "twelve people viewed it and nobody commented"
+    ],
+    "basis": "sharing creative work and contrasting views with zero comments implies an unmet expectation",
+    "holder": ""
+   },
+   {
+    "id": "S6",
+    "statement": "Omar felt disappointed or ignored when nobody commented",
+    "derivation": "pragmatic inference",
+    "quotes": [
+     "twelve people viewed it and nobody commented"
+    ],
+    "basis": "noting that twelve people saw the post without any response suggests disappointment",
+    "holder": ""
+   },
+   {
+    "id": "S7",
+    "statement": "Why nobody in the group chat commented on the drawing",
+    "derivation": "open question",
+    "quotes": [
+     "nobody commented"
+    ],
+    "basis": "the text notes the lack of comments but leaves the reason open",
+    "holder": ""
+   },
+   {
+    "id": "S8",
+    "statement": "How Omar reacted to nobody commenting",
+    "derivation": "open question",
+    "quotes": [
+     "nobody commented"
+    ],
+    "basis": "the text reports what happened without stating Omar's reaction or feelings",
+    "holder": ""
+   }
+  ],
+  "decline": {
+   "decline": false
+  },
+  "provenance": {
+   "marker": "TRACK-A: AI-generated, development only, not validated.",
+   "author": "model",
+   "model": "gemini-3.8-flash",
+   "servedBy": "gemini-3.8-flash",
+   "promptHash": "35b2e72f9858fe698d4b4be3d5feae55a6d84d081e805d0453a51836083fad44",
+   "guideHash": "6ce965845bfc0960f108c9f0d143a7c6ecaf689a26fde7bd792b764988315379",
+   "date": "2026-12-01"
+  }
+ },
+ "validation": {
+  "textId": "D014",
+  "statements": [
+   {
+    "id": "S1",
+    "statement": "Omar posted his drawing in the group chat",
+    "derivation": "restatement",
+    "ceiling": "R",
+    "category": "R",
+    "label": "R1",
+    "demotions": []
+   },
+   {
+    "id": "S2",
+    "statement": "Twelve people viewed Omar's drawing",
+    "derivation": "restatement",
+    "ceiling": "R",
+    "category": "R",
+    "label": "R2",
+    "demotions": []
+   },
+   {
+    "id": "S3",
+    "statement": "Nobody commented on the drawing",
+    "derivation": "restatement",
+    "ceiling": "R",
+    "category": "R",
+    "label": "R3",
+    "demotions": []
+   },
+   {
+    "id": "S4",
+    "statement": "The viewings and lack of comments occurred after Omar posted his drawing in the group chat",
+    "derivation": "restatement",
+    "ceiling": "R",
+    "category": "I",
+    "label": "I1",
+    "demotions": [
+     {
+      "from": "R",
+      "to": "I",
+      "rule": "wording",
+      "why": "it drops a negation its quotes have"
+     }
+    ]
+   },
+   {
+    "id": "S5",
+    "statement": "Omar hoped or expected people in the group chat would comment on his drawing",
+    "derivation": "pragmatic inference",
+    "ceiling": "I",
+    "category": "I",
+    "label": "I2",
+    "demotions": []
+   },
+   {
+    "id": "S6",
+    "statement": "Omar felt disappointed or ignored when nobody commented",
+    "derivation": "pragmatic inference",
+    "ceiling": "I",
+    "category": "I",
+    "label": "I3",
+    "demotions": []
+   },
+   {
+    "id": "S7",
+    "statement": "Why nobody in the group chat commented on the drawing",
+    "derivation": "open question",
+    "ceiling": "U",
+    "category": "U",
+    "label": "U1",
+    "demotions": []
+   },
+   {
+    "id": "S8",
+    "statement": "How Omar reacted to nobody commenting",
+    "derivation": "open question",
+    "ceiling": "U",
+    "category": "U",
+    "label": "U2",
+    "demotions": []
+   }
+  ],
+  "problems": [],
+  "flags": [],
+  "decline": {
+   "decline": false
+  }
+ },
+ "forms": {
+  "elements": [
+   {
+    "id": "omar",
+    "kind": "presence",
+    "look": "figure",
+    "quotes": [
+     "Omar"
+    ]
+   },
+   {
+    "id": "drawing",
+    "kind": "object",
+    "look": "drawing",
+    "quotes": [
+     "drawing",
+     "it"
+    ]
+   },
+   {
+    "id": "group_chat",
+    "kind": "place",
+    "look": "bubble",
+    "quotes": [
+     "group chat"
+    ]
+   },
+   {
+    "id": "twelve_people",
+    "kind": "presence",
+    "look": "figure",
+    "quotes": [
+     "twelve people"
+    ],
+    "count": "12"
+   }
+  ],
+  "forms": [
+   {
+    "statement": "S1",
+    "say": [
+     {
+      "p": "sends",
+      "args": [
+       {
+        "name": "from",
+        "value": "omar"
+       },
+       {
+        "name": "item",
+        "value": "drawing"
+       },
+       {
+        "name": "to",
+        "value": "group_chat"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "statement": "S2",
+    "say": [
+     {
+      "p": "notices",
+      "args": [
+       {
+        "name": "who",
+        "value": "twelve_people"
+       },
+       {
+        "name": "whom",
+        "value": "drawing"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "statement": "S3",
+    "say": [],
+    "none": "The statement quote does not name specific participants or items for an exchange form."
+   },
+   {
+    "statement": "S4",
+    "say": [],
+    "none": "precedes requires elements, but the statement relates events expressed in statements."
+   },
+   {
+    "statement": "S5",
+    "say": [],
+    "none": "The quote does not mention Omar to anchor an expectation."
+   },
+   {
+    "statement": "S6",
+    "say": [],
+    "none": "The quote does not mention Omar or feelings."
+   },
+   {
+    "statement": "S7",
+    "say": [
+     {
+      "p": "question",
+      "args": [
+       {
+        "name": "about",
+        "value": "S3"
+       },
+       {
+        "name": "asks",
+        "value": "cause"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "statement": "S8",
+    "say": [],
+    "none": "No question category fits a reaction, and Omar is not mentioned in the quote."
+   }
+  ],
+  "options": [],
+  "suggested": [
+   {
+    "id": "sugg1",
+    "caption": "A technical error blocked comments from posting.",
+    "basis": "Twelve people viewed the post but no comments were recorded.",
+    "elements": [
+     {
+      "id": "technical_error",
+      "kind": "process",
+      "look": "mark",
+      "quotes": [
+       "technical error"
+      ]
+     }
+    ],
+    "say": [
+     {
+      "p": "causes",
+      "args": [
+       {
+        "name": "cause",
+        "value": "technical_error"
+       },
+       {
+        "name": "effect",
+        "value": "S3"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "sugg2",
+    "caption": "The chat rules prohibited comments on shared artwork.",
+    "basis": "Twelve people viewed the drawing without leaving any comments.",
+    "elements": [
+     {
+      "id": "chat_rules",
+      "kind": "object",
+      "look": "notice",
+      "quotes": [
+       "chat rules"
+      ]
+     }
+    ],
+    "say": [
+     {
+      "p": "causes",
+      "args": [
+       {
+        "name": "cause",
+        "value": "chat_rules"
+       },
+       {
+        "name": "effect",
+        "value": "S3"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

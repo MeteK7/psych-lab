@@ -15,6 +15,7 @@ import { CAUSE_AXES, CAUSE_SETS, PREVIEW_LABELS, RING_RADIUS, ROOM_WORDS, ROUNDS
 import { choiceFigure, fieldFigure, ratingFigure } from './lab-interaction-figures';
 import { MATERIALS_REFERENCES } from './lab-materials';
 import { BAR_SETS, barsFigure, routeFigure, setFigure } from './lab-motion-figures';
+import { cs3States } from './cs3/cs3-states';
 import { AREAS, depthFigure, linesFigure, materialsFigure, shadedFigure, typeFigure } from './lab-sheet-figures';
 
 /**
@@ -121,6 +122,8 @@ export function parityCases(): ParityCase[] {
   cases.push(composed('tracking.preview', 'Instruments', 'state-reset.tracking: the preview', composeTrackingPreview({ ringRadius: RING_RADIUS, labels: PREVIEW_LABELS })));
   for (const onTarget of [false, true])
     cases.push(composed(`tracking.${onTarget ? 'inside' : 'outside'}`, 'Instruments', `state-reset.tracking: the game, pointer ${onTarget ? 'inside' : 'outside'} the ring`, composeTracking(trackingStill(onTarget))));
+  // CS3 in place (R2 material): every state of each of the six situations, as one composition.
+  for (const st of cs3States()) cases.push(composed(`cs3.${st.key}`, 'CS3 in place', `cs3.situation: ${st.situation}, ${st.name}`, st.composed()));
   // The authoring guide's worked example, as still frames and as a change of number (the bar glides).
   for (const days of [0, 3, 7]) cases.push(composed(`guide.days.${days}`, 'Instruments', `reference.guide.days: ${days} of 7 days`, composeGuideDays({ days, barLabel: GUIDE_BAR })));
   cases.push(change('change.guide-days', 'Changes', 'reference.guide.days: a day added (the bar glides, a mark fills)', composeGuideDays({ days: 3, barLabel: GUIDE_BAR }), composeGuideDays({ days: 4, barLabel: GUIDE_BAR }), true));

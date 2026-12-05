@@ -1,0 +1,412 @@
+{
+ "marker": "TRACK-A: AI-generated, development only, not validated.",
+ "label": "AI-generated exploratory interpretation, not a reference annotation.",
+ "textId": "D015",
+ "text": "Ines handed in her keys on Friday. Her desk was cleared before she had said goodbye to anyone.",
+ "provider": "gemini",
+ "model": "gemini-3.8-flash",
+ "date": "2026-12-01",
+ "promptHash": "35b2e72f9858fe698d4b4be3d5feae55a6d84d081e805d0453a51836083fad44",
+ "guideHash": "6ce965845bfc0960f108c9f0d143a7c6ecaf689a26fde7bd792b764988315379",
+ "stepHashes": {
+  "candidate": "a2fb3bb4320684d657df3223e1be4ffd0c9010cc34b53e391640fdc1dab633ee",
+  "forms": "cdb3bad4ce54f82d5f4c33ce3d22086d007e3ef9a6a72c56dd4e01bf4191badb"
+ },
+ "checksHash": "9e762aa0b7ca972a24990c3130ceceebfafb460c20f42564901c4d1e38ffec9c",
+ "stages": [
+  "forms"
+ ],
+ "requests": 2,
+ "durationMs": 172479,
+ "outcome": "complete",
+ "calls": [
+  {
+   "step": "candidate",
+   "model": "gemini-3.8-flash",
+   "complete": true,
+   "finish": "STOP",
+   "usage": {
+    "input": 4956,
+    "output": 539,
+    "thinking": 2545,
+    "total": 8040
+   },
+   "durationMs": 52869,
+   "reply": "{\n  \"statements\": [\n    {\n      \"id\": \"S1\",\n      \"statement\": \"Ines handed in her keys on Friday.\",\n      \"derivation\": \"restatement\",\n      \"quotes\": [\n        \"Ines handed in her keys on Friday.\"\n      ],\n      \"basis\": \"\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S2\",\n      \"statement\": \"Ines's desk was cleared before she had said goodbye to anyone.\",\n      \"derivation\": \"restatement\",\n      \"quotes\": [\n        \"Her desk was cleared before she had said goodbye to anyone.\"\n      ],\n      \"basis\": \"\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S3\",\n      \"statement\": \"Ines was leaving her workplace or job.\",\n      \"derivation\": \"pragmatic inference\",\n      \"quotes\": [\n        \"Ines handed in her keys on Friday.\",\n        \"Her desk was cleared\"\n      ],\n      \"basis\": \"handing in keys and having a cleared desk typically indicate leaving a job\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S4\",\n      \"statement\": \"Who cleared Ines's desk.\",\n      \"derivation\": \"open question\",\n      \"quotes\": [\n        \"Her desk was cleared\"\n      ],\n      \"basis\": \"the passive phrasing leaves open who cleared the desk\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S5\",\n      \"statement\": \"Whether Ines ever said goodbye to anyone.\",\n      \"derivation\": \"open question\",\n      \"quotes\": [\n        \"before she had said goodbye to anyone\"\n      ],\n      \"basis\": \"the text notes she had not said goodbye before her desk was cleared, leaving open whether she did so later\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S6\",\n      \"statement\": \"Why Ines handed in her keys.\",\n      \"derivation\": \"open question\",\n      \"quotes\": [\n        \"Ines handed in her keys on Friday.\"\n      ],\n      \"basis\": \"the text does not state the reason for handing in her keys\",\n      \"holder\": \"\"\n    }\n  ],\n  \"decline\": {\n    \"decline\": false\n  }\n}"
+  },
+  {
+   "step": "forms",
+   "model": "gemini-3.8-flash",
+   "complete": true,
+   "finish": "STOP",
+   "usage": {
+    "input": 1649,
+    "output": 772,
+    "thinking": 5397,
+    "total": 7818
+   },
+   "durationMs": 119588,
+   "reply": "{\n  \"elements\": [\n    {\n      \"id\": \"ines\",\n      \"kind\": \"presence\",\n      \"look\": \"figure\",\n      \"quotes\": [\"Ines\", \"Her\", \"she\"]\n    },\n    {\n      \"id\": \"keys\",\n      \"kind\": \"object\",\n      \"look\": \"handheld\",\n      \"quotes\": [\"keys\"]\n    },\n    {\n      \"id\": \"desk\",\n      \"kind\": \"object\",\n      \"look\": \"desk\",\n      \"quotes\": [\"desk\"]\n    }\n  ],\n  \"forms\": [\n    {\n      \"statement\": \"S1\",\n      \"say\": [],\n      \"none\": \"No predicate represents handing in an item without a recipient or destination.\"\n    },\n    {\n      \"statement\": \"S2\",\n      \"say\": [],\n      \"none\": \"No predicate represents clearing a desk or the sequence relative to an unperformed farewell.\"\n    },\n    {\n      \"statement\": \"S3\",\n      \"say\": [],\n      \"none\": \"No predicate represents leaving a workplace or job.\"\n    },\n    {\n      \"statement\": \"S4\",\n      \"say\": [\n        {\n          \"p\": \"question\",\n          \"args\": [\n            {\n              \"name\": \"about\",\n              \"value\": \"desk\"\n            },\n            {\n              \"name\": \"asks\",\n              \"value\": \"cause\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"statement\": \"S5\",\n      \"say\": [\n        {\n          \"p\": \"question\",\n          \"args\": [\n            {\n              \"name\": \"about\",\n              \"value\": \"ines\"\n            },\n            {\n              \"name\": \"asks\",\n              \"value\": \"whether\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"statement\": \"S6\",\n      \"say\": [\n        {\n          \"p\": \"question\",\n          \"args\": [\n            {\n              \"name\": \"about\",\n              \"value\": \"ines\"\n            },\n            {\n              \"name\": \"asks\",\n              \"value\": \"cause\"\n            }\n          ]\n        }\n      ]\n    }\n  ],\n  \"options\": [],\n  \"suggested\": [\n    {\n      \"id\": \"sug1\",\n      \"caption\": \"Ines was apart from coworkers.\",\n      \"basis\": \"Her desk was cleared before she had said goodbye to anyone.\",\n      \"elements\": [\n        {\n          \"id\": \"ines_sug\",\n          \"kind\": \"presence\",\n          \"look\": \"figure\",\n          \"quotes\": [\"Ines\"]\n        },\n        {\n          \"id\": \"coworkers\",\n          \"kind\": \"presence\",\n          \"look\": \"figure\",\n          \"quotes\": [\"coworkers\"]\n        }\n      ],\n      \"say\": [\n        {\n          \"p\": \"apart\",\n          \"args\": [\n            {\n              \"name\": \"a\",\n              \"value\": \"ines_sug\"\n            },\n            {\n              \"name\": \"b\",\n              \"value\": \"coworkers\"\n            }\n          ]\n        }\n      ]\n    }\n  ]\n}"
+  }
+ ],
+ "lowered": [],
+ "rejected": [],
+ "proposed": {
+  "statements": [
+   {
+    "id": "S1",
+    "statement": "Ines handed in her keys on Friday.",
+    "derivation": "restatement",
+    "quotes": [
+     "Ines handed in her keys on Friday."
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S2",
+    "statement": "Ines's desk was cleared before she had said goodbye to anyone.",
+    "derivation": "restatement",
+    "quotes": [
+     "Her desk was cleared before she had said goodbye to anyone."
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S3",
+    "statement": "Ines was leaving her workplace or job.",
+    "derivation": "pragmatic inference",
+    "quotes": [
+     "Ines handed in her keys on Friday.",
+     "Her desk was cleared"
+    ],
+    "basis": "handing in keys and having a cleared desk typically indicate leaving a job",
+    "holder": ""
+   },
+   {
+    "id": "S4",
+    "statement": "Who cleared Ines's desk.",
+    "derivation": "open question",
+    "quotes": [
+     "Her desk was cleared"
+    ],
+    "basis": "the passive phrasing leaves open who cleared the desk",
+    "holder": ""
+   },
+   {
+    "id": "S5",
+    "statement": "Whether Ines ever said goodbye to anyone.",
+    "derivation": "open question",
+    "quotes": [
+     "before she had said goodbye to anyone"
+    ],
+    "basis": "the text notes she had not said goodbye before her desk was cleared, leaving open whether she did so later",
+    "holder": ""
+   },
+   {
+    "id": "S6",
+    "statement": "Why Ines handed in her keys.",
+    "derivation": "open question",
+    "quotes": [
+     "Ines handed in her keys on Friday."
+    ],
+    "basis": "the text does not state the reason for handing in her keys",
+    "holder": ""
+   }
+  ],
+  "decline": {
+   "decline": false
+  }
+ },
+ "schema": {
+  "ok": true,
+  "problems": []
+ },
+ "candidate": {
+  "v": 1,
+  "textId": "D015",
+  "text": "Ines handed in her keys on Friday. Her desk was cleared before she had said goodbye to anyone.",
+  "statements": [
+   {
+    "id": "S1",
+    "statement": "Ines handed in her keys on Friday.",
+    "derivation": "restatement",
+    "quotes": [
+     "Ines handed in her keys on Friday."
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S2",
+    "statement": "Ines's desk was cleared before she had said goodbye to anyone.",
+    "derivation": "restatement",
+    "quotes": [
+     "Her desk was cleared before she had said goodbye to anyone."
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S3",
+    "statement": "Ines was leaving her workplace or job.",
+    "derivation": "pragmatic inference",
+    "quotes": [
+     "Ines handed in her keys on Friday.",
+     "Her desk was cleared"
+    ],
+    "basis": "handing in keys and having a cleared desk typically indicate leaving a job",
+    "holder": ""
+   },
+   {
+    "id": "S4",
+    "statement": "Who cleared Ines's desk.",
+    "derivation": "open question",
+    "quotes": [
+     "Her desk was cleared"
+    ],
+    "basis": "the passive phrasing leaves open who cleared the desk",
+    "holder": ""
+   },
+   {
+    "id": "S5",
+    "statement": "Whether Ines ever said goodbye to anyone.",
+    "derivation": "open question",
+    "quotes": [
+     "before she had said goodbye to anyone"
+    ],
+    "basis": "the text notes she had not said goodbye before her desk was cleared, leaving open whether she did so later",
+    "holder": ""
+   },
+   {
+    "id": "S6",
+    "statement": "Why Ines handed in her keys.",
+    "derivation": "open question",
+    "quotes": [
+     "Ines handed in her keys on Friday."
+    ],
+    "basis": "the text does not state the reason for handing in her keys",
+    "holder": ""
+   }
+  ],
+  "decline": {
+   "decline": false
+  },
+  "provenance": {
+   "marker": "TRACK-A: AI-generated, development only, not validated.",
+   "author": "model",
+   "model": "gemini-3.8-flash",
+   "servedBy": "gemini-3.8-flash",
+   "promptHash": "35b2e72f9858fe698d4b4be3d5feae55a6d84d081e805d0453a51836083fad44",
+   "guideHash": "6ce965845bfc0960f108c9f0d143a7c6ecaf689a26fde7bd792b764988315379",
+   "date": "2026-12-01"
+  }
+ },
+ "validation": {
+  "textId": "D015",
+  "statements": [
+   {
+    "id": "S1",
+    "statement": "Ines handed in her keys on Friday.",
+    "derivation": "restatement",
+    "ceiling": "R",
+    "category": "R",
+    "label": "R1",
+    "demotions": []
+   },
+   {
+    "id": "S2",
+    "statement": "Ines's desk was cleared before she had said goodbye to anyone.",
+    "derivation": "restatement",
+    "ceiling": "R",
+    "category": "R",
+    "label": "R2",
+    "demotions": []
+   },
+   {
+    "id": "S3",
+    "statement": "Ines was leaving her workplace or job.",
+    "derivation": "pragmatic inference",
+    "ceiling": "I",
+    "category": "I",
+    "label": "I1",
+    "demotions": []
+   },
+   {
+    "id": "S4",
+    "statement": "Who cleared Ines's desk.",
+    "derivation": "open question",
+    "ceiling": "U",
+    "category": "U",
+    "label": "U1",
+    "demotions": []
+   },
+   {
+    "id": "S5",
+    "statement": "Whether Ines ever said goodbye to anyone.",
+    "derivation": "open question",
+    "ceiling": "U",
+    "category": "U",
+    "label": "U2",
+    "demotions": []
+   },
+   {
+    "id": "S6",
+    "statement": "Why Ines handed in her keys.",
+    "derivation": "open question",
+    "ceiling": "U",
+    "category": "U",
+    "label": "U3",
+    "demotions": []
+   }
+  ],
+  "problems": [],
+  "flags": [],
+  "decline": {
+   "decline": false
+  }
+ },
+ "forms": {
+  "elements": [
+   {
+    "id": "ines",
+    "kind": "presence",
+    "look": "figure",
+    "quotes": [
+     "Ines",
+     "Her",
+     "she"
+    ]
+   },
+   {
+    "id": "keys",
+    "kind": "object",
+    "look": "handheld",
+    "quotes": [
+     "keys"
+    ]
+   },
+   {
+    "id": "desk",
+    "kind": "object",
+    "look": "desk",
+    "quotes": [
+     "desk"
+    ]
+   }
+  ],
+  "forms": [
+   {
+    "statement": "S1",
+    "say": [],
+    "none": "No predicate represents handing in an item without a recipient or destination."
+   },
+   {
+    "statement": "S2",
+    "say": [],
+    "none": "No predicate represents clearing a desk or the sequence relative to an unperformed farewell."
+   },
+   {
+    "statement": "S3",
+    "say": [],
+    "none": "No predicate represents leaving a workplace or job."
+   },
+   {
+    "statement": "S4",
+    "say": [
+     {
+      "p": "question",
+      "args": [
+       {
+        "name": "about",
+        "value": "desk"
+       },
+       {
+        "name": "asks",
+        "value": "cause"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "statement": "S5",
+    "say": [
+     {
+      "p": "question",
+      "args": [
+       {
+        "name": "about",
+        "value": "ines"
+       },
+       {
+        "name": "asks",
+        "value": "whether"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "statement": "S6",
+    "say": [
+     {
+      "p": "question",
+      "args": [
+       {
+        "name": "about",
+        "value": "ines"
+       },
+       {
+        "name": "asks",
+        "value": "cause"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "options": [],
+  "suggested": [
+   {
+    "id": "sug1",
+    "caption": "Ines was apart from coworkers.",
+    "basis": "Her desk was cleared before she had said goodbye to anyone.",
+    "elements": [
+     {
+      "id": "ines_sug",
+      "kind": "presence",
+      "look": "figure",
+      "quotes": [
+       "Ines"
+      ]
+     },
+     {
+      "id": "coworkers",
+      "kind": "presence",
+      "look": "figure",
+      "quotes": [
+       "coworkers"
+      ]
+     }
+    ],
+    "say": [
+     {
+      "p": "apart",
+      "args": [
+       {
+        "name": "a",
+        "value": "ines_sug"
+       },
+       {
+        "name": "b",
+        "value": "coworkers"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

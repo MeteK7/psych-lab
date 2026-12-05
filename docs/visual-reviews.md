@@ -191,3 +191,32 @@ At ×1.5, `room.3` (light) had one pixel that differed by 4 between SVG and canv
 ### Next
 The nine card figures (`visual-system.md` §17, row 13) are waiting for your R2. None has baselines until you accept it.
 
+
+---
+
+## Entry 7 · R2 Composition · `cs3.situation@1` (CS3 in place)
+
+| | |
+|---|---|
+| **Date** | 2026-12-04 (drafted; your verdict open) |
+| **Review** | R2 Composition, in the Visual Lab (`/lab/cs3`) and as images |
+| **Reviewers** | You (visual quality, concept, product fit) |
+| **Still needed** | R3 (you, in the integrated exercise) and the psychology-trained reviewer (psychological suitability, with a veto; `visual-policy.md` §9.2), in the test environment, before your merge to production. The content review of every draft word (`cs3-phase-a.md` §5) |
+| **Item** | Composition `cs3.situation@1`, theme `cognitive@2`: CS3's Steps 2–5 in one scene that stays in place, for each of CS3's six situations, composed from each situation's S12 meaning (`cs3-integration-proposal.md`; `cs3-phase-a.md`) |
+| **States to see** | For each situation, 15: Step 2; Step 3 with none looked at, each of the six readings, and your own explanation; Step 4 with none chosen, ask, check, wait and leave; Step 5 after the rating. In light, dark and forced colours, full and reduced motion |
+
+### How it got here
+| Stage | Your review | What changed |
+|---|---|---|
+| 1a (2026-12-03) | Reviewed | The in-place direction for the moved meeting |
+| 1b, refined (2026-12-03) | Approved; integration proposal asked for | The group chat; the "?" mark, the group's spacing, readable sizes, measured contrast, recorded motion |
+| Phase A (2026-12-04) | "Fix figures first" (the parity suite's findings) | The viewer in the area colour; drawn figures only; no typed words in the picture; calendar days outlined; the four other situations; one composition name; the figures reshaped so SVG and canvas draw them alike (round hands and feet, one shape each), and two canvas fixes in the engine (`cs3-phase-a.md` §1) |
+
+### Verdict
+*Open: yours.*
+
+### Baselines approved
+None yet. **Candidates**, to be approved by name with your "Accept": the 270 images in `docs/cs3-stage-1c/baselines/` (`cs3-situation-<situation>-<state>-{light,dark,forced}-win32.png`), drawn by the parity harness at 960 px as `e2e/visual-lab.spec.ts` draws accepted ones. On "Accept" they're copied into `web/e2e/visual-lab.spec.ts-snapshots/`, listed here, and `cs3.situation@1` is added to `lab-baselines.ts`.
+
+### Next
+Your verdict. On "Accept", Phase B (`cs3-integration-proposal.md` §4).

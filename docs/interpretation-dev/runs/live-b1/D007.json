@@ -1,0 +1,509 @@
+{
+ "marker": "TRACK-A: AI-generated, development only, not validated.",
+ "label": "AI-generated exploratory interpretation, not a reference annotation.",
+ "textId": "D007",
+ "text": "At the morning stand-up, Theo said the report was nearly done, but the shared folder still shows last week's draft.",
+ "provider": "gemini",
+ "model": "gemini-3.8-flash",
+ "date": "2026-12-01",
+ "promptHash": "35b2e72f9858fe698d4b4be3d5feae55a6d84d081e805d0453a51836083fad44",
+ "guideHash": "6ce965845bfc0960f108c9f0d143a7c6ecaf689a26fde7bd792b764988315379",
+ "stepHashes": {
+  "candidate": "a2fb3bb4320684d657df3223e1be4ffd0c9010cc34b53e391640fdc1dab633ee",
+  "forms": "cdb3bad4ce54f82d5f4c33ce3d22086d007e3ef9a6a72c56dd4e01bf4191badb"
+ },
+ "checksHash": "9e762aa0b7ca972a24990c3130ceceebfafb460c20f42564901c4d1e38ffec9c",
+ "stages": [
+  "forms"
+ ],
+ "requests": 2,
+ "durationMs": 171586,
+ "outcome": "complete",
+ "calls": [
+  {
+   "step": "candidate",
+   "model": "gemini-3.8-flash",
+   "complete": true,
+   "finish": "STOP",
+   "usage": {
+    "input": 4962,
+    "output": 671,
+    "thinking": 1476,
+    "total": 7109
+   },
+   "durationMs": 91700,
+   "reply": "{\n  \"statements\": [\n    {\n      \"id\": \"S1\",\n      \"statement\": \"At the morning stand-up, Theo said the report was nearly done.\",\n      \"derivation\": \"restatement\",\n      \"quotes\": [\n        \"At the morning stand-up, Theo said the report was nearly done\"\n      ],\n      \"basis\": \"\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S2\",\n      \"statement\": \"The shared folder still shows last week's draft.\",\n      \"derivation\": \"restatement\",\n      \"quotes\": [\n        \"the shared folder still shows last week's draft\"\n      ],\n      \"basis\": \"\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S3\",\n      \"statement\": \"The writer marks a contrast between Theo saying the report was nearly done and the shared folder still showing last week's draft.\",\n      \"derivation\": \"conventional meaning\",\n      \"quotes\": [\n        \"but\"\n      ],\n      \"basis\": \"licensed: but\",\n      \"holder\": \"\",\n      \"licence\": \"but\"\n    },\n    {\n      \"id\": \"S4\",\n      \"statement\": \"The shared folder previously showed last week's draft.\",\n      \"derivation\": \"presupposition\",\n      \"quotes\": [\n        \"still shows last week's draft\"\n      ],\n      \"basis\": \"'still' presupposes that the folder previously showed last week's draft; no row licenses it\",\n      \"holder\": \"\",\n      \"wouldLicense\": true\n    },\n    {\n      \"id\": \"S5\",\n      \"statement\": \"Theo has not uploaded a newer draft of the report to the shared folder.\",\n      \"derivation\": \"pragmatic inference\",\n      \"quotes\": [\n        \"the shared folder still shows last week's draft\"\n      ],\n      \"basis\": \"suggested by the folder still showing last week's draft\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S6\",\n      \"statement\": \"Whether the report is actually nearly done.\",\n      \"derivation\": \"open question\",\n      \"quotes\": [\n        \"Theo said the report was nearly done\"\n      ],\n      \"basis\": \"only Theo says so; the text does not verify whether the report is actually nearly done\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S7\",\n      \"statement\": \"Why the shared folder still shows last week's draft.\",\n      \"derivation\": \"open question\",\n      \"quotes\": [\n        \"the shared folder still shows last week's draft\"\n      ],\n      \"basis\": \"the text contrasts Theo's statement with the folder's status but does not explain the discrepancy\",\n      \"holder\": \"\"\n    }\n  ],\n  \"decline\": {\n    \"decline\": false\n  }\n}"
+  },
+  {
+   "step": "forms",
+   "model": "gemini-3.8-flash",
+   "complete": true,
+   "finish": "STOP",
+   "usage": {
+    "input": 1748,
+    "output": 1049,
+    "thinking": 6875,
+    "total": 9672
+   },
+   "durationMs": 79860,
+   "reply": "{\n  \"elements\": [\n    {\n      \"id\": \"theo\",\n      \"kind\": \"presence\",\n      \"look\": \"figure\",\n      \"quotes\": [\"Theo\"]\n    },\n    {\n      \"id\": \"report\",\n      \"kind\": \"object\",\n      \"look\": \"card\",\n      \"quotes\": [\"report\"]\n    },\n    {\n      \"id\": \"shared_folder\",\n      \"kind\": \"place\",\n      \"look\": \"box\",\n      \"quotes\": [\"shared folder\"]\n    },\n    {\n      \"id\": \"draft\",\n      \"kind\": \"object\",\n      \"look\": \"card\",\n      \"quotes\": [\"last week's draft\"]\n    }\n  ],\n  \"forms\": [\n    {\n      \"statement\": \"S1\",\n      \"say\": [],\n      \"none\": \"No predicate for verbally stating that a task is nearly complete.\"\n    },\n    {\n      \"statement\": \"S2\",\n      \"say\": [\n        {\n          \"p\": \"located-in\",\n          \"args\": [\n            {\n              \"name\": \"what\",\n              \"value\": \"draft\"\n            },\n            {\n              \"name\": \"place\",\n              \"value\": \"shared_folder\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"statement\": \"S3\",\n      \"say\": [\n        {\n          \"p\": \"contrasts\",\n          \"args\": [\n            {\n              \"name\": \"a\",\n              \"value\": \"S1\"\n            },\n            {\n              \"name\": \"b\",\n              \"value\": \"S2\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"statement\": \"S4\",\n      \"say\": [],\n      \"none\": \"No predicate represents a file having been previously displayed.\"\n    },\n    {\n      \"statement\": \"S5\",\n      \"say\": [],\n      \"none\": \"No predicate represents an unperformed upload.\"\n    },\n    {\n      \"statement\": \"S6\",\n      \"say\": [\n        {\n          \"p\": \"question\",\n          \"args\": [\n            {\n              \"name\": \"about\",\n              \"value\": \"report\"\n            },\n            {\n              \"name\": \"asks\",\n              \"value\": \"whether\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"statement\": \"S7\",\n      \"say\": [\n        {\n          \"p\": \"question\",\n          \"args\": [\n            {\n              \"name\": \"about\",\n              \"value\": \"S2\"\n            },\n            {\n              \"name\": \"asks\",\n              \"value\": \"cause\"\n            }\n          ]\n        }\n      ]\n    }\n  ],\n  \"options\": [],\n  \"suggested\": [\n    {\n      \"id\": \"sugg1\",\n      \"caption\": \"Theo has the new draft saved locally on his laptop.\",\n      \"basis\": \"The shared folder still shows last week's draft despite the report being nearly done.\",\n      \"elements\": [\n        {\n          \"id\": \"theo\",\n          \"kind\": \"presence\",\n          \"look\": \"figure\",\n          \"quotes\": [\"Theo\"]\n        },\n        {\n          \"id\": \"laptop\",\n          \"kind\": \"object\",\n          \"look\": \"laptop\",\n          \"quotes\": [\"laptop\"]\n        }\n      ],\n      \"say\": [\n        {\n          \"p\": \"holds\",\n          \"args\": [\n            {\n              \"name\": \"who\",\n              \"value\": \"theo\"\n            },\n            {\n              \"name\": \"what\",\n              \"value\": \"laptop\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"id\": \"sugg2\",\n      \"caption\": \"A technical issue delayed the folder sync.\",\n      \"basis\": \"The shared folder still shows last week's draft.\",\n      \"elements\": [\n        {\n          \"id\": \"folder_sync\",\n          \"kind\": \"process\",\n          \"look\": \"clock\",\n          \"quotes\": [\"folder sync\"]\n        }\n      ],\n      \"say\": [\n        {\n          \"p\": \"late\",\n          \"args\": [\n            {\n              \"name\": \"what\",\n              \"value\": \"folder_sync\"\n            }\n          ]\n        }\n      ]\n    }\n  ]\n}"
+  }
+ ],
+ "lowered": [
+  {
+   "id": "S4",
+   "from": "L",
+   "to": "I",
+   "rule": "unlicensed",
+   "why": "no licensed pattern covers it"
+  }
+ ],
+ "rejected": [],
+ "proposed": {
+  "statements": [
+   {
+    "id": "S1",
+    "statement": "At the morning stand-up, Theo said the report was nearly done.",
+    "derivation": "restatement",
+    "quotes": [
+     "At the morning stand-up, Theo said the report was nearly done"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S2",
+    "statement": "The shared folder still shows last week's draft.",
+    "derivation": "restatement",
+    "quotes": [
+     "the shared folder still shows last week's draft"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S3",
+    "statement": "The writer marks a contrast between Theo saying the report was nearly done and the shared folder still showing last week's draft.",
+    "derivation": "conventional meaning",
+    "quotes": [
+     "but"
+    ],
+    "basis": "licensed: but",
+    "holder": "",
+    "licence": "but"
+   },
+   {
+    "id": "S4",
+    "statement": "The shared folder previously showed last week's draft.",
+    "derivation": "presupposition",
+    "quotes": [
+     "still shows last week's draft"
+    ],
+    "basis": "'still' presupposes that the folder previously showed last week's draft; no row licenses it",
+    "holder": "",
+    "wouldLicense": true
+   },
+   {
+    "id": "S5",
+    "statement": "Theo has not uploaded a newer draft of the report to the shared folder.",
+    "derivation": "pragmatic inference",
+    "quotes": [
+     "the shared folder still shows last week's draft"
+    ],
+    "basis": "suggested by the folder still showing last week's draft",
+    "holder": ""
+   },
+   {
+    "id": "S6",
+    "statement": "Whether the report is actually nearly done.",
+    "derivation": "open question",
+    "quotes": [
+     "Theo said the report was nearly done"
+    ],
+    "basis": "only Theo says so; the text does not verify whether the report is actually nearly done",
+    "holder": ""
+   },
+   {
+    "id": "S7",
+    "statement": "Why the shared folder still shows last week's draft.",
+    "derivation": "open question",
+    "quotes": [
+     "the shared folder still shows last week's draft"
+    ],
+    "basis": "the text contrasts Theo's statement with the folder's status but does not explain the discrepancy",
+    "holder": ""
+   }
+  ],
+  "decline": {
+   "decline": false
+  }
+ },
+ "schema": {
+  "ok": true,
+  "problems": []
+ },
+ "candidate": {
+  "v": 1,
+  "textId": "D007",
+  "text": "At the morning stand-up, Theo said the report was nearly done, but the shared folder still shows last week's draft.",
+  "statements": [
+   {
+    "id": "S1",
+    "statement": "At the morning stand-up, Theo said the report was nearly done.",
+    "derivation": "restatement",
+    "quotes": [
+     "At the morning stand-up, Theo said the report was nearly done"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S2",
+    "statement": "The shared folder still shows last week's draft.",
+    "derivation": "restatement",
+    "quotes": [
+     "the shared folder still shows last week's draft"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S3",
+    "statement": "The writer marks a contrast between Theo saying the report was nearly done and the shared folder still showing last week's draft.",
+    "derivation": "conventional meaning",
+    "quotes": [
+     "but"
+    ],
+    "basis": "licensed: but",
+    "holder": "",
+    "licence": "but"
+   },
+   {
+    "id": "S4",
+    "statement": "The shared folder previously showed last week's draft.",
+    "derivation": "presupposition",
+    "quotes": [
+     "still shows last week's draft"
+    ],
+    "basis": "'still' presupposes that the folder previously showed last week's draft; no row licenses it",
+    "holder": "",
+    "wouldLicense": true
+   },
+   {
+    "id": "S5",
+    "statement": "Theo has not uploaded a newer draft of the report to the shared folder.",
+    "derivation": "pragmatic inference",
+    "quotes": [
+     "the shared folder still shows last week's draft"
+    ],
+    "basis": "suggested by the folder still showing last week's draft",
+    "holder": ""
+   },
+   {
+    "id": "S6",
+    "statement": "Whether the report is actually nearly done.",
+    "derivation": "open question",
+    "quotes": [
+     "Theo said the report was nearly done"
+    ],
+    "basis": "only Theo says so; the text does not verify whether the report is actually nearly done",
+    "holder": ""
+   },
+   {
+    "id": "S7",
+    "statement": "Why the shared folder still shows last week's draft.",
+    "derivation": "open question",
+    "quotes": [
+     "the shared folder still shows last week's draft"
+    ],
+    "basis": "the text contrasts Theo's statement with the folder's status but does not explain the discrepancy",
+    "holder": ""
+   }
+  ],
+  "decline": {
+   "decline": false
+  },
+  "provenance": {
+   "marker": "TRACK-A: AI-generated, development only, not validated.",
+   "author": "model",
+   "model": "gemini-3.8-flash",
+   "servedBy": "gemini-3.8-flash",
+   "promptHash": "35b2e72f9858fe698d4b4be3d5feae55a6d84d081e805d0453a51836083fad44",
+   "guideHash": "6ce965845bfc0960f108c9f0d143a7c6ecaf689a26fde7bd792b764988315379",
+   "date": "2026-12-01"
+  }
+ },
+ "validation": {
+  "textId": "D007",
+  "statements": [
+   {
+    "id": "S1",
+    "statement": "At the morning stand-up, Theo said the report was nearly done.",
+    "derivation": "restatement",
+    "ceiling": "R",
+    "category": "R",
+    "label": "R1",
+    "demotions": []
+   },
+   {
+    "id": "S2",
+    "statement": "The shared folder still shows last week's draft.",
+    "derivation": "restatement",
+    "ceiling": "R",
+    "category": "R",
+    "label": "R2",
+    "demotions": []
+   },
+   {
+    "id": "S3",
+    "statement": "The writer marks a contrast between Theo saying the report was nearly done and the shared folder still showing last week's draft.",
+    "derivation": "conventional meaning",
+    "ceiling": "L",
+    "category": "L",
+    "label": "L1",
+    "demotions": []
+   },
+   {
+    "id": "S4",
+    "statement": "The shared folder previously showed last week's draft.",
+    "derivation": "presupposition",
+    "ceiling": "L",
+    "category": "I",
+    "label": "I1",
+    "demotions": [
+     {
+      "from": "L",
+      "to": "I",
+      "rule": "unlicensed",
+      "why": "no licensed pattern covers it"
+     }
+    ],
+    "wouldLicense": true
+   },
+   {
+    "id": "S5",
+    "statement": "Theo has not uploaded a newer draft of the report to the shared folder.",
+    "derivation": "pragmatic inference",
+    "ceiling": "I",
+    "category": "I",
+    "label": "I2",
+    "demotions": []
+   },
+   {
+    "id": "S6",
+    "statement": "Whether the report is actually nearly done.",
+    "derivation": "open question",
+    "ceiling": "U",
+    "category": "U",
+    "label": "U1",
+    "demotions": []
+   },
+   {
+    "id": "S7",
+    "statement": "Why the shared folder still shows last week's draft.",
+    "derivation": "open question",
+    "ceiling": "U",
+    "category": "U",
+    "label": "U2",
+    "demotions": []
+   }
+  ],
+  "problems": [],
+  "flags": [],
+  "decline": {
+   "decline": false
+  }
+ },
+ "forms": {
+  "elements": [
+   {
+    "id": "theo",
+    "kind": "presence",
+    "look": "figure",
+    "quotes": [
+     "Theo"
+    ]
+   },
+   {
+    "id": "report",
+    "kind": "object",
+    "look": "card",
+    "quotes": [
+     "report"
+    ]
+   },
+   {
+    "id": "shared_folder",
+    "kind": "place",
+    "look": "box",
+    "quotes": [
+     "shared folder"
+    ]
+   },
+   {
+    "id": "draft",
+    "kind": "object",
+    "look": "card",
+    "quotes": [
+     "last week's draft"
+    ]
+   }
+  ],
+  "forms": [
+   {
+    "statement": "S1",
+    "say": [],
+    "none": "No predicate for verbally stating that a task is nearly complete."
+   },
+   {
+    "statement": "S2",
+    "say": [
+     {
+      "p": "located-in",
+      "args": [
+       {
+        "name": "what",
+        "value": "draft"
+       },
+       {
+        "name": "place",
+        "value": "shared_folder"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "statement": "S3",
+    "say": [
+     {
+      "p": "contrasts",
+      "args": [
+       {
+        "name": "a",
+        "value": "S1"
+       },
+       {
+        "name": "b",
+        "value": "S2"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "statement": "S4",
+    "say": [],
+    "none": "No predicate represents a file having been previously displayed."
+   },
+   {
+    "statement": "S5",
+    "say": [],
+    "none": "No predicate represents an unperformed upload."
+   },
+   {
+    "statement": "S6",
+    "say": [
+     {
+      "p": "question",
+      "args": [
+       {
+        "name": "about",
+        "value": "report"
+       },
+       {
+        "name": "asks",
+        "value": "whether"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "statement": "S7",
+    "say": [
+     {
+      "p": "question",
+      "args": [
+       {
+        "name": "about",
+        "value": "S2"
+       },
+       {
+        "name": "asks",
+        "value": "cause"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "options": [],
+  "suggested": [
+   {
+    "id": "sugg1",
+    "caption": "Theo has the new draft saved locally on his laptop.",
+    "basis": "The shared folder still shows last week's draft despite the report being nearly done.",
+    "elements": [
+     {
+      "id": "theo",
+      "kind": "presence",
+      "look": "figure",
+      "quotes": [
+       "Theo"
+      ]
+     },
+     {
+      "id": "laptop",
+      "kind": "object",
+      "look": "laptop",
+      "quotes": [
+       "laptop"
+      ]
+     }
+    ],
+    "say": [
+     {
+      "p": "holds",
+      "args": [
+       {
+        "name": "who",
+        "value": "theo"
+       },
+       {
+        "name": "what",
+        "value": "laptop"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "sugg2",
+    "caption": "A technical issue delayed the folder sync.",
+    "basis": "The shared folder still shows last week's draft.",
+    "elements": [
+     {
+      "id": "folder_sync",
+      "kind": "process",
+      "look": "clock",
+      "quotes": [
+       "folder sync"
+      ]
+     }
+    ],
+    "say": [
+     {
+      "p": "late",
+      "args": [
+       {
+        "name": "what",
+        "value": "folder_sync"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

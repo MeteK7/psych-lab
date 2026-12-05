@@ -13,11 +13,12 @@ const NONE = 'none';
 function trace(ctx: CanvasRenderingContext2D, shape: Drawable): Path2D | null {
   ctx.beginPath();
   switch (shape.type) {
+    // From the left, anticlockwise, as the SVG path data runs (path-data.ts), so a dash starts where SVG's does.
     case 'circle':
-      ctx.arc(shape.cx, shape.cy, shape.r, 0, Math.PI * 2);
+      ctx.arc(shape.cx, shape.cy, shape.r, Math.PI, -Math.PI, true);
       return null;
     case 'ellipse':
-      ctx.ellipse(shape.cx, shape.cy, shape.rx, shape.ry, 0, 0, Math.PI * 2);
+      ctx.ellipse(shape.cx, shape.cy, shape.rx, shape.ry, 0, Math.PI, -Math.PI, true);
       return null;
     case 'rect':
       ctx.roundRect(shape.x, shape.y, shape.width, shape.height, shape.rx ?? 0);

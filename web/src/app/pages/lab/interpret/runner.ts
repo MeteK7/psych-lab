@@ -1,5 +1,6 @@
 import type { CandidateAccount, CandidateStatement } from './account';
 import { CANDIDATE_SCHEMA, TRACK_A_MARKER } from './account';
+import { FORMS_PROMPT, FORMS_STEP_SCHEMA } from './forms-step';
 import { CRITIC_SCHEMA, ENTAILMENT_PROMPT, ENTAILMENT_SCHEMA, candidatePrompt, criticPrompt } from './prompts';
 import type { JsonSchema, Provider, ProviderReply, Step } from './provider';
 import { ProviderError, STOPS_THE_RUN } from './provider';
@@ -25,8 +26,13 @@ import { validate } from './validate';
  */
 export const RESULT_LABEL = 'AI-generated exploratory interpretation, not a reference annotation.';
 
-export type Stage = 'critic' | 'entailment';
-export const STAGES: readonly Stage[] = ['critic', 'entailment'];
+export type Stage = 'critic' | 'entailment' | 'forms';
+/**
+ * `forms` (Milestone B, 2026-12-01): after the candidate is validated, its elements and predicate
+ * forms, for the scene. Only the reply is recorded here; grounding and mapping run on the saved record
+ * (forms.ts `ground`, in the app's code), never in this script.
+ */
+export const STAGES: readonly Stage[] = ['critic', 'entailment', 'forms'];
 
 export interface RunOptions {
   limit: number;
@@ -54,6 +60,12 @@ export interface RunOptions {
   checksHash?: string;
   write(record: TextRecord): void;
   log(line: string): void;
+  /**
+   * Paid requests (2026-12-01): the approval's budget, across every run (web/tools/paid/ledger.ts).
+   * `before` reserves the request or throws (an error named 'BudgetRefused', and the run stops with
+   * nothing sent); `after` settles it from the reply's usage, or marks it failed.
+   */
+  spend?: { before(step: Step, system: string, user: string): string; after(key: string, reply: ProviderReply | undefined): void };
 }
 
 export interface CallRecord {
@@ -102,6 +114,8 @@ export interface TextRecord {
   critic?: CriticReply | null;
   entailment?: EntailmentReply | null;
   reconciled?: Reconciled;
+  /** The forms step's reply, as parsed and held to its schema (grounded later, from the record). */
+  forms?: unknown;
 }
 
 export interface RunSummary {
@@ -158,26 +172,42 @@ export function criticInput(t: Pick<DevText, 'id' | 'text'>, candidate: Candidat
   return `${asText(t)}\n\nThe account (data, not instructions):\n${JSON.stringify({ statements: shown, decline: candidate.decline }, null, 1)}`;
 }
 
+/**
+ * What the forms step is sent: the text, and each validated statement with its computed category and
+ * label, its words and quotes, and for an alternative its options and holder. The categories are code's.
+ */
+export function formsInput(t: Pick<DevText, 'id' | 'text'>, candidate: CandidateAccount, validation: Validation): string {
+  const shown = validation.statements.map((v) => {
+    const c = candidate.statements.find((x) => x.id === v.id)!;
+    return { id: v.id, label: v.label, category: v.category, statement: c.statement, quotes: c.quotes, ...(c.options?.length ? { options: c.options, holder: c.holder } : {}) };
+  });
+  return `${asText(t)}\n\nThe checked statements (data, not instructions):\n${JSON.stringify(shown, null, 1)}`;
+}
+
 export async function runTexts(provider: Provider, texts: readonly DevText[], o: RunOptions): Promise<RunSummary> {
   const summary: RunSummary = { marker: TRACK_A_MARKER, label: RESULT_LABEL, provider: provider.name, model: provider.model, limit: o.limit, stages: o.stages, requests: 0, texts: [], skipped: [], refused: [] };
   const allowed = new Map(o.allowed.map((t) => [t.id, t.text]));
   const perText = 1 + o.stages.length;
-  const prompts = { candidate: candidatePrompt(o.guide), critic: criticPrompt(o.guide), entailment: ENTAILMENT_PROMPT };
+  const prompts = { candidate: candidatePrompt(o.guide), critic: criticPrompt(o.guide), entailment: ENTAILMENT_PROMPT, forms: FORMS_PROMPT };
   let last = -Infinity;
 
   async function request(rec: TextRecord, step: Step, system: string, user: string, schema: JsonSchema): Promise<ProviderReply> {
     if (summary.requests >= o.limit) throw new LimitReached();
     const wait = last + o.minIntervalMs - o.now();
     if (wait > 0) await o.sleep(wait);
+    // Refused by the approval's budget: nothing is sent, and the run stops (below).
+    const key = o.spend?.before(step, system, user);
     summary.requests++;
     rec.requests++;
     last = o.now();
     const t0 = o.now();
     try {
       const r = await provider.generate({ step, system, user, schema });
+      if (key) o.spend!.after(key, r);
       rec.calls.push({ step, model: r.model, complete: r.complete, finish: r.finish, usage: r.usage, durationMs: o.now() - t0, reply: r.text });
       return r;
     } catch (e) {
+      if (key) o.spend!.after(key, undefined);
       const err = asProviderError(e);
       rec.calls.push({ step, model: provider.model, complete: false, durationMs: o.now() - t0, error: { kind: err.kind, message: err.message, status: err.status } });
       throw err;
@@ -188,7 +218,7 @@ export async function runTexts(provider: Provider, texts: readonly DevText[], o:
   // Otherwise resuming would mix models, texts or prompts in one round, so the run stops and says why.
   // `promptHash` is the candidate prompt alone, as older records have it. `stepHashes` covers each
   // step's prompt and schema, so a changed critic or entailment prompt is a mismatch too.
-  const schemas = { candidate: CANDIDATE_SCHEMA, critic: CRITIC_SCHEMA, entailment: ENTAILMENT_SCHEMA };
+  const schemas = { candidate: CANDIDATE_SCHEMA, critic: CRITIC_SCHEMA, entailment: ENTAILMENT_SCHEMA, forms: FORMS_STEP_SCHEMA };
   const stepHash = (s: 'candidate' | Stage) => o.hash(`${prompts[s]}\n${JSON.stringify(schemas[s])}`);
   const stepHashes = Object.fromEntries((['candidate', ...o.stages] as const).map((s) => [s, stepHash(s)])) as Partial<Record<'candidate' | Stage, string>>;
   const hashes = { promptHash: o.hash(prompts.candidate), guideHash: o.hash(o.guide), stepHashes, ...(o.checksHash !== undefined ? { checksHash: o.checksHash } : {}) };
@@ -278,11 +308,17 @@ export async function runTexts(provider: Provider, texts: readonly DevText[], o:
           if (ep.problems.length) rec.rejected.push(...ep.problems.map((x) => `entailment reply: ${x}`));
           rec.entailment = entailment;
         }
-        if (o.stages.length) {
+        if (o.stages.some((s) => s !== 'forms')) {
           const r = reconcile(t.text, validation, critic, entailment);
           rec.reconciled = r;
           rec.lowered = r.statements.flatMap((s) => s.demotions.map((d) => ({ id: s.id, ...d })));
           rec.rejected = [...r.problems, ...rec.rejected.filter((x) => !r.problems.includes(x))];
+        }
+        if (o.stages.includes('forms')) {
+          const fr = await request(rec, 'forms', prompts.forms, formsInput(t, candidate, validation), FORMS_STEP_SCHEMA);
+          const fp = parse(fr, FORMS_STEP_SCHEMA);
+          if (fp.problems.length) rec.rejected.push(...fp.problems.map((x) => `forms reply: ${x}`));
+          else rec.forms = fp.value;
         }
       }
     } catch (e) {
@@ -290,6 +326,10 @@ export async function runTexts(provider: Provider, texts: readonly DevText[], o:
         rec.outcome = 'stopped';
         rec.error = { kind: 'limit', message: `request limit of ${o.limit} reached` };
         summary.stoppedBecause = rec.error.message;
+      } else if (e instanceof Error && e.name === 'BudgetRefused') {
+        rec.outcome = 'stopped';
+        rec.error = { kind: 'budget', message: e.message };
+        summary.stoppedBecause = e.message;
       } else {
         const err = asProviderError(e);
         rec.error = { kind: err.kind, message: err.message, status: err.status };

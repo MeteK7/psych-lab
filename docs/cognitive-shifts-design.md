@@ -49,6 +49,10 @@ Implemented as designed, in the development build only. Changes made while build
 - **CS3 ratings made explicit (2026-11-04, content `cs-not-enough` v4):** both 0–10 ratings stay as a before and after for the same first reading. Step 5, now titled "Your first reading, looked at again", quotes that reading, says other explanations have been checked and that no direction is expected, and shows both numbers once a rating is chosen. The earlier number appears only after rating, so it doesn't pull the new answer towards it. The comparison shows whether self-rated confidence changed, not why.
   - **CS1 and CS2 changes:** the methods are renamed in plain words, with the term in brackets: "Seeing it another way (reappraisal)" and "Looking at all the causes (attributional reframing)". To keep CS1 within 280 words, its method text, Troy and Kross lines, one limit and "About this exercise" are condensed. Their claims are unchanged.
   - **Scope:** the four experiment explanations don't get this part.
+- **CS3 step 3 figure: tried and removed (2026-11-30).** Audit decision A1 (CS3 without a figure) was set aside by your decision, and direction A ("Same gap, several fits", `/lab/candidates`) was bound into step 3.
+  - **Why it was removed:** you judged it meaningless. Abstract shapes (a box, a gap, blue pieces) need an explanation before they say anything about the situation or the readings.
+  - **Kept:** the three abstract directions stay in the Lab as experimental work, not approved solutions.
+  - **What replaces them:** recognizable, layered scenes (the Lab's `/lab/stage`), not yet in the exercise. Step 3 is as it was, apart from the "Add" button now lining up with its field.
 
 ## 1. The experience registry refactor, and how the experiment is protected
 

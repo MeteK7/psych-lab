@@ -1,5 +1,7 @@
 # Temporal fail-closed: plan (2026-11-28)
 
+> **TRACK-A: AI-generated, development only, not validated.**
+>
 > **Status:** plan only, not implemented. The engine, the study and Pass E are unchanged. The numbers below were measured on the current code by a temporary spec, now deleted, which replayed the dispatch's choice under each rule from the patterns' raw figures. Replaying the current rule reproduced every current outcome and the pinned probe counts exactly.
 >
 > The still rule (2026-11-28) is complete. This plan keeps its behaviour and its documented outcomes.

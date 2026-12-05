@@ -1,0 +1,474 @@
+{
+ "marker": "TRACK-A: AI-generated, development only, not validated.",
+ "label": "AI-generated exploratory interpretation, not a reference annotation.",
+ "textId": "D016",
+ "text": "The ferry left ten minutes early, and the last three passengers watched it from the pier.",
+ "provider": "gemini",
+ "model": "gemini-3.8-flash",
+ "date": "2026-12-01",
+ "promptHash": "35b2e72f9858fe698d4b4be3d5feae55a6d84d081e805d0453a51836083fad44",
+ "guideHash": "6ce965845bfc0960f108c9f0d143a7c6ecaf689a26fde7bd792b764988315379",
+ "stepHashes": {
+  "candidate": "a2fb3bb4320684d657df3223e1be4ffd0c9010cc34b53e391640fdc1dab633ee",
+  "forms": "cdb3bad4ce54f82d5f4c33ce3d22086d007e3ef9a6a72c56dd4e01bf4191badb"
+ },
+ "checksHash": "9e762aa0b7ca972a24990c3130ceceebfafb460c20f42564901c4d1e38ffec9c",
+ "stages": [
+  "forms"
+ ],
+ "requests": 2,
+ "durationMs": 162997,
+ "outcome": "complete",
+ "calls": [
+  {
+   "step": "candidate",
+   "model": "gemini-3.8-flash",
+   "complete": true,
+   "finish": "STOP",
+   "usage": {
+    "input": 4953,
+    "output": 488,
+    "thinking": 766,
+    "total": 6207
+   },
+   "durationMs": 75480,
+   "reply": "{\n  \"statements\": [\n    {\n      \"id\": \"S1\",\n      \"statement\": \"The ferry left ten minutes early\",\n      \"derivation\": \"restatement\",\n      \"quotes\": [\"The ferry left ten minutes early\"],\n      \"basis\": \"\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S2\",\n      \"statement\": \"The last three passengers watched the ferry from the pier\",\n      \"derivation\": \"restatement\",\n      \"quotes\": [\"the last three passengers watched it from the pier\"],\n      \"basis\": \"\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S3\",\n      \"statement\": \"The ferry had a scheduled or expected departure time\",\n      \"derivation\": \"presupposition\",\n      \"quotes\": [\"The ferry left ten minutes early\"],\n      \"basis\": \"Leaving early presupposes a scheduled or expected time; no row licenses it\",\n      \"holder\": \"\",\n      \"wouldLicense\": true\n    },\n    {\n      \"id\": \"S4\",\n      \"statement\": \"The last three passengers were left behind on the pier\",\n      \"derivation\": \"pragmatic inference\",\n      \"quotes\": [\"the last three passengers watched it from the pier\"],\n      \"basis\": \"Watching the ferry leave from the pier implies they missed boarding it\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S5\",\n      \"statement\": \"The last three passengers intended to travel on the ferry\",\n      \"derivation\": \"pragmatic inference\",\n      \"quotes\": [\"the last three passengers\"],\n      \"basis\": \"Calling them passengers suggests they intended to take the ferry\",\n      \"holder\": \"\"\n    },\n    {\n      \"id\": \"S6\",\n      \"statement\": \"Why the ferry left ten minutes early\",\n      \"derivation\": \"open question\",\n      \"quotes\": [\"The ferry left ten minutes early\"],\n      \"basis\": \"The text states it left early but not why\",\n      \"holder\": \"\"\n    }\n  ],\n  \"decline\": {\n    \"decline\": false\n  }\n}"
+  },
+  {
+   "step": "forms",
+   "model": "gemini-3.8-flash",
+   "complete": true,
+   "finish": "STOP",
+   "usage": {
+    "input": 1632,
+    "output": 1072,
+    "thinking": 6813,
+    "total": 9517
+   },
+   "durationMs": 87493,
+   "reply": "{\n  \"elements\": [\n    {\n      \"id\": \"ferry\",\n      \"kind\": \"object\",\n      \"look\": \"ferry\",\n      \"quotes\": [\n        \"ferry\"\n      ]\n    },\n    {\n      \"id\": \"passengers\",\n      \"kind\": \"presence\",\n      \"look\": \"figure\",\n      \"quotes\": [\n        \"passengers\"\n      ],\n      \"count\": \"3\"\n    },\n    {\n      \"id\": \"pier\",\n      \"kind\": \"place\",\n      \"look\": \"pier\",\n      \"quotes\": [\n        \"pier\"\n      ]\n    },\n    {\n      \"id\": \"ten_minutes\",\n      \"kind\": \"quantity\",\n      \"look\": \"clock\",\n      \"quotes\": [\n        \"ten minutes\"\n      ]\n    }\n  ],\n  \"forms\": [\n    {\n      \"statement\": \"S1\",\n      \"say\": [\n        {\n          \"p\": \"shifts\",\n          \"args\": [\n            {\n              \"name\": \"what\",\n              \"value\": \"ferry\"\n            },\n            {\n              \"name\": \"by\",\n              \"value\": \"ten_minutes\"\n            },\n            {\n              \"name\": \"later\",\n              \"value\": \"false\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"statement\": \"S2\",\n      \"say\": [\n        {\n          \"p\": \"notices\",\n          \"args\": [\n            {\n              \"name\": \"who\",\n              \"value\": \"passengers\"\n            },\n            {\n              \"name\": \"whom\",\n              \"value\": \"ferry\"\n            }\n          ]\n        },\n        {\n          \"p\": \"located-in\",\n          \"args\": [\n            {\n              \"name\": \"what\",\n              \"value\": \"passengers\"\n            },\n            {\n              \"name\": \"place\",\n              \"value\": \"pier\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"statement\": \"S3\",\n      \"say\": [],\n      \"none\": \"No predicate form directly asserts having a scheduled departure time.\"\n    },\n    {\n      \"statement\": \"S4\",\n      \"say\": [],\n      \"none\": \"No predicate form represents being left behind.\"\n    },\n    {\n      \"statement\": \"S5\",\n      \"say\": [],\n      \"none\": \"No predicate form expresses intending to travel on a specific vehicle.\"\n    },\n    {\n      \"statement\": \"S6\",\n      \"say\": [\n        {\n          \"p\": \"question\",\n          \"args\": [\n            {\n              \"name\": \"about\",\n              \"value\": \"S1\"\n            },\n            {\n              \"name\": \"asks\",\n              \"value\": \"cause\"\n            }\n          ]\n        }\n      ]\n    }\n  ],\n  \"options\": [],\n  \"suggested\": [\n    {\n      \"id\": \"full_capacity\",\n      \"caption\": \"The ferry reached maximum capacity early\",\n      \"basis\": \"Ferries may depart ahead of schedule once full passenger capacity is met.\",\n      \"elements\": [\n        {\n          \"id\": \"capacity\",\n          \"kind\": \"quality\",\n          \"look\": \"mark\",\n          \"quotes\": [\n            \"maximum capacity\"\n          ]\n        }\n      ],\n      \"say\": [\n        {\n          \"p\": \"causes\",\n          \"args\": [\n            {\n              \"name\": \"cause\",\n              \"value\": \"capacity\"\n            },\n            {\n              \"name\": \"effect\",\n              \"value\": \"S1\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"id\": \"weather_warning\",\n      \"caption\": \"Incoming bad weather forced an earlier departure\",\n      \"basis\": \"Vessels often leave early to beat impending severe weather conditions.\",\n      \"elements\": [\n        {\n          \"id\": \"weather\",\n          \"kind\": \"process\",\n          \"look\": \"mark\",\n          \"quotes\": [\n            \"bad weather\"\n          ]\n        }\n      ],\n      \"say\": [\n        {\n          \"p\": \"causes\",\n          \"args\": [\n            {\n              \"name\": \"cause\",\n              \"value\": \"weather\"\n            },\n            {\n              \"name\": \"effect\",\n              \"value\": \"S1\"\n            }\n          ]\n        }\n      ]\n    }\n  ]\n}"
+  }
+ ],
+ "lowered": [
+  {
+   "id": "S3",
+   "from": "L",
+   "to": "I",
+   "rule": "unlicensed",
+   "why": "no licensed pattern covers it"
+  }
+ ],
+ "rejected": [],
+ "proposed": {
+  "statements": [
+   {
+    "id": "S1",
+    "statement": "The ferry left ten minutes early",
+    "derivation": "restatement",
+    "quotes": [
+     "The ferry left ten minutes early"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S2",
+    "statement": "The last three passengers watched the ferry from the pier",
+    "derivation": "restatement",
+    "quotes": [
+     "the last three passengers watched it from the pier"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S3",
+    "statement": "The ferry had a scheduled or expected departure time",
+    "derivation": "presupposition",
+    "quotes": [
+     "The ferry left ten minutes early"
+    ],
+    "basis": "Leaving early presupposes a scheduled or expected time; no row licenses it",
+    "holder": "",
+    "wouldLicense": true
+   },
+   {
+    "id": "S4",
+    "statement": "The last three passengers were left behind on the pier",
+    "derivation": "pragmatic inference",
+    "quotes": [
+     "the last three passengers watched it from the pier"
+    ],
+    "basis": "Watching the ferry leave from the pier implies they missed boarding it",
+    "holder": ""
+   },
+   {
+    "id": "S5",
+    "statement": "The last three passengers intended to travel on the ferry",
+    "derivation": "pragmatic inference",
+    "quotes": [
+     "the last three passengers"
+    ],
+    "basis": "Calling them passengers suggests they intended to take the ferry",
+    "holder": ""
+   },
+   {
+    "id": "S6",
+    "statement": "Why the ferry left ten minutes early",
+    "derivation": "open question",
+    "quotes": [
+     "The ferry left ten minutes early"
+    ],
+    "basis": "The text states it left early but not why",
+    "holder": ""
+   }
+  ],
+  "decline": {
+   "decline": false
+  }
+ },
+ "schema": {
+  "ok": true,
+  "problems": []
+ },
+ "candidate": {
+  "v": 1,
+  "textId": "D016",
+  "text": "The ferry left ten minutes early, and the last three passengers watched it from the pier.",
+  "statements": [
+   {
+    "id": "S1",
+    "statement": "The ferry left ten minutes early",
+    "derivation": "restatement",
+    "quotes": [
+     "The ferry left ten minutes early"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S2",
+    "statement": "The last three passengers watched the ferry from the pier",
+    "derivation": "restatement",
+    "quotes": [
+     "the last three passengers watched it from the pier"
+    ],
+    "basis": "",
+    "holder": ""
+   },
+   {
+    "id": "S3",
+    "statement": "The ferry had a scheduled or expected departure time",
+    "derivation": "presupposition",
+    "quotes": [
+     "The ferry left ten minutes early"
+    ],
+    "basis": "Leaving early presupposes a scheduled or expected time; no row licenses it",
+    "holder": "",
+    "wouldLicense": true
+   },
+   {
+    "id": "S4",
+    "statement": "The last three passengers were left behind on the pier",
+    "derivation": "pragmatic inference",
+    "quotes": [
+     "the last three passengers watched it from the pier"
+    ],
+    "basis": "Watching the ferry leave from the pier implies they missed boarding it",
+    "holder": ""
+   },
+   {
+    "id": "S5",
+    "statement": "The last three passengers intended to travel on the ferry",
+    "derivation": "pragmatic inference",
+    "quotes": [
+     "the last three passengers"
+    ],
+    "basis": "Calling them passengers suggests they intended to take the ferry",
+    "holder": ""
+   },
+   {
+    "id": "S6",
+    "statement": "Why the ferry left ten minutes early",
+    "derivation": "open question",
+    "quotes": [
+     "The ferry left ten minutes early"
+    ],
+    "basis": "The text states it left early but not why",
+    "holder": ""
+   }
+  ],
+  "decline": {
+   "decline": false
+  },
+  "provenance": {
+   "marker": "TRACK-A: AI-generated, development only, not validated.",
+   "author": "model",
+   "model": "gemini-3.8-flash",
+   "servedBy": "gemini-3.8-flash",
+   "promptHash": "35b2e72f9858fe698d4b4be3d5feae55a6d84d081e805d0453a51836083fad44",
+   "guideHash": "6ce965845bfc0960f108c9f0d143a7c6ecaf689a26fde7bd792b764988315379",
+   "date": "2026-12-01"
+  }
+ },
+ "validation": {
+  "textId": "D016",
+  "statements": [
+   {
+    "id": "S1",
+    "statement": "The ferry left ten minutes early",
+    "derivation": "restatement",
+    "ceiling": "R",
+    "category": "R",
+    "label": "R1",
+    "demotions": []
+   },
+   {
+    "id": "S2",
+    "statement": "The last three passengers watched the ferry from the pier",
+    "derivation": "restatement",
+    "ceiling": "R",
+    "category": "R",
+    "label": "R2",
+    "demotions": []
+   },
+   {
+    "id": "S3",
+    "statement": "The ferry had a scheduled or expected departure time",
+    "derivation": "presupposition",
+    "ceiling": "L",
+    "category": "I",
+    "label": "I1",
+    "demotions": [
+     {
+      "from": "L",
+      "to": "I",
+      "rule": "unlicensed",
+      "why": "no licensed pattern covers it"
+     }
+    ],
+    "wouldLicense": true
+   },
+   {
+    "id": "S4",
+    "statement": "The last three passengers were left behind on the pier",
+    "derivation": "pragmatic inference",
+    "ceiling": "I",
+    "category": "I",
+    "label": "I2",
+    "demotions": []
+   },
+   {
+    "id": "S5",
+    "statement": "The last three passengers intended to travel on the ferry",
+    "derivation": "pragmatic inference",
+    "ceiling": "I",
+    "category": "I",
+    "label": "I3",
+    "demotions": []
+   },
+   {
+    "id": "S6",
+    "statement": "Why the ferry left ten minutes early",
+    "derivation": "open question",
+    "ceiling": "U",
+    "category": "U",
+    "label": "U1",
+    "demotions": []
+   }
+  ],
+  "problems": [],
+  "flags": [],
+  "decline": {
+   "decline": false
+  }
+ },
+ "forms": {
+  "elements": [
+   {
+    "id": "ferry",
+    "kind": "object",
+    "look": "ferry",
+    "quotes": [
+     "ferry"
+    ]
+   },
+   {
+    "id": "passengers",
+    "kind": "presence",
+    "look": "figure",
+    "quotes": [
+     "passengers"
+    ],
+    "count": "3"
+   },
+   {
+    "id": "pier",
+    "kind": "place",
+    "look": "pier",
+    "quotes": [
+     "pier"
+    ]
+   },
+   {
+    "id": "ten_minutes",
+    "kind": "quantity",
+    "look": "clock",
+    "quotes": [
+     "ten minutes"
+    ]
+   }
+  ],
+  "forms": [
+   {
+    "statement": "S1",
+    "say": [
+     {
+      "p": "shifts",
+      "args": [
+       {
+        "name": "what",
+        "value": "ferry"
+       },
+       {
+        "name": "by",
+        "value": "ten_minutes"
+       },
+       {
+        "name": "later",
+        "value": "false"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "statement": "S2",
+    "say": [
+     {
+      "p": "notices",
+      "args": [
+       {
+        "name": "who",
+        "value": "passengers"
+       },
+       {
+        "name": "whom",
+        "value": "ferry"
+       }
+      ]
+     },
+     {
+      "p": "located-in",
+      "args": [
+       {
+        "name": "what",
+        "value": "passengers"
+       },
+       {
+        "name": "place",
+        "value": "pier"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "statement": "S3",
+    "say": [],
+    "none": "No predicate form directly asserts having a scheduled departure time."
+   },
+   {
+    "statement": "S4",
+    "say": [],
+    "none": "No predicate form represents being left behind."
+   },
+   {
+    "statement": "S5",
+    "say": [],
+    "none": "No predicate form expresses intending to travel on a specific vehicle."
+   },
+   {
+    "statement": "S6",
+    "say": [
+     {
+      "p": "question",
+      "args": [
+       {
+        "name": "about",
+        "value": "S1"
+       },
+       {
+        "name": "asks",
+        "value": "cause"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "options": [],
+  "suggested": [
+   {
+    "id": "full_capacity",
+    "caption": "The ferry reached maximum capacity early",
+    "basis": "Ferries may depart ahead of schedule once full passenger capacity is met.",
+    "elements": [
+     {
+      "id": "capacity",
+      "kind": "quality",
+      "look": "mark",
+      "quotes": [
+       "maximum capacity"
+      ]
+     }
+    ],
+    "say": [
+     {
+      "p": "causes",
+      "args": [
+       {
+        "name": "cause",
+        "value": "capacity"
+       },
+       {
+        "name": "effect",
+        "value": "S1"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "weather_warning",
+    "caption": "Incoming bad weather forced an earlier departure",
+    "basis": "Vessels often leave early to beat impending severe weather conditions.",
+    "elements": [
+     {
+      "id": "weather",
+      "kind": "process",
+      "look": "mark",
+      "quotes": [
+       "bad weather"
+      ]
+     }
+    ],
+    "say": [
+     {
+      "p": "causes",
+      "args": [
+       {
+        "name": "cause",
+        "value": "weather"
+       },
+       {
+        "name": "effect",
+        "value": "S1"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

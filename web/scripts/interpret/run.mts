@@ -27,7 +27,9 @@
 //   --round <name>         required with --review-from: the reviews' folder
 //   node --import ./scripts/interpret/register.mjs scripts/interpret/run.mts --dry --review-from dev-1-lite --round crit-1 --model gemini-3.5-flash-lite --only D003,D005
 import { createHash } from 'node:crypto';
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { projectBudget, readApprovals } from '../../tools/paid/ledger-files';
+import { textCost } from '../../tools/paid/ledger';
 import { TRACK_A_MARKER } from '../../src/app/pages/lab/interpret/account';
 import { FIXTURES } from '../../src/app/pages/lab/interpret/fixtures';
 import { ProviderError } from '../../src/app/pages/lab/interpret/provider';
@@ -62,6 +64,9 @@ if (reviewFrom !== undefined && !option('round')) fail('--review-from needs --ro
 if (reviewFrom !== undefined && stages.length) fail('--review-from runs the critic only; leave out --stages.');
 if (reviewFrom !== undefined && !/^[\w-]+$/.test(reviewFrom)) fail('--review-from is a round name: letters, digits, - and _ only.');
 const round = option('round') ?? 'dev-1';
+// Paid tier (2026-12-01): every request is spent under an approval the project owner gave, within its
+// limits across every run (docs/paid-requests/, web/tools/paid/ledger.ts). Checked before any request.
+const approvalId = option('approval');
 const timeout = Number(option('timeout') ?? 300);
 if (!Number.isInteger(limit) || limit < 1) fail('--limit is a whole number, 1 or more.');
 if (!(rpm > 0)) fail('--rpm is a number above 0.');
@@ -115,6 +120,8 @@ if (reviewFrom !== undefined) {
   if (refusedAll.length) console.log(`Refused: ${refusedAll.map((r) => `${r.id} (${r.why})`).join('; ')}`);
   if (plan.mismatches.length) console.log(`Mismatch, nothing would be sent: ${plan.mismatches.join('; ')}`);
   if (process.argv.includes('--dry')) process.exit(0);
+  // The critic-only review isn't wired to the paid-request ledger: on the paid tier it doesn't run.
+  fail('The critic-only review is not connected to the paid-request ledger (docs/paid-requests/), so it does not run on the paid tier. Nothing was sent.');
   if (plan.mismatches.length) fail('Nothing was sent. Use a new --round for another candidate round, model, critic prompt or guide.');
   if (!plan.take.length) fail('Nothing to review. No request was sent.');
 
@@ -160,6 +167,17 @@ if (!process.argv.includes('--connectivity')) {
 }
 if (process.argv.includes('--dry')) process.exit(0);
 if (!process.argv.includes('--connectivity') && !take.length) fail('No development-set text to run. Write texts in docs/interpretation-dev/dev-set/texts.md.');
+const approval = readApprovals().find((a) => a.id === approvalId);
+if (!approvalId || !approval) fail(`--approval names the approval this run is spent under (docs/paid-requests/approvals.json)${approvalId ? `; there is no '${approvalId}'` : ''}. Nothing was sent.`);
+if (approval!.status !== 'open' || !approval!.models.includes(model) || approval!.prices?.[model]?.inPerM === undefined)
+  fail(`The approval '${approvalId}' is closed, doesn't cover ${model}, or has no checked price for it. Nothing was sent.`);
+const budget = projectBudget(approvalId, 'interpret', process.argv.includes('--connectivity') ? 'connectivity' : round);
+// Estimated before each request: its prompt's length at about 3 characters a token, and a reply of up
+// to 8,000 tokens (output and thinking), at the approval's prices; settled from the reply's own counts.
+const estimate = (system: string, user: string) => {
+  const p = approval!.prices![model];
+  return Math.round(((((system.length + user.length) / 3) * p.inPerM! + 8000 * p.outPerM!) / 1e6) * 1e5) / 1e5;
+};
 
 let built: ReturnType<typeof makeProvider>;
 try {
@@ -173,7 +191,9 @@ const date = new Date().toISOString().slice(0, 10);
 if (process.argv.includes('--connectivity')) {
   const out = `${DOCS}interpretation-dev/runs/connectivity/`;
   mkdirSync(out, { recursive: true });
+  const key = budget.before(model, estimate('connectivity', 'connectivity'));
   const r = await connectivity(provider, { secrets, now: Date.now, date });
+  budget.after(key, model, r.call ? textCost(approval, model, r.call.usage) : undefined, !r.call);
   // One file per attempt, named by its UTC time, so no attempt overwrites another.
   writeFileSync(`${out}${new Date().toISOString().replace(/[:.]/g, '-')}-${model}.json`, JSON.stringify({ ...r, at: new Date().toISOString() }, null, 1));
   console.log(redact(r.ok ? `Connectivity: OK (${r.call?.model}, ${r.durationMs} ms).` : `Connectivity: failed (${r.error ? `${r.error.kind}: ${r.error.message}` : `reply: ${r.call?.reply}`}).`, secrets));
@@ -205,10 +225,19 @@ const summary = await runTexts(provider, take, {
   },
   // The latest record per text, and every attempt appended to attempts.jsonl, which is never rewritten.
   write: (rec) => {
+    // A record it replaces is kept, never overwritten (2026-12-01): moved into history/ first.
+    if (existsSync(`${OUT}${rec.textId}.json`)) {
+      mkdirSync(`${OUT}history/`, { recursive: true });
+      copyFileSync(`${OUT}${rec.textId}.json`, `${OUT}history/${rec.textId}.${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
+    }
     writeFileSync(`${OUT}${rec.textId}.json`, JSON.stringify(rec, null, 1));
     appendFileSync(`${OUT}attempts.jsonl`, `${JSON.stringify({ loggedAt: new Date().toISOString(), ...rec })}\n`);
   },
   log: (line) => console.log(line),
+  spend: {
+    before: (_step, system, user) => budget.before(model, estimate(system, user)),
+    after: (key, reply) => budget.after(key, model, reply ? textCost(approval, model, reply.usage) : undefined, !reply),
+  },
 });
 const finished = { ...summary, refused: [...refused, ...summary.refused], date, at: new Date().toISOString() };
 writeFileSync(`${OUT}summary.json`, JSON.stringify(finished, null, 1));

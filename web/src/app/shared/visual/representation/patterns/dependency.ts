@@ -5,7 +5,7 @@ import { label, path, r2, shape } from '../kit/elements';
 import { formOf, solid } from '../kit/forms';
 import { Pt, circlePath, ease, phaseProgress, polyline } from '../kit/paths';
 import { FRAME, Key, Space, cameraOn, framedKey } from '../kit/spatial';
-import { Stance, Statement, drawable, find, isEstablished } from '../contract';
+import { Stance, Statement, drawable, find, holdsIn, isEstablished } from '../contract';
 import { Subject, Figure, SAFE, composed, coverage } from '../setting';
 import type { FieldTuning } from '../idioms/field';
 import { CY, KineticTuning, roundedRect, countOf } from '../idioms/kinetic';
@@ -85,6 +85,34 @@ function notCovered(c: Subject, r: Reading): Record<string, string> {
   return Object.fromEntries(drawable(c.rep).filter((s) => s.say.p === 'question' && s !== r.open).map((s) => [s.id, 'this pattern draws no place for this question']));
 }
 
+/** The phase a moment falls in, in equal steps (the end of the timeline is in its last phase). */
+const phaseAt = (u: number, n: number) => Math.min(n - 1, Math.max(0, Math.floor(u * n)));
+
+/** Whether the whole's outline holds: while any part-of statement of that whole does. */
+function wholeHolds(c: Subject, r: Reading, k: number): boolean {
+  return !!r.whole && find(c.rep, 'part-of').some((s) => s.say.whole === r.whole!.say.whole && s !== r.group && holdsIn(c.rep, s, k));
+}
+
+/**
+ * What the kinetic figure draws over time (2026-11-30), as it draws it: the line from its first phase,
+ * while it holds (an unphased line only in the last phase: under-display, unchanged); the open ring
+ * once the line is complete; each fill, base, outline and group in its statement's phases. A statement
+ * of a kind it lists but doesn't draw here (the place of something that isn't a part) is shown in none.
+ */
+function dependencyShown(c: Subject, r: Reading): Record<string, readonly string[]> {
+  const phases = c.rep.time.phases;
+  const n = r.k.n;
+  const where = (f: (k: number) => boolean) => phases.filter((_, k) => f(k));
+  const holds = (s: Statement, k: number) => holdsIn(c.rep, s, k);
+  const out: Record<string, readonly string[]> = { [r.dep.id]: where((k) => k >= r.k.dep && holds(r.dep, k)) };
+  if (r.open) out[r.open.id] = where((k) => holds(r.dep, k) && (k > r.k.dep || (k === r.k.dep && k === n - 1)));
+  for (const s of find(c.rep, 'complete')) out[s.id] = r.parts.includes(s.say.what) ? where((k) => k >= r.completeAt.get(s.say.what)! && holds(s, k)) : [];
+  for (const s of find(c.rep, 'located-in')) out[s.id] = r.parts.includes(s.say.what) && r.placeOf.get(s.say.what) === s ? where((k) => holds(s, k)) : [];
+  for (const s of find(c.rep, 'part-of'))
+    out[s.id] = s === r.group ? where((k) => holds(s, k)) : r.whole && s.say.whole === r.whole.say.whole ? where((k) => wholeHolds(c, r, k)) : [];
+  return out;
+}
+
 const cites = (c: Subject, id: string) =>
   drawable(c.rep)
     .filter((s) => Object.values(s.say).includes(id) && s.say.p !== 'question')
@@ -112,8 +140,8 @@ export function dependencyKinetic(c: Subject, t: KineticTuning): Figure {
     axes: { space: 'flat', time: 'moving', substance: 'forms', mode: 'direct', viewpoint: 'fixed' },
     motion: { kind: 'timeline', duration, steps: [...c.rep.time.phases] },
     alt,
-    // The temporal pilot (dispatch.ts): the dependency line, as drawn, from its phase to the end.
-    shownIn: { [r.dep.id]: c.rep.time.phases.slice(Math.max(0, r.k.dep)) },
+    // What it draws over time (dispatch.ts; the pilot reported the line only): each mark in the phases it is drawn in.
+    shownIn: dependencyShown(c, r),
     coverage: coverage(
       c.rep,
       covered(c, r, {
@@ -128,20 +156,25 @@ export function dependencyKinetic(c: Subject, t: KineticTuning): Figure {
     ),
     compose(at: number) {
       const u = Math.min(1, Math.max(0, at));
-      const pDep = ease.move(phaseProgress(u, r.k.dep, r.k.n));
+      // 2026-11-30: each relation's marks are drawn only while it holds; the parts and what they depend on stay.
+      const now = phaseAt(u, r.k.n);
+      const holds = (s: Statement | undefined) => !!s && holdsIn(c.rep, s, now);
+      const pDep = holds(r.dep) ? ease.move(phaseProgress(u, r.k.dep, r.k.n)) : 0;
+      const wholeOn = wholeHolds(c, r, now);
       const below: SceneElement[] = [];
       const els: SceneElement[] = [];
-      if (r.whole) below.push(path(r.whole.say.whole, roundedRect(x0 - 24, y - h / 2 - 34, r.parts.length * (w + gap) - gap + 48, h + 96, 22), { role: 'context', line: 'hair' }, [r.whole.id], 'The whole the parts belong to.'));
+      if (r.whole && wholeOn) below.push(path(r.whole.say.whole, roundedRect(x0 - 24, y - h / 2 - 34, r.parts.length * (w + gap) - gap + 48, h + 96, 22), { role: 'context', line: 'hair' }, [r.whole.id], 'The whole the parts belong to.'));
       r.parts.forEach((p, k) => {
         const [cx, cy] = partAt(k);
-        const done = r.complete.has(p) ? ease.move(phaseProgress(u, r.completeAt.get(p)!, r.k.n)) : 0;
+        const done = r.complete.has(p) && find(c.rep, 'complete').some((s) => s.say.what === p && holds(s)) ? ease.move(phaseProgress(u, r.completeAt.get(p)!, r.k.n)) : 0;
         const place = r.placeOf.get(p);
-        if (place) below.push(shape(`${p}-base`, { type: 'line', x1: cx - w / 2, y1: cy + h / 2 + 12, x2: cx + w / 2, y2: cy + h / 2 + 12 }, { role: 'context', line: 'regular' }, [place.id], 'Where this part is.'));
+        if (place && holds(place)) below.push(shape(`${p}-base`, { type: 'line', x1: cx - w / 2, y1: cy + h / 2 + 12, x2: cx + w / 2, y2: cy + h / 2 + 12 }, { role: 'context', line: 'regular' }, [place.id], 'Where this part is.'));
         els.push(path(p, roundedRect(cx - w / 2, cy - h / 2, w, h, 14), done >= 1 ? { role: 'near', material: 'tonal' } : { role: 'context', line: 'regular' }, cites(c, p), r.complete.has(p) ? 'A part that is complete: filled.' : 'A part whose state the text doesn’t give: an outline.'));
         if (done > 0 && done < 1) els.push(path(`${p}-filling`, roundedRect(cx - w / 2, cy + h / 2 - h * done, w, h * done, 6), { role: 'near', material: 'tonal' }, find(c.rep, 'complete').filter((s) => s.say.what === p).map((s) => s.id), 'Becoming complete.'));
       });
       members.forEach((p, k) => {
         const isSource = k < m;
+        if (!isSource && !holds(r.group)) return;
         els.push(shape(isSource ? `${on}-${k + 1}` : `${r.group?.say.whole ?? on}-${k + 1}`, { type: 'circle', cx: r2(p[0]), cy: r2(p[1]), r: 16 }, isSource ? { role: 'subject', material: 'solid' } : { role: 'context', material: 'solid' }, isSource ? cites(c, on) : [r.group!.id], isSource ? 'What it depends on.' : 'The rest of their group.'));
       });
       if (pDep > 0) {
@@ -153,10 +186,10 @@ export function dependencyKinetic(c: Subject, t: KineticTuning): Figure {
       const labels: SceneElement[] = t.labelForms
         ? [
             ...r.parts.map((p, k) => label(`${p}-label`, p, [r2(partAt(k)[0]), r2(partAt(k)[1] + 5)], 'middle', cites(c, p), 'Names the part.')),
-            ...r.parts.filter((p) => r.placeOf.has(p)).map((p) => label(`${p}-place-label`, r.placeOf.get(p)!.say.place, [r2(partAt(r.parts.indexOf(p))[0]), r2(y + h / 2 + 34)], 'middle', [r.placeOf.get(p)!.id], 'Names where it is.', { tone: 'label-soft' })),
-            ...(r.whole ? [label('whole-label', r.whole.say.whole, [r2(x0 - 10), r2(y - h / 2 - 16)], 'start', [r.whole.id], 'Names the whole.', { tone: 'label-soft' })] : []),
+            ...r.parts.filter((p) => r.placeOf.has(p) && holds(r.placeOf.get(p))).map((p) => label(`${p}-place-label`, r.placeOf.get(p)!.say.place, [r2(partAt(r.parts.indexOf(p))[0]), r2(y + h / 2 + 34)], 'middle', [r.placeOf.get(p)!.id], 'Names where it is.', { tone: 'label-soft' })),
+            ...(r.whole && wholeOn ? [label('whole-label', r.whole.say.whole, [r2(x0 - 10), r2(y - h / 2 - 16)], 'start', [r.whole.id], 'Names the whole.', { tone: 'label-soft' })] : []),
             label('source-label', on, [r2(sc[0]), r2(members[members.length - 1][1] + 44)], 'middle', cites(c, on), 'Names what it depends on.'),
-            ...(r.group ? [label('group-label', r.group.say.whole, [r2(gx), r2(members[0][1] - 62)], 'middle', [r.group.id], 'Names their group.', { tone: 'label-soft' })] : []),
+            ...(r.group && holds(r.group) ? [label('group-label', r.group.say.whole, [r2(gx), r2(members[0][1] - 62)], 'middle', [r.group.id], 'Names their group.', { tone: 'label-soft' })] : []),
           ]
         : [];
       const layers: Layer[] = [

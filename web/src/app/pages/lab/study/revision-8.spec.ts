@@ -135,7 +135,11 @@ describe('revision 8: patterns that know what they draw', () => {
     // "shown" were field compositions listing a form twice; the engine's coverage check found them.)
     // The still rule (2026-11-28) refuses 222 more runs: a still showing a state held only in some
     // phases. Before it: 681 / 366 / 4,368 / 0. The total, 5,415, and the failures (none) are unchanged.
-    expect(counts).toEqual({ shown: 551, 'declared not shown': 274, 'refused by declared need': 4590, failed: 0 });
+    // The additions' report (2026-11-29, compose.ts) refuses 3 more: U5 kinetic with a possibility set
+    // added (fresh, reuse, repeat). The felt base's timeline then has a step beyond the phases, so the
+    // additions can't keep to their phases and report every moment; U5's wallet, held at checkout, is
+    // then drawn in "now". Before it: 551 / 274 / 4,590 / 0.
+    expect(counts).toEqual({ shown: 548, 'declared not shown': 274, 'refused by declared need': 4593, failed: 0 });
     // The probe must not pass by refusing everything.
     expect(counts.shown + counts['declared not shown']).toBeGreaterThan(0);
   });

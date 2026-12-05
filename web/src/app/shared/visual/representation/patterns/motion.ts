@@ -81,6 +81,30 @@ function formsShown(c: Subject, how: string): Record<string, string> {
   return Object.fromEntries(drawable(c.rep).filter((s) => s.say.p === 'form').map((s) => [s.id, how]));
 }
 
+/**
+ * What a moving figure draws over time (2026-11-30), as it draws it, for the statements whose marks keep
+ * to a phase or hold throughout: the meeting's ring in its phase; the height, and the forms of what is
+ * drawn throughout, in every phase; the open fate from when the moved thing starts. Not reported: the
+ * route (`flows`) and the moving (`displaced`), whose marks stay drawn after their phases. Whether such a
+ * mark is the event still holding or a trace of it waits for the decision on `flows` (dispatch.ts).
+ * In the field idiom the meeting's disturbance stays too, so `contact` waits there as well.
+ */
+function motionShown(c: Subject, r: Reading, idiom: 'kinetic' | 'field', ranged: boolean, rise: boolean): Record<string, readonly string[]> {
+  const phases = c.rep.time.phases;
+  const n = r.k.n;
+  const where = (f: (k: number) => boolean) => phases.filter((_, k) => f(k));
+  const out: Record<string, readonly string[]> = {};
+  if (r.raised) out[r.raised.id] = idiom === 'kinetic' ? phases : where((k) => k >= r.k.flow);
+  if (idiom === 'kinetic' && r.contact) out[r.contact.id] = [phases[r.k.contact]];
+  if (r.fate)
+    out[r.fate.id] = !r.moved || !r.met ? [] : idiom === 'kinetic' ? (ranged ? where((k) => k >= r.k.moved) : []) : where((k) => k > r.k.moved || (k === r.k.moved && k === n - 1));
+  if (idiom === 'kinetic') {
+    const drawnWithForm = [r.mover, ...(r.met ? [r.met] : []), ...(r.flow ? [r.flow.say.to, ...(rise ? [r.flow.say.from] : [])] : [])];
+    for (const s of find(c.rep, 'form')) out[s.id] = drawnWithForm.includes(s.say.what) ? phases : [];
+  }
+  return out;
+}
+
 const KINETIC_AXES = { space: 'flat', time: 'moving', substance: 'forms', mode: 'direct', viewpoint: 'fixed' } as const;
 const SPATIAL_AXES = { space: 'spatial', time: 'still', substance: 'forms', mode: 'direct', viewpoint: 'movable' } as const;
 const fieldAxes = (moving: boolean) => ({ space: 'flat', time: moving ? 'moving' : 'still', substance: 'field', mode: 'metaphorical', viewpoint: 'fixed' }) as const;
@@ -139,6 +163,7 @@ export function motionKinetic(c: Subject, t: KineticTuning): Figure {
     axes: KINETIC_AXES,
     motion: { kind: 'timeline', duration, steps: [...c.rep.time.phases] },
     alt,
+    shownIn: motionShown(c, r, 'kinetic', ranged, !!L.rise),
     coverage: coverage(
       c.rep,
       {
@@ -326,6 +351,7 @@ export function motionField(c: Subject, t: FieldTuning): Figure {
     axes: fieldAxes(!!duration),
     motion: duration ? { kind: 'timeline', duration, steps: [...c.rep.time.phases] } : { kind: 'still' },
     alt,
+    ...(duration ? { shownIn: motionShown(c, r, 'field', false, !!L.rise) } : {}),
     coverage: coverage(
       c.rep,
       {
