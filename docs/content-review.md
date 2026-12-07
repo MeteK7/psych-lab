@@ -54,6 +54,7 @@
 | `web/src/content/mcii.v2.json` | 2 | Your wish, and what's in the way (development only; also see `mcii-design.md` §7) |
 | `web/src/content/science/mcii.v1.json` | 1 | Why this exercise? (Your wish, and what's in the way) |
 | `web/src/content/science/sources-mcii.v1.json` | 1 | Sources in that explanation |
+| `web/src/content/cs-not-enough.v5.json`, block `scene` | 5 | CS3's picture: the look buttons, the words in the picture, the text alternatives (development only; review with `cs3-picture-review-form.md` part B) |
 | `web/src/app/flow/conditions.ts` | — | Card names, descriptions, method names, "What happens" lists |
 | `web/src/app/areas.ts` | — | Home and area texts |
 | `web/src/app/pages/experiment/experiment-texts.ts` | — | My experiment page |

@@ -52,7 +52,23 @@ Implemented as designed, in the development build only. Changes made while build
 - **CS3 step 3 figure: tried and removed (2026-11-30).** Audit decision A1 (CS3 without a figure) was set aside by your decision, and direction A ("Same gap, several fits", `/lab/candidates`) was bound into step 3.
   - **Why it was removed:** you judged it meaningless. Abstract shapes (a box, a gap, blue pieces) need an explanation before they say anything about the situation or the readings.
   - **Kept:** the three abstract directions stay in the Lab as experimental work, not approved solutions.
-  - **What replaces them:** recognizable, layered scenes (the Lab's `/lab/stage`), not yet in the exercise. Step 3 is as it was, apart from the "Add" button now lining up with its field.
+  - **What replaces them:** recognizable, layered scenes (the Lab's `/lab/stage`), not yet in the exercise at the time (now in it: see the next entry). Step 3 is as it was, apart from the "Add" button now lining up with its field.
+- **CS3 picture in place (2026-12-07, content `cs-not-enough` v5; `cs3-integration-proposal.md` Phase B, after R2 accepted `cs3.situation@1`, `visual-reviews.md` entry 7):**
+  - **What the person sees:** one picture that stays in place through Steps 2–5, first in each step, for CS3's six situations. A situation the person describes themself has no picture (Stage 3 waits for your privacy decision).
+    - **Step 2:** what happened, with the space around it closed.
+    - **Step 3:** "Look at a possibility": one button per reading, under the picture and apart from the tick boxes. It draws that reading around what happened. Looking never ticks anything and is never recorded; the first reading is named in words only.
+    - **Step 4:** the person's own step at their side. "Leave" adds nothing.
+    - **Step 5:** the quiet scene only after the rating, with the comparison, below the question. Holding its place at the top left Step 5 opening on a blank screen, so it comes after the rating instead: nothing above it moves, and the question is in view at once.
+  - **What stays as it was:** every step's questions, tick boxes, ratings and wording, and what is recorded, apart from `visual_source` on each pictured step, e.g. `scene:cs3.situation@1;theme:cognitive@2`. The picture is an illustration: the step works without it.
+  - **Never in the picture:** the person's own words. Their own readings are drawn as open figures captioned "Your own explanation"; their words stay on the page's own buttons.
+  - **Also fixed:** after "Done" in Step 3, focus moves to the "Next" that replaces it.
+  - **New words (v5):** the look buttons' legend and hint, "your first reading", "Your own explanation", the names beside the people ("You", "Manager", "The group", "Friend", "Classmate", "Teacher"), the "?" mark, and the text alternatives. All are drafts for the content review. No earlier text changed.
+  - **R3, your verdict "Accept with changes" (2026-12-07; `visual-reviews.md` entry 8), changes made 2026-12-08 (`cs3-phase-b.md` §6):**
+    - On short windows the picture is a little narrower, never below the width where its smallest words are 12 px (887 px; 517 px tall at 1024 × 768).
+    - A screen reader announces the picture once: the slot's figure keeps the text alternative, and the drawn figure inside is hidden.
+    - The picture's code loads while Step 1 is answered, so the picture is drawn, and `visual_source` names its version, before the person can move on. Navigation is unchanged.
+    - Set aside: Step 5's placement goes to the psychology-trained reviewer as built. A picture that stays across steps is a separate improvement candidate.
+  - **Still needed before your merge:** the psychology-trained reviewer (with a veto) and the content review, with `cs3-picture-review-form.md`.
 
 ## 1. The experience registry refactor, and how the experiment is protected
 
