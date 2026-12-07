@@ -30,6 +30,9 @@ async function choose(page: Page, first: ReturnType<Page['locator']>, arrows = 0
   for (let i = 0; i < arrows; i++) await page.keyboard.press('ArrowRight');
 }
 
+/** CS3's picture: the slot's figure, named by its text alternative. */
+const picture = (page: Page) => page.locator('app-cs-not-enough app-visual-slot figure');
+
 async function step(page: Page, title: string): Promise<void> {
   await expect(page.locator('h2.progress')).toContainText(title);
   await expectNoSeriousA11yIssues(page, title);
@@ -141,6 +144,10 @@ test.describe('Cognitive shifts, keyboard only', () => {
     await pressButton(page, 'Next');
 
     await step(page, 'Your first reading');
+    // The picture comes first in Steps 2–5, named by its text alternative: here, what happened only.
+    await expect(picture(page)).toHaveAttribute('aria-label', /^What happened, in the middle: A friend hasn't replied to your message for a day\. .* Around it, a closed space for what isn’t known\.$/);
+    // Announced once: one image in the accessibility tree, named by the text alternative.
+    expect((await page.locator('app-cs-not-enough app-visual-slot').ariaSnapshot()).match(/\bimg "/g)).toHaveLength(1);
     await choose(page, page.getByRole('radio').first(), 1); // the second reading
     await expect(page.getByRole('radio', { name: "They don't want to talk to me." })).toBeChecked();
     await rateByKeyboard(page, 'How sure are you that this reading is right?', 8);
@@ -148,16 +155,29 @@ test.describe('Cognitive shifts, keyboard only', () => {
 
     await step(page, 'Could these explain it?');
     await expect(page.getByRole('heading', { name: 'What happened' })).toBeVisible();
+    // Looking at a possibility, by keyboard: its own buttons under the picture, the first reading named in words.
+    const looks = page.getByRole('group', { name: 'Look at a possibility' });
+    await expect(looks.getByRole('button')).toHaveCount(6);
+    await pressButton(page, "They don't want to talk to me. · your first reading");
+    await expect(looks.getByRole('button', { name: /^They don't want to talk to me\./ })).toHaveAttribute('aria-pressed', 'true');
+    await expect(picture(page)).toHaveAttribute('aria-label', /Around it, one possible explanation, drawn dashed: “They don't want to talk to me\.”/);
+    await pressButton(page, 'They saw it at a bad moment and forgot.');
+    await expect(picture(page)).toHaveAttribute('aria-label', /drawn dashed: “They saw it at a bad moment and forgot\.”/);
+    await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(0); // looking never ticks
+    await expectNoSeriousA11yIssues(page, 'looking at a possibility');
     await choose(page, page.getByRole('checkbox', { name: "They've got a lot going on right now." }));
     await choose(page, page.getByRole('checkbox', { name: 'They saw it at a bad moment and forgot.' }));
     await pressButton(page, 'Done');
     await expect(page.getByRole('status')).toContainText('What happened could fit 3 readings, including yours.');
+    // Done is replaced by Next: the keyboard's place goes with it.
+    await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeFocused();
     await expectNoSeriousA11yIssues(page, 'what the facts could fit');
-    await pressButton(page, 'Next');
+    await page.keyboard.press('Enter');
 
     await step(page, 'Can you find out?');
     await choose(page, page.getByRole('radio', { name: "I'll ask them" }));
     await expect(page.getByRole('status')).toContainText('One way to ask without assuming your reading');
+    await expect(picture(page)).toHaveAttribute('aria-label', /At your side, your own next step: “I'll ask them”\. Nothing else changes/);
     await expectNoSeriousA11yIssues(page, 'how to find out');
     await pressButton(page, 'Next');
 
@@ -165,17 +185,55 @@ test.describe('Cognitive shifts, keyboard only', () => {
     await expect(page.getByText("In Step 2, this was your first reading: ‘They don't want to talk to me.’")).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Two questions to keep' })).toBeVisible();
     await expect(page.getByRole('status')).toHaveCount(0); // no comparison before rating
+    await expect(picture(page)).toHaveCount(0); // and no picture
     await rateByKeyboard(page, 'Thinking back to that first reading: how sure are you now that it was right?', 5);
     await expect(page.getByRole('status')).toContainText('In Step 2 you rated it 8. Now you rate it 5.');
+    await expect(picture(page)).toHaveAttribute('aria-label', /The scene, quiet\./);
     await expectNoSeriousA11yIssues(page, 'first reading looked at again');
     await pressButton(page, 'Finish');
     await expect(page.getByRole('heading', { name: 'Exercise complete' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Plan your first step' })).toBeVisible();
 
     await expect.poll(async () => (await savedSession(page, id)).status).toBe('completed');
-    // Try it keeps only that the exercise ran, and when (M1); the ratings are checked in
-    // cs-exercises.spec.ts.
-    expect((await savedSession(page, id)).ratings).toBeNull();
+    // Try it keeps only that the exercise ran, and when (M1), and which picture each step drew; the
+    // ratings are checked in cs-exercises.spec.ts.
+    const saved = await savedSession(page, id);
+    expect(saved.ratings).toBeNull();
+    for (const name of ['cs3_first', 'cs3_fit', 'cs3_find', 'cs3_after'])
+      expect(saved.steps.find((s) => s.step === name)?.result, name).toEqual({ visual_source: expect.stringMatching(/^scene:cs3\.situation@1;theme:cognitive@\d+$/) });
+  });
+
+  test('Not enough to go on: a person who moves on at once still has the picture drawn, and recorded', async ({ page }) => {
+    const id = await open(page, 'cs_not_enough_to_go_on');
+    await choose(page, page.getByRole('radio').first(), 5); // the missed hello
+    await pressButton(page, 'Next');
+    // No waiting for the picture: the reading is chosen, rated and left straight away.
+    await step(page, 'Your first reading');
+    await choose(page, page.getByRole('radio').first());
+    await rateByKeyboard(page, 'How sure are you that this reading is right?', 6);
+    await pressButton(page, 'Next');
+    await step(page, 'Could these explain it?');
+    await expect
+      .poll(async () => (await savedSession(page, id)).steps.find((s) => s.step === 'cs3_first')?.result)
+      .toEqual({ visual_source: expect.stringMatching(/^scene:cs3\.situation@1;theme:cognitive@\d+$/) });
+  });
+
+  test('Not enough to go on: in the dark, and with reduced motion the picture cuts to what is looked at', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+    await open(page, 'cs_not_enough_to_go_on');
+    await choose(page, page.getByRole('radio').first(), 2); // the moved meeting
+    await pressButton(page, 'Next');
+    await choose(page, page.getByRole('radio').first());
+    await rateByKeyboard(page, 'How sure are you that this reading is right?', 6);
+    await pressButton(page, 'Next');
+    await step(page, 'Could these explain it?');
+    await pressButton(page, "They're under pressure from above.");
+    await expect(picture(page)).toHaveAttribute('aria-label', /drawn dashed: “They're under pressure from above\.”/);
+    const drawn = () => page.locator('app-visual-slot figure svg').evaluate((svg) => svg.outerHTML);
+    const cut = await drawn();
+    await page.waitForTimeout(400);
+    expect(await drawn()).toBe(cut);
+    await expectNoSeriousA11yIssues(page, 'looking at a possibility, dark');
   });
 });
 
