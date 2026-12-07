@@ -1,11 +1,12 @@
-import { Composed, ESTABLISHED, Layer, SceneElement, composeScene, kit } from '../../../shared/visual';
-import type { RepElement, Statement } from '../../../shared/visual';
+import { Composed, ESTABLISHED, Layer, SceneElement, composeScene, kit } from '../shared/visual';
+import type { RepElement, Statement } from '../shared/visual';
 import { Box, STYLE, bubble, calendar, card, circle, line, person, rect } from './objects';
-import type { Meaning, Reading } from './semantic/depict';
-import { drawable } from './semantic/depict';
+import type { Meaning, Reading } from './meaning';
+import { drawable } from './meaning';
 
 /**
- * Visual Lab, CS3 Stage 1a (2026-12-03): the in-place composition. What happened stays where it is,
+ * The in-place composition: CS3 Stage 1a in the Visual Lab (2026-12-03), moved here for CS3 itself
+ * (Phase B, 2026-12-07); the Lab imports it from here. What happened stays where it is,
  * in the middle, unchanged in every state. Around it is a quiet region for what isn't known. A
  * possible explanation is drawn *around* the event, at the elements it is about: in the region, on
  * the side of the one it concerns, or in a place the event itself leaves empty (dashed there, so it

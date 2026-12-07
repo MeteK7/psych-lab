@@ -6,6 +6,8 @@ import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/route
 import { SessionUpsert } from '../../api/types';
 import { CHOOSE_SINK, KEEP_EVERYTHING, sinkFor } from '../../flow/result-sink';
 import { SessionPage } from '../../flow/session-page';
+import { Cs3SceneSource } from '../../scenes/cs3/source';
+import { SCENE_SOURCE_OVERRIDE, VisualRequest } from '../../shared/visual';
 
 // The three Cognitive shifts exercises, run through the session page as a person would.
 // Everything a person writes is marked PRIVATE and must never appear in a saved record.
@@ -16,11 +18,21 @@ interface Run {
   bodies: SessionUpsert[];
 }
 
-function start(condition: string, mode = 'try', reveal?: string, sink = KEEP_EVERYTHING): Run {
+/** CS3's real picture source, keeping every request it is asked: they must carry closed words only. */
+class Asked extends Cs3SceneSource {
+  readonly requests: VisualRequest[] = [];
+  override resolve(request: VisualRequest) {
+    this.requests.push(request);
+    return super.resolve(request);
+  }
+}
+
+function start(condition: string, mode = 'try', reveal?: string, sink = KEEP_EVERYTHING, source?: Asked): Run {
   TestBed.configureTestingModule({
     imports: [SessionPage],
     providers: [
       provideRouter([]),
+      ...(source ? [{ provide: SCENE_SOURCE_OVERRIDE, useValue: source }] : []),
       provideHttpClient(),
       provideHttpClientTesting(),
       // These tests check the record each exercise makes; Try it then keeps only its metadata
@@ -84,6 +96,12 @@ async function slide(run: Run, input: HTMLInputElement, value: number): Promise<
   input.value = String(value);
   input.dispatchEvent(new Event('input'));
   await run.fixture.whenStable();
+}
+
+/** Waits until the step's picture is drawn (its chunk loads on the first request). */
+async function pictured(run: Run): Promise<void> {
+  for (let i = 0; i < 50 && !root(run).querySelector('app-visual-slot figure'); i++) await settle(run);
+  expect(root(run).querySelector('app-visual-slot figure app-vis-interactive'), 'the picture is drawn').not.toBeNull();
 }
 
 const heading = (run: Run) => root(run).querySelector('h2.progress')?.textContent?.trim();
@@ -326,7 +344,8 @@ describe('Cognitive shifts exercises', () => {
   });
 
   it('CS3 checks which readings the facts could fit, then asks how to find out, keeping own text private', async () => {
-    const run = start('cs_not_enough_to_go_on');
+    const asked = new Asked();
+    const run = start('cs_not_enough_to_go_on', 'try', undefined, KEEP_EVERYTHING, asked);
     await run.fixture.whenStable();
     expect(root(run).textContent).toContain('About 4 minutes.');
     await press(run, 'Begin');
@@ -336,6 +355,14 @@ describe('Cognitive shifts exercises', () => {
     await press(run, 'Next');
 
     expect(heading(run)).toBe('Step 2 of 5: Your first reading');
+    // The picture comes first, and shows what happened only.
+    expect(root(run).querySelector('app-cs-not-enough > :first-child')?.tagName).toBe('APP-VISUAL-SLOT');
+    await pictured(run);
+    expect(root(run).querySelector('app-visual-slot figure')?.getAttribute('aria-label')).toMatch(/^What happened, in the middle: A friend hasn't replied/);
+    // Announced once: the slot's figure carries the text alternative; the drawn figure inside is hidden from assistive technology.
+    const labelled = Array.from(root(run).querySelectorAll('app-visual-slot [aria-label]')).filter((e) => !e.closest('[aria-hidden="true"]'));
+    expect(labelled.map((e) => e.tagName)).toEqual(['FIGURE']);
+    expect(root(run).querySelector('app-visual-slot app-vis-interactive')?.getAttribute('aria-hidden')).toBe('true');
     await check(run, root(run).querySelector('app-card-pick input[value="bothered"]'));
     expect(root(run).querySelector('app-rating-scale legend')?.textContent).toBe(
       'How sure are you that this reading is right?',
@@ -353,11 +380,33 @@ describe('Cognitive shifts exercises', () => {
     expect(boxes).toHaveLength(5); // every other reading of the scenario, and "something I haven't thought of"
     expect(boxes.some((b) => b.checked)).toBe(false); // nothing is chosen in advance
     expect(root(run).querySelector('.note')).toBeNull(); // no verdict before the person has judged
+    // Looking at a reading is its own group under the picture: every reading, the first one named in
+    // words, "something else" last; looking never ticks anything.
+    const looks = () => Array.from(root(run).querySelectorAll<HTMLButtonElement>('fieldset.look button'));
+    expect(root(run).querySelector('fieldset.look legend')?.textContent).toBe('Look at a possibility');
+    expect(looks().map((b) => b.textContent?.trim())).toEqual([
+      "They've got a lot going on right now.",
+      "They don't want to talk to me.",
+      'They want to reply properly when they have time.',
+      'Something I said bothered them a bit. · your first reading',
+      'They saw it at a bad moment and forgot.',
+      "Something I haven't thought of",
+    ]);
+    looks()[1].click();
+    await settle(run);
+    expect(looks()[1].getAttribute('aria-pressed')).toBe('true');
+    expect(boxes.some((b) => b.checked)).toBe(false);
     await check(run, boxes[0]); // They've got a lot going on right now.
     await check(run, boxes[3]); // They saw it at a bad moment and forgot.
     await type(run, root(run).querySelector<HTMLInputElement>('form.own input')!, 'PRIVATE other reading');
     await press(run, 'Add');
+    // The person's own reading can be looked at too: their words on the button only, never in the picture.
+    expect(looks().map((b) => b.textContent?.trim()).slice(-2)).toEqual(['PRIVATE other reading', "Something I haven't thought of"]);
+    looks().at(-2)!.click();
+    await settle(run);
     await press(run, 'Done');
+    // Done is replaced by Next, and the keyboard's place goes with it.
+    expect(document.activeElement?.textContent?.trim()).toBe('Next');
     const note = root(run).querySelector('.note')!.textContent!;
     expect(note).toContain('What happened could fit 4 readings, including yours.');
     expect(note).toContain('These are possibilities, not information.');
@@ -385,7 +434,12 @@ describe('Cognitive shifts exercises', () => {
     const compared = () => root(run).querySelector('[role="status"]')?.textContent;
     expect(compared()).toBeUndefined();
     expect(button(run, 'Finish').disabled).toBe(true);
+    // The quiet picture waits for the rating too, and comes with the comparison, below the question.
+    expect(root(run).querySelector('app-visual-slot')).toBeNull();
     await rate(run, 10);
+    await settle(run);
+    const slot = root(run).querySelector('app-visual-slot')!;
+    expect(slot.previousElementSibling?.matches('.note[role="status"]')).toBe(true);
     expect(compared()).toContain('In Step 2 you rated it 8. Now you rate it 10.');
     await rate(run, 8);
     expect(compared()).toContain('In Step 2 you rated it 8. Now you rate it 8.');
@@ -398,11 +452,28 @@ describe('Cognitive shifts exercises', () => {
 
     const saved = last(run);
     expect(saved.status).toBe('completed');
-    expect(saved.content_versions).toEqual({ 'cs-not-enough': '4' });
+    expect(saved.content_versions).toEqual({ 'cs-not-enough': '5' });
     expect(saved.ratings).toEqual({ cs3_certainty_pre: 8, cs3_certainty_post: 4 });
-    expect(saved.steps?.[2].result).toEqual({ fits: ['busy', 'forgot'], own_added: true, something_else: false });
-    expect(saved.steps?.[3].result).toEqual({ choice: 'ask' });
+    // Each pictured step records which picture was drawn, and nothing about looking.
+    const drawn = 'scene:cs3.situation@1;theme:cognitive@2';
+    expect(saved.steps?.[0].result).toEqual({ scenario: 'no_reply' });
+    expect(saved.steps?.[1].result).toEqual({ first: 'bothered', visual_source: drawn });
+    expect(saved.steps?.[2].result).toEqual({ fits: ['busy', 'forgot'], own_added: true, something_else: false, visual_source: drawn });
+    expect(saved.steps?.[3].result).toEqual({ choice: 'ask', visual_source: drawn });
+    expect(saved.steps?.[4].result).toEqual({ visual_source: drawn });
     expect(JSON.stringify(run.bodies)).not.toContain('PRIVATE');
+    // What the picture was asked: closed words only, never the person's.
+    expect(JSON.stringify(asked.requests)).not.toContain('PRIVATE');
+    expect(asked.requests.map((r) => r.facets)).toEqual([
+      { situation: 'no_reply', phase: 'event' },
+      { situation: 'no_reply', phase: 'explore', own: 'none' },
+      { situation: 'no_reply', phase: 'explore', own: 'none', look: 'dont_want' },
+      { situation: 'no_reply', phase: 'explore', own: 'added', look: 'dont_want' },
+      { situation: 'no_reply', phase: 'explore', own: 'added', look: 'own_added' },
+      { situation: 'no_reply', phase: 'step', own: 'added' },
+      { situation: 'no_reply', phase: 'step', own: 'added', find: 'ask' },
+      { situation: 'no_reply', phase: 'close', own: 'added' },
+    ]);
   });
 
   it('CS3 offers general readings for an own situation, and takes a lone first reading seriously', async () => {
@@ -413,6 +484,7 @@ describe('Cognitive shifts exercises', () => {
     await type(run, root(run).querySelector<HTMLInputElement>('input[type="text"]')!, 'PRIVATE situation');
     await press(run, 'Next');
 
+    expect(root(run).querySelector('app-visual-slot')).toBeNull(); // no picture for a situation the person describes
     expect(root(run).querySelectorAll('app-card-pick .card-option')).toHaveLength(5); // 4 general readings and "my own"
     await check(run, root(run).querySelector('app-card-pick input[value="own"]'));
     await type(run, root(run).querySelector<HTMLInputElement>('.own input')!, 'PRIVATE first reading');
@@ -420,6 +492,7 @@ describe('Cognitive shifts exercises', () => {
     await press(run, 'Next');
 
     expect(root(run).querySelector('section.facts')?.textContent).toContain('PRIVATE situation'); // shown back, never saved
+    expect(root(run).querySelector('fieldset.look')).toBeNull();
     await press(run, 'Done');
     expect(root(run).querySelector('.note')?.textContent).toContain('You think only your reading fits what happened.');
     await press(run, 'Next');

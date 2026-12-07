@@ -6,7 +6,7 @@ import { provideRouter } from '@angular/router';
 import { CsStore } from '../../../experiences/cognitive-shifts/cs-store';
 import { AppEnvironment } from '../../../shared/app-environment';
 import { Composed, SceneElement, lookupOf, spacingWarnings, validateScene } from '../../../shared/visual';
-import { CS3_SCENES, FIND_STEPS, MEETING_MOVED } from '../stage/semantic/cs3-meanings';
+import { CS3_SCENES, FIND_STEPS, MEETING_MOVED } from '../../../scenes/cs3/meanings';
 import { Direction, LabState, OWN_ADDED, OWN_CAPTION, OWN_FIRST, explorable, figureFor, ownReadings, withOwnReadings } from './cs3-flow';
 import { LabCs3Page } from './lab-cs3-page';
 

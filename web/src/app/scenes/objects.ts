@@ -1,4 +1,4 @@
-import { SceneElement, StyleRef, artwork, kit } from '../../../shared/visual';
+import { SceneElement, StyleRef, artwork, kit } from '../shared/visual';
 import { VectorAsset, anchorAt, boxOf, placeAsset } from './vector-asset';
 
 /**
@@ -7,7 +7,8 @@ import { VectorAsset, anchorAt, boxOf, placeAsset } from './vector-asset';
  * calendar, a flag, a parcel, a progress bar, a day passing), drawn from the Visual System's
  * styles only (roles and materials, never colours), so it follows the theme, light and dark,
  * and high contrast. Nothing here names a domain: an application's scene places these objects.
- * Not part of the engine's public API until it has shown its use.
+ * Not part of the engine's public API until it has shown its use. Moved out of the Visual Lab with the
+ * in-place composition (CS3, Phase B, 2026-12-07); the Lab imports it from here.
  */
 export type Pt = [number, number];
 export interface Box {
@@ -68,6 +69,20 @@ const BRINGS: Partial<Record<Pose, readonly string[]>> = { seated: artwork.ART_B
  * hand-composed scene draws (it says what it means, bag and all), a set while a scene generated from
  * meaning draws. A figure that would bring something unsupported isn't used.
  */
+/**
+ * Draws with the drawn objects only, whatever prepared art is loaded: an exercise's people carry no
+ * clothing, hair, age or gender cues (visual-policy.md §3), and only the Visual Lab ever loads prepared art.
+ */
+export function drawnOnly<T>(draw: () => T): T {
+  const kept = { ...PREPARED };
+  for (const key of Object.keys(PREPARED) as PreparedKey[]) delete PREPARED[key];
+  try {
+    return draw();
+  } finally {
+    Object.assign(PREPARED, kept);
+  }
+}
+
 let SUPPORTED: ReadonlySet<string> | undefined;
 export function withSupported<T>(extras: ReadonlySet<string> | undefined, draw: () => T): T {
   const was = SUPPORTED;

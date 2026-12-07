@@ -1,7 +1,7 @@
 import type { SceneElement, Statement } from '../../../../shared/visual';
 import { ESTABLISHED, kit } from '../../../../shared/visual';
-import type { Box } from '../objects';
-import { ART_USED } from '../objects';
+import type { Box } from '../../../../scenes/objects';
+import { ART_USED } from '../../../../scenes/objects';
 import type { Meaning } from './depict';
 import { depictObserved, depictReading, drawable } from './depict';
 

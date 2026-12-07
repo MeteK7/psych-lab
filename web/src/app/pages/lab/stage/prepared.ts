@@ -1,6 +1,6 @@
 import { artwork } from '../../../shared/visual';
-import { PREPARED, PreparedKey } from './objects';
-import type { VectorAsset } from './vector-trace';
+import { PREPARED, PreparedKey } from '../../../scenes/objects';
+import type { VectorAsset } from '../../../scenes/vector-trace';
 import pLaptop from './prepared/pilot/stage.laptop.vector.json';
 import pLaptopSeen from './prepared/pilot/stage.laptop.preview.json';
 import pHolding from './prepared/pilot/stage.person-holding.vector.json';

@@ -1,4 +1,4 @@
-import { artwork } from '../../../shared/visual';
+import { artwork } from '../shared/visual';
 
 export * from './vector-trace';
 

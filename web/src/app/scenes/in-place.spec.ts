@@ -1,11 +1,13 @@
-import { Composed, ESTABLISHED, SceneElement, kit, lookupOf, spacingWarnings, validateScene } from '../../../shared/visual';
-import { ASKS, COMMITMENTS, PREDICATES } from '../../../shared/visual';
-import { changeMovers, changeProblems } from '../../../shared/visual/motion/plan-motion';
-import { audit } from '../study/pass-c-audit';
-import { ART_SETS, usePrepared } from './prepared';
+import { Composed, ESTABLISHED, SceneElement, kit, lookupOf, spacingWarnings, validateScene } from '../shared/visual';
+import { ASKS, COMMITMENTS, PREDICATES } from '../shared/visual';
+import { changeMovers, changeProblems } from '../shared/visual/motion/plan-motion';
+// The Visual Lab's tools, in this spec only: the domain-word audit, and its prepared art (the composer
+// must stay valid with it, since the Lab draws it so; CS3 itself draws with none, see cs3/situation.ts).
+import { audit } from '../pages/lab/study/pass-c-audit';
+import { ART_SETS, usePrepared } from '../pages/lab/stage/prepared';
 import { InPlaceView, composeInPlace, depictEvent } from './in-place';
-import { CS3_SCENES, MEETING_MOVED } from './semantic/cs3-meanings';
-import { representationProblems } from '../../../shared/visual/representation/check';
+import { CS3_SCENES, MEETING_MOVED } from './cs3/meanings';
+import { representationProblems } from '../shared/visual/representation/check';
 
 // @ts-expect-error: the spec runs in Node; the app's types don't include Node's.
 import { readFile } from 'node:fs/promises';
@@ -123,7 +125,7 @@ describe(`Lab: CS3 in place, ${scene.id}`, () => {
   });
 
   it('names no domain: the composition passes the engine’s domain-word audit', async () => {
-    const src = (await readFile('src/app/pages/lab/stage/in-place.ts', 'utf-8')) as string;
+    const src = (await readFile('src/app/scenes/in-place.ts', 'utf-8')) as string;
     const vocabulary = new Set<string>([...COMMITMENTS, ...ASKS, ...Object.keys(PREDICATES), 'own', 'side', 'behind', 'above', 'within', 'front']);
     const plain = ['other', 'left', 'right', 'room', 'meeting', 'land'];
     expect(audit({ 'in-place.ts': src }).filter((h) => !vocabulary.has(h.word) && !plain.includes(h.word)).map((h) => `${h.line} ${h.word} (${h.where}): ${h.text}`)).toEqual([]);

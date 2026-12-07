@@ -42,6 +42,26 @@ export const ACCEPTED: readonly AcceptedComposition[] = [
     width: 480,
     shots: ['start', 'placing', 'spread', 'heavy', 'six'].map((key) => ({ key, case: `cause-map.${key}` })),
   },
+  {
+    // CS3 in place (entry 7): 15 states for each of CS3's six situations, at CS3's column width.
+    composition: 'cs3.situation',
+    version: 1,
+    entries: [7],
+    width: 960,
+    shots: Object.entries({
+      teacher_note: ['in_person', 'bad_grade', 'several', 'fix', 'liked', 'unnamed'],
+      no_reply: ['busy', 'dont_want', 'properly', 'bothered', 'forgot', 'unnamed'],
+      meeting_moved: ['slot', 'bad_coming', 'attention', 'pressure', 'priority', 'unnamed'],
+      no_reactions: ['buried', 'bad_idea', 'waiting', 'unclear', 'agree', 'unnamed'],
+      essay_comment: ['marking', 'all_wrong', 'challenge', 'pushes', 'sharpen', 'unnamed'],
+      no_hello: ['didnt_see', 'dont_like', 'lost_thought', 'annoyed', 'awkward', 'unnamed'],
+    }).flatMap(([situation, readings]) =>
+      ['event', 'explore', ...readings.map((r) => `explore-${r}`), 'explore-own', 'step', 'step-ask', 'step-check', 'step-wait', 'step-leave', 'close'].map((state) => ({
+        key: `${situation}.${state}`,
+        case: `cs3.${situation}.${state}`,
+      })),
+    ),
+  },
 ];
 
 export type BaselineScheme = 'light' | 'dark' | 'forced';

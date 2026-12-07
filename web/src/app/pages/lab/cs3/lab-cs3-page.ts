@@ -8,7 +8,7 @@ import { RatingScale } from '../../../shared/rating-scale';
 import { AppEnvironment } from '../../../shared/app-environment';
 import { InteractiveFigure, SurfaceScheme, Values, lookupOf, spacingWarnings, validateScene } from '../../../shared/visual';
 import { ART_SETS, usePrepared } from '../stage/prepared';
-import { CS3_SCENES } from '../stage/semantic/cs3-meanings';
+import { CS3_SCENES } from '../../../scenes/cs3/meanings';
 import { Direction, LabPick, LabState, LabStep, OWN_ADDED, explorable, figureFor, firstId, ownReadings, withOwnReadings } from './cs3-flow';
 
 const NONE: Values = {};
@@ -83,7 +83,7 @@ const NONE: Values = {};
       <ul class="notes muted">
         <li>CS3’s own wording and controls. Nothing here is saved or sent; leaving the page forgets it. Step 1 (choosing a situation) has no picture and isn’t repeated here.</li>
         <li>What happened stays fixed in the middle. An explanation is drawn around it only when you choose to look at it, below the picture; the tick boxes stay as CS3 has them, and looking never ticks.</li>
-        <li>Not in any exercise. <a routerLink="/lab">Back to the Visual Lab</a></li>
+        <li>In CS3 itself since 2026-12-07 (development code; R3 pending), drawn by the same code. This page adds what CS3 doesn’t have: the side-by-side baseline and the Lab’s prepared art. <a routerLink="/lab">Back to the Visual Lab</a></li>
       </ul>
       <div class="tools">
         <label>Situation

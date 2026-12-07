@@ -1,16 +1,16 @@
-import { CS_NOT_ENOUGH } from '../../../../../content';
-import type { RepElement, Statement } from '../../../../shared/visual';
-import { CASES } from '../../study/cases';
-import type { Meaning, Reading } from './depict';
+import { CS_NOT_ENOUGH } from '../../../content';
+import type { RepElement, Statement } from '../../shared/visual';
+import type { Meaning, Reading } from '../meaning';
 
 /**
- * Visual Lab, CS3 Stage 1a (2026-12-03): CS3's situations given as meaning only, for the in-place
- * composition (in-place.ts). The application's content layer: the words are CS3's reviewed wording,
- * by content key; nothing here is drawn by hand.
+ * CS3's situations given as meaning only, for the in-place composition (../in-place.ts): Stage 1a
+ * (2026-12-03) in the Visual Lab, moved here for CS3 itself (Phase B, 2026-12-07). The words are CS3's
+ * own content, by content key (cs-not-enough v5: its readings, and the picture's own words); nothing here
+ * is drawn by hand.
  *
- * "Your manager moves your weekly meeting without saying why", direction-neutral. The study's record
- * (P4, pages/lab/study/cases.ts) says the meeting moved *later*, as reported; the text doesn't say
- * that, so this meaning doesn't use P4's statements, and P4 is left as it is. What the text holds:
+ * "Your manager moves your weekly meeting without saying why", direction-neutral. The Visual Lab's
+ * study record (P4) says the meeting moved *later*, as reported; the text doesn't say that, so this
+ * meaning doesn't use P4's statements. What the text holds:
  * - the meeting had its usual place in the week (implied by "weekly");
  * - it is somewhere else now (reported by "moves"), and when that is isn't said, not even whether it
  *   is earlier or later: an open question, so it is drawn lifted out of the week's order;
@@ -21,7 +21,9 @@ import type { Meaning, Reading } from './depict';
  */
 
 const MOVED = CS_NOT_ENOUGH.situation.scenarios.find((s) => s.id === 'meeting_moved')!;
-const P4 = CASES.find((c) => c.id === 'P4')!;
+const PICTURE = CS_NOT_ENOUGH.scene;
+/** The names beside the people in what happened, from the content. */
+const names = (...ids: string[]) => Object.fromEntries(ids.map((id) => [`el.${id}`, PICTURE.names[id]]));
 
 const el = (id: string, kind: RepElement['kind'], extra: Partial<RepElement> = {}): RepElement => ({ id, kind, ...extra });
 const possible = (id: string, say: Statement['say'], extra: Partial<Statement> = {}): Statement => ({ id, say, commitment: 'possible', basis: 'what this reading would mean', ...extra });
@@ -96,11 +98,8 @@ export const MEETING_MOVED: Meaning = {
     note: CS_NOT_ENOUGH.fit.note_always,
     unnamed: CS_NOT_ENOUGH.fit.something_else,
     ...Object.fromEntries(MOVED.readings.map((r) => [r.id, r.text])),
-    // Names on the figures: the representation study's words for this situation (P4).
-    'el.own': P4.words['own'],
-    'el.manager': P4.words['manager'],
-    // DRAFT, for review: the text alternative's description of what happened, as drawn.
-    'alt.event': 'The meeting’s usual day in the week is left empty, and the meeting is drawn lifted above the week, neither earlier nor later.',
+    ...names('own', 'manager'),
+    'alt.event': PICTURE.alt.drawn['meeting_moved'],
   },
 };
 
@@ -186,15 +185,10 @@ export const NO_REACTIONS_MEANING: Meaning = {
     note: CS_NOT_ENOUGH.fit.note_always,
     unnamed: CS_NOT_ENOUGH.fit.something_else,
     ...Object.fromEntries(NO_REACTIONS.readings.map((r) => [r.id, r.text])),
-    // DRAFT names on the figures, for review: CS3's content has none for this situation.
-    'el.own': P4.words['own'],
-    'el.group': 'The group',
-    // The mark by something whose form is unclear ("It wasn't clear what I was suggesting"), in place;
-    // the side-by-side baseline names a feature with a word instead (`ft.`), here the same mark.
-    'mark.unclear': '?',
-    'ft.unclear': '?',
-    // DRAFT, for review: the text alternative's description of what happened, as drawn.
-    'alt.event': 'Between you and the group, your suggestion sits in the conversation, and the place where reactions to it would be is empty.',
+    ...names('own', 'group'),
+    // The mark by something whose form is unclear ("It wasn't clear what I was suggesting").
+    'mark.unclear': PICTURE.marks['unclear'],
+    'alt.event': PICTURE.alt.drawn['no_reactions'],
   },
 };
 
@@ -241,7 +235,8 @@ const wordsOf = (sc: ReturnType<typeof scenario>, extra: Record<string, string>)
   note: CS_NOT_ENOUGH.fit.note_always,
   unnamed: CS_NOT_ENOUGH.fit.something_else,
   ...Object.fromEntries(sc.readings.map((r) => [r.id, r.text])),
-  'el.own': P4.words['own'],
+  ...names('own'),
+  'alt.event': PICTURE.alt.drawn[sc.id],
   ...extra,
 });
 const alternatives = (sc: ReturnType<typeof scenario>): Statement => ({
@@ -290,13 +285,8 @@ export const NO_REPLY_MEANING: Meaning = {
     unnamed: open,
   },
   first: NO_REPLY.readings[0].id,
-  words: wordsOf(NO_REPLY, {
-    // DRAFT names and text alternative, for review.
-    'el.friend': 'Friend',
-    // The baseline's word for the feature (DRAFT); in place it has no mark of its own: the ring alone.
-    'ft.bothered': 'bothered them',
-    'alt.event': 'Between you and your friend, your message sits in the conversation, and the place where a reply would be is empty.',
-  }),
+  // The feature "bothered" has no mark of its own in the content: in place, the ring alone.
+  words: wordsOf(NO_REPLY, names('friend')),
 };
 
 /**
@@ -338,10 +328,7 @@ export const NO_HELLO_MEANING: Meaning = {
     unnamed: open,
   },
   first: NO_HELLO.readings[0].id,
-  words: wordsOf(NO_HELLO, {
-    'el.classmate': 'Classmate',
-    'alt.event': 'Your classmate has walked past you and is walking on; beside them, the place of a hello, empty.',
-  }),
+  words: wordsOf(NO_HELLO, names('classmate')),
 };
 
 /**
@@ -383,11 +370,7 @@ export const TEACHER_NOTE_MEANING: Meaning = {
     unnamed: open,
   },
   first: TEACHER.readings[0].id,
-  words: wordsOf(TEACHER, {
-    'el.teacher': 'Teacher',
-    'ft.grade': 'the grade',
-    'alt.event': 'Between you and your teacher, your assignment, with their note written on it.',
-  }),
+  words: wordsOf(TEACHER, names('teacher')),
 };
 
 const ESSAY = scenario('essay_comment');
@@ -412,11 +395,7 @@ export const ESSAY_COMMENT_MEANING: Meaning = {
     unnamed: open,
   },
   first: ESSAY.readings[0].id,
-  words: wordsOf(ESSAY, {
-    'el.teacher': 'Teacher',
-    'ft.whole': 'all of it',
-    'alt.event': 'Between you and your teacher, your essay, with their comment written on it.',
-  }),
+  words: wordsOf(ESSAY, names('teacher')),
 };
 
 /** The meeting's steps, as before. */

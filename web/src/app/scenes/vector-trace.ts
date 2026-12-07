@@ -1,4 +1,4 @@
-import { artwork } from '../../../shared/visual';
+import { artwork } from '../shared/visual';
 
 /**
  * Visual Lab: the prepared-artwork format, adopted into the engine (2026-12-01,
