@@ -1,6 +1,6 @@
 # CS3 in place: Phase B report (R3 done; for the two reviews)
 
-> **Status:** Phase B was done on 2026-12-07, on the development code, as `cs3-integration-proposal.md` §4 describes it, authorized by your R2 "Accept" on `cs3.situation@1` (`visual-reviews.md` entry 7). **Your R3 verdict, 2026-12-07: "Accept with changes"** (entry 8). The changes were made on 2026-12-08 (§6). **Next: the psychology-trained reviewer (who has a veto) and the content review of the v5 words,** with `cs3-picture-review-form.md`, and then your merge.
+> **Status:** (Layout revised 2026-12-09, §8: the picture beside the exercise from 1400 px, and at Step 1.) Phase B was done on 2026-12-07, on the development code, as `cs3-integration-proposal.md` §4 describes it, authorized by your R2 "Accept" on `cs3.situation@1` (`visual-reviews.md` entry 7). **Your R3 verdict, 2026-12-07: "Accept with changes"** (entry 8). The changes were made on 2026-12-08 (§6). **Next: the psychology-trained reviewer (who has a veto) and the content review of the v5 words,** with `cs3-picture-review-form.md`, and then your merge.
 >
 > Nothing was changed in S12, the engine's public API (`shared/visual` exports), the colour tokens or protected material. There were no paid requests, no new artwork, no commits and no other Git operations. Everything is in the working tree.
 
@@ -138,3 +138,48 @@ The screenshots in `docs/cs3-phase-b/` were captured again after the changes (sa
 3. **Your merge,** once both accept. Nothing is committed.
 
 **Kept for later, not part of this release:** a picture that stays in place across steps (point 2).
+
+## 8. Layout revision (2026-12-09)
+
+Your revisions after R3, both on CS3's page only. The picture itself (`cs3.situation@1`), its baselines, the engine and S12 are unchanged.
+
+| What you asked | What changed | Where |
+|---|---|---|
+| The picture on the right, the exercise on the left, on desktop; responsive on smaller screens. From 1400 px (your answer), with the look buttons under the picture (your answer) | **From 1400 px wide:** the session page widens CS3's steps beyond the 60 rem column, centred, to `min(1460px, 100vw − 3rem)`, as the Lab's CS3 page does. CS3 lays them out in two columns. On the left is the exercise, at least 27.5 rem wide, so the 0–10 rating scale stays on one line (436 px measured). On the right is the picture, at up to 960 px, held in view (`sticky`) while the left side scrolls, with Step 3's look buttons under it. **Below 1400 px:** one column, exactly as before. | `flow/session-page.ts` (`wideSteps`), `cs-not-enough.ts` (`split`, `.layout`) |
+| The picture at Step 1, as soon as a situation is selected, changing with the selection; what happened only | **Step 1** asks `{ situation, phase: 'event' }` for the selected situation: what happened, and the closed space around it, never a reading. Nothing is shown before a choice or for "My own situation". Side by side, it appears on the right. In one column, it appears under the list, so the list never moves. Step 1's record gains `visual_source`, as the other pictured steps have. | `cs-not-enough.ts` (`picture`, `submitSituation`) |
+
+**For the keyboard and screen readers:**
+- **Steps 2–4:** the picture still comes first.
+- **Steps 1 and 5:** it comes after the step, since there it arrives only with an answer.
+- **Step 5:** the picture still waits for the rating (your earlier decision, for the reviewer). Side by side, it appears on the right.
+
+**Measured in Edge** (CS3, "A friend hasn't replied", "Moved meeting" and "Essay"; `docs/cs3-layout/`, 147 screenshots and `shots.json`):
+
+| Window | Layout | Picture (w × h) | Smallest words | Left column | Down at Step 3's "Done" |
+|---|---|---|---|---|---|
+| 1400 × 900 | side by side | 892 × 520 | 12.08 px | 440 px | picture in view |
+| 1440 × 900 | side by side | 932 × 544 | 12.62 px | 440 px | picture in view |
+| 1600 × 900 | side by side | 960 × 560 | 13 px | 480 px | picture in view |
+| 1920 × 1080 | side by side | 960 × 560 | 13 px | 480 px | picture in view |
+| 1280 × 800 | one column, as before | 928 × 541 | 12.57 px | — | picture scrolled away |
+| 1024 × 768 | one column, as before | 887 × 517 | 12.01 px | — | picture scrolled away |
+
+On every run there was no sideways scroll and no console error. In light and dark, the 0–10 scale is on one line.
+
+**What this does not change:** below 1400 px, the person still scrolls between the picture and the controls. At Step 1 the picture is under the six situations, below the fold. This is the cost of keeping the 12 px floor; your answer chose it.
+
+**Tests:**
+- Unit:
+  - no picture at Step 1 before a choice;
+  - each selection asks for its event, and an own situation asks nothing;
+  - Step 1 records `visual_source`;
+  - the request sequence is re-pinned;
+  - Try it may keep `visual_source` (as `result-sink.ts` allows).
+- Browser, at 1440 × 900:
+  - at Step 1, the picture is right of the list as soon as a situation is chosen by keyboard, and its label follows the arrow keys;
+  - at Step 3, the picture is right of the tick boxes with the look buttons under it, and both are in view;
+  - after scrolling to "Done", the picture is still in view;
+  - no sideways scroll;
+  - axe.
+- Browser, at 1280 × 800: one column as before, with Step 1's picture under the list.
+- Results: TESTS_PENDING

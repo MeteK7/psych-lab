@@ -345,5 +345,7 @@ Deferred, by your verdict:
 
 No baselines change: the changes are in CS3's page and its visual source, not in the composition.
 
+**Your layout revision (2026-12-09; `cs3-phase-b.md` §8):** from 1400 px, the picture on the right of the exercise and in view while it scrolls, with the look buttons under it. Below that, one column as before. At Step 1, the selected situation's picture, what happened only. These are page changes again; the composition and its baselines are unchanged.
+
 ### Next
 The psychology-trained reviewer and the content review, with `cs3-picture-review-form.md`; then your merge.

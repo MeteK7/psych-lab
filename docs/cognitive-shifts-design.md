@@ -68,6 +68,9 @@ Implemented as designed, in the development build only. Changes made while build
     - A screen reader announces the picture once: the slot's figure keeps the text alternative, and the drawn figure inside is hidden.
     - The picture's code loads while Step 1 is answered, so the picture is drawn, and `visual_source` names its version, before the person can move on. Navigation is unchanged.
     - Set aside: Step 5's placement goes to the psychology-trained reviewer as built. A picture that stays across steps is a separate improvement candidate.
+  - **Layout revision (2026-12-09; `cs3-phase-b.md` §8):**
+    - From 1400 px wide, the exercise sits on the left and the picture on the right, kept in view while the left side scrolls, with Step 3's look buttons under it. Below 1400 px, one column as before, so the picture's words stay at 12 px or more.
+    - At Step 1, the selected situation's picture shows at once, and changes with the selection: what happened only, never a reading.
   - **Still needed before your merge:** the psychology-trained reviewer (with a veto) and the content review, with `cs3-picture-review-form.md`.
 
 ## 1. The experience registry refactor, and how the experiment is protected

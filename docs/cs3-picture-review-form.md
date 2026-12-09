@@ -16,7 +16,10 @@
 ## Before you rate: try the exercise
 Go through CS3 twice in the app, in the development build: http://localhost:4310/areas/cognitive-shifts, "Not enough to go on". Nothing you type is saved. The session lead may enter your answers for you on a video call.
 
+Use a window **at least 1400 px wide** if you can. There, the picture sits on the right of the exercise and stays in view as you scroll. On a narrower window it sits in the step, above the questions. Note which you used: ☐ side by side ☐ one column
+
 - **Run 1:** "A friend hasn't replied to your message for a day."
+  - At Step 1, before choosing, select two or three situations in turn and watch the picture change. Then select this one and press Next.
   - At Step 2, pick any reading.
   - At Step 3, press **each** "Look at a possibility" button in turn, and watch the picture.
   - Add an explanation of your own: make one up, such as "their phone broke". Look at it too.
@@ -27,7 +30,7 @@ Go through CS3 twice in the app, in the development build: http://localhost:4310
   - At Step 3, look at "Something I haven't thought of", and at two other readings.
   - At Step 4, choose "I'll leave it".
   - At Step 5, give a rating.
-- **If you can,** look at "Your teacher writes 'Come and see me after class'" and "Your essay comes back with…" at Step 2 only, one after the other (part A, question 8).
+- **If you can,** look at "Your teacher writes 'Come and see me after class'" and "Your essay comes back with…" at Step 1 or Step 2, one after the other (part A, question 9).
 
 ## How to rate
 For **every** line in part B:
@@ -49,15 +52,16 @@ The picture shows what happened, in the middle, and a closed space around it for
 4. **Being drawn in colour:** does showing you in colour, and the others in grey, suggest you caused what happened, or that it is about you? ☐ No ☐ Yes (why)
 5. **Looking:** was it clear that looking at a possibility doesn't tick it, and isn't saved? Did looking pull you towards one reading? ☐ Clear, no pull ☐ Unclear ☐ It pulled me towards: ________
 6. **Your own explanation** is drawn as an open figure captioned "Your own explanation"; your own words stay on the page's button, never in the picture. Does that feel respectful of what you wrote? ☐ Yes ☐ No (why)
-7. **Step 5: where the picture goes.** It appears only after the rating, below the comparison of your two ratings. Placing it first, above the question as in Steps 2–4, would keep it in the same place throughout, but the rating question would start lower on the screen. *Your answer decides this* (R3 left it to this review).
+7. **Step 5: when the picture comes.** It appears only after the rating: side by side, on the right; in one column, below the comparison of your two ratings. Showing it from the start, as in Steps 2–4, would keep the scene in view throughout, but it would be on screen while you rate. *Your answer decides this* (R3 left it to this review).
    - ☐ Keep it after the rating
-   - ☐ Put it first, above the question
+   - ☐ Show it from the start of Step 5
    - ☐ Leave it out of Step 5
 
    Could the picture's position, either way, influence the rating? ☐ No ☐ Yes (how)
-8. **Teacher and essay** look alike at Step 2 (both: you, a teacher, a page between you). Is that confusing, or fitting, since both are about written feedback? ☐ Fitting ☐ Confusing (why)
-9. **Overall:** did the picture add anything for you, get in the way, or make no difference? ☐ Added ☐ Got in the way ☐ No difference (why)
-10. Is there anything in the picture an ordinary user might find upsetting or confusing? ______
+8. **Step 1:** the picture of a situation shows as soon as you select it, before you press Next: what happened only, never an explanation. Does seeing it affect which situation you choose, or how you feel about it before you start? ☐ No ☐ Yes (how)
+9. **Teacher and essay** look alike at Steps 1 and 2 (both: you, a teacher, a page between you). Is that confusing, or fitting, since both are about written feedback? ☐ Fitting ☐ Confusing (why)
+10. **Overall:** did the picture add anything for you, get in the way, or make no difference? ☐ Added ☐ Got in the way ☐ No difference (why)
+11. Is there anything in the picture an ordinary user might find upsetting or confusing? ______
 
 ## B. The words (content v5, drafts)
 
@@ -102,9 +106,9 @@ The procedure, reviewers, consolidation, safety veto and round 2 are the same as
 - **Part B:** a line stays if its mean rating across reviewers is **≥ 4** and no reviewer's concern remains unresolved after consolidation. A concern is resolved when at least two of the three agree it doesn't apply, or when the line is rewritten and passes round 2.
 - **Safety veto:** an invalidation or safety concern raised by the reviewer with psychology or counselling training is resolved **only** if the line or the drawing is changed and re-reviewed in round 2, or dropped. Discussion or a majority alone never resolves it.
 - **The figures (part A, question 1):** a "no" from the reviewer with psychology training means the figures are redrawn before release (`visual-policy.md` §7).
-- **Equal possibilities (part A, questions 2–5):** any answer that the picture makes one reading seem more likely, or that it points at the person, is discussed in consolidation, even if every line passed. The picture is meant never to do this.
+- **Equal possibilities (part A, questions 2–5 and 8):** any answer that the picture makes one reading seem more likely, or that it points at the person, is discussed in consolidation, even if every line passed. The picture is meant never to do this.
 - **Step 5 (part A, question 7):** the psychology-trained reviewer's answer decides where Step 5's picture goes. The other reviewers' answers are noted.
-- **The picture as a whole (part A, question 9):** if two or more reviewers say it gets in the way, showing it in CS3 is reopened with you before release.
+- **The picture as a whole (part A, question 10):** if two or more reviewers say it gets in the way, showing it in CS3 is reopened with you before release.
 - **Overall concerns:** if two or more reviewers raise the same one, it's treated as a failed line.
 - **Failing lines** are rewritten and re-reviewed in round 2, or dropped. A line that fails round 2 is dropped.
 - **Changes after the review** get a new content version (`cs-not-enough.v6.json`); v5 stays unchanged. A change to the drawing gets a new composition version and goes back to R2.
