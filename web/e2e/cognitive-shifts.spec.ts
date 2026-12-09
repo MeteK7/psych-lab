@@ -141,6 +141,9 @@ test.describe('Cognitive shifts, keyboard only', () => {
     await step(page, 'An unclear situation');
     await choose(page, page.getByRole('radio').first(), 1); // the second situation
     await expect(page.getByRole('radio', { name: /A friend hasn't replied/ })).toBeChecked();
+    // The selected situation's picture, at once and before Next: what happened only.
+    await expect(picture(page)).toHaveAttribute('aria-label', /^What happened, in the middle: A friend hasn't replied to your message for a day\. .* Around it, a closed space for what isn’t known\.$/);
+    await expectNoSeriousA11yIssues(page, 'a situation selected');
     await pressButton(page, 'Next');
 
     await step(page, 'Your first reading');
@@ -216,6 +219,57 @@ test.describe('Cognitive shifts, keyboard only', () => {
     await expect
       .poll(async () => (await savedSession(page, id)).steps.find((s) => s.step === 'cs3_first')?.result)
       .toEqual({ visual_source: expect.stringMatching(/^scene:cs3\.situation@1;theme:cognitive@\d+$/) });
+  });
+
+  test('Not enough to go on: on a wide window, the picture sits beside the exercise and stays in view', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await open(page, 'cs_not_enough_to_go_on');
+    const content = page.locator('app-cs-not-enough .content');
+    const besideIt = async () => {
+      const [left, right] = [await content.boundingBox(), await picture(page).boundingBox()];
+      expect(right!.x, 'the picture is right of the exercise').toBeGreaterThanOrEqual(left!.x + left!.width);
+      expect(right!.width, 'readable: its smallest words at 12px or more').toBeGreaterThanOrEqual(887);
+    };
+    // Step 1: on the right as soon as a situation is selected, and it follows the selection.
+    await expect(picture(page)).toHaveCount(0);
+    await choose(page, page.getByRole('radio').first(), 1);
+    await expect(picture(page)).toHaveAttribute('aria-label', /^What happened, in the middle: A friend hasn't replied/);
+    await besideIt();
+    await page.keyboard.press('ArrowRight');
+    await expect(picture(page)).toHaveAttribute('aria-label', /^What happened, in the middle: Your manager moves your weekly meeting/);
+    await expectNoSeriousA11yIssues(page, 'a situation selected, side by side');
+    await pressButton(page, 'Next');
+    await step(page, 'Your first reading');
+    await choose(page, page.getByRole('radio').first());
+    await rateByKeyboard(page, 'How sure are you that this reading is right?', 6);
+    await pressButton(page, 'Next');
+
+    // Step 3: the picture and its look buttons on the right, the tick boxes on the left, both in view.
+    await step(page, 'Could these explain it?');
+    await besideIt();
+    const looks = page.getByRole('group', { name: 'Look at a possibility' });
+    const [pictureBox, looksBox] = [await picture(page).boundingBox(), await looks.boundingBox()];
+    expect(looksBox!.y, 'the look buttons are under the picture').toBeGreaterThanOrEqual(pictureBox!.y + pictureBox!.height);
+    expect(looksBox!.x).toBeGreaterThanOrEqual(pictureBox!.x - 1);
+    await expect(picture(page)).toBeInViewport();
+    await expect(page.getByRole('checkbox').first()).toBeInViewport();
+    // Down at Done, the picture is still in view.
+    await page.getByRole('button', { name: 'Done' }).scrollIntoViewIfNeeded();
+    expect(await page.evaluate(() => window.scrollY), 'the page scrolled').toBeGreaterThan(0);
+    await expect(picture(page)).toBeInViewport({ ratio: 0.9 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'no sideways scrolling').toBe(true);
+  });
+
+  test('Not enough to go on: below 1400px, the picture stays in the step, first', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await open(page, 'cs_not_enough_to_go_on');
+    await choose(page, page.getByRole('radio').first(), 1);
+    // Step 1: under the situations, so the list doesn't move.
+    await expect(page.locator('app-cs-not-enough fieldset.choice ~ app-visual-slot figure')).toHaveCount(1);
+    await pressButton(page, 'Next');
+    await step(page, 'Your first reading');
+    await expect(picture(page)).toBeVisible();
+    await expect(page.locator('app-cs-not-enough .content > app-visual-slot:first-child')).toHaveCount(1);
   });
 
   test('Not enough to go on: in the dark, and with reduced motion the picture cuts to what is looked at', async ({ page }) => {

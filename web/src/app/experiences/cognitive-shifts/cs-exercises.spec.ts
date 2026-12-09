@@ -351,12 +351,27 @@ describe('Cognitive shifts exercises', () => {
     await press(run, 'Begin');
 
     expect(heading(run)).toBe('Step 1 of 5: An unclear situation');
-    await check(run, root(run).querySelectorAll<HTMLInputElement>('input[name="cs3-situation"]')[1]);
+    // No picture until a situation is selected; then what happened in it, at once, under the list.
+    expect(root(run).querySelector('app-visual-slot')).toBeNull();
+    const situations = () => root(run).querySelectorAll<HTMLInputElement>('input[name="cs3-situation"]');
+    const shown = () => root(run).querySelector('app-visual-slot figure')?.getAttribute('aria-label');
+    await check(run, situations()[1]);
+    await pictured(run);
+    expect(root(run).querySelector('fieldset.choice ~ app-visual-slot')).not.toBeNull();
+    expect(shown()).toMatch(/^What happened, in the middle: A friend hasn't replied .* Around it, a closed space for what isn’t known\.$/);
+    // Another situation, another picture; an own situation, none.
+    await check(run, situations()[2]);
+    for (let i = 0; i < 20 && !shown()?.includes('Your manager moves'); i++) await settle(run);
+    expect(shown()).toMatch(/^What happened, in the middle: Your manager moves your weekly meeting/);
+    await check(run, situations()[situations().length - 1]);
+    expect(root(run).querySelector('app-visual-slot')).toBeNull();
+    await check(run, situations()[1]);
+    await pictured(run);
     await press(run, 'Next');
 
     expect(heading(run)).toBe('Step 2 of 5: Your first reading');
     // The picture comes first, and shows what happened only.
-    expect(root(run).querySelector('app-cs-not-enough > :first-child')?.tagName).toBe('APP-VISUAL-SLOT');
+    expect(root(run).querySelector('app-cs-not-enough .content > :first-child')?.tagName).toBe('APP-VISUAL-SLOT');
     await pictured(run);
     expect(root(run).querySelector('app-visual-slot figure')?.getAttribute('aria-label')).toMatch(/^What happened, in the middle: A friend hasn't replied/);
     // Announced once: the slot's figure carries the text alternative; the drawn figure inside is hidden from assistive technology.
@@ -456,7 +471,7 @@ describe('Cognitive shifts exercises', () => {
     expect(saved.ratings).toEqual({ cs3_certainty_pre: 8, cs3_certainty_post: 4 });
     // Each pictured step records which picture was drawn, and nothing about looking.
     const drawn = 'scene:cs3.situation@1;theme:cognitive@2';
-    expect(saved.steps?.[0].result).toEqual({ scenario: 'no_reply' });
+    expect(saved.steps?.[0].result).toEqual({ scenario: 'no_reply', visual_source: drawn });
     expect(saved.steps?.[1].result).toEqual({ first: 'bothered', visual_source: drawn });
     expect(saved.steps?.[2].result).toEqual({ fits: ['busy', 'forgot'], own_added: true, something_else: false, visual_source: drawn });
     expect(saved.steps?.[3].result).toEqual({ choice: 'ask', visual_source: drawn });
@@ -465,7 +480,10 @@ describe('Cognitive shifts exercises', () => {
     // What the picture was asked: closed words only, never the person's.
     expect(JSON.stringify(asked.requests)).not.toContain('PRIVATE');
     expect(asked.requests.map((r) => r.facets)).toEqual([
+      { situation: 'no_reply', phase: 'event' }, // Step 1, as each situation is selected
+      { situation: 'meeting_moved', phase: 'event' },
       { situation: 'no_reply', phase: 'event' },
+      { situation: 'no_reply', phase: 'event' }, // Step 2
       { situation: 'no_reply', phase: 'explore', own: 'none' },
       { situation: 'no_reply', phase: 'explore', own: 'none', look: 'dont_want' },
       { situation: 'no_reply', phase: 'explore', own: 'added', look: 'dont_want' },
@@ -681,7 +699,8 @@ describe('Cognitive shifts exercises', () => {
         expect(body.plan, condition).toBeNull();
         expect(body.ratings, condition).toBeNull();
         for (const step of body.steps ?? []) {
-          expect(Object.keys(step.result ?? {}).every((k) => k === 'during'), condition).toBe(true);
+          // Try it keeps only when each step ran, and which picture it drew (flow/result-sink.ts).
+          expect(Object.keys(step.result ?? {}).every((k) => k === 'during' || k === 'visual_source'), condition).toBe(true);
         }
       }
       expect(run.bodies.at(-1)?.status, condition).toBe('aborted');
