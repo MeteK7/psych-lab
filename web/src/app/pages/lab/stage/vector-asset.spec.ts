@@ -1,8 +1,8 @@
 import tracer from 'imagetracerjs';
 
 import { composeScene, lookupOf, validateScene } from '../../../shared/visual';
-import { PREPARED, person } from './objects';
-import { OUTLINE_OPTIONS, Pixels, TRACE_OPTIONS, TRACE_PALETTE, TraceData, VectorAsset, anchorAt, footOf, fromTrace, outlineFromTrace, placeAsset, reachOf, screenOf, toneTable, transformPath } from './vector-asset';
+import { PREPARED, person } from '../../../scenes/objects';
+import { OUTLINE_OPTIONS, Pixels, TRACE_OPTIONS, TRACE_PALETTE, TraceData, VectorAsset, anchorAt, footOf, fromTrace, outlineFromTrace, placeAsset, reachOf, screenOf, toneTable, transformPath } from '../../../scenes/vector-asset';
 
 /**
  * Prepared artwork as vector parts (2026-11-30): a picture traced into the three tones, placed in a

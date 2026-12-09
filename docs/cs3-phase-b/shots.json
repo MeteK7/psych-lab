@@ -1,0 +1,242 @@
+[
+  {
+    "scheme": "light",
+    "w": 1440,
+    "h": 900,
+    "situation": "teacher_note",
+    "focusAfterDone": "Done",
+    "pictureWidth": 928,
+    "hscroll": false,
+    "errors": []
+  },
+  {
+    "scheme": "light",
+    "w": 1440,
+    "h": 900,
+    "situation": "no_reply",
+    "focusAfterDone": "Done",
+    "pictureWidth": 928,
+    "hscroll": false,
+    "errors": []
+  },
+  {
+    "scheme": "light",
+    "w": 1440,
+    "h": 900,
+    "situation": "meeting_moved",
+    "focusAfterDone": "Done",
+    "pictureWidth": 928,
+    "hscroll": false,
+    "errors": []
+  },
+  {
+    "scheme": "light",
+    "w": 1440,
+    "h": 900,
+    "situation": "no_reactions",
+    "focusAfterDone": "Done",
+    "pictureWidth": 928,
+    "hscroll": false,
+    "errors": []
+  },
+  {
+    "scheme": "light",
+    "w": 1440,
+    "h": 900,
+    "situation": "essay_comment",
+    "focusAfterDone": "Done",
+    "pictureWidth": 928,
+    "hscroll": false,
+    "errors": []
+  },
+  {
+    "scheme": "light",
+    "w": 1440,
+    "h": 900,
+    "situation": "no_hello",
+    "focusAfterDone": "Done",
+    "pictureWidth": 928,
+    "hscroll": false,
+    "errors": []
+  },
+  {
+    "scheme": "light",
+    "w": 1280,
+    "h": 800,
+    "situation": "teacher_note",
+    "focusAfterDone": "Next",
+    "pictureWidth": 928,
+    "hscroll": false,
+    "errors": []
+  },
+  {
+    "scheme": "light",
+    "w": 1280,
+    "h": 800,
+    "situation": "no_reply",
+    "focusAfterDone": "Next",
+    "pictureWidth": 928,
+    "hscroll": false,
+    "errors": []
+  },
+  {
+    "scheme": "light",
+    "w": 1280,
+    "h": 800,
+    "situation": "meeting_moved",
+    "focusAfterDone": "Done",
+    "pictureWidth": 928,
+    "hscroll": false,
+    "errors": []
+  },
+  {
+    "scheme": "light",
+    "w": 1280,
+    "h": 800,
+    "situation": "no_reactions",
+    "focusAfterDone": "Done",
+    "pictureWidth": 928,
+    "hscroll": false,
+    "errors": []
+  },
+  {
+    "scheme": "light",
+    "w": 1280,
+    "h": 800,
+    "situation": "essay_comment",
+    "focusAfterDone": "Done",
+    "pictureWidth": 928,
+    "hscroll": false,
+    "errors": []
+  },
+  {
+    "scheme": "light",
+    "w": 1280,
+    "h": 800,
+    "situation": "no_hello",
+    "focusAfterDone": "Done",
+    "pictureWidth": 928,
+    "hscroll": false,
+    "errors": []
+  },
+  {
+    "scheme": "light",
+    "w": 1024,
+    "h": 768,
+    "situation": "teacher_note",
+    "focusAfterDone": "Done",
+    "pictureWidth": 887,
+    "hscroll": false,
+    "errors": []
+  },
+  {
+    "scheme": "light",
+    "w": 1024,
+    "h": 768,
+    "situation": "no_reply",
+    "focusAfterDone": "Done",
+    "pictureWidth": 887,
+    "hscroll": false,
+    "errors": []
+  },
+  {
+    "scheme": "light",
+    "w": 1024,
+    "h": 768,
+    "situation": "meeting_moved",
+    "focusAfterDone": "Done",
+    "pictureWidth": 887,
+    "hscroll": false,
+    "errors": []
+  },
+  {
+    "scheme": "light",
+    "w": 1024,
+    "h": 768,
+    "situation": "no_reactions",
+    "focusAfterDone": "Done",
+    "pictureWidth": 887,
+    "hscroll": false,
+    "errors": []
+  },
+  {
+    "scheme": "light",
+    "w": 1024,
+    "h": 768,
+    "situation": "essay_comment",
+    "focusAfterDone": "Done",
+    "pictureWidth": 887,
+    "hscroll": false,
+    "errors": []
+  },
+  {
+    "scheme": "light",
+    "w": 1024,
+    "h": 768,
+    "situation": "no_hello",
+    "focusAfterDone": "Done",
+    "pictureWidth": 887,
+    "hscroll": false,
+    "errors": []
+  },
+  {
+    "scheme": "dark",
+    "w": 1440,
+    "h": 900,
+    "situation": "teacher_note",
+    "focusAfterDone": "Done",
+    "pictureWidth": 928,
+    "hscroll": false,
+    "errors": []
+  },
+  {
+    "scheme": "dark",
+    "w": 1440,
+    "h": 900,
+    "situation": "no_reply",
+    "focusAfterDone": "Done",
+    "pictureWidth": 928,
+    "hscroll": false,
+    "errors": []
+  },
+  {
+    "scheme": "dark",
+    "w": 1440,
+    "h": 900,
+    "situation": "meeting_moved",
+    "focusAfterDone": "Done",
+    "pictureWidth": 928,
+    "hscroll": false,
+    "errors": []
+  },
+  {
+    "scheme": "dark",
+    "w": 1440,
+    "h": 900,
+    "situation": "no_reactions",
+    "focusAfterDone": "Done",
+    "pictureWidth": 928,
+    "hscroll": false,
+    "errors": []
+  },
+  {
+    "scheme": "dark",
+    "w": 1440,
+    "h": 900,
+    "situation": "essay_comment",
+    "focusAfterDone": "Done",
+    "pictureWidth": 928,
+    "hscroll": false,
+    "errors": []
+  },
+  {
+    "scheme": "dark",
+    "w": 1440,
+    "h": 900,
+    "situation": "no_hello",
+    "focusAfterDone": "Done",
+    "pictureWidth": 928,
+    "hscroll": false,
+    "errors": []
+  }
+]

@@ -15,7 +15,7 @@ The stage (`/lab/stage`, `web/src/app/pages/lab/stage/`) composes recognizable s
    - **The provider:** the `gemini-image` provider asks for one subject from the closed brief list, in the fixed style (§3).
    - **What it records:** every candidate is a **draft** with its provider, model, brief, seed and licence, and every attempt goes into `attempts.jsonl`.
    - **The caps:** a request count and a cost ceiling, checked before each request.
-2. **Trace** (`trace-drafts.spec.ts`, in the same run). Each PNG draft is traced with imagetracerjs (Unlicense) into the three tones. The result is written as `<id>.vector.json` (`VectorAsset`, `pages/lab/stage/vector-trace.ts`), and its `foot` anchor is the figure's bottom centre.
+2. **Trace** (`trace-drafts.spec.ts`, in the same run). Each PNG draft is traced with imagetracerjs (Unlicense) into the three tones. The result is written as `<id>.vector.json` (`VectorAsset`, `scenes/vector-trace.ts`, moved there from `pages/lab/stage/` on 2026-12-07), and its `foot` anchor is the figure's bottom centre.
 3. **Review in the Lab.** A person:
    - looks at the traced asset on the stage
    - sets any other anchor (`hand`)

@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { AppEnvironment } from '../../../shared/app-environment';
 import { InteractiveFigure, SurfaceScheme, Values, lookupOf, spacingWarnings, validateScene } from '../../../shared/visual';
-import { PreparedKey } from './objects';
+import { PreparedKey } from '../../../scenes/objects';
 import { ART_SETS, Candidate, Picks, usePrepared } from './prepared';
 import { composeStage } from './stage';
 import { Scenario, generatedScenarios, scenarios } from './scenarios';

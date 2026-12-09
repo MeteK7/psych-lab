@@ -198,7 +198,7 @@ The nine card figures (`visual-system.md` §17, row 13) are waiting for your R2.
 
 | | |
 |---|---|
-| **Date** | 2026-12-04 (drafted; your verdict open) |
+| **Date** | 2026-12-04 (drafted); verdict 2026-12-07 |
 | **Review** | R2 Composition, in the Visual Lab (`/lab/cs3`) and as images |
 | **Reviewers** | You (visual quality, concept, product fit) |
 | **Still needed** | R3 (you, in the integrated exercise) and the psychology-trained reviewer (psychological suitability, with a veto; `visual-policy.md` §9.2), in the test environment, before your merge to production. The content review of every draft word (`cs3-phase-a.md` §5) |
@@ -213,10 +213,139 @@ The nine card figures (`visual-system.md` §17, row 13) are waiting for your R2.
 | Phase A (2026-12-04) | "Fix figures first" (the parity suite's findings) | The viewer in the area colour; drawn figures only; no typed words in the picture; calendar days outlined; the four other situations; one composition name; the figures reshaped so SVG and canvas draw them alike (round hands and feet, one shape each), and two canvas fixes in the engine (`cs3-phase-a.md` §1) |
 
 ### Verdict
-*Open: yours.*
+**Accept** (yours, 2026-12-07), as built, after looking at it in the Lab (`/lab/cs3`) and at the candidate images. The findings in `cs3-phase-a.md` §7 stay open as written, and none blocks this verdict:
+- the event card's edge in forced colours;
+- readings about a mind drawn weakly, by design;
+- teacher and essay alike in Step 2.
 
 ### Baselines approved
-None yet. **Candidates**, to be approved by name with your "Accept": the 270 images in `docs/cs3-stage-1c/baselines/` (`cs3-situation-<situation>-<state>-{light,dark,forced}-win32.png`), drawn by the parity harness at 960 px as `e2e/visual-lab.spec.ts` draws accepted ones. On "Accept" they're copied into `web/e2e/visual-lab.spec.ts-snapshots/`, listed here, and `cs3.situation@1` is added to `lab-baselines.ts`.
+In `web/e2e/visual-lab.spec.ts-snapshots/`, checked by `e2e/visual-lab.spec.ts` ("approved baselines"), each drawn by the parity harness on the 960-px surface (CS3's column width).
+- **Count:** 90 states × 3 schemes = 270 images.
+- **States:** the parity cases `cs3.<state>`.
+- **Source:** copied unchanged from the candidates in `docs/cs3-stage-1c/baselines/`.
+
+| State | Light | Dark | Forced colours |
+|---|---|---|---|
+| `teacher_note.event` | `cs3-situation-teacher-note-event-light-win32.png` | `cs3-situation-teacher-note-event-dark-win32.png` | `cs3-situation-teacher-note-event-forced-win32.png` |
+| `teacher_note.explore` | `cs3-situation-teacher-note-explore-light-win32.png` | `cs3-situation-teacher-note-explore-dark-win32.png` | `cs3-situation-teacher-note-explore-forced-win32.png` |
+| `teacher_note.explore-in_person` | `cs3-situation-teacher-note-explore-in-person-light-win32.png` | `cs3-situation-teacher-note-explore-in-person-dark-win32.png` | `cs3-situation-teacher-note-explore-in-person-forced-win32.png` |
+| `teacher_note.explore-bad_grade` | `cs3-situation-teacher-note-explore-bad-grade-light-win32.png` | `cs3-situation-teacher-note-explore-bad-grade-dark-win32.png` | `cs3-situation-teacher-note-explore-bad-grade-forced-win32.png` |
+| `teacher_note.explore-several` | `cs3-situation-teacher-note-explore-several-light-win32.png` | `cs3-situation-teacher-note-explore-several-dark-win32.png` | `cs3-situation-teacher-note-explore-several-forced-win32.png` |
+| `teacher_note.explore-fix` | `cs3-situation-teacher-note-explore-fix-light-win32.png` | `cs3-situation-teacher-note-explore-fix-dark-win32.png` | `cs3-situation-teacher-note-explore-fix-forced-win32.png` |
+| `teacher_note.explore-liked` | `cs3-situation-teacher-note-explore-liked-light-win32.png` | `cs3-situation-teacher-note-explore-liked-dark-win32.png` | `cs3-situation-teacher-note-explore-liked-forced-win32.png` |
+| `teacher_note.explore-unnamed` | `cs3-situation-teacher-note-explore-unnamed-light-win32.png` | `cs3-situation-teacher-note-explore-unnamed-dark-win32.png` | `cs3-situation-teacher-note-explore-unnamed-forced-win32.png` |
+| `teacher_note.explore-own` | `cs3-situation-teacher-note-explore-own-light-win32.png` | `cs3-situation-teacher-note-explore-own-dark-win32.png` | `cs3-situation-teacher-note-explore-own-forced-win32.png` |
+| `teacher_note.step` | `cs3-situation-teacher-note-step-light-win32.png` | `cs3-situation-teacher-note-step-dark-win32.png` | `cs3-situation-teacher-note-step-forced-win32.png` |
+| `teacher_note.step-ask` | `cs3-situation-teacher-note-step-ask-light-win32.png` | `cs3-situation-teacher-note-step-ask-dark-win32.png` | `cs3-situation-teacher-note-step-ask-forced-win32.png` |
+| `teacher_note.step-check` | `cs3-situation-teacher-note-step-check-light-win32.png` | `cs3-situation-teacher-note-step-check-dark-win32.png` | `cs3-situation-teacher-note-step-check-forced-win32.png` |
+| `teacher_note.step-wait` | `cs3-situation-teacher-note-step-wait-light-win32.png` | `cs3-situation-teacher-note-step-wait-dark-win32.png` | `cs3-situation-teacher-note-step-wait-forced-win32.png` |
+| `teacher_note.step-leave` | `cs3-situation-teacher-note-step-leave-light-win32.png` | `cs3-situation-teacher-note-step-leave-dark-win32.png` | `cs3-situation-teacher-note-step-leave-forced-win32.png` |
+| `teacher_note.close` | `cs3-situation-teacher-note-close-light-win32.png` | `cs3-situation-teacher-note-close-dark-win32.png` | `cs3-situation-teacher-note-close-forced-win32.png` |
+| `no_reply.event` | `cs3-situation-no-reply-event-light-win32.png` | `cs3-situation-no-reply-event-dark-win32.png` | `cs3-situation-no-reply-event-forced-win32.png` |
+| `no_reply.explore` | `cs3-situation-no-reply-explore-light-win32.png` | `cs3-situation-no-reply-explore-dark-win32.png` | `cs3-situation-no-reply-explore-forced-win32.png` |
+| `no_reply.explore-busy` | `cs3-situation-no-reply-explore-busy-light-win32.png` | `cs3-situation-no-reply-explore-busy-dark-win32.png` | `cs3-situation-no-reply-explore-busy-forced-win32.png` |
+| `no_reply.explore-dont_want` | `cs3-situation-no-reply-explore-dont-want-light-win32.png` | `cs3-situation-no-reply-explore-dont-want-dark-win32.png` | `cs3-situation-no-reply-explore-dont-want-forced-win32.png` |
+| `no_reply.explore-properly` | `cs3-situation-no-reply-explore-properly-light-win32.png` | `cs3-situation-no-reply-explore-properly-dark-win32.png` | `cs3-situation-no-reply-explore-properly-forced-win32.png` |
+| `no_reply.explore-bothered` | `cs3-situation-no-reply-explore-bothered-light-win32.png` | `cs3-situation-no-reply-explore-bothered-dark-win32.png` | `cs3-situation-no-reply-explore-bothered-forced-win32.png` |
+| `no_reply.explore-forgot` | `cs3-situation-no-reply-explore-forgot-light-win32.png` | `cs3-situation-no-reply-explore-forgot-dark-win32.png` | `cs3-situation-no-reply-explore-forgot-forced-win32.png` |
+| `no_reply.explore-unnamed` | `cs3-situation-no-reply-explore-unnamed-light-win32.png` | `cs3-situation-no-reply-explore-unnamed-dark-win32.png` | `cs3-situation-no-reply-explore-unnamed-forced-win32.png` |
+| `no_reply.explore-own` | `cs3-situation-no-reply-explore-own-light-win32.png` | `cs3-situation-no-reply-explore-own-dark-win32.png` | `cs3-situation-no-reply-explore-own-forced-win32.png` |
+| `no_reply.step` | `cs3-situation-no-reply-step-light-win32.png` | `cs3-situation-no-reply-step-dark-win32.png` | `cs3-situation-no-reply-step-forced-win32.png` |
+| `no_reply.step-ask` | `cs3-situation-no-reply-step-ask-light-win32.png` | `cs3-situation-no-reply-step-ask-dark-win32.png` | `cs3-situation-no-reply-step-ask-forced-win32.png` |
+| `no_reply.step-check` | `cs3-situation-no-reply-step-check-light-win32.png` | `cs3-situation-no-reply-step-check-dark-win32.png` | `cs3-situation-no-reply-step-check-forced-win32.png` |
+| `no_reply.step-wait` | `cs3-situation-no-reply-step-wait-light-win32.png` | `cs3-situation-no-reply-step-wait-dark-win32.png` | `cs3-situation-no-reply-step-wait-forced-win32.png` |
+| `no_reply.step-leave` | `cs3-situation-no-reply-step-leave-light-win32.png` | `cs3-situation-no-reply-step-leave-dark-win32.png` | `cs3-situation-no-reply-step-leave-forced-win32.png` |
+| `no_reply.close` | `cs3-situation-no-reply-close-light-win32.png` | `cs3-situation-no-reply-close-dark-win32.png` | `cs3-situation-no-reply-close-forced-win32.png` |
+| `meeting_moved.event` | `cs3-situation-meeting-moved-event-light-win32.png` | `cs3-situation-meeting-moved-event-dark-win32.png` | `cs3-situation-meeting-moved-event-forced-win32.png` |
+| `meeting_moved.explore` | `cs3-situation-meeting-moved-explore-light-win32.png` | `cs3-situation-meeting-moved-explore-dark-win32.png` | `cs3-situation-meeting-moved-explore-forced-win32.png` |
+| `meeting_moved.explore-slot` | `cs3-situation-meeting-moved-explore-slot-light-win32.png` | `cs3-situation-meeting-moved-explore-slot-dark-win32.png` | `cs3-situation-meeting-moved-explore-slot-forced-win32.png` |
+| `meeting_moved.explore-bad_coming` | `cs3-situation-meeting-moved-explore-bad-coming-light-win32.png` | `cs3-situation-meeting-moved-explore-bad-coming-dark-win32.png` | `cs3-situation-meeting-moved-explore-bad-coming-forced-win32.png` |
+| `meeting_moved.explore-attention` | `cs3-situation-meeting-moved-explore-attention-light-win32.png` | `cs3-situation-meeting-moved-explore-attention-dark-win32.png` | `cs3-situation-meeting-moved-explore-attention-forced-win32.png` |
+| `meeting_moved.explore-pressure` | `cs3-situation-meeting-moved-explore-pressure-light-win32.png` | `cs3-situation-meeting-moved-explore-pressure-dark-win32.png` | `cs3-situation-meeting-moved-explore-pressure-forced-win32.png` |
+| `meeting_moved.explore-priority` | `cs3-situation-meeting-moved-explore-priority-light-win32.png` | `cs3-situation-meeting-moved-explore-priority-dark-win32.png` | `cs3-situation-meeting-moved-explore-priority-forced-win32.png` |
+| `meeting_moved.explore-unnamed` | `cs3-situation-meeting-moved-explore-unnamed-light-win32.png` | `cs3-situation-meeting-moved-explore-unnamed-dark-win32.png` | `cs3-situation-meeting-moved-explore-unnamed-forced-win32.png` |
+| `meeting_moved.explore-own` | `cs3-situation-meeting-moved-explore-own-light-win32.png` | `cs3-situation-meeting-moved-explore-own-dark-win32.png` | `cs3-situation-meeting-moved-explore-own-forced-win32.png` |
+| `meeting_moved.step` | `cs3-situation-meeting-moved-step-light-win32.png` | `cs3-situation-meeting-moved-step-dark-win32.png` | `cs3-situation-meeting-moved-step-forced-win32.png` |
+| `meeting_moved.step-ask` | `cs3-situation-meeting-moved-step-ask-light-win32.png` | `cs3-situation-meeting-moved-step-ask-dark-win32.png` | `cs3-situation-meeting-moved-step-ask-forced-win32.png` |
+| `meeting_moved.step-check` | `cs3-situation-meeting-moved-step-check-light-win32.png` | `cs3-situation-meeting-moved-step-check-dark-win32.png` | `cs3-situation-meeting-moved-step-check-forced-win32.png` |
+| `meeting_moved.step-wait` | `cs3-situation-meeting-moved-step-wait-light-win32.png` | `cs3-situation-meeting-moved-step-wait-dark-win32.png` | `cs3-situation-meeting-moved-step-wait-forced-win32.png` |
+| `meeting_moved.step-leave` | `cs3-situation-meeting-moved-step-leave-light-win32.png` | `cs3-situation-meeting-moved-step-leave-dark-win32.png` | `cs3-situation-meeting-moved-step-leave-forced-win32.png` |
+| `meeting_moved.close` | `cs3-situation-meeting-moved-close-light-win32.png` | `cs3-situation-meeting-moved-close-dark-win32.png` | `cs3-situation-meeting-moved-close-forced-win32.png` |
+| `no_reactions.event` | `cs3-situation-no-reactions-event-light-win32.png` | `cs3-situation-no-reactions-event-dark-win32.png` | `cs3-situation-no-reactions-event-forced-win32.png` |
+| `no_reactions.explore` | `cs3-situation-no-reactions-explore-light-win32.png` | `cs3-situation-no-reactions-explore-dark-win32.png` | `cs3-situation-no-reactions-explore-forced-win32.png` |
+| `no_reactions.explore-buried` | `cs3-situation-no-reactions-explore-buried-light-win32.png` | `cs3-situation-no-reactions-explore-buried-dark-win32.png` | `cs3-situation-no-reactions-explore-buried-forced-win32.png` |
+| `no_reactions.explore-bad_idea` | `cs3-situation-no-reactions-explore-bad-idea-light-win32.png` | `cs3-situation-no-reactions-explore-bad-idea-dark-win32.png` | `cs3-situation-no-reactions-explore-bad-idea-forced-win32.png` |
+| `no_reactions.explore-waiting` | `cs3-situation-no-reactions-explore-waiting-light-win32.png` | `cs3-situation-no-reactions-explore-waiting-dark-win32.png` | `cs3-situation-no-reactions-explore-waiting-forced-win32.png` |
+| `no_reactions.explore-unclear` | `cs3-situation-no-reactions-explore-unclear-light-win32.png` | `cs3-situation-no-reactions-explore-unclear-dark-win32.png` | `cs3-situation-no-reactions-explore-unclear-forced-win32.png` |
+| `no_reactions.explore-agree` | `cs3-situation-no-reactions-explore-agree-light-win32.png` | `cs3-situation-no-reactions-explore-agree-dark-win32.png` | `cs3-situation-no-reactions-explore-agree-forced-win32.png` |
+| `no_reactions.explore-unnamed` | `cs3-situation-no-reactions-explore-unnamed-light-win32.png` | `cs3-situation-no-reactions-explore-unnamed-dark-win32.png` | `cs3-situation-no-reactions-explore-unnamed-forced-win32.png` |
+| `no_reactions.explore-own` | `cs3-situation-no-reactions-explore-own-light-win32.png` | `cs3-situation-no-reactions-explore-own-dark-win32.png` | `cs3-situation-no-reactions-explore-own-forced-win32.png` |
+| `no_reactions.step` | `cs3-situation-no-reactions-step-light-win32.png` | `cs3-situation-no-reactions-step-dark-win32.png` | `cs3-situation-no-reactions-step-forced-win32.png` |
+| `no_reactions.step-ask` | `cs3-situation-no-reactions-step-ask-light-win32.png` | `cs3-situation-no-reactions-step-ask-dark-win32.png` | `cs3-situation-no-reactions-step-ask-forced-win32.png` |
+| `no_reactions.step-check` | `cs3-situation-no-reactions-step-check-light-win32.png` | `cs3-situation-no-reactions-step-check-dark-win32.png` | `cs3-situation-no-reactions-step-check-forced-win32.png` |
+| `no_reactions.step-wait` | `cs3-situation-no-reactions-step-wait-light-win32.png` | `cs3-situation-no-reactions-step-wait-dark-win32.png` | `cs3-situation-no-reactions-step-wait-forced-win32.png` |
+| `no_reactions.step-leave` | `cs3-situation-no-reactions-step-leave-light-win32.png` | `cs3-situation-no-reactions-step-leave-dark-win32.png` | `cs3-situation-no-reactions-step-leave-forced-win32.png` |
+| `no_reactions.close` | `cs3-situation-no-reactions-close-light-win32.png` | `cs3-situation-no-reactions-close-dark-win32.png` | `cs3-situation-no-reactions-close-forced-win32.png` |
+| `essay_comment.event` | `cs3-situation-essay-comment-event-light-win32.png` | `cs3-situation-essay-comment-event-dark-win32.png` | `cs3-situation-essay-comment-event-forced-win32.png` |
+| `essay_comment.explore` | `cs3-situation-essay-comment-explore-light-win32.png` | `cs3-situation-essay-comment-explore-dark-win32.png` | `cs3-situation-essay-comment-explore-forced-win32.png` |
+| `essay_comment.explore-marking` | `cs3-situation-essay-comment-explore-marking-light-win32.png` | `cs3-situation-essay-comment-explore-marking-dark-win32.png` | `cs3-situation-essay-comment-explore-marking-forced-win32.png` |
+| `essay_comment.explore-all_wrong` | `cs3-situation-essay-comment-explore-all-wrong-light-win32.png` | `cs3-situation-essay-comment-explore-all-wrong-dark-win32.png` | `cs3-situation-essay-comment-explore-all-wrong-forced-win32.png` |
+| `essay_comment.explore-challenge` | `cs3-situation-essay-comment-explore-challenge-light-win32.png` | `cs3-situation-essay-comment-explore-challenge-dark-win32.png` | `cs3-situation-essay-comment-explore-challenge-forced-win32.png` |
+| `essay_comment.explore-pushes` | `cs3-situation-essay-comment-explore-pushes-light-win32.png` | `cs3-situation-essay-comment-explore-pushes-dark-win32.png` | `cs3-situation-essay-comment-explore-pushes-forced-win32.png` |
+| `essay_comment.explore-sharpen` | `cs3-situation-essay-comment-explore-sharpen-light-win32.png` | `cs3-situation-essay-comment-explore-sharpen-dark-win32.png` | `cs3-situation-essay-comment-explore-sharpen-forced-win32.png` |
+| `essay_comment.explore-unnamed` | `cs3-situation-essay-comment-explore-unnamed-light-win32.png` | `cs3-situation-essay-comment-explore-unnamed-dark-win32.png` | `cs3-situation-essay-comment-explore-unnamed-forced-win32.png` |
+| `essay_comment.explore-own` | `cs3-situation-essay-comment-explore-own-light-win32.png` | `cs3-situation-essay-comment-explore-own-dark-win32.png` | `cs3-situation-essay-comment-explore-own-forced-win32.png` |
+| `essay_comment.step` | `cs3-situation-essay-comment-step-light-win32.png` | `cs3-situation-essay-comment-step-dark-win32.png` | `cs3-situation-essay-comment-step-forced-win32.png` |
+| `essay_comment.step-ask` | `cs3-situation-essay-comment-step-ask-light-win32.png` | `cs3-situation-essay-comment-step-ask-dark-win32.png` | `cs3-situation-essay-comment-step-ask-forced-win32.png` |
+| `essay_comment.step-check` | `cs3-situation-essay-comment-step-check-light-win32.png` | `cs3-situation-essay-comment-step-check-dark-win32.png` | `cs3-situation-essay-comment-step-check-forced-win32.png` |
+| `essay_comment.step-wait` | `cs3-situation-essay-comment-step-wait-light-win32.png` | `cs3-situation-essay-comment-step-wait-dark-win32.png` | `cs3-situation-essay-comment-step-wait-forced-win32.png` |
+| `essay_comment.step-leave` | `cs3-situation-essay-comment-step-leave-light-win32.png` | `cs3-situation-essay-comment-step-leave-dark-win32.png` | `cs3-situation-essay-comment-step-leave-forced-win32.png` |
+| `essay_comment.close` | `cs3-situation-essay-comment-close-light-win32.png` | `cs3-situation-essay-comment-close-dark-win32.png` | `cs3-situation-essay-comment-close-forced-win32.png` |
+| `no_hello.event` | `cs3-situation-no-hello-event-light-win32.png` | `cs3-situation-no-hello-event-dark-win32.png` | `cs3-situation-no-hello-event-forced-win32.png` |
+| `no_hello.explore` | `cs3-situation-no-hello-explore-light-win32.png` | `cs3-situation-no-hello-explore-dark-win32.png` | `cs3-situation-no-hello-explore-forced-win32.png` |
+| `no_hello.explore-didnt_see` | `cs3-situation-no-hello-explore-didnt-see-light-win32.png` | `cs3-situation-no-hello-explore-didnt-see-dark-win32.png` | `cs3-situation-no-hello-explore-didnt-see-forced-win32.png` |
+| `no_hello.explore-dont_like` | `cs3-situation-no-hello-explore-dont-like-light-win32.png` | `cs3-situation-no-hello-explore-dont-like-dark-win32.png` | `cs3-situation-no-hello-explore-dont-like-forced-win32.png` |
+| `no_hello.explore-lost_thought` | `cs3-situation-no-hello-explore-lost-thought-light-win32.png` | `cs3-situation-no-hello-explore-lost-thought-dark-win32.png` | `cs3-situation-no-hello-explore-lost-thought-forced-win32.png` |
+| `no_hello.explore-annoyed` | `cs3-situation-no-hello-explore-annoyed-light-win32.png` | `cs3-situation-no-hello-explore-annoyed-dark-win32.png` | `cs3-situation-no-hello-explore-annoyed-forced-win32.png` |
+| `no_hello.explore-awkward` | `cs3-situation-no-hello-explore-awkward-light-win32.png` | `cs3-situation-no-hello-explore-awkward-dark-win32.png` | `cs3-situation-no-hello-explore-awkward-forced-win32.png` |
+| `no_hello.explore-unnamed` | `cs3-situation-no-hello-explore-unnamed-light-win32.png` | `cs3-situation-no-hello-explore-unnamed-dark-win32.png` | `cs3-situation-no-hello-explore-unnamed-forced-win32.png` |
+| `no_hello.explore-own` | `cs3-situation-no-hello-explore-own-light-win32.png` | `cs3-situation-no-hello-explore-own-dark-win32.png` | `cs3-situation-no-hello-explore-own-forced-win32.png` |
+| `no_hello.step` | `cs3-situation-no-hello-step-light-win32.png` | `cs3-situation-no-hello-step-dark-win32.png` | `cs3-situation-no-hello-step-forced-win32.png` |
+| `no_hello.step-ask` | `cs3-situation-no-hello-step-ask-light-win32.png` | `cs3-situation-no-hello-step-ask-dark-win32.png` | `cs3-situation-no-hello-step-ask-forced-win32.png` |
+| `no_hello.step-check` | `cs3-situation-no-hello-step-check-light-win32.png` | `cs3-situation-no-hello-step-check-dark-win32.png` | `cs3-situation-no-hello-step-check-forced-win32.png` |
+| `no_hello.step-wait` | `cs3-situation-no-hello-step-wait-light-win32.png` | `cs3-situation-no-hello-step-wait-dark-win32.png` | `cs3-situation-no-hello-step-wait-forced-win32.png` |
+| `no_hello.step-leave` | `cs3-situation-no-hello-step-leave-light-win32.png` | `cs3-situation-no-hello-step-leave-dark-win32.png` | `cs3-situation-no-hello-step-leave-forced-win32.png` |
+| `no_hello.close` | `cs3-situation-no-hello-close-light-win32.png` | `cs3-situation-no-hello-close-dark-win32.png` | `cs3-situation-no-hello-close-forced-win32.png` |
 
 ### Next
-Your verdict. On "Accept", Phase B (`cs3-integration-proposal.md` §4).
+Phase B (`cs3-integration-proposal.md` §4): the scene in CS3 on the development code, then a stop for R3, the psychology-trained reviewer and the content review, in the test environment. Phase B done 2026-12-07 (`cs3-phase-b.md`); R3 in entry 8.
+
+---
+
+## Entry 8 · R3 In context · `cs3.situation@1` in CS3 ("Not enough to go on")
+
+| | |
+|---|---|
+| **Date** | 2026-12-07 (verdict); changes done 2026-12-08 |
+| **Review** | R3, in the integrated exercise (`visual-policy.md` §9.2), on the development code |
+| **Reviewers** | You |
+| **Still needed** | The psychology-trained reviewer (psychological suitability, with a veto) and the content review of the v5 words, with the review sheet `cs3-picture-review-form.md`, in the test environment, before your merge to production |
+| **Item** | CS3 with its picture, composition `cs3.situation@1`, theme `cognitive@2`, content `cs-not-enough` v5 (`cs3-phase-b.md`) |
+| **Seen** | CS3's Steps 2–5 with the picture, and the Phase B report's five points (`cs3-phase-b.md` §5) |
+
+### Verdict
+**Accept with changes** (yours, 2026-12-07). The changes, made on 2026-12-08 (`cs3-phase-b.md` §6):
+- **Shorter on short windows** (point 5), only as far as readability allows: the picture's smallest words stay at 12 px or more (your choice, "Cap at 12 px floor").
+- **The picture announced once** (point 4).
+- **A specific `visual_source`** even when the person moves on quickly (point 3), with no change to the architecture or to navigation.
+
+Deferred, by your verdict:
+- **Step 5's picture placement** (point 1) goes to the psychology-trained reviewer, as built: after the rating, below the comparison.
+- **A picture that stays across steps** (point 2) is kept as a separate improvement candidate, not part of this release.
+
+No baselines change: the changes are in CS3's page and its visual source, not in the composition.
+
+**Your layout revision (2026-12-09; `cs3-phase-b.md` §8):** from 1400 px, the picture on the right of the exercise and in view while it scrolls, with the look buttons under it. Below that, one column as before. At Step 1, the selected situation's picture, what happened only. These are page changes again; the composition and its baselines are unchanged.
+
+### Next
+The psychology-trained reviewer and the content review, with `cs3-picture-review-form.md`; then your merge.

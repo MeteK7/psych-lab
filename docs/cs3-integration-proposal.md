@@ -1,6 +1,6 @@
 # CS3 "Not enough to go on": proposal to integrate the in-place scene (2026-12-03)
 
-> **Status:** **accepted 2026-12-03 with every recommended answer** (questions 1–11; for question 11, my drafts go to the content review as they are). **Phase A done 2026-12-04** (`cs3-phase-a.md`; R2 entry 7 drafted in `visual-reviews.md`); Phase B waits for your R2 verdict. You approved the refined Stage 1b on 2026-12-03 (`cs3-stage-1b-refinement.md`); this is the integration proposal that approval asked for.
+> **Status:** **accepted 2026-12-03 with every recommended answer** (questions 1–11; for question 11, my drafts go to the content review as they are). **Phase A done 2026-12-04** (`cs3-phase-a.md`). **R2 accepted 2026-12-07** (`visual-reviews.md` entry 7). **Phase B done 2026-12-07** (`cs3-phase-b.md`). **R3: "Accept with changes"** (`visual-reviews.md` entry 8), changes made 2026-12-08. Waiting for the psychology-trained reviewer and the content review (`cs3-picture-review-form.md`). You approved the refined Stage 1b on 2026-12-03 (`cs3-stage-1b-refinement.md`); this is the integration proposal that approval asked for.
 
 ## What accepting this proposal authorizes
 

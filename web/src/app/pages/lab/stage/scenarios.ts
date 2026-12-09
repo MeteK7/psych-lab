@@ -1,6 +1,6 @@
 import { CS_NOT_ENOUGH } from '../../../../content';
 import { SceneElement } from '../../../shared/visual';
-import { Box, STYLE, bubble, calendar, card, carries, chair, circle, dayPassing, desk, device, deviceDown, flag, laptop, line, parcel, person, progress, reachOffset, rect } from './objects';
+import { Box, STYLE, bubble, calendar, card, carries, chair, circle, dayPassing, desk, device, deviceDown, flag, laptop, line, parcel, person, progress, reachOffset, rect } from '../../../scenes/objects';
 import { MEANINGS } from './semantic/meanings';
 import { generatedScenario } from './semantic/generated';
 import { StagePossibility, StageSpec } from './stage';

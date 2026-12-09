@@ -1,6 +1,6 @@
 import { Composed, SceneElement, lookupOf, spacingWarnings, validateScene } from '../../../../shared/visual';
 import { changeMovers, changeProblems } from '../../../../shared/visual/motion/plan-motion';
-import { ART_USED } from '../objects';
+import { ART_USED } from '../../../../scenes/objects';
 import { ART_SETS, usePrepared } from '../prepared';
 import { generatedScenarios } from '../scenarios';
 import { composeStage } from '../stage';

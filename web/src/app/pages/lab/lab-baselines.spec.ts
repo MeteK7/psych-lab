@@ -23,8 +23,9 @@ describe('the screenshot baselines (M8)', () => {
   it('every image has an accepted review entry, every entry its images, and none is stale', async () => {
     const { reviews, files, drawn } = await actual();
     expect(baselineProblems(ACCEPTED, reviews, files, drawn)).toEqual([]);
-    // The 27 approved images: 4 states of mcii.path and 5 answer sets of the cause map, in three schemes.
-    expect(files).toHaveLength(27);
+    // The 297 approved images, in three schemes each: 4 states of mcii.path, 5 answer sets of the cause
+    // map, and 90 states of CS3 in place (15 for each of its six situations).
+    expect(files).toHaveLength(297);
   });
 
   it('reads the review log', async () => {

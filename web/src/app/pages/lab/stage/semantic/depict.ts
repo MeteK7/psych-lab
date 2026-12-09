@@ -1,6 +1,8 @@
 import { kit } from '../../../../shared/visual';
 import type { Predicate, RepElement, Representation, SceneElement, Statement } from '../../../../shared/visual';
-import { Box, Pose, STYLE, Variant, bubble, calendar, card, chair, circle, dayPassing, desk, device, deviceDown, flag, laptop, line, parcel, person, progress, reachOffset, rect, withSupported } from '../objects';
+import { Box, Pose, STYLE, Variant, bubble, calendar, card, chair, circle, dayPassing, desk, device, deviceDown, flag, laptop, line, parcel, person, progress, reachOffset, rect, withSupported } from '../../../../scenes/objects';
+import type { Meaning, Reading } from '../../../../scenes/meaning';
+import { drawable } from '../../../../scenes/meaning';
 
 /**
  * Visual Lab, experimental (2026-12-01): scenes generated from meaning. A situation is given as the
@@ -24,41 +26,9 @@ import { Box, Pose, STYLE, Variant, bubble, calendar, card, chair, circle, dayPa
  * move into the engine when its output has been judged.
  */
 
-/** A possible reading's own content: what would be so if it were the explanation. */
-export interface Reading {
-  elements: readonly RepElement[];
-  statements: readonly Statement[];
-  /** Looks for the reading's own elements. */
-  looks?: Readonly<Record<string, string>>;
-  /**
-   * Who offers it: reviewed content (an exercise's readings), the text itself (an option it gives), or
-   * the AI (a suggestion the text doesn't make). The stage never shows one as another.
-   */
-  origin?: 'content' | 'text' | 'ai-suggested';
-}
-
-export interface Meaning {
-  id: string;
-  name: string;
-  theme: string;
-  /** What happened, the questions it leaves, and the alternatives offered (S12 contract). */
-  rep: Representation;
-  /** How each element can be seen: an open word. */
-  looks: Readonly<Record<string, string>>;
-  /** The alternatives' options, each with its own content; the last may be left open. */
-  readings: Readonly<Record<string, Reading>>;
-  /** The reading held from the start. */
-  first: string;
-  /** Words, by content key (element ids, reading ids, and the stage's own keys). */
-  words: Readonly<Record<string, string>>;
-  /** How many statements of what happened never reached the representation (an interpreter's gaps): the side then says so rather than look empty. */
-  gaps?: number;
-}
-
-/** Statements drawn: what the source holds, or offers as possible. Never interpreters' additions. */
-const DRAWN: ReadonlySet<string> = new Set(['reported', 'implied', 'possible']);
-const INTERPRETERS_ONLY: ReadonlySet<string> = new Set(['notices', 'expects', 'intends', 'releases', 'late']);
-export const drawable = (s: Statement) => DRAWN.has(s.commitment) && !INTERPRETERS_ONLY.has(s.say.p);
+// The meaning a scene is drawn from, and which statements are drawn: shared with the application's scenes.
+export type { Meaning, Reading } from '../../../../scenes/meaning';
+export { drawable } from '../../../../scenes/meaning';
 
 /**
  * Looks the stage can draw. Any other look gets a plain stand-in. What each picture shows, in words an
