@@ -1,5 +1,5 @@
 import { Composed, Layer, SceneElement, composeScene, kit } from '../../../shared/visual';
-import { Box, STYLE, circle, rect } from './objects';
+import { Box, STYLE, circle, rect } from '../../../scenes/objects';
 
 /**
  * Visual Lab, experimental (2026-11-30): a stage for what was observed and what might explain it.

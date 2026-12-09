@@ -1,14 +1,15 @@
 import { Composed } from '../../../shared/visual';
-import { InPlaceView, composeInPlace } from '../stage/in-place';
-import { CS3_SCENES } from '../stage/semantic/cs3-meanings';
-import { OWN_ADDED, altText, explorable, withOwnReadings } from './cs3-flow';
+import { CS3_COMPOSITION, SituationFacets, situationPicture } from '../../../scenes/cs3/situation';
+import { CS3_SCENES } from '../../../scenes/cs3/meanings';
+import { explorable } from './cs3-flow';
 
 /**
- * Every state CS3 would show, for each of its six situations, drawn as one composition: the R2
- * review's material (`docs/visual-reviews.md`) and, once accepted, its screenshot baselines. One name
- * for all six, because one composer draws them all; Phase B's visual source uses the same name.
+ * Every state CS3 shows, for each of its six situations: the R2 review's material and its accepted
+ * screenshot baselines (`docs/visual-reviews.md` entry 7). Each is drawn through the function CS3's own
+ * visual source uses (`scenes/cs3/situation.ts`), from the same closed facets, so the baselines are what
+ * CS3 shows.
  */
-export const CS3_COMPOSITION = { id: 'cs3.situation', version: 1 } as const;
+export { CS3_COMPOSITION };
 
 export interface Cs3State {
   /** `<situation>.<state>`, e.g. `no_reply.explore-busy`. */
@@ -16,26 +17,25 @@ export interface Cs3State {
   situation: string;
   /** What a reviewer is looking at, in words. */
   name: string;
+  /** The facets CS3 asks with for this state. */
+  facets: SituationFacets;
   composed: () => Composed;
 }
-
-/** The viewer's own added reading: its words never reach the picture, so any will do. */
-const OWN = [{ id: OWN_ADDED, text: 'own' }];
 
 export function cs3States(): Cs3State[] {
   const out: Cs3State[] = [];
   for (const sc of CS3_SCENES) {
-    const shown = explorable(sc.meaning);
-    const state = (key: string, name: string, view: InPlaceView, m = sc.meaning) =>
-      out.push({ key: `${sc.id}.${key}`, situation: sc.id, name, composed: () => composeInPlace(m, view, altText(m, view), CS3_COMPOSITION) });
-    state('event', 'Step 2: what happened', { phase: 'event', shown, focus: null });
-    state('explore', 'Step 3: none looked at', { phase: 'explore', shown, focus: null });
-    for (const id of shown) state(`explore-${id}`, `Step 3: ${id}`, { phase: 'explore', shown, focus: id });
-    const own = withOwnReadings(sc.meaning, OWN);
-    state('explore-own', 'Step 3: your own explanation', { phase: 'explore', shown: explorable(own), focus: OWN_ADDED }, own);
-    state('step', 'Step 4: no step chosen', { phase: 'step', shown, focus: null });
-    for (const [id, reading] of Object.entries(sc.steps)) state(`step-${id}`, `Step 4: ${id}`, { phase: 'step', shown, focus: null, step: { id: `step-${id}`, reading } });
-    state('close', 'Step 5: after the rating', { phase: 'close', shown, focus: null });
+    const state = (key: string, name: string, facets: Omit<SituationFacets, 'situation'>) => {
+      const all = { situation: sc.id, ...facets };
+      out.push({ key: `${sc.id}.${key}`, situation: sc.id, name, facets: all, composed: () => situationPicture(all)! });
+    };
+    state('event', 'Step 2: what happened', { phase: 'event' });
+    state('explore', 'Step 3: none looked at', { phase: 'explore' });
+    for (const id of explorable(sc.meaning)) state(`explore-${id}`, `Step 3: ${id}`, { phase: 'explore', look: id });
+    state('explore-own', 'Step 3: your own explanation', { phase: 'explore', own: 'added', look: 'own_added' });
+    state('step', 'Step 4: no step chosen', { phase: 'step' });
+    for (const id of Object.keys(sc.steps)) state(`step-${id}`, `Step 4: ${id}`, { phase: 'step', find: id });
+    state('close', 'Step 5: after the rating', { phase: 'close' });
   }
   return out;
 }

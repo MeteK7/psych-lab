@@ -74,6 +74,8 @@ type SaveState = 'idle' | 'saving' | 'error';
         <a [routerLink]="homeLink()">Back</a>
       </div>
     } @else {
+      <!-- CS3's steps use more of a large window, so its picture can sit beside the exercise (cs-not-enough.ts). -->
+      <div class="steps" [class.wide]="wideSteps()">
       <h1>{{ info()?.label }}</h1>
       @if (finished(); as end) {
         <section aria-labelledby="done-heading">
@@ -207,6 +209,7 @@ type SaveState = 'idle' | 'saving' | 'error';
           <button type="button" class="stop" (click)="stop()">Stop the exercise</button>
         }
       }
+      </div>
     }
   `,
   styles: `
@@ -220,6 +223,11 @@ type SaveState = 'idle' | 'saving' | 'error';
     .kept { white-space: pre-line; }
     .keep-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
     h2 { font-size: 1.15rem; }
+    /* From 1400px, CS3's steps widen beyond the 60rem column, centred, as the Lab's CS3 page does: the
+       picture then has the ~960px it needs beside the exercise. Narrower windows keep the column. */
+    @media (min-width: 1400px) {
+      .steps.wide { margin-inline: calc((100% - min(1460px, 100vw - 3rem)) / 2); }
+    }
   `,
 })
 export class SessionPage {
@@ -258,6 +266,8 @@ export class SessionPage {
     const prefix = step?.slice(0, 4);
     return prefix === 'cs1_' || prefix === 'cs2_' || prefix === 'cs3_' ? prefix.slice(0, 3) : null;
   });
+  /** CS3's steps take the wide area on large windows; its finish page and every other exercise don't. */
+  protected readonly wideSteps = computed(() => this.csGroup() === 'cs3' && !this.finished());
   protected readonly mciiStage = computed(() => {
     const step = this.step();
     return isMciiStage(step) ? step : null;

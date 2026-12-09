@@ -1,6 +1,6 @@
 // Generated from the files beside it (Run B of the full set, 2026-12-01): every candidate's traced
 // vector asset and its original at 512 px. Drafts, shown in the Lab only.
-import type { VectorAsset } from '../../vector-trace';
+import type { VectorAsset } from '../../../../../scenes/vector-trace';
 import laptop_1 from './stage.laptop.vector.json';
 import laptop_1_seen from './stage.laptop.preview.json';
 import laptop_2 from './stage.laptop-2.vector.json';

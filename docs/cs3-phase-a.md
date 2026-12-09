@@ -127,11 +127,13 @@ All in `docs/cs3-stage-1c/`:
 
 | Change | Full motion | Reduced motion |
 |---|---|---|
-| None → a reading | settles in 320–600 ms | one frame (≤ 35 ms) |
-| One reading → another | settles in about 400 ms, the old caption gone at once | one frame |
-| Step 4: none → ask | settles in 330–470 ms | one frame |
-| Step 4: ask → leave | one frame (it only takes away) | one frame |
-| Step 5: the rating given | the scene appears in one frame | one frame |
+| None → a reading | settles in 320–600 ms | at once, no in-between frames |
+| One reading → another | settles in about 400 ms, the old caption gone at once | at once, no in-between frames |
+| Step 4: none → ask | settles in 330–470 ms | at once, no in-between frames |
+| Step 4: ask → leave | one frame (it only takes away) | at once, no in-between frames |
+| Step 5: the rating given | the scene appears in one frame | at once, no in-between frames |
+
+With reduced motion, all 30 recorded changes (5 kinds × 6 situations) had **0 in-between frames**. Each was complete at most 126 ms after the click, counted from the click and including the page's own update, not any animation (`measurements-motion.json`, `reduced`).
 
 ### Tests
 - The full web unit suite: 105 files, 1929 tests, all passing (1747 before Phase A). New: `curves.spec.ts` (the tight box).

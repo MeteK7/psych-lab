@@ -32,7 +32,9 @@ import scienceStateResetJson from './science/state-reset.v1.json';
 // cs-not-enough v3 (cs3-redesign-proposal.md, revision 2): readings by kind; step 3 checks which
 // readings the facts could also fit (no points); one "Can you find out?" step; two questions to keep.
 // v4: step 5 reassesses the same first reading, says no direction is expected, and shows both ratings.
-import csNotEnoughJson from './cs-not-enough.v4.json';
+// v5 (cs3-integration-proposal.md, Phase B): the in-place picture's own words, as drafts for the content
+// review. Every earlier text is unchanged.
+import csNotEnoughJson from './cs-not-enough.v5.json';
 import csOtherReadingsJson from './cs-other-readings.v5.json';
 import csWhyItHappenedJson from './cs-why-it-happened.v2.json';
 import scienceCsNotEnoughJson from './science/cs-not-enough.v1.json';
@@ -400,6 +402,24 @@ export interface CsNotEnoughContent extends Versioned {
     keep: string[];
     plan_prompt: string;
     plan_link: string;
+  };
+  /**
+   * The in-place picture in Steps 2–5 (`cs3.situation@1`, v5): the look buttons' words, and the picture's
+   * own words. Never the person's: what they typed stays on the page's own buttons.
+   */
+  scene: {
+    look_legend: string;
+    look_hint: string;
+    /** After the person's first reading on its look button. */
+    first_tag: string;
+    /** What the picture calls a reading the person wrote. */
+    own_caption: string;
+    /** Names beside the people in what happened, by element id. */
+    names: Record<string, string>;
+    /** A feature's own mark, by feature (e.g. a message that may be unclear). */
+    marks: Record<string, string>;
+    /** The text alternative's parts; `drawn` says what happened as drawn, by situation id. */
+    alt: { event: string; closed: string; marks: string; looked: string; step: string; leave: string; quiet: string; drawn: Record<string, string> };
   };
   next_label: string;
   finish_label: string;
