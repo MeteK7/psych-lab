@@ -63,3 +63,62 @@ The coverage check found four real gaps while it was being written, all fixed:
 - **Layout:** rules claim zones of the box, so they never overlap. What finds no room is listed as not drawn.
 - **Artwork extras:** prepared figures bring only what the statements support (the engine's `ART_BRINGS`).
 - **Evaluation and results:** `docs/visual-free-text-evaluation.md`.
+
+## Engine Stage 2: reuse outside psychology (2026-12-10)
+The composer CS3's picture comes from (`scenes/in-place.ts`) now also draws situations from outside psychology, in the Lab only: `/lab/reuse`. The release scenario's meaning is unchanged. **You accepted the release pictures on 2026-12-10** (`engine-stage-2/release.png`). That closes Stage 2: reuse is shown on the release scenario, and not yet on a new one (`engine-stage-2/held-out.png`). It approves no screenshot baselines, and changes nothing in CS3.
+
+- **Before:** the composer drew nothing of the release scenario, neither what happened nor any of its four named explanations.
+- **What was added, all general:**
+  - something moved along in time;
+  - more room around an event with no one in it;
+  - an explanation about nothing in the event, drawn as a small scene of its own in a dashed frame beside it (`scenes/own-scene.ts`), with rules for joining, being absent, one thing after another, being at a place, and running past;
+  - what no rule draws is shown by name, or left out, and always reported (`notDrawn`).
+- **The release scenario:** every statement drawn. It gives no next steps, so its third phase looks like its last.
+- **The held-out situation** (gardening, written before the rules): of ten statements, the rules drew four and reported six as gaps. No rule was added for it.
+- **CS3:** all 90 of its pictures are identical as scene data, before and after. That check is now permanent (`scenes/cs3/scene-data.spec.ts`).
+- **How a possibility is drawn:** in CS3 each possible thing is dashed. Here the frame is dashed and what's in it is drawn plainly, because whole scenes in dots were too faint to read.
+
+## Engine reuse, second test: the owner's own situations (2026-12-10)
+Three everyday situations in the owner's own words, Lab only (`/lab/reuse`). Rules and pictures were made with two of them (the bicycle, the ice). The third (the sink) was given as meaning first, kept apart, and drawn once with the rules frozen.
+
+- **Not blind:** all three were sent together, so the sink's wording was known when the rules were written. No rule or picture was added for it.
+- **What was added:** things arranged by what is said of them (`scenes/arrange.ts`), and nine pictures of everyday things (`scenes/pictures.ts`), kept as points so that how a thing is (lying, slipped) moves its picture rather than needing a second one.
+- **The bicycle and the ice:** every statement drawn.
+- **The sink: failed.** Six of eight statements drawn (the bar was three quarters), but what happened is three name cards, and the bar was a picture. Its last explanation also overlaps itself: a label under its own lines, a card over its frame's edge. These faults are pinned in `reuse.spec.ts`, not fixed.
+- **What that shows:** the arrangement carries over to a new situation; the pictures don't. Each new object needs one.
+- **CS3 and the release scenario:** identical as scene data, before and after.
+- **Pictures:** `engine-reuse-2/`.
+
+## Icon libraries compared (2026-12-10)
+A trial source of pictures for the Lab, not an architecture. The owner deferred a reusable visual vocabulary of our own. The owner approved downloading Material Design Icons the same day.
+
+Coverage was counted by name, from each project's own file list, so it is an upper estimate. *Everyday* is a list of 78 household, travel, animal and weather words, written before looking. *Basic English* is the 200 "picturable" words of Ogden's list, with exact names or close synonyms.
+
+| Library | Licence | Everyday (78) | Basic English (200) | In a scene |
+|---|---|---|---|---|
+| **Material Design Icons** (Pictogrammers, 7.4.47) | Apache 2.0 | 77 | 98 | Solid, mostly upright silhouettes: they take CS3's fill and outline at any size |
+| Tabler (outline) | MIT | 66 | 88 | Lines only, whose weight can be set to CS3's; nothing filled |
+| Phosphor | MIT | 63 | 85 | Closest in style (line and tint), but its lines grow thick when large |
+| Lucide | ISC | 62 | 78 | As Tabler |
+| Fluent Emoji | MIT | 61 | 85 | Many-coloured emoji, to be recoloured |
+| Game Icons | CC BY 3.0 | 51 | 90 | Ornate and tilted; credit needed |
+| Pinhead | CC0 | 44 | 60 | Map pins, very small |
+
+OpenMoji was left out for its share-alike licence (CC BY-SA 4.0).
+
+- **Recommended:** Material Design Icons. Its brand logos are excluded (deprecated by the project over rights). Its last release was in December 2023.
+- **Gaps:** no windowsill or kickstand in any. *Corrected after the download:* by its search words, Material Design Icons does have a sink (`countertop`) and a puddle (`liquid-spot`), which the count by name missed.
+- **No library says** how big a thing is, what stands on it or what goes in it. Composition has to come from the statements (what holds something is larger than what it holds), not from a table of things.
+
+## The icon trial (2026-12-10)
+Lab only (`/lab/reuse`), built with the plant and the sink. **The rules are frozen, waiting for a situation of the owner's that hasn't been seen.**
+
+- **Where icons come from:** one replaceable source (`PictureSource`, `scenes/pictures.ts`); only what draws inside `withPictures` has any, so CS3 has none. The icons used are in `pages/lab/reuse/icons/` with their licence, written by `tools/lab-icons/make-icons.mjs`. The package isn't a dependency.
+- **What makes them a scene**, all from what is said: a place is drawn large and quiet behind the things in it, or, with no picture, as the ground they stand on; the thing asked about stands out; what flows is drawn on its way; what is held is in the hand; what is absent is its outline; how a thing is (drooped) moves its picture.
+- **By eye, per icon:** which icon a word gets when its name doesn't settle it, and whether it is seen from above. A name isn't a meaning: "connection" found a network symbol, and was refused.
+- **Result so far** (both were built with, so no test): the sink, every statement drawn, where it was six of eight and name cards; the plant, nine of ten.
+- **Weak:** roots outgrowing a pot (a bar that says little), the sun (on the ground), the place left empty by an absent neighbour.
+- **Stress test:** 400 random situations, mostly nonsense: no crash; some overlaps and repeated ids remain, mainly where statements contradict each other.
+- **Frozen** (SHA-256, first 12): `in-place.ts` 82434dd78ca5, `own-scene.ts` 6bd1b158ae70, `arrange.ts` b2b64dd9681e, `pictures.ts` 0e5c1762d4b3, `objects.ts` 02c9179ffbfb, `icons.ts` c79bacc2d3b5, `make-icons.mjs` 4dd8c3fffc7a. Icons for the new situation's words may still be added; rules may not.
+- **CS3 and the release scenario:** identical as scene data.
+- **Pictures:** `engine-icons/`.
