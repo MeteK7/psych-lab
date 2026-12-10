@@ -71,7 +71,13 @@ Implemented as designed, in the development build only. Changes made while build
   - **Layout revision (2026-12-09; `cs3-phase-b.md` §8):**
     - From 1400 px wide, the exercise sits on the left and the picture on the right, kept in view while the left side scrolls, with Step 3's look buttons under it. Below 1400 px, one column as before, so the picture's words stay at 12 px or more.
     - At Step 1, the selected situation's picture shows at once, and changes with the selection: what happened only, never a reading.
-  - **Still needed before your merge:** the psychology-trained reviewer (with a veto) and the content review, with `cs3-picture-review-form.md`.
+    - Your R3 of the revision: "Accept for reviews" (2026-12-09; `visual-reviews.md` entry 9). No new R2: the picture is unchanged.
+    - 2026-12-10: side by side, the picture starts level with the title, so it and its look buttons fit on the screen without scrolling (`cs3-phase-b.md` §8a).
+    - 2026-12-10: side by side from **1600 px**, text and picture **2 : 3**, inside the page's own column (widened by the shell, never sized from the window), so there is no sideways scroll. Below 1600 px, one column (`cs3-phase-b.md` §8b).
+    - 2026-12-10: side by side, the picture 10% narrower: text and picture **46 : 54**. Its smallest words are then about 11 px (`cs3-phase-b.md` §8c).
+    - 2026-12-10: less space above the exercise's title, in every exercise (`cs3-phase-b.md` §8d).
+  - **Your owner approval, for continuing development:** 2026-12-10 (`visual-reviews.md` entry 10).
+  - **Still needed before release to participants:** the psychology-trained reviewer (with a veto) and the content review, with `cs3-picture-review-form.md` (`cs3-phase-b.md` §10).
 
 ## 1. The experience registry refactor, and how the experiment is protected
 

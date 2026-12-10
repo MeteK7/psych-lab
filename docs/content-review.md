@@ -64,4 +64,4 @@ Add one row per reviewer per file. "Result" is **pass** or **changes needed**; l
 
 | Date | Reviewer | File | Version | Result | Notes and changes |
 |---|---|---|---|---|---|
-| | | | | | |
+| 2026-12-10 | Project owner, who also approved the texts | `web/src/content/cs-not-enough.v5.json` | 5 | Pass, for development only | Not an independent review: at least one other reviewer is still needed, and `cognitive-shifts-review-plan.md` §2 asks for three besides the owner. No changes |

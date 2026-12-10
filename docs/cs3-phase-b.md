@@ -1,8 +1,10 @@
-# CS3 in place: Phase B report (R3 done; for the two reviews)
+# CS3 in place: Phase B report (integration approved for development)
 
-> **Status:** (Layout revised 2026-12-09, §8: the picture beside the exercise from 1400 px, and at Step 1.) Phase B was done on 2026-12-07, on the development code, as `cs3-integration-proposal.md` §4 describes it, authorized by your R2 "Accept" on `cs3.situation@1` (`visual-reviews.md` entry 7). **Your R3 verdict, 2026-12-07: "Accept with changes"** (entry 8). The changes were made on 2026-12-08 (§6). **Next: the psychology-trained reviewer (who has a veto) and the content review of the v5 words,** with `cs3-picture-review-form.md`, and then your merge.
+> **Status, 2026-12-10:** layout revised (§8: the picture beside the exercise, and at Step 1; §8a: from the title down; §8b: side by side from 1600 px; §8c: **the picture 10% narrower, text and picture 46 : 54**). No new R2. **Your R3 of the revision: "Accept for reviews"** (`visual-reviews.md` entry 9). **Your owner approval, for continuing development: 2026-12-10** (entry 10). **Integration and release are now separate** (§10).
 >
-> Nothing was changed in S12, the engine's public API (`shared/visual` exports), the colour tokens or protected material. There were no paid requests, no new artwork, no commits and no other Git operations. Everything is in the working tree.
+> **History:** Phase B was done on 2026-12-07, on the development code, as `cs3-integration-proposal.md` §4 describes it, authorized by your R2 "Accept" on `cs3.situation@1` (`visual-reviews.md` entry 7). **Your R3 verdict, 2026-12-07: "Accept with changes"** (entry 8). The changes were made on 2026-12-08 (§6). **Next: the psychology-trained reviewer (who has a veto) and the content review of the v5 words,** with `cs3-picture-review-form.md`, and then your merge.
+>
+> Nothing was changed in S12, the engine's public API (`shared/visual` exports), the colour tokens or protected material. There were no paid requests, no new artwork, and no Git operations by the assistant. Phase B and the first layout are on `test` and `main` since 2026-12-09; the 1600 px layout is in the working tree (§10).
 
 **Your R2 "Accept" authorized, and this report covers:**
 - recording the baselines;
@@ -131,7 +133,7 @@ Your verdict: **Accept with changes** (`visual-reviews.md` entry 8). Points 3, 4
 
 The screenshots in `docs/cs3-phase-b/` were captured again after the changes (same coverage as §4).
 
-## 7. What waits
+## 7. What waits (as of 2026-12-08; now §10)
 
 1. **The psychology-trained reviewer** (veto), with `cs3-picture-review-form.md` part A: the picture's readings, the look control, that looking is never recorded, and Step 5's picture placement (point 1).
 2. **The content review,** with part B of the same sheet: the v5 `scene` words and the text alternatives (§2, row 9).
@@ -153,7 +155,7 @@ Your revisions after R3, both on CS3's page only. The picture itself (`cs3.situa
 - **Steps 1 and 5:** it comes after the step, since there it arrives only with an answer.
 - **Step 5:** the picture still waits for the rating (your earlier decision, for the reviewer). Side by side, it appears on the right.
 
-**Measured in Edge** (CS3, "A friend hasn't replied", "Moved meeting" and "Essay"; `docs/cs3-layout/`, 147 screenshots and `shots.json`):
+**Measured in Edge** (all six situations; `docs/cs3-layout/`, 294 screenshots and `shots.json`):
 
 | Window | Layout | Picture (w × h) | Smallest words | Left column | Down at Step 3's "Done" |
 |---|---|---|---|---|---|
@@ -182,4 +184,186 @@ On every run there was no sideways scroll and no console error. In light and dar
   - no sideways scroll;
   - axe.
 - Browser, at 1280 × 800: one column as before, with Step 1's picture under the list.
-- Results: TESTS_PENDING
+- Results (2026-12-09, after the revision):
+  - full unit suite: 107 files, 1941 tests passed;
+  - `ng build`: OK;
+  - browser: `cognitive-shifts`, `visual-lab` and the CS3 parts of `visual-parity`, all 98 passed in 19.8 minutes, the approved baselines among them at zero tolerance, so the picture is unchanged.
+
+### 8a. The picture at the top (2026-12-10)
+
+**Your note, after R3:** in Step 3 and similar steps there was an empty band above the picture, which pushed the look buttons below the fold. You asked to move the picture to the top, so no one has to scroll for it.
+
+**Cause:** side by side, the picture's column started below the page title and the step heading, about 134 px lower than it needed to.
+
+**Change, from 1400 px only:** the session page lays CS3's steps out as one two-column grid:
+- **left:** the title, the step heading, the exercise and "Stop";
+- **right:** the picture, from the title down, still held in view while the left side scrolls, with Step 3's look buttons under it.
+
+Its size and words don't change. Below 1400 px, nothing changes. The picture, its baselines, the order for the keyboard and screen readers, and the records are unchanged too. The steps of a situation the person describes (no picture) keep the 60 rem column.
+
+**Code:**
+- `flow/session-page.ts`: `.steps.wide` becomes the grid. It is applied only while a picture can show, through the new `CsStore.cs3Pictured`.
+- `cs-not-enough.ts`: the component and its `.layout` join that grid (`display: contents`); the picture spans rows 1–4.
+
+**Measured in Edge** (Step 1 with a situation chosen, Steps 2–4):
+
+| Window | Picture's top, before → now | Picture (w × h) | Smallest words |
+|---|---|---|---|
+| 1400 × 900 | 217 → 83 px | 892 × 520 | 12.08 px |
+| 1440 × 900 | 217 → 83 px | 932 × 544 | 12.62 px |
+| 1608 × 890 (your screenshot) | about 265 → 80 px | 960 × 560 | 13 px |
+| 1920 × 1080 | 217 → 83 px | 960 × 560 | 13 px |
+
+At 1608 × 890, all of Step 3 fits on one screen without scrolling: the picture, every look button and "Done". The screenshots of the side-by-side layouts in `docs/cs3-layout/` were taken again after this change.
+
+**Tests:**
+- Browser, at 1440 × 900: the picture starts level with the title (within 24 px), and the look buttons are fully in view.
+- Full unit suite: 107 files, 1941 tests passed.
+- Browser: `cognitive-shifts` (14) and `visual-lab` (30, the approved baselines among them) passed.
+- The R3 audit (§9), run again after this change: 30 runs, no problems.
+
+### 8b. Proportions and the sideways scroll (2026-12-10)
+
+**Your note:** a sideways scrollbar, and the picture too wide for the text beside it. You asked for a proper fix to the columns, not a tweak.
+
+**Cause:**
+- The wide layout reached past the page's 60 rem column. Its width was set from the window's full width (`100vw`), which includes the vertical scrollbar.
+- I could not reproduce the scrollbar: 13 widths from 1380 to 2560 px, every step, a real scrollbar, and display scales of 100%, 125% and 150%. But a width taken from the whole window can be wider than the space the page actually has, and the app's browser pane is one place where that can happen.
+- My earlier sideways-scroll checks compared the page with the window's full width too, so they could miss it.
+
+The proportions were about 1 : 2, with text at 440–480 px and the picture at 892–960 px.
+
+**Change:**
+- **The page's own column widens, nothing is sized from the window.** While CS3's picture sits beside the exercise, the session page asks the app shell for its stage column (`shared/page-width.ts`, `PageWidth`; `app.css`, `main.stage`, 100 rem). The steps then fill that column in a grid, so nothing can reach past it.
+- **2 : 3, from 1600 px** (your choice). The text is on the left and the picture on the right (`minmax(0, 2fr) minmax(0, 3fr)`, 2 rem apart). Below 1600 px, all of CS3 is in one column, as on narrow windows before. This keeps your 12 px floor: at 1600 px the picture is 913 px or more.
+- **One breakpoint, one place:** `SIDE_BY_SIDE` in `shared/page-width.ts`, used by both the session page and CS3.
+
+**Measured in Edge, Step 3, in a visible window with a real scrollbar:**
+
+| Window | Layout | Text | Picture | Smallest words | Sideways scroll |
+|---|---|---|---|---|---|
+| 1440 × 900 | one column | 928 px (column) | 928 px | 12.57 px | none |
+| 1599 × 900 | one column | 928 px (column) | 928 px | 12.57 px | none |
+| 1600 × 900 | side by side | 608 px | 913 px | 12.36 px | none |
+| 1608 × 890 | side by side | 612 px | 917 px | 12.42 px | none |
+| 1920 × 1080 | side by side | 614 px | 922 px | 12.48 px | none |
+| 2560 × 1440 | side by side | 614 px | 922 px | 12.48 px | none |
+
+- From 1600 × 900, all of Step 3 is in view at once: the picture, its look buttons, the tick boxes and "Done".
+- At 1600 × 900, the text sits 16 px from the window's edges, the column's usual padding. From 1632 px, the column is centred.
+
+**Known limit:** the picture with Step 3's look buttons is about 800 px tall. On a window shorter than that, it can't stay in view while the left side scrolls, so part of it scrolls away.
+
+**Screenshots:** `docs/cs3-layout/` now holds all six situations at 1600 and 1920 (side by side), 1440, 1280 and 1024 (one column), and 1600 dark, from 2026-12-10. The 1400 and dark 1440 sets (84 images) showed the old layout and were removed; Git has 42 of them, and the other 42 had never been committed. 36 runs, no sideways scroll, no console error.
+
+**Tests:**
+- Browser, at 1600 × 900:
+  - text and picture split about 2 : 3;
+  - the picture ends inside the window, with no sideways scroll;
+  - all of Step 3 is in view without scrolling.
+- Browser, at 1440 × 900: one column, and the page keeps its usual 60 rem width.
+- Every sideways-scroll check now compares the page with the visible width (`clientWidth`), not the window's full width.
+- Results:
+  - full unit suite: 107 files, 1941 tests passed;
+  - browser: `cognitive-shifts` 14 passed;
+  - `visual-lab` 30 passed. The approved baselines failed once on `no_reactions` Step 3, the known edge flake under load (§10), and passed when run again. The Lab doesn't use the session page.
+
+### 8c. The picture 10% narrower (2026-12-10)
+
+**Your note:** the picture could be 10% narrower.
+
+**Change, side by side only (from 1600 px):** the columns go from 40 : 60 (§8b) to **46 : 54**. The picture's column is 10% narrower, and the text gets the space. The outer edges don't move. One column, below 1600 px, is unchanged.
+
+| Window | Text | Picture, §8b → now | Smallest words, §8b → now |
+|---|---|---|---|
+| 1600 × 900 | 700 px | 913 → 821 px | 12.36 → 11.1 px |
+| 1608 × 890 | 703 px | 917 → 826 px | 12.42 → 11.2 px |
+| 1920 × 1080 | 707 px | 922 → 829 px | 12.48 → 11.2 px |
+
+**The cost:** side by side, the picture's smallest words are now about 11 px, below the 12 px floor you chose on 2026-12-08. The words are part of the picture, so they shrink with it. Larger words would mean a new composition version and an R2.
+
+**Tests:** with §8d.
+
+### 8d. Less space above the title (2026-12-10)
+
+**Your note:** reduce the margin on top of the exercise's title.
+
+**Change:** 24 px between the top bar and the title, instead of 45 px. The title's own top margin is gone, and only the page's padding is left (`flow/session-page.ts`). It applies to every exercise and window size, so titles stay consistent. Side by side, the title now starts level with the picture's column. The gap between the title and the step counter is unchanged.
+
+**Tests (§8c and §8d together):**
+- full unit suite: 107 files, 1941 tests passed; `ng build`: OK;
+- browser: `cognitive-shifts` 14, `keyboard`, `mcii` and `pages` 22, all passed. New checks: the 46 : 54 split, and the title at most 28 px under the top bar;
+- `visual-lab`: 29 of 30 passed. The approved baselines failed on one image (`no_reply.step-wait-dark`) and passed twice when run alone: the same test that has failed under load before, on other images (§10);
+- the R3 audit (§9): 30 runs, no problems;
+- the screenshots in `docs/cs3-layout/`, all taken again: 36 runs, no sideways scroll, no console error.
+
+## 9. Your R3 of the revision (prepared 2026-12-09)
+
+**Decided:** no new R2 (yours, 2026-12-09). The picture is unchanged, and Step 1 shows the `event` state accepted in entry 7.
+
+**Where to look:**
+- The preview, CS3 "Not enough to go on" → Try it.
+- Or `npm start` in `platform/web`, then http://localhost:4310/areas/cognitive-shifts.
+
+Please check both layouts: a window of 1600 px or wider (side by side), and a narrower one (one column). *(Updated 2026-12-10, §8b.)*
+
+**What to check:**
+1. **Step 1:** select each of the six situations in turn. Its picture appears on the right at once and changes with the selection. It shows what happened only. "My own situation" shows none.
+2. **Steps 2–4:**
+   - the picture on the right, in view as you scroll the left side;
+   - Step 3's look buttons under it;
+   - the tick boxes, the text field and "Done" on the left.
+3. **Step 5:** no picture until you rate; then on the right. This placement is the reviewer's decision.
+4. **Below 1600 px:** one column, with Step 1's picture under the list.
+5. **The six situations side by side:** screenshots in `docs/cs3-layout/`. File names are `<width>x<height>-<situation>-<step>.png`, with `dark-` for dark mode.
+
+**Checked automatically** (run again 2026-12-10, after §8b): 30 runs, each through Steps 1–5. The runs covered all six situations in five settings:
+- 1600 light, side by side;
+- 1440 light, one column;
+- 1920 dark with reduced motion, side by side;
+- 1600 forced colours, side by side;
+- 200% browser zoom of a 1600 window (800 CSS px, one column).
+
+Each run checked:
+- axe (WCAG 2.2 AA, serious and critical) at every step: **0 problems**;
+- no sideways scroll: **0**;
+- the picture announced once at every step: **all**;
+- for the keyboard, Step 3's look buttons come before the tick boxes: **all**;
+- looking never ticks anything: **all**;
+- after "Done", focus is on "Next": **all**;
+- no picture in Step 5 before the rating: **all**;
+- the picture doesn't move under reduced motion: **all**;
+- the Try it record keeps only `during`, `task` and `visual_source`, with the versioned `visual_source` on all five steps, and no ratings: **all**;
+- nothing typed (an own explanation marked PRIVATE) is in any request or record: **all**;
+- console errors: **0**.
+
+The audit's results are in `docs/cs3-layout/r3-audit.json`. These are automated checks: a screen reader was not used by a person, and how the picture reads is your judgement.
+
+**Still open, not changed here:**
+- in forced colours, the event card's edge (Phase A);
+- readings about a mind are drawn lightly, by design;
+- teacher and essay look alike, which is now visible at Step 1 too (review sheet, part A question 9);
+- the unstable baselines test (§10).
+
+## 10. Code integration and participant release
+
+### Code integration
+Checked on 2026-12-10, after a fetch:
+- **Already on `test` and `main`** (pull requests 16 and 17, 2026-12-09): Phase B and the first, 1400 px layout. All three branches hold the same files, so nothing committed is waiting.
+- **Not committed:** the 1600 px layout, 46 : 54, the smaller margin above the title, and these documents. One effect reaches beyond CS3: that margin, on every exercise's page.
+- **To integrate it:** commit, push, then a pull request into `test`, and one into `main`. Your approval covers development; each Git step is yours.
+
+### Participant release
+Merging shows CS3 to no one. It is closed in production three times: the area (`areas.ts`), the exercise (`registry.ts`) and the API (`schemas.py`). Before opening it:
+1. **The psychology-trained reviewer** (veto), with `cs3-picture-review-form.md`. Not started.
+2. **The content review:** three reviewers other than you, one of them psychology-trained (`cognitive-shifts-review-plan.md` §2). Not started; your approval is recorded but doesn't count as one.
+3. **Hallion & Ruscio 2011 read in full,** or its line removed from CS3's explanation. CS3's other two sources are read.
+4. **The release change,** with `check.ps1` green and the release logged.
+
+**Careful with step 4:** `cognitive-shifts-review-plan.md` §7 says to empty `DEVELOPMENT_ONLY_EXERCISES`. Since it was written, MCII and the camera angle were added to that list, and they have gates of their own. Remove only the ids being released.
+
+The booth's "safe without supervision" rating is a separate decision.
+
+**`check.ps1`, 2026-12-10: not green.** Everything passes except:
+- **Two formatting checks** on one line of `api/tests/test_sessions.py`, there since 2026-11-16. Unrelated to CS3.
+- **The approved-baselines browser test, which is unstable.** It failed in 3 of 5 runs, also when run alone, each time on a different image and by about 15 pixels. Load isn't the cause, as first thought. The layout revision changed none of the picture's drawing code.

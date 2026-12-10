@@ -345,7 +345,55 @@ Deferred, by your verdict:
 
 No baselines change: the changes are in CS3's page and its visual source, not in the composition.
 
-**Your layout revision (2026-12-09; `cs3-phase-b.md` §8):** from 1400 px, the picture on the right of the exercise and in view while it scrolls, with the look buttons under it. Below that, one column as before. At Step 1, the selected situation's picture, what happened only. These are page changes again; the composition and its baselines are unchanged.
+**Your layout revision (2026-12-09; `cs3-phase-b.md` §8):** from 1400 px, the picture on the right of the exercise and in view while it scrolls, with the look buttons under it. Below that, one column as before. At Step 1, the selected situation's picture, what happened only. These are page changes again; the composition and its baselines are unchanged. **No new R2** (your decision, 2026-12-09): Step 1 shows the `event` state already accepted in entry 7, and the approved baselines pass at zero tolerance after the revision. The layout is judged in context, at your R3 of the revision.
 
 ### Next
 The psychology-trained reviewer and the content review, with `cs3-picture-review-form.md`; then your merge.
+
+---
+
+## Entry 9 · R3 In context · `cs3.situation@1` in CS3, layout revision
+
+| | |
+|---|---|
+| **Date** | 2026-12-09 |
+| **Review** | R3 of the layout revision, in the integrated exercise on the development code (`visual-policy.md` §9.2) |
+| **Reviewers** | You |
+| **Still needed** | The psychology-trained reviewer (psychological suitability, with a veto) and the content review of the v5 words, with `cs3-picture-review-form.md`, in the test environment, before your merge to production |
+| **Item** | CS3 with its picture beside the exercise from 1400 px, and at Step 1 (`cs3-phase-b.md` §8). The composition `cs3.situation@1`, its theme and its baselines are unchanged; no new R2 (your decision, entry 8) |
+| **Seen** | The preview, the six situations in `docs/cs3-layout/` (side by side at 1400–1920 px, one column at 1280 and 1024 px, dark), and the 30-run accessibility and safeguard audit (`cs3-phase-b.md` §9) |
+
+### Verdict
+**Accept for reviews** (yours, 2026-12-09), as built. Nothing to change before the two reviews. Step 5's placement stays with the psychology-trained reviewer.
+
+**Then, 2026-12-10 (your note):** from 1400 px, the picture's column now starts level with the title instead of below the step heading, so no one scrolls to reach the picture or its look buttons (`cs3-phase-b.md` §8a). Placement only: the picture and its baselines are unchanged, so no R2.
+
+**And (your note, 2026-12-10):** a sideways scrollbar, and the picture too wide for the text. Side by side is now from 1600 px, text and picture 2 : 3, inside the page's own column (`cs3-phase-b.md` §8b). Placement only again: the picture is unchanged, and its words stay at 12 px or more.
+
+**And (your note, 2026-12-10):** side by side, the picture 10% narrower: text and picture 46 : 54 (`cs3-phase-b.md` §8c). The composition is unchanged; shown smaller, its smallest words are about 11 px, below the earlier 12 px floor.
+
+### Next
+The psychology-trained reviewer and the content review, with `cs3-picture-review-form.md` (parts A and B). Their outcomes go into `content-review.md` and a new entry here. Then your merges, `test-visual-system` → `test` → `main` (`cs3-phase-b.md` §10).
+
+---
+
+## Entry 10 · Owner approval, for continuing development · CS3 with its picture, and the v5 wording
+
+| | |
+|---|---|
+| **Date** | 2026-12-10 |
+| **Review** | The project owner's approval. Not one of the reviews in `visual-policy.md` §9.1, and it doesn't replace any |
+| **Reviewers** | You, as project owner, and the only reviewer at this stage. **No independent or psychology-trained reviewer has seen CS3** |
+| **Item** | CS3 with `cs3.situation@1` as it stands in the working tree on 2026-12-10 (entry 9 and its notes: side by side from 1600 px, 46 : 54), and `cs-not-enough.v5.json` |
+| **Baselines** | Unchanged (entry 7) |
+
+### Verdict
+**Approved, for the purposes of continuing development** (yours). It settles CS3's visual integration and its wording for development. It is not a psychological review, and it doesn't release CS3 to participants.
+
+### Still needed before participants see CS3
+- The psychology-trained reviewer, with a veto (`visual-policy.md` §9.2), who also decides Step 5's placement.
+- The content review by others than you (`cognitive-shifts-review-plan.md` §2).
+- The other release gates: `cs3-phase-b.md` §10.
+
+### Next
+Entries 8 and 9 ask for both reviews "before your merge". CS3's first layout reached `test` and `main` on 2026-12-09 without them. For CS3, the reviews now gate the release instead: it is closed in production in code, so a merge shows it to no one.
