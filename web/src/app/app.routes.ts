@@ -55,6 +55,13 @@ export const routes: Routes = [
     title: 'CS3 in one scene',
     canActivate: [notInBooth],
   },
+  // Engine Stage 2 (2026-12-10): other situations in CS3's scene. Lab only, development build only (the page checks).
+  {
+    path: 'lab/reuse',
+    loadComponent: () => import('./pages/lab/reuse/lab-reuse-page').then((m) => m.LabReusePage),
+    title: 'Other situations in CS3’s scene',
+    canActivate: [notInBooth],
+  },
   // The representation study (docs/visual-study): study code, development build only (the page checks).
   {
     path: 'lab/study/match',
