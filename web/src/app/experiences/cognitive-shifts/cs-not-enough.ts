@@ -6,6 +6,7 @@ import { StepId } from '../../flow/conditions';
 import { Experience, StepOutcome } from '../../flow/step-outcome';
 import { CS3_SCENE_REQUEST, OPEN_READING, OWN_ADDED, OWN_FIRST, ownFacet } from '../../scenes/cs3/facets';
 import { provideCs3Visuals } from '../../scenes/cs3/source';
+import { SIDE_BY_SIDE, mediaMatches } from '../../shared/page-width';
 import { RatingScale } from '../../shared/rating-scale';
 import { VISUAL_SOURCE, VisualRequest, VisualSlot } from '../../shared/visual';
 import { CardPick } from './card-pick';
@@ -20,8 +21,8 @@ import { CsStore, Pick } from './cs-store';
  * The picture (cs3-integration-proposal.md, Phase B; R2 accepted `cs3.situation@1`): one scene for
  * CS3's six situations (none for a situation the person describes themself). In Step 1 it shows what
  * happened in the situation selected, as soon as it is selected, and nothing more; in Steps 2–4 it comes
- * first; in Step 5, only after the rating. From 1400px it sits beside the exercise, on the right, in view
- * while the left side scrolls; below that, in the step's flow (layout revision, 2026-12-09). It is an
+ * first; in Step 5, only after the rating. From 1600px it sits beside the exercise, on the right, in view
+ * while the left side scrolls; below that, in the step's flow (layout revisions, 2026-12-09 and 12-10). It is an
  * illustration: the step works without it and its text says everything it does. It is asked for in
  * closed words only, never the person's own; looking at a reading in Step 3 never ticks or records
  * anything; and each pictured step records which picture was drawn (`visual_source`), nothing the person
@@ -31,6 +32,8 @@ import { CsStore, Pick } from './cs-store';
   selector: 'app-cs-not-enough',
   imports: [CardPick, NgTemplateOutlet, RatingScale, VisualSlot],
   providers: [provideCs3Visuals()],
+  // Beside the exercise, the layout's two parts join the session page's grid (session-page.ts, `.steps.wide`).
+  host: { '[class.split]': 'split()' },
   template: `
     <!-- The picture's slot, in one place: beside the exercise on a large window, in the step's flow otherwise. -->
     <ng-template #sceneTpl let-request>
@@ -50,7 +53,7 @@ import { CsStore, Pick } from './cs-store';
         </div>
       </fieldset>
     </ng-template>
-    <!-- Beside the exercise (from 1400px): the picture first for the keyboard in Steps 2–4, after the step in
+    <!-- Beside the exercise (from 1600px): the picture first for the keyboard in Steps 2–4, after the step in
          Steps 1 and 5, where it comes only with an answer. -->
     <ng-template #stageTpl>
       <div class="stage">
@@ -257,15 +260,18 @@ import { CsStore, Pick } from './cs-store';
      */
     .scene { display: block; width: min(100%, max(887px, calc((100vh - 16rem) * 12 / 7))); max-width: none; margin: 0 auto 1rem; }
     /*
-     * From 1400px (the session page widens CS3's steps there): the exercise on the left, the picture on the
-     * right at up to 960px, kept in view while the left side scrolls. The left column keeps 27.5rem, so the
-     * 0–10 rating scale stays on one line (436px measured); the picture then gets 892px or more, so its
-     * smallest words stay at 12px or more. Below 1400px, all in one column.
+     * From 1600px, the session page lays CS3's steps out in two columns, 46 : 54 (session-page.ts, .steps.wide:
+     * rows 1-3 the title, the step heading and an alert, row 4 the exercise, row 5 "Stop"). This component
+     * then joins that grid: the exercise in column 1, row 4; the picture in column 2 from the title down
+     * (rows 1-4), so it and its look buttons fit on the screen without scrolling, and it stays in view
+     * while the left side scrolls. Below 1600px, all in one column.
      */
-    .layout.split { display: grid; grid-template-columns: minmax(27.5rem, 1fr) minmax(0, 960px); column-gap: 1.25rem; align-items: start; }
-    .split > .content { grid-column: 1; grid-row: 1; min-width: 0; }
-    .split > .stage { grid-column: 2; grid-row: 1; position: sticky; top: 1rem; }
+    :host(.split), .layout.split { display: contents; }
+    .split > .content { grid-column: 1; grid-row: 4; min-width: 0; }
+    .split > .stage { grid-column: 2; grid-row: 1 / 5; align-self: start; position: sticky; top: 1rem; }
     .split .scene { width: 100%; margin: 0 0 1rem; }
+    /* As in one column, where this margin collapses into the step heading's. */
+    .split > .content > :first-child { margin-top: 0; }
     .look { border: 1px solid var(--border); border-radius: 8px; padding: 0.5rem 0.75rem 0.6rem; margin: 0 0 1rem; }
     .look legend { font-weight: 600; }
     .look .hint { margin: 0.1rem 0 0.5rem; }
@@ -308,9 +314,9 @@ export class CsNotEnough implements Experience {
   protected readonly plan = computed(() => offersPlan(this.store.cs3Find()));
 
   /** CS3's six situations have a picture; a situation the person describes themself has none. */
-  protected readonly pictured = computed(() => given(this.store.scenario()?.id));
+  protected readonly pictured = this.store.cs3Pictured;
   /** Whether the window is wide enough for the picture beside the exercise (the session page widens there too). */
-  private readonly wide = wideWindow(inject(DestroyRef));
+  private readonly wide = mediaMatches(SIDE_BY_SIDE, inject(DestroyRef));
   /**
    * Picture beside the exercise: on a wide window, in Step 1 (where a picture comes with a choice) and in
    * every later step of a pictured situation. An own situation keeps one column.
@@ -440,16 +446,4 @@ export class CsNotEnough implements Experience {
 /** Whether an id is one of CS3's six situations, the ones with a picture. */
 function given(id: string | undefined | null): boolean {
   return CS_NOT_ENOUGH.situation.scenarios.some((s) => s.id === id);
-}
-
-const WIDE = '(min-width: 1400px)';
-
-/** Whether the window is at least 1400px wide, kept current while the step is open. */
-function wideWindow(destroyRef: DestroyRef) {
-  const query = typeof matchMedia === 'function' ? matchMedia(WIDE) : null;
-  const wide = signal(query?.matches ?? false);
-  const update = (e: MediaQueryListEvent) => wide.set(e.matches);
-  query?.addEventListener?.('change', update);
-  destroyRef.onDestroy(() => query?.removeEventListener?.('change', update));
-  return wide.asReadonly();
 }

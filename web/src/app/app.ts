@@ -3,6 +3,7 @@ import { Component, Type, effect, inject, signal } from '@angular/core';
 import { ActivatedRouteSnapshot, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { AppEnvironment } from './shared/app-environment';
+import { PageWidth } from './shared/page-width';
 
 @Component({
   imports: [RouterOutlet, RouterLink, RouterLinkActive, NgComponentOutlet],
@@ -17,6 +18,8 @@ export class App {
   protected readonly idleReset = signal<Type<unknown> | null>(null);
   /** Whether the page shown asks for the wide column (route data `wide`): the area pages. */
   protected readonly wide = signal(false);
+  /** Whether the page shown asks, for now, for the stage column (CS3's picture beside the exercise). */
+  protected readonly pageWidth = inject(PageWidth);
   private readonly router = inject(Router);
 
   constructor() {

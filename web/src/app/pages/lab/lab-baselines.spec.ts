@@ -72,7 +72,8 @@ describe('the screenshot baselines (M8)', () => {
     });
 
     it('1. an entry that isn’t there', async () => {
-      expect(await problems({ accepted: [{ ...mcii, entries: [1, 2, 9] }] })).toEqual(['mcii.path: there is no review entry 9']);
+      // An entry number far past the log's end, so it stays missing as entries are added.
+      expect(await problems({ accepted: [{ ...mcii, entries: [1, 2, 99] }] })).toEqual(['mcii.path: there is no review entry 99']);
     });
 
     it('2. an approved image missing', async () => {
