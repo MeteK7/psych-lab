@@ -78,6 +78,10 @@ describe('Lab: what CS3’s scene can’t draw of other situations', () => {
     for (const id of ['bicycle', 'ice', 'sink']) expect(of(id), id).toEqual([]);
   });
 
+  it('is reported, for the clock, the icon trial’s test: an hour passing between two looks', () => {
+    expect(of('clock')).toEqual(['precedes']);
+  });
+
   it('is reported, for the plant: its roots being part of it', () => {
     expect(of('plant')).toEqual(['part-of']);
   });

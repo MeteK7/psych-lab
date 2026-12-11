@@ -4,6 +4,7 @@ import type { Meaning } from '../../../scenes/meaning';
 import { drawnOnly } from '../../../scenes/objects';
 import { withPictures } from '../../../scenes/pictures';
 import { MEANINGS } from '../stage/semantic/meanings';
+import { CLOCK } from './clock';
 import { HELD_OUT } from './held-out';
 import { ICON_SOURCE } from './icons/icons';
 import { SINK } from './sink';
@@ -16,6 +17,7 @@ import { BICYCLE, ICE } from './written';
  */
 export const SITUATIONS: readonly { id: string; name: string; meaning: Meaning }[] = [
   { id: 'release', name: 'Project planning · The release slipped by a week.', meaning: MEANINGS.find((m) => m.id === 'meaning.release')! },
+  { id: 'clock', name: CLOCK.name, meaning: CLOCK },
   { id: 'bicycle', name: BICYCLE.name, meaning: BICYCLE },
   { id: 'ice', name: ICE.name, meaning: ICE },
   { id: 'sink', name: SINK.name, meaning: SINK },

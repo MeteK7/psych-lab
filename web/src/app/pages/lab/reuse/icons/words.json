@@ -11,5 +11,10 @@
   "water": "",
   "bottle": "bottle-soda",
   "faucet": "",
-  "connection": null
+  "connection": null,
+  "clock": "clock-time-three",
+  "kitchen": null,
+  "battery": "",
+  "hands": null,
+  "mechanism": "cogs"
 }
