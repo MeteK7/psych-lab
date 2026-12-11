@@ -111,7 +111,7 @@ OpenMoji was left out for its share-alike licence (CC BY-SA 4.0).
 - **No library says** how big a thing is, what stands on it or what goes in it. Composition has to come from the statements (what holds something is larger than what it holds), not from a table of things.
 
 ## The icon trial (2026-12-10)
-Lab only (`/lab/reuse`), built with the plant and the sink. **The rules are frozen, waiting for a situation of the owner's that hasn't been seen.**
+Lab only (`/lab/reuse`), built with the plant and the sink. **The rules were frozen on 2026-12-10, and tested on 2026-12-11 with a situation of the owner's that hadn't been seen (below).**
 
 - **Where icons come from:** one replaceable source (`PictureSource`, `scenes/pictures.ts`); only what draws inside `withPictures` has any, so CS3 has none. The icons used are in `pages/lab/reuse/icons/` with their licence, written by `tools/lab-icons/make-icons.mjs`. The package isn't a dependency.
 - **What makes them a scene**, all from what is said: a place is drawn large and quiet behind the things in it, or, with no picture, as the ground they stand on; the thing asked about stands out; what flows is drawn on its way; what is held is in the hand; what is absent is its outline; how a thing is (drooped) moves its picture.
@@ -122,3 +122,29 @@ Lab only (`/lab/reuse`), built with the plant and the sink. **The rules are froz
 - **Frozen** (SHA-256, first 12): `in-place.ts` 82434dd78ca5, `own-scene.ts` 6bd1b158ae70, `arrange.ts` b2b64dd9681e, `pictures.ts` 0e5c1762d4b3, `objects.ts` 02c9179ffbfb, `icons.ts` c79bacc2d3b5, `make-icons.mjs` 4dd8c3fffc7a. Icons for the new situation's words may still be added; rules may not.
 - **CS3 and the release scenario:** identical as scene data.
 - **Pictures:** `engine-icons/`.
+
+### The test: the clock (2026-12-11)
+> I looked at the clock in my kitchen twice, an hour apart, and it still showed 3:20. Maybe its battery had run out, its hands were stuck, or its internal mechanism had broken.
+
+Its meaning was written and locked before any icon was chosen, then drawn once with the rules frozen (`engine-icons/clock.png`).
+
+- **The owner's verdict (2026-12-11): it fails.** The states and the passing hour are mostly words. The wider limits are object states, and change or its absence over time, not icons alone.
+- **By the bar set:** met, but for that. What happened is a picture, and eight of nine statements are drawn (bar: three quarters). Not drawn: the hour between the two looks.
+- **The bar was too easy.** It counts a word beside a picture as drawn. Four of the eight are words alone: "still 3:20", "run out", "stuck", "broken". Counting only what is pictured, four of nine.
+- **What that means:** the engine shows which thing and which part, but not what is wrong with it, which is what each explanation says. The three look alike.
+- **Icons:** the clock's shows three o'clock, the nearest there is to 3:20; none for hands or a kitchen.
+
+## Hybrid assets (2026-12-11)
+A proof of concept, Lab only (`/lab/states`, code in `pages/lab/states/`), accepted by the owner. Nothing in the engine or CS3 changed. **The rules are frozen, waiting for four situations of the owner's that haven't been seen.**
+
+- **A thing describes itself** (`catalogue.ts`): its parts, how each moves, how it shows a value. Two are described: the clock's hands and the kickstand. Everything else is an icon or drawing as it is.
+- **A situation says how a thing is** (`Situation.how`): each of its words as how full, whole or apart, turned, where a part is, held or moving, or a picture of its own.
+- **The rules** (`shape.ts`, `asset.ts`, `compose.ts`) draw it on any outline, then hand the engine's composer the finished picture. They name no thing and no situation (tested).
+- **Moments:** what happened at two times, side by side, or one at a time with a control. In between, what isn't known is only an outline.
+- **The words-hidden test** (`/lab/states-test`): each statement about how something is, or when, beside a picture of its opposite, with no words. Two that look the same count as wrong. With the four situations built with, today's engine can't tell five of nine apart; icons alone two; with things described, none. That is no proof: the rules were built with them.
+- **Unproven even here:** how full (only the battery), held or moving (only the clock's hands); and turned, gone, and a picture of its own, which none of the four uses. Parts, whole or apart, and moments are each used by two or more.
+- **Limits:** moments only where no people are in what happened; "stuck" is a crossed-out arrow, a convention; a part needs describing by hand.
+- **Stress test:** 1,600 random scenes: no crash, nothing out of frame, no repeated ids; a word too close to a shape in about one in sixteen.
+- **Frozen** (SHA-256, first 12): `shape.ts` 6897b833dbe7, `asset.ts` 4f38cf36d2c6, `compose.ts` 363b9478f49d, the two pages 280d381f9eb9 and 6d065718b58a; the engine's as in the icon trial. After this, only `unseen.ts`, `catalogue.ts`, the icons and spec expectations may change.
+- **To pass:** 80% right, at least three of the four events clear to the owner, no rule changed, CS3 unchanged.
+- **Pictures:** `engine-states/` (`clock-before-after.png`: today's engine on the left).
