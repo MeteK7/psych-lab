@@ -135,7 +135,7 @@ Its meaning was written and locked before any icon was chosen, then drawn once w
 - **Icons:** the clock's shows three o'clock, the nearest there is to 3:20; none for hands or a kitchen.
 
 ## Hybrid assets (2026-12-11)
-A proof of concept, Lab only (`/lab/states`, code in `pages/lab/states/`), accepted by the owner. Nothing in the engine or CS3 changed. **The rules are frozen, waiting for four situations of the owner's that haven't been seen.**
+A proof of concept, Lab only (`/lab/states`, code in `pages/lab/states/`), accepted by the owner. Nothing in the engine or CS3 changed. **Evaluated on four situations of the owner's that hadn't been seen: the owner's verdict is that it fails (2026-12-12). The evaluation is closed and engine implementation is paused; the hybrid architecture is not rejected.** The code, assets, frozen rules and results are kept as they are, and nothing is retuned against the four situations.
 
 - **A thing describes itself** (`catalogue.ts`): its parts, how each moves, how it shows a value. Two are described: the clock's hands and the kickstand. Everything else is an icon or drawing as it is.
 - **A situation says how a thing is** (`Situation.how`): each of its words as how full, whole or apart, turned, where a part is, held or moving, or a picture of its own.
@@ -154,9 +154,49 @@ The owner sent four situations: a glass of water almost full in the morning and 
 
 - **Added after the freeze:** icons for the glass, an open and a closed window, humidity, the umbrella, a weight and a book (`words.json`); two hand descriptions in `catalogue.ts`: a towel, which has no icon, and an umbrella with one canopy side and its rib able to drop.
 - **Looks the same as its opposite, with words hidden** (12 statements): today's engine 6, icons only 2 (the towel staying damp, and the bent rib), with things described 0. Differing isn't the same as being understood: the owner's test decides that.
-- **Faults seen, before the owner's verdict:**
+- **The owner's results** (2026-12-12):
+  - **Words-hidden test:** with things described, 8 of 12 right (67%); icons only, 5 of 12 right (42%). **The 80% criterion failed.**
+  - **Event clarity:** only **one of four** clear; at least three were needed. **Failed.**
+    - *Glass:* clear. The two moments and the change in water level are recognisable.
+    - *Towel:* not clear. Its damp condition isn't convincingly depicted, and it changes apparent size.
+    - *Umbrella:* partially clear, not acceptable as a whole. The sagging canopy is recognisable; the bent rib is unclear.
+    - *Books:* not clear. The missing book's position is wrong, which changes the meaning of the observation.
+  - **No rule changed** (the 12 hashes match) and **CS3 is unchanged.**
+  - **Verdict:** the experiment fails. The owner considers the results informative: they show improvement in representing states and time, and expose limits in semantic fidelity, composition, spatial consistency and asset capabilities.
+  - Pictures that differ from their opposite (0 of 12 above) are not shown by this to be understood: that count measures difference, not meaning.
+- **Faults seen, before the owner's verdict** (kept as written then):
   - *Composition:* when the book is gone, its outline is drawn at the left end of the row, not in the middle; a part of a thing in what happened leaves an empty magnifier beside the umbrella; the towel is drawn smaller in the second moment than in the first; drinking is drawn as water falling past the person; spilling and leaking from the glass aren't drawn at all.
   - *Meaning:* a small crack can only be drawn as the glass in two pieces; damp is drawn as a towel half full of water; "bent" turns the whole side of the umbrella rather than kinking the rib; crushing is a weight over the umbrella; closing it wrongly is someone holding it open; expecting the towel to dry, and "behind the shelf", have no picture.
   - *Assets:* nothing for humid air (a card with its name); the open-window icon looks like a door; a book is drawn from the front, not as a spine in a row.
 - **Today's engine**, for comparison: the glass is drawn once, as almost full; the missing book is still on the shelf.
 - **Pictures:** `engine-states/unseen/` (`<situation>-<today|icons|described>.png`).
+
+### Closed: what generalises (2026-12-12)
+Failures are listed by cause, each once, without retuning; those the owner named are marked ★.
+
+- **Missing assets** (no picture fits):
+  - Humid air (a card with its name), a towel (hand-described as a plain cloth), a book as a spine in a row.
+  - State pairs: the open and closed window icons ★ weren't designed as a pair; they differ in detail, not in what makes a window open, and the open one looks like a door.
+- **Semantic representation** (no way of being, or only by a stretch):
+  - Small damage: only "apart" exists, so a crack ★ becomes two pieces.
+  - Wetness: "damp" ★ is forced into "how full"; nothing for moisture, drying or humidity.
+  - Bending: a part can only turn about a point, so the rib ★ can't kink.
+  - Expectation: "stayed the same when a change was expected" can be said only as "the same".
+  - Places and actions: no "near" or "behind"; drinking, closing and crushing reduce to holding, touching and being above.
+- **Composition and spatial consistency** (how a scene is put together: in the frozen `compose.ts` and the engine's `arrange`):
+  - A thing that is gone is drawn out of its place in a row ★ (the gap at the end, not in the middle), which changes the meaning.
+  - A thing changes size between moments ★ (the towel), which can read as a change.
+  - A part of a thing in what happened leaves an empty magnifier (the umbrella).
+  - What leaves a thing onto what it stands on isn't drawn (spilling, leaking); what flows to a person ends past them (drinking).
+  - What a thing stands on is drawn again in each moment (the desk twice).
+- **Visual readability** (drawn as meant, still hard to read): thin differences in how full; a glass on its side reads as a box and a book as a blob; conventions such as a crossed-out arrow or a dotted outline must be learnt; without words, a card is an empty box.
+
+**Retrospective.**
+- *Demonstrated:* that states and time can be drawn without changing the engine (each thing's picture as it is, served through `PictureSource`); two moments on a timeline (the glass was clear); how full; a part dropping about a pivot, with an outline of where it should be (the sagging canopy was recognisable); something gone as its outline; and the words-hidden pair test as a way to measure what a picture alone says.
+- *Failed:* 67% against 80%, and one clear event of four. Most failures came from meaning and composition, not from missing pictures alone.
+- *Worth investigating in a separately authorised milestone:*
+  - Composition invariants for moments: a thing keeps its place and its size across moments, including when it's gone.
+  - Absorbing a part of a thing in what happened into the thing's own picture.
+  - Ways of being for deforming a part (bending) and for surface states (cracks, wetness).
+  - Assets designed as state pairs, rather than separate icons.
+  - Keeping the words-hidden test and the unseen-situation protocol as the gate, with a fresh set of situations.
