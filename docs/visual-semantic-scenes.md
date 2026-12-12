@@ -148,3 +148,15 @@ A proof of concept, Lab only (`/lab/states`, code in `pages/lab/states/`), accep
 - **Frozen** (SHA-256, first 12): `shape.ts` 6897b833dbe7, `asset.ts` 4f38cf36d2c6, `compose.ts` 363b9478f49d, the two pages 280d381f9eb9 and 6d065718b58a; the engine's as in the icon trial. After this, only `unseen.ts`, `catalogue.ts`, the icons and spec expectations may change.
 - **To pass:** 80% right, at least three of the four events clear to the owner, no rule changed, CS3 unchanged.
 - **Pictures:** `engine-states/` (`clock-before-after.png`: today's engine on the left).
+
+### The test: the owner's four unseen situations (2026-12-11)
+The owner sent four situations: a glass of water almost full in the morning and nearly empty in the evening; a damp towel by an open window that was still damp hours later; an umbrella with a bent rib and a canopy sagging on one side; and a gap in a row of books. They were written as meanings in `unseen.ts`, with each word for how a thing is given one way of being, once, before anything was drawn. The rule files are unchanged: all 12 hashes match before and after.
+
+- **Added after the freeze:** icons for the glass, an open and a closed window, humidity, the umbrella, a weight and a book (`words.json`); two hand descriptions in `catalogue.ts`: a towel, which has no icon, and an umbrella with one canopy side and its rib able to drop.
+- **Looks the same as its opposite, with words hidden** (12 statements): today's engine 6, icons only 2 (the towel staying damp, and the bent rib), with things described 0. Differing isn't the same as being understood: the owner's test decides that.
+- **Faults seen, before the owner's verdict:**
+  - *Composition:* when the book is gone, its outline is drawn at the left end of the row, not in the middle; a part of a thing in what happened leaves an empty magnifier beside the umbrella; the towel is drawn smaller in the second moment than in the first; drinking is drawn as water falling past the person; spilling and leaking from the glass aren't drawn at all.
+  - *Meaning:* a small crack can only be drawn as the glass in two pieces; damp is drawn as a towel half full of water; "bent" turns the whole side of the umbrella rather than kinking the rib; crushing is a weight over the umbrella; closing it wrongly is someone holding it open; expecting the towel to dry, and "behind the shelf", have no picture.
+  - *Assets:* nothing for humid air (a card with its name); the open-window icon looks like a door; a book is drawn from the front, not as a spine in a row.
+- **Today's engine**, for comparison: the glass is drawn once, as almost full; the missing book is still on the shelf.
+- **Pictures:** `engine-states/unseen/` (`<situation>-<today|icons|described>.png`).
