@@ -16,5 +16,17 @@
   "kitchen": null,
   "battery": "",
   "hands": null,
-  "mechanism": "cogs"
+  "mechanism": "cogs",
+  "glass": "glass-pint-outline",
+  "desk": null,
+  "towel": null,
+  "window-open": "window-open-variant",
+  "window-closed": "window-closed-variant",
+  "humid": "water-percent",
+  "umbrella": "umbrella",
+  "rib": null,
+  "canopy": null,
+  "weight": "weight",
+  "book": "book",
+  "shelf": null
 }
