@@ -1,5 +1,6 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, computed, signal } from '@angular/core';
 
+import { CS_NOT_ENOUGH } from '../../../content';
 import { CausePosition, Column } from './cs-logic';
 
 /** A reading or cause picked from a card, or written by the person ("own"). */
@@ -37,6 +38,8 @@ export class CsStore {
 
   // CS3 · Not enough to go on
   readonly scenario = signal<Pick | null>(null);
+  /** One of CS3's six situations, the ones with a picture; a situation the person describes has none. */
+  readonly cs3Pictured = computed(() => CS_NOT_ENOUGH.situation.scenarios.some((s) => s.id === this.scenario()?.id));
   readonly cs3First = signal<Pick | null>(null);
   /** The step 2 rating, shown again beside the step 5 rating of the same reading. */
   readonly cs3CertaintyBefore = signal<number | null>(null);

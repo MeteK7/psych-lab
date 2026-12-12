@@ -52,6 +52,11 @@ footer.wide {
   max-width: 90rem;
 }
 
+/* CS3's steps, while its picture sits beside the exercise (from 1600px; shared/page-width.ts). */
+main.stage {
+  max-width: 100rem;
+}
+
 .skip-link {
   position: absolute;
   left: -999px;

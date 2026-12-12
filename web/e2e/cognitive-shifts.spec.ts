@@ -222,13 +222,18 @@ test.describe('Cognitive shifts, keyboard only', () => {
   });
 
   test('Not enough to go on: on a wide window, the picture sits beside the exercise and stays in view', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.setViewportSize({ width: 1600, height: 900 });
     await open(page, 'cs_not_enough_to_go_on');
     const content = page.locator('app-cs-not-enough .content');
     const besideIt = async () => {
       const [left, right] = [await content.boundingBox(), await picture(page).boundingBox()];
       expect(right!.x, 'the picture is right of the exercise').toBeGreaterThanOrEqual(left!.x + left!.width);
-      expect(right!.width, 'readable: its smallest words at 12px or more').toBeGreaterThanOrEqual(887);
+      expect(right!.width, 'its smallest words (13 of 960 units) at 11px or more').toBeGreaterThanOrEqual(813);
+      // Text and picture split 46 : 54, inside the page's column: nothing reaches past the window.
+      expect(left!.width / right!.width, 'text : picture 46 : 54').toBeCloseTo(46 / 54, 2);
+      const visible = await page.evaluate(() => document.documentElement.clientWidth);
+      expect(right!.x + right!.width, 'the picture ends inside the window').toBeLessThanOrEqual(visible);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), 'no sideways scrolling').toBeLessThanOrEqual(visible);
     };
     // Step 1: on the right as soon as a situation is selected, and it follows the selection.
     await expect(picture(page)).toHaveCount(0);
@@ -251,17 +256,29 @@ test.describe('Cognitive shifts, keyboard only', () => {
     const [pictureBox, looksBox] = [await picture(page).boundingBox(), await looks.boundingBox()];
     expect(looksBox!.y, 'the look buttons are under the picture').toBeGreaterThanOrEqual(pictureBox!.y + pictureBox!.height);
     expect(looksBox!.x).toBeGreaterThanOrEqual(pictureBox!.x - 1);
+    // It starts level with the exercise's title, not below the step heading, so it and its look buttons
+    // fit on the screen without scrolling.
+    const title = await page.getByRole('heading', { level: 1 }).boundingBox();
+    expect(Math.abs(pictureBox!.y - title!.y), 'the picture starts level with the title').toBeLessThanOrEqual(24);
+    await expect(looks).toBeInViewport({ ratio: 1 });
+    // The title sits close under the top bar.
+    const bar = await page.getByRole('banner').boundingBox();
+    expect(title!.y - (bar!.y + bar!.height), 'top bar to title').toBeLessThanOrEqual(28);
     await expect(picture(page)).toBeInViewport();
     await expect(page.getByRole('checkbox').first()).toBeInViewport();
-    // Down at Done, the picture is still in view.
-    await page.getByRole('button', { name: 'Done' }).scrollIntoViewIfNeeded();
-    expect(await page.evaluate(() => window.scrollY), 'the page scrolled').toBeGreaterThan(0);
-    await expect(picture(page)).toBeInViewport({ ratio: 0.9 });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'no sideways scrolling').toBe(true);
+    // At 1600 x 900 all of Step 3 is in view at once, without scrolling: the picture, its look buttons, the
+    // tick boxes and Done.
+    await expect(picture(page)).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('button', { name: 'Done' })).toBeInViewport();
+    expect(await page.evaluate(() => window.scrollY), 'nothing scrolled').toBe(0);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
+      'no sideways scrolling',
+    ).toBe(true);
   });
 
-  test('Not enough to go on: below 1400px, the picture stays in the step, first', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
+  test('Not enough to go on: below 1600px, the picture stays in the step, first', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
     await open(page, 'cs_not_enough_to_go_on');
     await choose(page, page.getByRole('radio').first(), 1);
     // Step 1: under the situations, so the list doesn't move.
@@ -270,6 +287,12 @@ test.describe('Cognitive shifts, keyboard only', () => {
     await step(page, 'Your first reading');
     await expect(picture(page)).toBeVisible();
     await expect(page.locator('app-cs-not-enough .content > app-visual-slot:first-child')).toHaveCount(1);
+    // The page keeps its usual column.
+    expect((await page.locator('main').boundingBox())!.width).toBeLessThanOrEqual(960);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
+      'no sideways scrolling',
+    ).toBe(true);
   });
 
   test('Not enough to go on: in the dark, and with reduced motion the picture cuts to what is looked at', async ({ page }) => {

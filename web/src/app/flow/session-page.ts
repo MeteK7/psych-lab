@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
@@ -21,6 +21,7 @@ import { RatingStep } from '../experiences/rating-step/rating-step';
 import { exerciseInfo, isExerciseId, stepsFor } from '../experiences/registry';
 import { StateReset } from '../experiences/state-reset/state-reset';
 import { PageExit } from '../shared/page-exit';
+import { PageWidth, SIDE_BY_SIDE, mediaMatches } from '../shared/page-width';
 import { ScienceSection } from '../shared/science-section';
 import { STEP_NAMES, StepId, isLevelAMode } from './conditions';
 import { CHOOSE_SINK, STORAGE_TEXT } from './result-sink';
@@ -222,12 +223,24 @@ type SaveState = 'idle' | 'saving' | 'error';
     .keep h3 { font-size: 1rem; margin: 0 0 0.25rem; }
     .kept { white-space: pre-line; }
     .keep-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+    /* The exercise's title sits close under the top bar: only the page's own padding is above it. */
+    h1 { margin-top: 0; }
     h2 { font-size: 1.15rem; }
-    /* From 1400px, CS3's steps widen beyond the 60rem column, centred, as the Lab's CS3 page does: the
-       picture then has the ~960px it needs beside the exercise. Narrower windows keep the column. */
-    @media (min-width: 1400px) {
-      .steps.wide { margin-inline: calc((100% - min(1460px, 100vw - 3rem)) / 2); }
+    /* CS3 with its picture beside the exercise (from 1600px; wideSteps): the shell's column widens to
+       100rem (PageWidth), and the steps fill it in two columns, 46 : 54, so both always fit the column
+       and nothing is sized from the window. Left: the title, the step heading and the exercise (about
+       700px). Right: CS3's picture, from the title down (cs-not-enough.ts places it: column 2, rows
+       1-4), so it and its look buttons fit on the screen without scrolling; about 820-830px, so its
+       smallest words are about 11px (10% narrower than at 40 : 60, your request, 2026-12-10). */
+    .steps.wide {
+      display: grid; grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+      grid-template-rows: auto auto auto 1fr auto; column-gap: 2rem; align-items: start;
     }
+    .steps.wide > * { grid-column: 1; }
+    .steps.wide > h1 { grid-row: 1; }
+    .steps.wide > h2 { grid-row: 2; }
+    .steps.wide > [role='alert'] { grid-row: 3; }
+    .steps.wide > .stop { grid-row: 5; }
   `,
 })
 export class SessionPage {
@@ -266,8 +279,24 @@ export class SessionPage {
     const prefix = step?.slice(0, 4);
     return prefix === 'cs1_' || prefix === 'cs2_' || prefix === 'cs3_' ? prefix.slice(0, 3) : null;
   });
-  /** CS3's steps take the wide area on large windows; its finish page and every other exercise don't. */
-  protected readonly wideSteps = computed(() => this.csGroup() === 'cs3' && !this.finished());
+  private readonly csStore = inject(CsStore);
+  private readonly pageWidth = inject(PageWidth);
+  private readonly sideBySide = mediaMatches(SIDE_BY_SIDE, inject(DestroyRef));
+  /**
+   * CS3's steps take the wide column on windows from 1600px while its picture sits beside them: Step 1,
+   * where a picture comes with a choice, and every later step of a situation with a picture. Not its
+   * finish page, not a situation the person describes (no picture), not any other exercise.
+   */
+  protected readonly wideSteps = computed(
+    () =>
+      this.sideBySide() &&
+      this.csGroup() === 'cs3' &&
+      !this.finished() &&
+      (this.step() === 'cs3_situation' || this.csStore.cs3Pictured()),
+  );
+  // The shell's column follows: wide while the steps are, back to 60rem when they aren't or the page closes.
+  private readonly widen = effect(() => this.pageWidth.stage.set(this.wideSteps()));
+  private readonly narrowOnClose = inject(DestroyRef).onDestroy(() => this.pageWidth.stage.set(false));
   protected readonly mciiStage = computed(() => {
     const step = this.step();
     return isMciiStage(step) ? step : null;

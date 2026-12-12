@@ -20,7 +20,7 @@
     <ng-container *ngComponentOutlet="component; inputs: { seconds: booth.idle_seconds }" />
   }
 }
-<main id="main" tabindex="-1" [class.wide]="wide()">
+<main id="main" tabindex="-1" [class.wide]="wide()" [class.stage]="pageWidth.stage()">
   <router-outlet (activate)="onActivate()" />
 </main>
 <footer [class.wide]="wide()">

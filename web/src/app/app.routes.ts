@@ -55,6 +55,26 @@ export const routes: Routes = [
     title: 'CS3 in one scene',
     canActivate: [notInBooth],
   },
+  // Engine Stage 2 (2026-12-10): other situations in CS3's scene. Lab only, development build only (the page checks).
+  {
+    path: 'lab/reuse',
+    loadComponent: () => import('./pages/lab/reuse/lab-reuse-page').then((m) => m.LabReusePage),
+    title: 'Other situations in CS3’s scene',
+    canActivate: [notInBooth],
+  },
+  // Hybrid assets (2026-12-11): a proof of concept. Lab only, development build only (the pages check).
+  {
+    path: 'lab/states',
+    loadComponent: () => import('./pages/lab/states/lab-states-page').then((m) => m.LabStatesPage),
+    title: 'Things as they are',
+    canActivate: [notInBooth],
+  },
+  {
+    path: 'lab/states-test',
+    loadComponent: () => import('./pages/lab/states/lab-states-test-page').then((m) => m.LabStatesTestPage),
+    title: 'The words-hidden test',
+    canActivate: [notInBooth],
+  },
   // The representation study (docs/visual-study): study code, development build only (the page checks).
   {
     path: 'lab/study/match',
