@@ -55,6 +55,21 @@ export const routes: Routes = [
     title: 'CS3 in one scene',
     canActivate: [notInBooth],
   },
+  // CS3 experience prototypes (2026-12-12): one situation, two interaction concepts. Lab only, development build only (the page checks).
+  {
+    path: 'lab/cs3-worlds',
+    loadComponent: () => import('./pages/lab/cs3/lab-worlds-page').then((m) => m.LabWorldsPage),
+    title: 'CS3: two ways to experience it',
+    canActivate: [notInBooth],
+  },
+  // CS3 voice (2026-12-14): the conversation with Gemini through a local relay. Lab only, development build only (the page checks).
+  {
+    path: 'lab/cs3-voice',
+    loadComponent: () => import('./pages/lab/cs3-voice/lab-voice-page').then((m) => m.LabVoicePage),
+    title: 'CS3 with a voice',
+    canActivate: [notInBooth],
+    data: { footer: 'On this page, what you write is sent to Google’s Gemini so it can reply. This app doesn’t keep it. Google keeps it for a limited time to check for misuse, and doesn’t use it to train its models.' },
+  },
   // Engine Stage 2 (2026-12-10): other situations in CS3's scene. Lab only, development build only (the page checks).
   {
     path: 'lab/reuse',

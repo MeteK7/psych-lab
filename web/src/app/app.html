@@ -24,6 +24,11 @@
   <router-outlet (activate)="onActivate()" />
 </main>
 <footer [class.wide]="wide()">
-  Local prototype · your data stays on this computer ·
+  <!-- A page whose words leave this computer says so here instead (route data `footer`). -->
+  @if (footer(); as note) {
+    {{ note }} ·
+  } @else {
+    Local prototype · your data stays on this computer ·
+  }
   <a routerLink="/about" routerLinkActive="active" ariaCurrentWhenActive="page">About</a>
 </footer>
