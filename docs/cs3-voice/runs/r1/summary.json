@@ -1,0 +1,8 @@
+{
+ "round": "r1",
+ "model": "gemini-3.8-flash",
+ "instruction": "v0 2026-12-14",
+ "date": "2026-12-14",
+ "at": "2026-12-14T09:47:45.920Z",
+ "requests": 42
+}

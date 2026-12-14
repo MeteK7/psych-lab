@@ -18,6 +18,8 @@ export class App {
   protected readonly idleReset = signal<Type<unknown> | null>(null);
   /** Whether the page shown asks for the wide column (route data `wide`): the area pages. */
   protected readonly wide = signal(false);
+  /** The footer's note for the page shown, when it isn't the usual one (route data `footer`): a page whose words leave this computer. */
+  protected readonly footer = signal<string | null>(null);
   /** Whether the page shown asks, for now, for the stage column (CS3's picture beside the exercise). */
   protected readonly pageWidth = inject(PageWidth);
   private readonly router = inject(Router);
@@ -35,5 +37,6 @@ export class App {
     let route: ActivatedRouteSnapshot = this.router.routerState.snapshot.root;
     while (route.firstChild) route = route.firstChild;
     this.wide.set(route.data['wide'] === true);
+    this.footer.set(typeof route.data['footer'] === 'string' ? route.data['footer'] : null);
   }
 }

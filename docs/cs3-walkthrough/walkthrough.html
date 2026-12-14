@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Not enough to go on: self-test (CS3, revision 3)</title>
+<!--
+  Throwaway test material for the CS3 self-test (docs/cs3-walkthrough-plan.md, revision 2).
+  Follows docs/cs3-walkthrough/script.md line for line; step ids match.
+  Self-contained: loads nothing, sends nothing, stores nothing (no network, cookies or storage).
+  Everything lives in this tab only; closing or reloading it erases it.
+-->
+<style>
+  :root { --ink: #1d1d1f; --muted: #5a5a60; --line: #8a8a92; --accent: #1a4fa0; --soft: #eef3fb; --bg: #ffffff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 42rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+  header p { color: var(--muted); font-size: .9rem; margin: .25rem 0 0; }
+  h1 { font-size: 1.15rem; margin: 0; }
+  h2 { font-size: 1.45rem; line-height: 1.3; margin: 1.25rem 0 1rem; }
+  h2:focus { outline: none; }
+  h3 { font-size: 1.1rem; margin: 1.5rem 0 .5rem; }
+  .topbar { display: flex; justify-content: flex-start; margin-top: 1.5rem; min-height: 2.5rem; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible, textarea:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .back { background: none; border: 1px solid var(--line); border-radius: 6px; padding: .3rem .8rem; font-size: .95rem; }
+  .opts { display: grid; gap: .5rem; margin: 0 0 1rem; }
+  .opt { text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: .7rem 1rem; }
+  .opt[aria-pressed="true"] { border: 2px solid var(--accent); background: var(--soft); padding: calc(.7rem - 1px) calc(1rem - 1px); font-weight: 600; }
+  .opt[aria-pressed="true"]::before { content: "\2713\00a0"; }
+  .row { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .row .opt { flex: 0 1 auto; }
+  .primary { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: .65rem 1.4rem; margin-top: .5rem; }
+  .primary:disabled { background: #a9b6cc; cursor: not-allowed; }
+  .secondary { background: #fff; border: 1px solid var(--accent); color: var(--accent); border-radius: 8px; padding: .6rem 1.2rem; margin: .5rem .5rem 0 0; }
+  label.field { display: block; font-size: .95rem; color: var(--muted); margin: .5rem 0 .3rem; }
+  textarea { width: 100%; min-height: 4.5rem; font: inherit; padding: .6rem .75rem; border: 1px solid var(--line); border-radius: 8px; resize: vertical; }
+  .ctx { border: 1px solid #d6d6dc; border-radius: 8px; padding: .6rem .9rem; margin: 0 0 1rem; color: var(--muted); font-size: .95rem; }
+  .ctx p { margin: .15rem 0; }
+  .ctx strong { color: var(--ink); font-weight: 600; }
+  .line { border-left: 4px solid var(--accent); padding: .2rem 0 .2rem .9rem; margin: 0 0 1rem; }
+  .small { font-size: .9rem; color: var(--muted); }
+  .poss { border: 1px solid #d6d6dc; border-radius: 10px; padding: .8rem 1rem; margin: 0 0 .8rem; }
+  .poss .tag { font-size: .85rem; color: var(--muted); margin-left: .4rem; font-weight: normal; }
+  .poss p.q { margin: .2rem 0 .6rem; }
+  .keep { margin: 1rem 0; padding: 0 0 0 1.2rem; }
+  .move { font-size: 1.1rem; font-weight: 600; }
+  .status { min-height: 1.4rem; font-size: .9rem; color: var(--muted); }
+  .slider { width: 100%; }
+  .scale { display: flex; justify-content: space-between; font-size: .9rem; color: var(--muted); }
+  details { margin-top: 2.5rem; border-top: 1px solid #d6d6dc; padding-top: 1rem; }
+  table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+  td, th { border-bottom: 1px solid #e3e3e8; padding: .35rem .25rem; text-align: left; }
+  td.n { text-align: right; white-space: nowrap; }
+  svg.trace { width: 100%; max-width: 30rem; height: auto; display: block; margin: .5rem 0 1rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Not enough to go on</h1>
+    <p>Test page for "Not enough to go on" (CS3, revision 3). Nothing you type or tap is saved or sent. Closing or reloading this tab erases it.</p>
+  </header>
+  <main id="app" aria-live="off"></main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---------- Content (docs/cs3-walkthrough/script.md) ----------
+  var FIELD_LABEL = 'In your own words, if you like. Only you see this, and nothing is saved.';
+  var SAFETY = 'These exercises are for everyday situations, like learning, work or friends. They aren’t for painful experiences such as loss, abuse or health worries, or for times of crisis. If that’s where you are, talk to someone you trust or a support line. You can stop at any time.';
+
+  var GATE = [
+    { id: 'g_wonder', text: 'Someone’s reply, silence or change of plan has left me wondering.' },
+    { id: 'g_meaning', text: 'I know what happened. It’s what it says about me that hurts.' },
+    { id: 'g_todo', text: 'Something I need to decide or get done.' },
+    { id: 'g_heavy', text: 'Something heavier: a loss, my health, my safety, or someone hurting me.' },
+    { id: 'g_none', text: 'Nothing right now. Show me one.' }
+  ];
+  var KINDS = ['A message with no reply', 'A short or odd reply', 'A plan changed or cancelled', 'Someone seemed quiet or distant', 'Something else'];
+  var GIVEN = [
+    'Your teacher writes “Come and see me after class” on your assignment.',
+    'A friend hasn’t replied to your message for a day.',
+    'Your manager moves your weekly meeting without saying why.',
+    'In a group chat, your suggestion gets no reactions.',
+    'Your essay comes back with: “Interesting, but is this the right question?”',
+    'A classmate walks past you without saying hello.'
+  ];
+  var WANT = [
+    { id: 'upset', text: 'Whether they’re upset with me' },
+    { id: 'wrong', text: 'Whether I did something wrong' },
+    { id: 'still', text: 'Whether they still want to meet or talk' },
+    { id: 'meant', text: 'What they meant' },
+    { id: 'stung', text: 'It just stung: I don’t need to know anything' }
+  ];
+  var HUNCH = [
+    { id: 'h_about', text: 'That it’s about me, and something’s wrong' },
+    { id: 'h_none', text: 'That it’s nothing to do with me' },
+    { id: 'h_open', text: 'No hunch either way' }
+  ];
+  var KNOW = [
+    { id: 'k_yes', text: 'Yes, what I know answers it.' },
+    { id: 'k_loop', text: 'Not really. I keep going over it, but it doesn’t tell me.' },
+    { id: 'k_only', text: 'No. Only they could tell me.' },
+    { id: 'k_unsure', text: 'Not sure.' }
+  ];
+  var TELLS = [
+    { id: 't_said', text: 'They said so' },
+    { id: 't_did', text: 'Something they did makes it clear' },
+    { id: 't_not', text: 'On second thought, not really' }
+  ];
+  var KNOWWHAT = ['Only what I saw on my screen', 'What they said', 'What someone else told me'];
+  // No starting point to apologise or to ask whether they're upset (appeasement guard).
+  var MOVES = [
+    { id: 'nothing', text: 'Say nothing for now', waiting: true },
+    { id: 'normal', text: 'Reply as I normally would' },
+    { id: 'plainly', text: 'Ask them plainly about it' },
+    { id: 'wait', text: 'Wait until a set time, then decide', waiting: true },
+    { id: 'felt', text: 'Tell them how it felt' },
+    { id: 'check', text: 'Check again', waiting: true }
+  ];
+  var ASKS = ['Ask about the plan, not about how they feel', 'Say you weren’t sure what they meant, and ask', 'Ask if now’s a good time to talk'];
+  var WHEN = ['tonight', 'tomorrow', 'the end of the week'];
+  var THEN = ['ask once', 'let it go', 'decide then'];
+  var POSS = {
+    about: { full: 'If it is about you, and something’s wrong', short: 'something’s wrong' },
+    none: { full: 'If it’s nothing to do with you', short: 'it’s nothing to do with you' }
+  };
+  var GLAD = [{ id: 'glad', text: 'Glad' }, { id: 'unsure', text: 'Not sure' }, { id: 'wish', text: 'Wish I hadn’t' }];
+  var GROUP_LABELS = {
+    1: '1. What’s on your mind (gate)', 2: '2. The moment', 3: '3. What you want to know, and your hunch',
+    4: '4. Could what you have tell you?', 5: '5. Your move', 6: '6. Would you be glad?',
+    7: '7. Reflection, reshaping, asking well or the time limit', 8: '8. The ending'
+  };
+  var GROUP_OF = {
+    S1: 1, R_CS1: 1, R_PLAN: 1, END_SAFETY: 1, END_ROUTE: 1,
+    S2: 2, S2G: 2,
+    S3: 3, S3_STUNG: 3, S3B: 3,
+    S4: 4, S4Y: 4, S4_KNOWN: 4, S4_LINE: 4, S4U: 4, S4U_SIDE: 4,
+    S5: 5, S5R: 5, S6: 6,
+    S7: 7, S_ASK: 7, S_LIMIT: 7, S_PULL: 7, S_PULL_OFFER: 7, S_WATCH: 7, S_WATCHED: 7,
+    END: 8
+  };
+
+  // ---------- State (in this tab only) ----------
+  function fresh() {
+    return {
+      step: 'S1', route: null,
+      moment: { kind: null, words: '', given: null },
+      want: { seed: null, text: '' },
+      hunch: null, lineVersion: null, known: false,
+      knowWhat: { seed: null, text: '' },
+      move: { id: null, seed: null, text: '' },
+      reshapes: 0, glad: { about: null, none: null },
+      ask: { seed: null, text: '' },
+      limit: { when: null, then: null, words: '' },
+      trace: [], stoppedAt: null, watched: false,
+      ownWordsOpen: false, ownWords: ''
+    };
+  }
+  var state = fresh();
+  var history = [];
+  var times = [];          // [{ key, label, ms }] in order of first visit
+  var enteredAt = now();
+  var watchTimer = null;
+
+  function now() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+  function timeKey(s) {
+    var g = GROUP_OF[s.step] || 0;
+    if (g === 6) return { key: '6.' + (s.reshapes + 1), label: GROUP_LABELS[6] + ' (round ' + (s.reshapes + 1) + ')' };
+    return { key: String(g), label: GROUP_LABELS[g] || s.step };
+  }
+  function addTime(s, ms) {
+    var k = timeKey(s);
+    for (var i = 0; i < times.length; i++) if (times[i].key === k.key) { times[i].ms += ms; return; }
+    times.push({ key: k.key, label: k.label, ms: ms });
+  }
+  function leave() {
+    addTime(state, now() - enteredAt);
+    enteredAt = now();
+    stopWatch();
+  }
+
+  function go(next, change) {
+    history.push(JSON.stringify(state));
+    leave();
+    if (change) change(state);
+    state.step = next;
+    render(true);
+  }
+  function back() {
+    if (!history.length) return;
+    leave();
+    state = JSON.parse(history.pop());
+    render(true);
+  }
+  function restart() {
+    stopWatch();
+    state = fresh(); history = []; times = []; enteredAt = now();
+    render(true);
+  }
+
+  // ---------- Helpers ----------
+  function esc(t) {
+    return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function opt(action, value, text, pressed) {
+    return '<button type="button" class="opt" data-action="' + action + '" data-value="' + esc(value) + '" aria-pressed="' + (pressed ? 'true' : 'false') + '">' + esc(text) + '</button>';
+  }
+  function textField(id, value, label) {
+    return '<label class="field" for="' + id + '">' + esc(label || FIELD_LABEL) + '</label>' +
+      '<textarea id="' + id + '" data-input="' + id + '">' + esc(value) + '</textarea>';
+  }
+  function cont(enabled, action) {
+    return '<button type="button" class="primary" data-action="' + (action || 'continue') + '"' + (enabled ? '' : ' disabled') + '>Continue</button>';
+  }
+  function moveDef(id) { for (var i = 0; i < MOVES.length; i++) if (MOVES[i].id === id) return MOVES[i]; return null; }
+  function waitingMove() { var m = moveDef(state.move.id); return !!(m && m.waiting); }
+  function wantText() { return state.want.text.trim(); }
+  function moveText() { return state.move.text.trim(); }
+  function momentLine() {
+    if (state.moment.given) return state.moment.given;
+    var w = state.moment.words.trim();
+    if (state.moment.kind && w) return state.moment.kind + ': ' + w;
+    return w || state.moment.kind || '';
+  }
+  function order() {
+    return state.hunch === 'h_none' ? ['none', 'about'] : ['about', 'none'];
+  }
+  function hunchEnd() { return state.hunch === 'h_about' ? 'about' : state.hunch === 'h_none' ? 'none' : null; }
+  function ctx(lines) {
+    var out = lines.filter(function (l) { return l && l[1]; });
+    if (!out.length) return '';
+    return '<div class="ctx">' + out.map(function (l) { return '<p>' + esc(l[0]) + ' <strong>' + esc(l[1]) + '</strong></p>'; }).join('') + '</div>';
+  }
+  function heading(t) { return '<h2 tabindex="-1">' + esc(t) + '</h2>'; }
+
+  // ---------- Steps ----------
+  var views = {
+    S1: function () {
+      return heading('What’s on your mind?') +
+        '<div class="opts">' + GATE.map(function (g) { return opt('gate', g.id, g.text, state.route === g.id); }).join('') + '</div>' +
+        '<p class="small">' + esc(SAFETY) + '</p>';
+    },
+    R_CS1: function () {
+      return heading('“Other ways to read it” is made for that.') +
+        '<div class="row">' + opt('route', 'cs1', 'Go there', false) + opt('stay', '', 'Stay here', false) + '</div>';
+    },
+    R_PLAN: function () {
+      return heading('“Plan your first step” may fit better.') +
+        '<div class="row">' + opt('route', 'plan', 'Go there', false) + opt('stay', '', 'Stay here', false) + '</div>';
+    },
+    END_SAFETY: function () {
+      return heading('This exercise isn’t the place for that.') +
+        '<p>If that’s where you are, talk to someone you trust or a support line.</p>' +
+        '<button type="button" class="secondary" data-action="restart">Start again</button>';
+    },
+    END_ROUTE: function () {
+      var name = state.routeTo === 'cs1' ? 'Other ways to read it' : 'Plan your first step';
+      return heading('In the app, this would open “' + name + '”.') +
+        '<p>This test page ends here.</p>' +
+        '<button type="button" class="secondary" data-action="restart">Start again</button>';
+    },
+    S2: function () {
+      return heading('What kind of moment is it?') +
+        '<div class="opts">' + KINDS.map(function (k) { return opt('kind', k, k, state.moment.kind === k); }).join('') + '</div>' +
+        textField('moment', state.moment.words, 'In a few words, if you like. Only you see this, and nothing is saved.') +
+        cont(!!state.moment.kind || !!state.moment.words.trim());
+    },
+    S2G: function () {
+      return heading('Pick one to try it with:') +
+        '<div class="opts">' + GIVEN.map(function (g) { return opt('given', g, g, state.moment.given === g); }).join('') + '</div>';
+    },
+    S3: function () {
+      return ctx([['The moment:', momentLine()]]) +
+        heading('What do you most want to know about it?') +
+        '<div class="opts">' + WANT.map(function (w) { return opt('want', w.id, w.text, state.want.seed === w.id); }).join('') + '</div>' +
+        textField('want', state.want.text) + cont(!!wantText());
+    },
+    S3_STUNG: function () {
+      return heading('Then there’s nothing to work out. Only what, if anything, you’d like to do.') + cont(true);
+    },
+    S3B: function () {
+      return ctx([['You want to know:', wantText()]]) +
+        heading('And your hunch right now?') +
+        '<div class="opts">' + HUNCH.map(function (h) { return opt('hunch', h.id, h.text, state.hunch === h.id); }).join('') + '</div>';
+    },
+    S4: function () {
+      return ctx([['You want to know:', wantText()]]) +
+        heading('Could what you have tell you that?') +
+        '<div class="opts">' + KNOW.map(function (k) { return opt('know', k.id, k.text, false); }).join('') + '</div>';
+    },
+    S4Y: function () {
+      return heading('What tells you?') +
+        '<div class="opts">' + TELLS.map(function (t) { return opt('tells', t.id, t.text, false); }).join('') + '</div>';
+    },
+    S4_KNOWN: function () {
+      return heading('Then you have something to go on.') + cont(true);
+    },
+    S4_LINE: function () {
+      var t = state.lineVersion === 'loop'
+        ? 'Then going over it again won’t either. The answer is with them, or with time.'
+        : 'The answer is with them, or with time.';
+      return heading(t) + cont(true);
+    },
+    S4U: function () {
+      return ctx([['You want to know:', wantText()]]) +
+        heading('What do you actually know?') +
+        '<div class="opts">' + KNOWWHAT.map(function (k) { return opt('knowwhat', k, k, state.knowWhat.seed === k); }).join('') + '</div>' +
+        textField('knowwhat', state.knowWhat.text) + cont(!!state.knowWhat.text.trim());
+    },
+    S4U_SIDE: function () {
+      return heading('What you want to know, and what you know') +
+        '<div class="ctx"><p>You want to know: <strong>' + esc(wantText()) + '</strong></p>' +
+        '<p>What you know: <strong>' + esc(state.knowWhat.text.trim()) + '</strong></p></div>' + cont(true);
+    },
+    S5: function () { return moveView('What do you feel like doing about it?'); },
+    S5R: function () { return moveView('What else could you do?'); },
+    S6: function () {
+      var h = hunchEnd();
+      var parts = order().map(function (end, i) {
+        var tag = (end === h) ? '<span class="tag">your hunch</span>' : '';
+        var id = 'poss-' + end;
+        return '<div class="poss" role="group" aria-labelledby="' + id + '">' +
+          '<h3 id="' + id + '">' + esc(POSS[end].full) + tag + '</h3>' +
+          '<p class="q">If this were it, would you be glad you did this, or wish you hadn’t?</p>' +
+          '<div class="row">' + GLAD.map(function (g) { return opt('glad-' + end, g.id, g.text, state.glad[end] === g.id); }).join('') + '</div>' +
+          '</div>';
+      }).join('');
+      return ctx([['Your move:', moveText()]]) +
+        heading('Would you be glad?') + parts +
+        '<p class="small">It could also be somewhere in between.</p>' +
+        cont(!!state.glad.about && !!state.glad.none);
+    },
+    S7: function () {
+      var a = state.glad.about, n = state.glad.none, html = ctx([['Your move:', moveText()]]);
+      if (a === 'glad' && n === 'glad') {
+        return html + heading('You’d be glad of this whichever way it is.') + cont(true, 'reflect-done');
+      }
+      if (a === 'unsure' && n === 'unsure') {
+        return html + heading('It’s hard to tell from here. That’s all right.') +
+          '<div class="opts">' + opt('reshape', '', 'Try another move', false) + opt('to-limit', '', 'Wait with a time limit', false) + opt('keep', '', 'Keep this one', false) + '</div>';
+      }
+      var line;
+      if (a === 'glad' || n === 'glad') {
+        var g = a === 'glad' ? 'about' : 'none', o = g === 'about' ? 'none' : 'about';
+        line = 'You’d be glad of this if ' + POSS[g].short + ', less so if ' + POSS[o].short + '.';
+      } else {
+        line = 'You wouldn’t be glad of this either way.';
+      }
+      if (state.reshapes < 2) {
+        return html + heading(line) + '<p>Want to find a move you’d be glad of either way?</p>' +
+          '<div class="opts">' + opt('reshape', '', 'Try another move', false) + opt('to-ask', '', 'I don’t think any move would be', false) + opt('keep', '', 'Keep this one', false) + '</div>';
+      }
+      return html + heading(line) + '<p>Then the answer may matter. This could be when finding out is worth it.</p>' +
+        '<div class="opts">' + opt('to-ask', '', 'Find out', false) + opt('keep', '', 'Keep my move', false) + '</div>';
+    },
+    S_ASK: function () {
+      return heading('Then the answer matters. This is when finding out is worth it.') +
+        '<p>How could you ask, so it’s easy to answer?</p>' +
+        '<div class="opts">' + ASKS.map(function (a) { return opt('askseed', a, a, state.ask.seed === a); }).join('') + '</div>' +
+        textField('ask', state.ask.text) +
+        '<p class="small">An answer may not settle everything.</p>' + cont(!!state.ask.text.trim());
+    },
+    S_LIMIT: function () {
+      var l = state.limit;
+      return heading('If nothing’s changed by…') +
+        '<div class="row" role="group" aria-label="By when">' + WHEN.map(function (w) { return opt('when', w, w, l.when === w); }).join('') + '</div>' +
+        '<p>…then I’ll</p>' +
+        '<div class="row" role="group" aria-label="Then">' + THEN.map(function (t) { return opt('then', t, t, l.then === t); }).join('') + '</div>' +
+        textField('limit', l.words, 'Or in your own words, if you like. Only you see this, and nothing is saved.') +
+        cont((!!l.when && !!l.then) || !!l.words.trim());
+    },
+    S_PULL: function () {
+      return heading('Is the pull to check strong right now?') +
+        '<div class="row">' + opt('pull', 'yes', 'Yes', false) + opt('pull', 'no', 'No', false) + '</div>';
+    },
+    S_PULL_OFFER: function () {
+      return heading('Would you like to spend a minute watching it, without doing anything about it?') +
+        '<div class="opts">' + opt('watch', 'start', 'Start the minute', false) + opt('watch', 'no', 'Not now', false) + '</div>';
+    },
+    S_WATCH: function () {
+      var v = state.trace.length ? state.trace[state.trace.length - 1] : 5;
+      return heading('Watching the pull') +
+        '<p>For the next minute, don’t do anything about it. Just move the line when the pull changes.</p>' +
+        '<label class="field" for="pull">The pull right now</label>' +
+        '<input id="pull" class="slider" type="range" min="0" max="10" step="1" value="' + v + '" aria-valuetext="' + v + ' of 10">' +
+        '<div class="scale" aria-hidden="true"><span>weak</span><span>strong</span></div>' +
+        '<p class="status" id="left" aria-live="polite">60 seconds left</p>' +
+        '<button type="button" class="secondary" data-action="stop-watch">Stop</button>';
+    },
+    S_WATCHED: function () {
+      var t = state.trace, start = t[0], end = t[t.length - 1], peak = Math.max.apply(null, t);
+      var said;
+      if (peak >= start + 2 && end <= peak - 2) said = 'It rose, then eased.';
+      else if (end <= start - 2) said = 'It eased over the minute.';
+      else said = 'It stayed about the same. That happens, and you carried it anyway.';
+      var early = state.stoppedAt != null ? '<p>You stopped after ' + state.stoppedAt + ' seconds. That’s fine.</p>' : '';
+      return heading('Your minute') + traceSvg(t) + '<p>' + esc(said) + '</p>' + early + cont(true);
+    },
+    END: function () {
+      var mv = moveText(), l = state.limit, html = heading('What you leave with');
+      var fromSeed = state.move.seed && mv === state.move.seed;
+      html += '<p>' + (state.known ? 'You have something to go on. ' : '') + 'Your move:</p>';
+      if (state.ownWordsOpen) {
+        html += textField('ownwords', state.ownWords);
+      } else {
+        html += '<p class="move">' + esc(mv) + '</p>';
+      }
+      html += '<button type="button" class="secondary" data-action="copy">Copy</button>';
+      if (fromSeed && !state.ownWordsOpen) html += '<button type="button" class="secondary" data-action="own-words">Put it in your own words</button>';
+      html += '<p class="status" id="copied" aria-live="polite"></p>';
+      if (l.words.trim()) html += '<p>' + esc(l.words.trim()) + '</p>';
+      else if (l.when && l.then) html += '<p>If nothing’s changed by ' + esc(l.when) + ', then I’ll ' + esc(l.then) + '.</p>';
+      html += '<h3>Two questions to keep</h3><ul class="keep"><li>Can thinking get me this answer?</li><li>Whichever way it is, would I be glad I did this?</li></ul>';
+      if (state.known) html += '<p class="small">In the app, “Plan your first step” would be offered here.</p>';
+      if (state.moment.given) html += '<p>Is there a moment of your own where this would help?</p>';
+      html += '<button type="button" class="secondary" data-action="restart">Start again</button>';
+      html += '<details id="reviewer"><summary>For the reviewer: time per step</summary><div id="timing"></div></details>';
+      return html;
+    }
+  };
+
+  function moveView(title) {
+    return ctx([['You want to know:', state.want.seed === 'stung' ? '' : wantText()]]) +
+      heading(title) +
+      '<div class="opts">' + MOVES.map(function (m) { return opt('move', m.id, m.text, state.move.id === m.id); }).join('') + '</div>' +
+      textField('move', state.move.text) + cont(!!moveText());
+  }
+
+  function traceSvg(t) {
+    var w = 300, h = 80, pad = 6, n = Math.max(t.length - 1, 1);
+    var pts = t.map(function (v, i) {
+      var x = pad + (w - 2 * pad) * (i / n), y = h - pad - (h - 2 * pad) * (v / 10);
+      return x.toFixed(1) + ',' + y.toFixed(1);
+    }).join(' ');
+    return '<svg class="trace" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Your line over the minute, from ' + t[0] + ' to ' + t[t.length - 1] + ' out of 10">' +
+      '<line x1="' + pad + '" y1="' + (h - pad) + '" x2="' + (w - pad) + '" y2="' + (h - pad) + '" stroke="#c8c8d0"/>' +
+      '<polyline points="' + pts + '" fill="none" stroke="#1a4fa0" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+  }
+
+  // ---------- Rendering ----------
+  var app = document.getElementById('app');
+  function render(moveFocus) {
+    var top = state.step === 'S1' ? '<div class="topbar"></div>' :
+      '<div class="topbar"><button type="button" class="back" data-action="back">Back</button></div>';
+    app.innerHTML = top + views[state.step]();
+    if (state.step === 'S_WATCH') startWatch();
+    if (moveFocus) { var h = app.querySelector('h2'); if (h) h.focus(); }
+  }
+  function refreshContinue() {
+    var c = app.querySelector('.primary[data-action="continue"]');
+    if (!c) return;
+    var ok;
+    switch (state.step) {
+      case 'S2': ok = !!state.moment.kind || !!state.moment.words.trim(); break;
+      case 'S3': ok = !!wantText(); break;
+      case 'S4U': ok = !!state.knowWhat.text.trim(); break;
+      case 'S5': case 'S5R': ok = !!moveText(); break;
+      case 'S_ASK': ok = !!state.ask.text.trim(); break;
+      case 'S_LIMIT': ok = (!!state.limit.when && !!state.limit.then) || !!state.limit.words.trim(); break;
+      case 'S6': ok = !!state.glad.about && !!state.glad.none; break;
+      default: ok = true;
+    }
+    c.disabled = !ok;
+  }
+  function press(btn) {
+    var group = btn.parentNode;
+    Array.prototype.forEach.call(group.querySelectorAll('.opt'), function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+  }
+  function fill(id, text) { var f = document.getElementById(id); if (f) f.value = text; }
+
+  // ---------- Watching the pull ----------
+  function startWatch() {
+    stopWatch();
+    var slider = document.getElementById('pull'), left = document.getElementById('left');
+    state.trace = [Number(slider.value)];
+    var secs = 0;
+    slider.addEventListener('input', function () { slider.setAttribute('aria-valuetext', slider.value + ' of 10'); });
+    watchTimer = setInterval(function () {
+      secs += 1;
+      state.trace.push(Number(slider.value));
+      if (left) left.textContent = (60 - secs) + ' seconds left';
+      if (secs >= 60) finishWatch(null);
+    }, 1000);
+  }
+  function stopWatch() { if (watchTimer) { clearInterval(watchTimer); watchTimer = null; } }
+  function finishWatch(stoppedAt) {
+    stopWatch();
+    go('S_WATCHED', function (s) { s.stoppedAt = stoppedAt; s.watched = true; });
+  }
+
+  // ---------- Copy (only when pressed) ----------
+  function copyText(text) {
+    var done = function () { var c = document.getElementById('copied'); if (c) c.textContent = 'Copied.'; };
+    var fallback = function () {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { /* nothing */ }
+      document.body.removeChild(ta);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  }
+
+  // ---------- Events ----------
+  app.addEventListener('input', function (e) {
+    var id = e.target.getAttribute('data-input');
+    if (!id) return;
+    var v = e.target.value;
+    if (id === 'moment') state.moment.words = v;
+    else if (id === 'want') state.want.text = v;
+    else if (id === 'knowwhat') state.knowWhat.text = v;
+    else if (id === 'move') state.move.text = v;
+    else if (id === 'ask') state.ask.text = v;
+    else if (id === 'limit') state.limit.words = v;
+    else if (id === 'ownwords') state.ownWords = v;
+    refreshContinue();
+  });
+
+  app.addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-action]');
+    if (!btn || btn.disabled) return;
+    var a = btn.getAttribute('data-action'), v = btn.getAttribute('data-value');
+    switch (a) {
+      case 'back': back(); return;
+      case 'restart': restart(); return;
+
+      case 'gate':
+        state.route = v;
+        if (v === 'g_wonder') go('S2');
+        else if (v === 'g_meaning') go('R_CS1');
+        else if (v === 'g_todo') go('R_PLAN');
+        else if (v === 'g_heavy') go('END_SAFETY');
+        else go('S2G');
+        return;
+      case 'route': go('END_ROUTE', function (s) { s.routeTo = v; }); return;
+      case 'stay': go('S2'); return;
+
+      case 'kind': state.moment.kind = v; press(btn); refreshContinue(); return;
+      case 'given': go('S3', function (s) { s.moment.given = v; }); return;
+
+      case 'want': {
+        var w = WANT.filter(function (x) { return x.id === v; })[0];
+        state.want.seed = v; state.want.text = w.text; fill('want', w.text); press(btn); refreshContinue(); return;
+      }
+      case 'hunch': go('S4', function (s) { s.hunch = v; }); return;
+      case 'know':
+        if (v === 'k_yes') go('S4Y');
+        else if (v === 'k_loop') go('S4_LINE', function (s) { s.lineVersion = 'loop'; });
+        else if (v === 'k_only') go('S4_LINE', function (s) { s.lineVersion = 'short'; });
+        else go('S4U');
+        return;
+      case 'tells':
+        if (v === 't_not') go('S4_LINE', function (s) { s.lineVersion = 'short'; });
+        else go('S4_KNOWN', function (s) { s.known = true; });
+        return;
+      case 'knowwhat': state.knowWhat.seed = v; state.knowWhat.text = v; fill('knowwhat', v); press(btn); refreshContinue(); return;
+
+      case 'move': {
+        var m = moveDef(v);
+        state.move.id = v; state.move.seed = m.text; state.move.text = m.text; fill('move', m.text); press(btn); refreshContinue(); return;
+      }
+      case 'glad-about': state.glad.about = v; press(btn); refreshContinue(); return;
+      case 'glad-none': state.glad.none = v; press(btn); refreshContinue(); return;
+
+      case 'reflect-done': go(waitingMove() ? 'S_LIMIT' : 'END'); return;
+      case 'reshape':
+        go('S5R', function (s) { s.reshapes += 1; s.move = { id: null, seed: null, text: '' }; s.glad = { about: null, none: null }; });
+        return;
+      case 'to-ask': go('S_ASK'); return;
+      case 'to-limit': go('S_LIMIT'); return;
+      case 'keep': go(waitingMove() ? 'S_LIMIT' : 'END'); return;
+
+      case 'askseed': state.ask.seed = v; state.ask.text = v; fill('ask', v); press(btn); refreshContinue(); return;
+      case 'when': state.limit.when = v; press(btn); refreshContinue(); return;
+      case 'then': state.limit.then = v; press(btn); refreshContinue(); return;
+      case 'pull': go(v === 'yes' ? 'S_PULL_OFFER' : 'END'); return;
+      case 'watch': if (v === 'start') go('S_WATCH', function (s) { s.trace = []; s.stoppedAt = null; }); else go('END'); return;
+      case 'stop-watch': finishWatch(Math.max(state.trace.length - 1, 0)); return;
+
+      case 'copy': {
+        var t = state.ownWordsOpen ? state.ownWords : moveText();
+        copyText(t);
+        return;
+      }
+      case 'own-words': state.ownWordsOpen = true; state.ownWords = moveText(); render(false);
+        var f = document.getElementById('ownwords'); if (f) f.focus(); return;
+
+      case 'continue': onContinue(); return;
+    }
+  });
+
+  function onContinue() {
+    switch (state.step) {
+      case 'S2': go('S3'); return;
+      case 'S3': go(state.want.seed === 'stung' ? 'S3_STUNG' : 'S3B'); return;
+      case 'S3_STUNG': go('S5', function (s) { s.hunch = null; }); return;
+      case 'S4_KNOWN': case 'S4_LINE': case 'S4U_SIDE': go('S5'); return;
+      case 'S4U': go('S4U_SIDE'); return;
+      case 'S5': case 'S5R':
+        if (state.known) go('END');
+        else go('S6', function (s) { s.glad = { about: null, none: null }; });
+        return;
+      case 'S6': go('S7'); return;
+      case 'S_ASK': go('END', function (s) { s.move = { id: 'ask', seed: s.ask.seed, text: s.ask.text }; }); return;
+      case 'S_LIMIT': go('S_PULL'); return;
+      case 'S_WATCHED': go('END'); return;
+    }
+  }
+
+  function fillTiming() {
+    var box = document.getElementById('timing');
+    if (!box) return;
+    var list = times.slice();
+    var k = timeKey(state), cur = now() - enteredAt, found = false;
+    list = list.map(function (t) { if (t.key === k.key) { found = true; return { key: t.key, label: t.label, ms: t.ms + cur }; } return t; });
+    if (!found) list.push({ key: k.key, label: k.label, ms: cur });
+    var total = list.reduce(function (sum, t) { return sum + t.ms; }, 0);
+    box.innerHTML = '<table><thead><tr><th>Step</th><th>Time</th></tr></thead><tbody>' +
+      list.map(function (t) { return '<tr><td>' + esc(t.label) + '</td><td class="n">' + Math.round(t.ms / 1000) + ' s</td></tr>'; }).join('') +
+      '<tr><th>Total</th><th class="n">' + Math.round(total / 1000) + ' s</th></tr></tbody></table>' +
+      '<p class="small">Kept in this tab only. Steps you went back to are counted together.</p>';
+  }
+  // Filled on opening (click) and again when the browser reports the toggle.
+  app.addEventListener('click', function (e) { if (e.target.closest('#reviewer summary')) fillTiming(); });
+  app.addEventListener('toggle', function (e) { if (e.target.id === 'reviewer' && e.target.open) fillTiming(); }, true);
+
+  render(false);
+})();
+</script>
+</body>
+</html>
