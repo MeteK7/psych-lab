@@ -342,7 +342,7 @@ No synthesizer and no change to the engine folder. No exercise integration. No p
 
 **Purpose:** find out whether text can be turned into an account in the five categories reliably enough. It is scored on accounts only and never by looking at a picture. Stage 1 uses hand-written representations, so the two results cannot contaminate each other.
 
-**Content:** synthetic only: the 34 corpus texts plus a robustness set written for the trial (hedges, sarcasm, quoted speech, hypotheticals, questions, typos, another language, very short and very long texts, strong emotion, and text that tries to instruct the interpreter). No text from any person's session, ever.
+**Content:** synthetic only: the 34 corpus texts plus a robustness set written for the trial (hedges, sarcasm, quoted speech, hypotheticals, questions, typos, another language, very short and very long texts, strong emotion, and text that tries to instruct the interpreter). No text from any person's session, ever. (This still holds for the engine. The CS3 voice, decided 2026-12-14, is a separate exception for CS3 only: `cognitive-shifts-design.md`.)
 
 **Reference annotations:** each text annotated by hand in the five categories before any interpreter is run. Ideally by two people, because "implied" against "inferred" is a judgement; if two careful people often disagree, the categories need redefining before any machine is blamed.
 

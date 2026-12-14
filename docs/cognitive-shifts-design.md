@@ -78,6 +78,41 @@ Implemented as designed, in the development build only. Changes made while build
     - 2026-12-10: less space above the exercise's title, in every exercise (`cs3-phase-b.md` §8d).
   - **Your owner approval, for continuing development:** 2026-12-10 (`visual-reviews.md` entry 10).
   - **Still needed before release to participants:** the psychology-trained reviewer (with a veto) and the content review, with `cs3-picture-review-form.md` (`cs3-phase-b.md` §10).
+- **CS3 experience review and proposal (2026-12-12; `cs3-experience-proposal.md`, revision 2):**
+  - **Review:** CS3 is a complete exercise but not yet a complete experience. The insight is told in notes rather than discovered; "what would tell the readings apart" isn't practised; there's no transfer and no adaptivity; and the picture illustrates but does nothing.
+  - **Proposed:** two interaction concepts, both prototyped in the Lab on `/lab/cs3-worlds` for "A friend hasn't replied":
+    - **A, "Possible sides":** the visible side stays the same across possible stories, and clues move the stories by evidence strength.
+    - **C, "If it were true…":** the person's expected signs are compared with the other stories' signs.
+  - **Also in the proposal:** candidate design principles, measurement options (decided separately), and a review rubric.
+  - **Unchanged:** the live exercise, its content v5, ratings and records.
+- **CS3 reassessment (2026-12-13; `cs3-reassessment.md` revision 3, for discussion, nothing built; revisions 1 and 2 in `cs3-reassessment-r1.md` and `-r2.md`):**
+  - **Verdict:** both Lab directions were judged unsatisfactory: the readings are ours, the insight is announced, and the old five-step structure remains. Revision 1's core, "What did I add?" (write a sentence, mark what you saw), was not accepted: it risks repeating CS1 and being a simplified thought record.
+  - **Proposed centre:** CS3 is about missing information, so its capability is responding constructively when the information you have can't establish what's true. Telling observation from interpretation is a supporting step.
+  - **Proposed experience:** a short conversation about the person's own moment: what do you most want to know; could what you have tell you; what are you inclined to do. The person then tries that move against three general possibilities and reshapes it until it holds up whichever way it is. That shows them when finding out is worth it. Waiting gets a time limit and an optional minute of watching the pull to check.
+  - **Centre agreed (2026-12-13):** "a move that holds up whichever way it is". The other open questions stay open.
+  - **Revision 3 refinements:**
+    - regret as the criterion ("If this were it, would you be glad you did this, or wish you hadn't?");
+    - two possibilities (the hunch and the other end), recommended over three;
+    - the hunch is asked, so a benign reading is honoured and tested against the feared end;
+    - an appeasement guard;
+    - a scope gate at step 1;
+    - tap starting points for every typed answer.
+  - **Next:** a self-test, proposed in `cs3-walkthrough-plan.md` revision 2. You go through a plain, self-contained HTML page in `docs/cs3-walkthrough/` on a real moment of your own, then the psychologist does the same, each filling in a one-page note sheet. Sessions with outside people are a later step.
+  - **Self-test (2026-12-14):** it failed on a real moment, for structural reasons, not wording. Findings are in `cs3-walkthrough/findings-2026-12-14.md`; the assessment is in `cs3-after-self-test.md`. A fixed script couldn't hear the most important sentence ("watch-mode").
+- **Decision (2026-12-14): CS3 uses Gemini to understand and answer what the person writes.** Lab first, in `cs3-voice/` (plan, instruction, data terms, test set).
+  - **What changes:** for CS3 only, the person's own words are processed by AI. Until now they were never sent anywhere, and AI work used synthetic texts only. The other exercises, the interpretation tracks and the visual engine keep that rule.
+  - **Why:** the self-test showed that a fixed script can't respond to a real moment: everything typed was effectively ignored. Being heard needs the text to be understood.
+  - **Conditions:**
+    - a plain note before anything is written, and a version without AI;
+    - a visible AI mark on every reply;
+    - on that page, the footer says where the words go, in place of "your data stays on this computer" (route data `footer`);
+    - "a friend" or "a colleague" instead of names;
+    - send, use within the session, discard, with no storage or logging of the text by us;
+    - the paid tier only (`cs3-voice/gemini-terms.md`), with the project's logging confirmed off before real text is sent, and every request under the paid-request ledger;
+    - English and Turkish.
+  - **What stays deterministic:** a heavy scope shows only our reviewed safety wording (the model's text never reaches the page); a CS1 scope brings the offer of "Other ways to read it"; the app also holds the turn limit and the ending.
+  - **Not changed:** the live CS3, its records and the experiment protocol.
+  - **Open:** the terms' age limit (18+) and "not for consumer use" (`cs3-voice/plan.md`, Questions).
 
 ## 1. The experience registry refactor, and how the experiment is protected
 
