@@ -1,8 +1,8 @@
 import { DestroyRef, Injectable, Signal, signal } from '@angular/core';
 
 /**
- * Lets the page shown ask the app shell for a wider column while it needs one. CS3 asks for it while its
- * picture sits beside the exercise (session-page.ts). The shell widens its own column (app.css,
+ * Lets the page shown ask the app shell for a wider column while it needs one. The Lab's earlier
+ * versions of CS3 ask for it while their picture sits beside the exercise (cs3-lab-runner.ts). The shell widens its own column (app.css,
  * `main.stage`), so nothing is sized from the window's full width, which includes the scrollbar.
  */
 @Injectable({ providedIn: 'root' })

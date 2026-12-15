@@ -35,11 +35,12 @@ const CONTENT: Record<StepId, Versioned> = {
   cs2_map: CS_WHY_IT_HAPPENED,
   cs2_reflect: CS_WHY_IT_HAPPENED,
   cs2_change: CS_WHY_IT_HAPPENED,
-  cs3_situation: CS_NOT_ENOUGH,
-  cs3_first: CS_NOT_ENOUGH,
-  cs3_fit: CS_NOT_ENOUGH,
-  cs3_find: CS_NOT_ENOUGH,
-  cs3_after: CS_NOT_ENOUGH,
+  cs3_tell: CS_NOT_ENOUGH,
+  cs3_sort: CS_NOT_ENOUGH,
+  cs3_doing: CS_NOT_ENOUGH,
+  cs3_find_out: CS_NOT_ENOUGH,
+  cs3_step: CS_NOT_ENOUGH,
+  cs3_later: CS_NOT_ENOUGH,
   cam_moment: CS_CAMERA_ANGLE,
   cam_own_eyes: CS_CAMERA_ANGLE,
   cam_step_back: CS_CAMERA_ANGLE,
@@ -109,6 +110,11 @@ export function addStep(
     plan: outcome.plan ? { ...(draft.plan ?? {}), ...outcome.plan } : draft.plan,
     ratings: { ...draft.ratings, ...(outcome.ratings ?? {}) },
   };
+}
+
+/** Takes the last step back, when the person returns to it to choose again: its new answer replaces the old one. */
+export function dropLastStep(draft: SessionDraft): SessionDraft {
+  return { ...draft, steps: draft.steps.slice(0, -1) };
 }
 
 /** Records where a stopped session ended; the stop itself is not tied to any content. */

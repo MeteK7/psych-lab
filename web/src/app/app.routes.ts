@@ -70,18 +70,11 @@ export const routes: Routes = [
     canActivate: [notInBooth],
     data: { footer: 'On this page, what you write is sent to Google’s Gemini so it can reply. This app doesn’t keep it. Google keeps it for a limited time to check for misuse, and doesn’t use it to train its models.' },
   },
-  // CS3 v6 (2026-12-15): the current five steps beside the improved ones, English and Turkish. Lab only, development build only (the page checks).
+  // CS3 v6 (2026-12-15): two earlier versions, v5 and v6 (English and Turkish). The app has v7. Lab only, development build only (the page checks).
   {
     path: 'lab/cs3-v6',
     loadComponent: () => import('./pages/lab/cs3-v6/lab-cs3-v6-page').then((m) => m.LabCs3V6Page),
-    title: 'CS3: now and improved',
-    canActivate: [notInBooth],
-  },
-  // CS3 revised (2026-12-15): the current exercise beside the revised six steps. Lab only, development build only (the page checks).
-  {
-    path: 'lab/cs3-v7',
-    loadComponent: () => import('./pages/lab/cs3-v7/lab-cs3-v7-page').then((m) => m.LabCs3V7Page),
-    title: 'CS3: now and revised',
+    title: 'CS3: earlier versions',
     canActivate: [notInBooth],
   },
   // Engine Stage 2 (2026-12-10): other situations in CS3's scene. Lab only, development build only (the page checks).

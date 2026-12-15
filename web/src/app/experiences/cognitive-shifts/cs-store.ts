@@ -1,6 +1,6 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 
-import { CS_NOT_ENOUGH } from '../../../content';
+import { Answers, NO_ANSWERS } from './cs-not-enough-rules';
 import { CausePosition, Column } from './cs-logic';
 
 /** A reading or cause picked from a card, or written by the person ("own"). */
@@ -36,19 +36,8 @@ export class CsStore {
   readonly setback = signal('');
   readonly causes = signal<Cause[]>([]);
 
-  // CS3 · Not enough to go on
-  readonly scenario = signal<Pick | null>(null);
-  /** One of CS3's six situations, the ones with a picture; a situation the person describes has none. */
-  readonly cs3Pictured = computed(() => CS_NOT_ENOUGH.situation.scenarios.some((s) => s.id === this.scenario()?.id));
-  readonly cs3First = signal<Pick | null>(null);
-  /** The step 2 rating, shown again beside the step 5 rating of the same reading. */
-  readonly cs3CertaintyBefore = signal<number | null>(null);
-  /** Ids of the readings ticked as "could also explain what happened". */
-  readonly cs3Fits = signal<string[]>([]);
-  readonly cs3SomethingElse = signal(false);
-  /** The person's own extra reading; its text is never saved. */
-  readonly cs3Own = signal<Pick | null>(null);
-  readonly cs3Find = signal<string | null>(null);
+  // CS3 · Not enough to go on: everything chosen or written, for its rules (cs-not-enough-rules.ts).
+  readonly cs3 = signal<Answers>(NO_ANSWERS);
 
   // Change the camera angle (docs/camera-angle-design.md). Everything written stays here.
   readonly camMoment = signal('');
