@@ -34,10 +34,12 @@ import scienceStateResetJson from './science/state-reset.v1.json';
 // v4: step 5 reassesses the same first reading, says no direction is expected, and shows both ratings.
 // v5 (cs3-integration-proposal.md, Phase B): the in-place picture's own words, as drafts for the content
 // review. Every earlier text is unchanged.
-import csNotEnoughJson from './cs-not-enough.v5.json';
+// v7 (docs/cs3-v7-full-description.md): the revised exercise in six steps, live from 2026-12-15. v5 stays for
+// the Lab and CS3's picture only (cs-not-enough-v5.ts).
+import csNotEnoughJson from './cs-not-enough.v7.json';
 import csOtherReadingsJson from './cs-other-readings.v5.json';
 import csWhyItHappenedJson from './cs-why-it-happened.v2.json';
-import scienceCsNotEnoughJson from './science/cs-not-enough.v1.json';
+import scienceCsNotEnoughJson from './science/cs-not-enough.v2.json';
 import scienceCsOtherReadingsJson from './science/cs-other-readings.v1.json';
 import scienceCsWhyItHappenedJson from './science/cs-why-it-happened.v1.json';
 import scienceSourcesCsJson from './science/sources-cs.v1.json';
@@ -364,67 +366,6 @@ export interface CsReading extends CsCard {
   kind: 'feared' | 'mild' | 'them' | 'circumstances' | 'positive';
 }
 
-export interface CsNotEnoughContent extends Versioned {
-  safety: string;
-  situation: {
-    ask: string;
-    own_choice: string;
-    own_label: string;
-    scenarios: { id: string; text: string; readings: CsReading[] }[];
-    /** General readings for a situation the person describes themself. */
-    own_readings: CsReading[];
-  };
-  first: { ask: string; own_choice: string; own_label: string; certainty: RatingItem };
-  fit: {
-    facts_label: string;
-    your_reading: string;
-    ask: string;
-    hint: string;
-    something_else: string;
-    own_prompt: string;
-    own_label: string;
-    add: string;
-    done: string;
-    note_some: string;
-    note_none: string;
-    note_something: string;
-    note_always: string;
-  };
-  find: { intro: string; decide: string; ask: string; options: { id: string; label: string; follow?: string }[] };
-  after: {
-    reading: string;
-    checked: string;
-    certainty: RatingItem;
-    no_direction: string;
-    compared: string;
-    compared_means: string;
-    keep_heading: string;
-    keep: string[];
-    plan_prompt: string;
-    plan_link: string;
-  };
-  /**
-   * The in-place picture in Steps 2–5 (`cs3.situation@1`, v5): the look buttons' words, and the picture's
-   * own words. Never the person's: what they typed stays on the page's own buttons.
-   */
-  scene: {
-    look_legend: string;
-    look_hint: string;
-    /** After the person's first reading on its look button. */
-    first_tag: string;
-    /** What the picture calls a reading the person wrote. */
-    own_caption: string;
-    /** Names beside the people in what happened, by element id. */
-    names: Record<string, string>;
-    /** A feature's own mark, by feature (e.g. a message that may be unclear). */
-    marks: Record<string, string>;
-    /** The text alternative's parts; `drawn` says what happened as drawn, by situation id. */
-    alt: { event: string; closed: string; marks: string; looked: string; step: string; leave: string; quiet: string; drawn: Record<string, string> };
-  };
-  next_label: string;
-  finish_label: string;
-}
-
 /** A choice with a fixed id, shown by its label. */
 export interface CsOption<T extends string = string> {
   id: T;
@@ -469,7 +410,7 @@ export interface CsCameraAngleContent extends Versioned {
 export const CS_CAMERA_ANGLE = csCameraAngleJson as CsCameraAngleContent;
 export const CS_OTHER_READINGS = csOtherReadingsJson as CsOtherReadingsContent;
 export const CS_WHY_IT_HAPPENED = csWhyItHappenedJson as CsWhyItHappenedContent;
-export const CS_NOT_ENOUGH = csNotEnoughJson as CsNotEnoughContent;
+export const CS_NOT_ENOUGH = csNotEnoughJson;
 
 // ---------- MCII ----------
 

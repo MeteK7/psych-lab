@@ -1,30 +1,6 @@
 {
   "id": "cs-not-enough",
   "version": "7",
-  "title": "Not enough to go on",
-  "start": {
-    "intro": "For when something is unclear: what you know, what you don't, and what to do meanwhile.",
-    "what_happens_label": "What happens",
-    "what_happens": [
-      "Tell what happened, the way you'd tell a friend.",
-      "Separate what happened from what you make of it.",
-      "Look at what you do while it's unclear.",
-      "Decide whether you want to find out, and how.",
-      "Prepare your next step.",
-      "Take something with you for the next time."
-    ],
-    "about": "About 8 minutes. Nothing you write or choose is saved. Only that you did this exercise, and when, is kept on this computer. You can stop at any time.",
-    "begin": "Begin"
-  },
-  "steps": [
-    "Something unclear",
-    "What happened, and what you make of it",
-    "While it's unclear",
-    "Do you want to find out?",
-    "Your next step",
-    "The next time something is unclear"
-  ],
-  "step_label": "Step {n} of 6: {name}",
   "next": "Next",
   "done": "Done",
   "finish": "Finish",
@@ -353,6 +329,7 @@
       "other_purpose": "You noticed that {doing} has another purpose for you.",
       "getting_on": "You're getting on with things while it's still unclear.",
       "imagined": "You looked at what you might do while something is unclear, and whether it would help.",
+      "imagined_getting_on": "You looked at what you might do while something is unclear.",
       "ask": "You prepared a way to ask.",
       "check": "You decided what to look at.",
       "check_named": "You decided what to look at, and what you're looking for.",
@@ -390,7 +367,6 @@
     "copy": "Copy my note",
     "copied": "Copied.",
     "copy_failed": "Couldn't copy. You can select the note and copy it yourself.",
-    "not_saved": "It isn't saved here.",
-    "finished": "Finished at {time}. Only that you did this exercise, and when, is kept."
+    "not_saved": "It isn't saved here."
   }
 }
