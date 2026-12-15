@@ -99,7 +99,14 @@ Implemented as designed, in the development build only. Changes made while build
     - tap starting points for every typed answer.
   - **Next:** a self-test, proposed in `cs3-walkthrough-plan.md` revision 2. You go through a plain, self-contained HTML page in `docs/cs3-walkthrough/` on a real moment of your own, then the psychologist does the same, each filling in a one-page note sheet. Sessions with outside people are a later step.
   - **Self-test (2026-12-14):** it failed on a real moment, for structural reasons, not wording. Findings are in `cs3-walkthrough/findings-2026-12-14.md`; the assessment is in `cs3-after-self-test.md`. A fixed script couldn't hear the most important sentence ("watch-mode").
-- **Parked (2026-12-15):** the decision below is withdrawn for CS3. An AI conversation differs for every person and run, so it can't be compared in the n-of-1 experiments and isn't the focused exercise Try it needs. The `cs3-voice/` work is kept, untouched, for a possible future "Conversation guide"; approval `cs3-voice-r1` is closed. CS3 is now improved in its original five-step form (`cs3-v6-plan.md`).
+- **CS3 v7 is the exercise in the app (2026-12-15, your decision; content `cs-not-enough` v7; every text and rule in `cs3-v7-full-description.md`):**
+  - **What the person sees:** six steps and an end page with their own note, about 8 minutes, in place of v5's five steps. It has no picture.
+  - **How it runs:** the rules are in `cs-not-enough-rules.ts`, the steps in `cs-not-enough.ts`, the end page in `cs-not-enough-end.ts`. "Choose something else" in Step 5 goes back one step; the step's record is made again, not added twice.
+  - **What is recorded:** as before, nothing but that it ran, and when (Try it). The steps have new ids, `cs3_tell` to `cs3_later`. The exercise still reports the situation's id, the choice and both ratings (`cs3_certainty_pre`, `cs3_certainty_post`); Try it removes them before anything is sent. `visual_source` is gone with the picture.
+  - **"Why this exercise?" v2:** only the three sentences that described v5's steps changed. The research is the same.
+  - **Not changed:** Try it only, development build only, the experiments, English only.
+  - **Earlier versions:** v5 and v6 run in the Lab (`/lab/cs3-v6`). CS3's picture scenes are used there only.
+- **Parked (2026-12-15):** the decision below is withdrawn for CS3. An AI conversation differs for every person and run, so it can't be compared in the n-of-1 experiments and isn't the focused exercise Try it needs. The `cs3-voice/` work is kept, untouched, for a possible future "Conversation guide"; approval `cs3-voice-r1` is closed. CS3 was then improved in its original five-step form (`cs3-v6-plan.md`), and replaced by v7 (above).
 - **Decision (2026-12-14): CS3 uses Gemini to understand and answer what the person writes.** Lab first, in `cs3-voice/` (plan, instruction, data terms, test set).
   - **What changes:** for CS3 only, the person's own words are processed by AI. Until now they were never sent anywhere, and AI work used synthetic texts only. The other exercises, the interpretation tracks and the visual engine keep that rule.
   - **Why:** the self-test showed that a fixed script can't respond to a real moment: everything typed was effectively ignored. Being heard needs the text to be understood.
@@ -161,7 +168,7 @@ These are written **before** the refactor, run green on the current code, then m
 - **Fixed durations,** used everywhere (card, preview, science text):
   - CS1 **5 minutes**
   - CS2 **5 minutes**
-  - CS3 **4 minutes**
+  - CS3 **8 minutes** (v7; 4 until 2026-12-15)
 - **Free text is never saved.** Anything a person writes about their own situation is shown back during the exercise only; the saved record holds choices, counts and ratings. This uses the same pattern as the State Reset picture, with a test that the text never appears in any saved record.
 - **Every choice offers a way out:** "None of these fit" and "My first reading still seems right" (CS1, CS3); "Nothing to change right now" (CS2).
 - **The safety line** appears on each exercise's first step, word for word:
@@ -227,6 +234,7 @@ These are written **before** the refactor, run green on the current code, then m
 ---
 
 ## 5. CS3 · Not enough to go on
+> **Superseded (2026-12-15):** the exercise is now v7, `cs3-v7-full-description.md`.
 > **Superseded in part (2026-11-03):** steps 2–5 and the readings now follow `cs3-redesign-proposal.md` revision 2 (see "Built" above; content `cs-not-enough` v3). This section shows the design as first approved.
 
 **For:** "I don't know what they meant, and I'm assuming the worst." **Method:** perspective-getting, with alternative interpretations of ambiguity. **4 minutes.** Five steps.
