@@ -1,4 +1,4 @@
-import { CS_NOT_ENOUGH } from '../../../../content';
+import { CS_NOT_ENOUGH_V5 } from '../../../../content/cs-not-enough-v5';
 import type { ThemeId } from '../../../shared/visual/styling/vocabulary';
 import type { Representation, Words } from './representation';
 
@@ -22,7 +22,7 @@ export interface StudyCase {
   framing?: string;
 }
 
-const noHello = CS_NOT_ENOUGH.situation.scenarios.find((s) => s.id === 'no_hello')!;
+const noHello = CS_NOT_ENOUGH_V5.situation.scenarios.find((s) => s.id === 'no_hello')!;
 
 const P1: StudyCase = {
   id: 'P1',
@@ -177,7 +177,7 @@ const M1: StudyCase = {
 
 // ── Slice 2 (2026-11-21): the eight further depth cases, as written in pass A ─────────────────────
 
-const scenario = (id: string) => CS_NOT_ENOUGH.situation.scenarios.find((s) => s.id === id)!;
+const scenario = (id: string) => CS_NOT_ENOUGH_V5.situation.scenarios.find((s) => s.id === id)!;
 const noReply = scenario('no_reply');
 const moved = scenario('meeting_moved');
 

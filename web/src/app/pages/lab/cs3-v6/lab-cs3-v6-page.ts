@@ -6,9 +6,8 @@ import { Cs3LabRunner } from './cs3-lab-runner';
 import { Cs3V6Language } from './v6-content';
 
 /**
- * Visual Lab, CS3 v6 (2026-12-15; docs/cs3-v6-plan.md): "Not enough to go on" as it is now (the live
- * component, v5, unchanged) and improved (v6), each run through its five steps, with the improved one in
- * English or Turkish. Turkish is here only: the live app is English-only, and internationalisation is
+ * Visual Lab, CS3 v6 (2026-12-15; docs/cs3-v6-plan.md): "Not enough to go on" in its two earlier versions, v5
+ * (in the app until v7 replaced it) and v6, each run through its five steps, with v6 in English or Turkish. Turkish is here only: the live app is English-only, and internationalisation is
  * later and separate. Nothing is saved or sent. Development build only.
  */
 @Component({
@@ -28,11 +27,11 @@ import { Cs3V6Language } from './v6-content';
   `,
   template: `
     @if (env.showsDevelopment()) {
-      <p class="lead">Lab: CS3 as it is now, and improved (<code>docs/cs3-v6-plan.md</code>). Nothing here is saved or sent. <a routerLink="/lab">Back to the Visual Lab</a></p>
+      <p class="lead">Lab: two earlier versions of CS3, v5 and v6 (<code>docs/cs3-v6-plan.md</code>). The app now has v7. Nothing here is saved or sent. <a routerLink="/lab">Back to the Visual Lab</a></p>
       <div class="controls">
         <div role="group" aria-label="Version">
           <span class="label">Version</span>
-          <button type="button" [attr.aria-pressed]="version() === 'current'" (click)="version.set('current')" data-v6="current">Current (v5, live)</button>
+          <button type="button" [attr.aria-pressed]="version() === 'previous'" (click)="version.set('previous')" data-v6="previous">Previous (v5)</button>
           <button type="button" [attr.aria-pressed]="version() === 'improved'" (click)="version.set('improved')" data-v6="improved">Improved (v6)</button>
         </div>
         <div role="group" aria-label="Language">
@@ -41,8 +40,8 @@ import { Cs3V6Language } from './v6-content';
           <button type="button" lang="tr" [attr.aria-pressed]="language.lang() === 'tr'" (click)="language.lang.set('tr')" data-v6="tr">Türkçe</button>
         </div>
       </div>
-      @if (version() === 'current' && language.lang() === 'tr') {
-        <p class="notes muted" data-v6="english-only">The current version is the live exercise, which is English only, so it runs in English.</p>
+      @if (version() === 'previous' && language.lang() === 'tr') {
+        <p class="notes muted" data-v6="english-only">v5 is English only, so it runs in English.</p>
       }
 
       <!-- Recreated on each switch, so every run starts afresh and nothing carries over. -->
@@ -69,7 +68,7 @@ import { Cs3V6Language } from './v6-content';
 export class LabCs3V6Page {
   protected readonly env = inject(AppEnvironment);
   protected readonly language = inject(Cs3V6Language);
-  protected readonly version = signal<'current' | 'improved'>('improved');
+  protected readonly version = signal<'previous' | 'improved'>('improved');
   /** One run per version and language. */
-  protected readonly key = computed(() => `${this.version()}-${this.version() === 'current' ? 'en' : this.language.lang()}`);
+  protected readonly key = computed(() => `${this.version()}-${this.version() === 'previous' ? 'en' : this.language.lang()}`);
 }

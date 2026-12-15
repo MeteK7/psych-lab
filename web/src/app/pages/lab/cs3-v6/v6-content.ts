@@ -3,13 +3,13 @@ import { Injectable, computed, signal } from '@angular/core';
 import enJson from '../../../../content/cs-not-enough.v6.json';
 import trJson from '../../../../content/cs-not-enough.v6.tr.json';
 import type { CsReading, RatingItem } from '../../../../content';
-import { StepId } from '../../../flow/conditions';
 import { OPEN_READING, OWN_ADDED, OWN_FIRST } from '../../../scenes/cs3/facets';
 import type { PictureText } from '../../../scenes/cs3/situation';
+import type { Cs3Step } from './v5-store';
 
 /**
- * CS3 v6 (docs/cs3-v6-plan.md): the content of the improved five steps, in English and Turkish. Lab only:
- * the live exercise keeps content v5, and the live app has no Turkish (internationalisation is later and
+ * CS3 v6 (docs/cs3-v6-plan.md): the content of the improved five steps, in English and Turkish. Lab only,
+ * beside v5; the live exercise is v7, and the live app has no Turkish (internationalisation is later and
  * separate). The Turkish is a first version for you to read, not a checked translation.
  */
 export interface Cs3V6Content {
@@ -62,9 +62,6 @@ export interface Cs3V6Content {
   next_label: string;
   finish_label: string;
 }
-
-export type Cs3Step = Extract<StepId, 'cs3_situation' | 'cs3_first' | 'cs3_fit' | 'cs3_find' | 'cs3_after'>;
-export const CS3_STEPS: readonly Cs3Step[] = ['cs3_situation', 'cs3_first', 'cs3_fit', 'cs3_find', 'cs3_after'];
 
 export const CS3_V6: Readonly<Record<'en' | 'tr', Cs3V6Content>> = { en: enJson as Cs3V6Content, tr: trJson as Cs3V6Content };
 

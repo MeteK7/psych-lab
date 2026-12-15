@@ -1,4 +1,4 @@
-import { CS_NOT_ENOUGH } from '../../../../content';
+import { CS_NOT_ENOUGH_V5 } from '../../../../content/cs-not-enough-v5';
 import { SceneElement } from '../../../shared/visual';
 import { Box, STYLE, bubble, calendar, card, carries, chair, circle, dayPassing, desk, device, deviceDown, flag, laptop, line, parcel, person, progress, reachOffset, rect } from '../../../scenes/objects';
 import { MEANINGS } from './semantic/meanings';
@@ -29,7 +29,7 @@ const floor = (b: Box) => b.y + b.h - 2;
 
 // ---------- CS3 · A friend hasn't replied to your message for a day ----------
 
-const NO_REPLY = CS_NOT_ENOUGH.situation.scenarios.find((s) => s.id === 'no_reply')!;
+const NO_REPLY = CS_NOT_ENOUGH_V5.situation.scenarios.find((s) => s.id === 'no_reply')!;
 const r = (id: string) => NO_REPLY.readings.find((x) => x.id === id)!;
 
 /** What happened: your phone, your message sent, a day gone by, and no reply where one would be. */
@@ -119,7 +119,7 @@ const NO_REPLY_SCENES: Record<string, (b: Box) => SceneElement[]> = {
 };
 
 function noReply(): Scenario {
-  const c = CS_NOT_ENOUGH;
+  const c = CS_NOT_ENOUGH_V5;
   const possibilities: StagePossibility[] = [...NO_REPLY.readings.map((x) => x.id), 'unnamed'].map((id) => ({ id, caption: id, draw: NO_REPLY_SCENES[id] }));
   return {
     id: 'cs3-no-reply',

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 
-import { CS_NOT_ENOUGH } from '../../../../content';
+import { CS_NOT_ENOUGH_V5 } from '../../../../content/cs-not-enough-v5';
 import { AppEnvironment } from '../../../shared/app-environment';
 import { Cs3LabRunner } from './cs3-lab-runner';
 import { LabCs3V6Page } from './lab-cs3-v6-page';
@@ -40,13 +40,13 @@ describe('Lab: CS3 now and improved', () => {
 
     it('keeps v5’s situations, readings, choices and both ratings, word for word, so the records keep their meaning', () => {
       const en = CS3_V6.en;
-      expect(en.id).toBe(CS_NOT_ENOUGH.id);
-      expect(en.safety).toBe(CS_NOT_ENOUGH.safety);
-      expect(en.situation.scenarios).toEqual(CS_NOT_ENOUGH.situation.scenarios);
-      expect(en.situation.own_readings).toEqual(CS_NOT_ENOUGH.situation.own_readings);
-      expect(en.find.options).toEqual(CS_NOT_ENOUGH.find.options);
-      expect(en.first.certainty).toEqual(CS_NOT_ENOUGH.first.certainty);
-      expect(en.after.certainty).toEqual(CS_NOT_ENOUGH.after.certainty);
+      expect(en.id).toBe(CS_NOT_ENOUGH_V5.id);
+      expect(en.safety).toBe(CS_NOT_ENOUGH_V5.safety);
+      expect(en.situation.scenarios).toEqual(CS_NOT_ENOUGH_V5.situation.scenarios);
+      expect(en.situation.own_readings).toEqual(CS_NOT_ENOUGH_V5.situation.own_readings);
+      expect(en.find.options).toEqual(CS_NOT_ENOUGH_V5.find.options);
+      expect(en.first.certainty).toEqual(CS_NOT_ENOUGH_V5.first.certainty);
+      expect(en.after.certainty).toEqual(CS_NOT_ENOUGH_V5.after.certainty);
     });
 
     it('has the approved wording', () => {
@@ -69,7 +69,7 @@ describe('Lab: CS3 now and improved', () => {
     });
 
     it('moves v5’s explanations to "Why this exercise?", worded as now, with no new claims', () => {
-      expect(CS3_V6.en.why.moved).toEqual([CS_NOT_ENOUGH.fit.hint, CS_NOT_ENOUGH.after.no_direction, CS_NOT_ENOUGH.after.compared_means]);
+      expect(CS3_V6.en.why.moved).toEqual([CS_NOT_ENOUGH_V5.fit.hint, CS_NOT_ENOUGH_V5.after.no_direction, CS_NOT_ENOUGH_V5.after.compared_means]);
       expect(CS3_V6.tr.why.moved.length).toBe(3);
     });
 
@@ -144,7 +144,7 @@ describe('Lab: CS3 now and improved', () => {
       const v6 = improved.runner().outcomes();
       TestBed.resetTestingModule();
       const current = await mount();
-      await current.act(current.q('[data-v6="current"]'));
+      await current.act(current.q('[data-v6="previous"]'));
       await walk(current, { next: 'Next', finish: 'Finish', done: 'Done' });
       const v5 = current.runner().outcomes();
 
@@ -203,9 +203,9 @@ describe('Lab: CS3 now and improved', () => {
       expect(m.root.querySelector('app-cs-not-enough-v6')!.getAttribute('lang')).toBe('tr');
       expect(m.root.textContent).toContain(CS3_V6.tr.situation.ask);
       expect(m.q('[data-v6="why"]').textContent).toContain(CS3_V6.tr.why.label);
-      await m.act(m.q('[data-v6="current"]'));
+      await m.act(m.q('[data-v6="previous"]'));
       expect(m.q('[data-v6="english-only"]')).toBeTruthy();
-      expect(m.root.textContent).toContain(CS_NOT_ENOUGH.situation.ask);
+      expect(m.root.textContent).toContain(CS_NOT_ENOUGH_V5.situation.ask);
       expect(m.root.textContent).not.toContain(CS3_V6.tr.situation.ask);
     });
 
@@ -234,7 +234,7 @@ describe('Lab: CS3 now and improved', () => {
   });
 
   it('uses no service, request or storage: what the person does stays in memory on the page', async () => {
-    const files = ['lab-cs3-v6-page.ts', 'cs3-lab-runner.ts', 'cs-not-enough-v6.ts', 'v6-content.ts', 'v6-source.ts'];
+    const files = ['lab-cs3-v6-page.ts', 'cs3-lab-runner.ts', 'cs-not-enough-v5.ts', 'v5-store.ts', 'cs-not-enough-v6.ts', 'v6-content.ts', 'v6-source.ts'];
     const src = (await Promise.all(files.map((f) => readFile(`src/app/pages/lab/cs3-v6/${f}`, 'utf-8')))).join('\n') as string;
     expect(src).not.toMatch(/ApiService|HttpClient|localStorage|sessionStorage|fetch\(|indexedDB/);
   });

@@ -4,18 +4,19 @@ import { Component, DestroyRef, computed, inject, input, output, signal } from '
 import { fill } from '../../../../content';
 import { CardPick } from '../../../experiences/cognitive-shifts/card-pick';
 import { offersPlan } from '../../../experiences/cognitive-shifts/cs-logic';
-import { CsStore, Pick } from '../../../experiences/cognitive-shifts/cs-store';
+import type { Pick } from '../../../experiences/cognitive-shifts/cs-store';
 import { Experience, StepOutcome } from '../../../flow/step-outcome';
 import { CS3_SCENE_REQUEST, OPEN_READING, OWN_ADDED, OWN_FIRST, ownFacet } from '../../../scenes/cs3/facets';
 import { SIDE_BY_SIDE, mediaMatches } from '../../../shared/page-width';
 import { RatingScale } from '../../../shared/rating-scale';
 import { VISUAL_SOURCE, VisualRequest, VisualSlot } from '../../../shared/visual';
-import { Cs3Step, Cs3V6Language } from './v6-content';
+import { Cs3Step, Cs3V5Store } from './v5-store';
+import { Cs3V6Language } from './v6-content';
 import { provideV6Visuals } from './v6-source';
 
 /**
  * CS3 v6 in the Lab (docs/cs3-v6-plan.md, approved 2026-12-15 with three amendments): the original five
- * steps, improved. A copy of the live component (`cs-not-enough.ts`, unchanged) with:
+ * steps, improved. A copy of v5 (`cs-not-enough-v5.ts`, unchanged) with:
  * - less on-screen text, and the explanations moved to "Why this exercise?";
  * - the readings once, as tick boxes, with a line under them that follows the ticks (no Done, no note);
  * - the person's reading, and each reading they tick, as the same small thought beside "You" in the
@@ -235,7 +236,7 @@ export class CsNotEnoughV6 implements Experience {
 
   private readonly language = inject(Cs3V6Language, { optional: true }) ?? new Cs3V6Language();
   protected readonly c = this.language.content;
-  protected readonly store = inject(CsStore);
+  protected readonly store = inject(Cs3V5Store);
   private readonly source = inject(VISUAL_SOURCE);
 
   protected readonly choice = signal<string | null>(null);

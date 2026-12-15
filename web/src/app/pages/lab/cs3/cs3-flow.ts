@@ -1,4 +1,4 @@
-import { CS_NOT_ENOUGH } from '../../../../content';
+import { CS_NOT_ENOUGH_V5 } from '../../../../content/cs-not-enough-v5';
 import type { Composed } from '../../../shared/visual';
 import { InPlaceView, composeInPlace } from '../../../scenes/in-place';
 import type { Meaning, Reading } from '../../../scenes/meaning';
@@ -38,7 +38,7 @@ export interface LabState {
 // The scene's own helpers (app/scenes/cs3/situation.ts), for the Lab page and its spec.
 export { OWN_ADDED, OWN_FIRST, explorable, withOwnReadings };
 /** What the picture calls a reading the viewer wrote (content v5): their words stay on the page's own button. */
-export const OWN_CAPTION = CS_NOT_ENOUGH.scene.own_caption;
+export const OWN_CAPTION = CS_NOT_ENOUGH_V5.scene.own_caption;
 
 /**
  * The side-by-side baseline names a feature with a word, where the in-place scene has a mark or a ring

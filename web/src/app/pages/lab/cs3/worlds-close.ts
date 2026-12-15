@@ -1,6 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 
-import { CS_NOT_ENOUGH, fill } from '../../../../content';
+import { fill } from '../../../../content';
+import { CS_NOT_ENOUGH_V5 } from '../../../../content/cs-not-enough-v5';
 import { RatingScale } from '../../../shared/rating-scale';
 import { FIND, KEEP, KEEP_HEADING, THEN, WHEN, closingLines, offersBound, story } from './worlds-data';
 import { WorldsState } from './worlds-state';
@@ -126,7 +127,7 @@ export class WorldsClose {
   readonly state = input.required<WorldsState>();
   /** What the person did, in their direction's terms. */
   readonly path = input.required<string[]>();
-  protected readonly after = CS_NOT_ENOUGH.after;
+  protected readonly after = CS_NOT_ENOUGH_V5.after;
   protected readonly keep = KEEP;
   protected readonly keepHeading = KEEP_HEADING;
   protected readonly lines = computed(() => closingLines(this.state().find(), this.state().first()));

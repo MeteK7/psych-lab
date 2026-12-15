@@ -1,13 +1,11 @@
 import { Component, DestroyRef, ElementRef, Injector, afterNextRender, computed, effect, inject, input, signal, viewChild } from '@angular/core';
 
-import { CS_NOT_ENOUGH } from '../../../../content';
-import { CsNotEnough } from '../../../experiences/cognitive-shifts/cs-not-enough';
-import { CsStore } from '../../../experiences/cognitive-shifts/cs-store';
-import { STEP_NAMES } from '../../../flow/conditions';
 import { StepOutcome } from '../../../flow/step-outcome';
 import { PageWidth, SIDE_BY_SIDE, mediaMatches } from '../../../shared/page-width';
+import { CsNotEnoughV5 } from './cs-not-enough-v5';
 import { CsNotEnoughV6 } from './cs-not-enough-v6';
-import { CS3_STEPS, Cs3V6Language } from './v6-content';
+import { CS3_STEPS, Cs3V5Store, V5_STEP_NAMES } from './v5-store';
+import { Cs3V6Language } from './v6-content';
 
 /** The runner's own words around the steps, as the session page has them; Turkish for the Lab only. */
 const CHROME = {
@@ -19,12 +17,12 @@ const CHROME = {
  * Runs CS3's five steps on a Lab page the way the session page does (one component, recreated for each
  * step; the picture beside the steps from 1600px), with one difference: nothing is saved or sent. Each
  * step's outcome is held in memory only, and dropped on "Start again" or leaving the page.
- * `current` runs the live component (v5), unchanged; `improved` runs v6.
+ * `previous` runs v5, which v7 replaced in the app; `improved` runs v6.
  */
 @Component({
   selector: 'app-cs3-lab-runner',
-  imports: [CsNotEnough, CsNotEnoughV6],
-  providers: [CsStore],
+  imports: [CsNotEnoughV5, CsNotEnoughV6],
+  providers: [Cs3V5Store],
   template: `
     <div class="steps" [class.wide]="wide()">
       <h1>{{ title() }}</h1>
@@ -39,8 +37,8 @@ const CHROME = {
       } @else {
         <h2 tabindex="-1" #focusTarget>{{ stepTitle() }}</h2>
         @for (s of [step()]; track s) {
-          @if (version() === 'current') {
-            <app-cs-not-enough [stage]="s" (completed)="onCompleted($event)" />
+          @if (version() === 'previous') {
+            <app-cs-not-enough-v5 [stage]="s" (completed)="onCompleted($event)" />
           } @else {
             <app-cs-not-enough-v6 [stage]="s" (completed)="onCompleted($event)" />
           }
@@ -65,20 +63,20 @@ const CHROME = {
   `,
 })
 export class Cs3LabRunner {
-  readonly version = input.required<'current' | 'improved'>();
+  readonly version = input.required<'previous' | 'improved'>();
 
-  private readonly store = inject(CsStore);
+  private readonly store = inject(Cs3V5Store);
   private readonly language = inject(Cs3V6Language, { optional: true }) ?? new Cs3V6Language();
   private readonly injector = inject(Injector);
   private readonly focusTarget = viewChild<ElementRef<HTMLElement>>('focusTarget');
 
-  /** The current version is the live exercise, English only; the improved one follows the page's language. */
-  private readonly lang = computed(() => (this.version() === 'current' ? 'en' : this.language.lang()));
+  /** v5 is English only; the improved one follows the page's language. */
+  private readonly lang = computed(() => (this.version() === 'previous' ? 'en' : this.language.lang()));
   protected readonly chrome = computed(() => CHROME[this.lang()]);
-  protected readonly title = computed(() => (this.version() === 'current' ? 'Not enough to go on' : this.language.content().title));
+  protected readonly title = computed(() => (this.version() === 'previous' ? 'Not enough to go on' : this.language.content().title));
   protected readonly index = signal(0);
   protected readonly step = computed(() => CS3_STEPS[this.index()]);
-  protected readonly stepTitle = computed(() => (this.version() === 'current' ? STEP_NAMES[this.step()] : this.language.content().steps[this.step()]));
+  protected readonly stepTitle = computed(() => (this.version() === 'previous' ? V5_STEP_NAMES[this.step()] : this.language.content().steps[this.step()]));
   protected readonly finished = signal<'completed' | 'stopped' | null>(null);
   protected readonly next = signal<string | null>(null);
   /** The outcomes, in memory only: what a recording mode would keep, for the Lab spec to compare. */
@@ -128,5 +126,3 @@ export class Cs3LabRunner {
   }
 }
 
-/** The live content's version, for the page's description. */
-export const CURRENT_VERSION = CS_NOT_ENOUGH.version;

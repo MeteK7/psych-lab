@@ -1,4 +1,4 @@
-import { CS_NOT_ENOUGH } from '../../../content';
+import { CS_NOT_ENOUGH_V5 } from '../../../content/cs-not-enough-v5';
 import { Composed, SceneElement, lookupOf, spacingWarnings, validateScene } from '../../shared/visual';
 import { IN_PLACE_FRAME, THOUGHT, depictEvent } from '../in-place';
 import { OPEN_READING, OWN_ADDED, OWN_FIRST } from './facets';
@@ -18,7 +18,7 @@ describe('CS3 picture: thoughts beside "You"', () => {
   const rest = (c: Composed) => elements(c).filter((e) => !/^(thought-|mark-|possible-note)/.test(e.id));
   const rectOf = (e: SceneElement) => (e as { geometry: { x: number; y: number; width: number; height: number } }).geometry;
   const circleOf = (e: SceneElement) => (e as { geometry: { cx: number; cy: number; r: number } }).geometry;
-  const readingsOf = (id: string) => CS_NOT_ENOUGH.situation.scenarios.find((s) => s.id === id)!.readings.map((r) => r.id);
+  const readingsOf = (id: string) => CS_NOT_ENOUGH_V5.situation.scenarios.find((s) => s.id === id)!.readings.map((r) => r.id);
 
   it('draws exactly as cs3.situation@1 without the facet', () => {
     for (const sc of CS3_SCENES)
@@ -129,9 +129,9 @@ describe('CS3 picture: thoughts beside "You"', () => {
     const sc = CS3_SCENES[1];
     const c = situationPicture({ situation: sc.id, phase: 'explore', own: 'both', thoughts: `${OWN_FIRST},${OWN_ADDED}` })!;
     const words = elements(c).filter((e) => e.kind === 'label' && e.id.startsWith('thought-')).map((e) => c.text[(e as { text: string }).text]);
-    expect(words).toEqual([CS_NOT_ENOUGH.scene.own_caption, CS_NOT_ENOUGH.scene.own_caption]);
+    expect(words).toEqual([CS_NOT_ENOUGH_V5.scene.own_caption, CS_NOT_ENOUGH_V5.scene.own_caption]);
     const v6 = { thoughts: 'Beside you: {list}.' };
-    const said = situationPicture({ situation: sc.id, phase: 'close', thoughts: 'busy,forgot' }, { alt: { ...CS_NOT_ENOUGH.scene.alt, ...v6 } })!;
+    const said = situationPicture({ situation: sc.id, phase: 'close', thoughts: 'busy,forgot' }, { alt: { ...CS_NOT_ENOUGH_V5.scene.alt, ...v6 } })!;
     expect(said.text['alt']).toContain(`Beside you: “${sc.meaning.words['busy']}”, “${sc.meaning.words['forgot']}”.`);
   });
 

@@ -1,4 +1,4 @@
-import { CS_NOT_ENOUGH } from '../../../../../content';
+import { CS_NOT_ENOUGH_V5 } from '../../../../../content/cs-not-enough-v5';
 import type { RepElement, Statement } from '../../../../shared/visual';
 import { CASES } from '../../study/cases';
 import { Meaning } from './depict';
@@ -21,7 +21,7 @@ const el = (id: string, kind: RepElement['kind'], extra: Partial<RepElement> = {
 
 // ---------- 1. CS3 · A friend hasn't replied to your message for a day ----------
 
-const NO_REPLY = CS_NOT_ENOUGH.situation.scenarios.find((s) => s.id === 'no_reply')!;
+const NO_REPLY = CS_NOT_ENOUGH_V5.situation.scenarios.find((s) => s.id === 'no_reply')!;
 const P3 = CASES.find((c) => c.id === 'P3')!;
 
 const noReply: Meaning = {
@@ -86,10 +86,10 @@ const noReply: Meaning = {
     unnamed: { elements: [el('anyone', 'presence')], statements: [] },
   },
   words: {
-    heading: CS_NOT_ENOUGH.fit.facts_label,
+    heading: CS_NOT_ENOUGH_V5.fit.facts_label,
     observed: NO_REPLY.text,
-    note: CS_NOT_ENOUGH.fit.note_always,
-    unnamed: CS_NOT_ENOUGH.fit.something_else,
+    note: CS_NOT_ENOUGH_V5.fit.note_always,
+    unnamed: CS_NOT_ENOUGH_V5.fit.something_else,
     ...Object.fromEntries(NO_REPLY.readings.map((x) => [x.id, x.text])),
   },
 };

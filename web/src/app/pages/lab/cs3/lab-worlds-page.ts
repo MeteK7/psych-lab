@@ -1,7 +1,7 @@
 import { Component, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { CS_NOT_ENOUGH } from '../../../../content';
+import { CS_NOT_ENOUGH_V5 } from '../../../../content/cs-not-enough-v5';
 import { RatingScale } from '../../../shared/rating-scale';
 import { AppEnvironment } from '../../../shared/app-environment';
 import { InteractiveFigure, SurfaceScheme, Values, lookupOf, spacingWarnings, validateScene } from '../../../shared/visual';
@@ -174,7 +174,7 @@ export class LabWorldsPage {
   protected readonly stories = STORIES;
   protected readonly observed = OBSERVED;
   protected readonly uncomfortable = UNCOMFORTABLE;
-  protected readonly certaintyItem = CS_NOT_ENOUGH.first.certainty;
+  protected readonly certaintyItem = CS_NOT_ENOUGH_V5.first.certainty;
   protected readonly clueIds = ['reread', 'online', 'group', 'swamped', 'unread'];
 
   protected readonly heading = computed(() => (this.s.moment() === 'explore' ? (this.direction() === 'sides' ? 'Possible sides' : 'If it were true…') : HEADINGS[this.s.moment()]));

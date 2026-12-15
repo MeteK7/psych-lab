@@ -1,4 +1,4 @@
-import { CS_NOT_ENOUGH } from '../../../../content';
+import { CS_NOT_ENOUGH_V5 } from '../../../../content/cs-not-enough-v5';
 
 /**
  * Visual Lab, CS3 experience prototypes (2026-12-12; docs/cs3-experience-proposal.md §12): the possible
@@ -7,7 +7,7 @@ import { CS_NOT_ENOUGH } from '../../../../content';
  * nothing here is content, and nothing is saved or sent.
  */
 
-const SCENARIO = CS_NOT_ENOUGH.situation.scenarios.find((s) => s.id === 'no_reply')!;
+const SCENARIO = CS_NOT_ENOUGH_V5.situation.scenarios.find((s) => s.id === 'no_reply')!;
 
 /** What happened, in the exercise's own words. */
 export const OBSERVED = SCENARIO.text;
@@ -184,9 +184,9 @@ export function nudge(tried: readonly string[]): string | null {
 
 // ---- Deciding, leaving it open, the close (§7, §12.6). ----
 
-export const FIND = CS_NOT_ENOUGH.find;
-export const KEEP = CS_NOT_ENOUGH.after.keep;
-export const KEEP_HEADING = CS_NOT_ENOUGH.after.keep_heading;
+export const FIND = CS_NOT_ENOUGH_V5.find;
+export const KEEP = CS_NOT_ENOUGH_V5.after.keep;
+export const KEEP_HEADING = CS_NOT_ENOUGH_V5.after.keep_heading;
 export const UNCOMFORTABLE = 'Not knowing can be uncomfortable. That’s normal, and it’s part of what this is about.';
 export const WHEN = ['tonight', 'tomorrow', 'the end of the week'] as const;
 export const THEN = ['ask', 'let it go'] as const;

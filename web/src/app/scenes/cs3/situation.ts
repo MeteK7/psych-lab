@@ -1,4 +1,5 @@
-import { CS_NOT_ENOUGH, fill } from '../../../content';
+import { fill } from '../../../content';
+import { CS_NOT_ENOUGH_V5 } from '../../../content/cs-not-enough-v5';
 import type { Composed, Statement } from '../../shared/visual';
 import { InPlacePhase, InPlaceView, composeInPlace } from '../in-place';
 import type { Meaning } from '../meaning';
@@ -25,7 +26,7 @@ export interface PictureText {
   alt?: Cs3Alt;
   find?: readonly { id: string; label: string }[];
 }
-type Cs3Alt = typeof CS_NOT_ENOUGH.scene.alt & { thoughts?: string };
+type Cs3Alt = typeof CS_NOT_ENOUGH_V5.scene.alt & { thoughts?: string };
 /** At most one thought per place beside "You". */
 const MOST_THOUGHTS = 9;
 
@@ -48,7 +49,7 @@ export function withOwnReadings(m: Meaning, own: readonly { id: string }[]): Mea
   const statements = m.rep.statements.map((s) =>
     s.say.p === 'alternatives' ? ({ ...s, say: { ...s.say, options: [...optionsOf(s).filter((x) => x !== OPEN), ...own.map((o) => o.id), OPEN] } } as Statement) : s,
   );
-  const caption = CS_NOT_ENOUGH.scene.own_caption;
+  const caption = CS_NOT_ENOUGH_V5.scene.own_caption;
   return { ...m, rep: { ...m.rep, statements }, readings, words: { ...m.words, ...Object.fromEntries(own.map((o) => [o.id, caption])) } };
 }
 
@@ -61,8 +62,8 @@ export function explorable(m: Meaning): string[] {
 
 /** The text alternative for each state (content v5's drafts): what the picture shows, in the order a sighted person meets it. */
 export function altText(m: Meaning, view: InPlaceView, text: PictureText = {}): string {
-  const a: Cs3Alt = text.alt ?? CS_NOT_ENOUGH.scene.alt;
-  const options = text.find ?? CS_NOT_ENOUGH.find.options;
+  const a: Cs3Alt = text.alt ?? CS_NOT_ENOUGH_V5.scene.alt;
+  const options = text.find ?? CS_NOT_ENOUGH_V5.find.options;
   const thoughts = view.thoughts ?? [];
   const event = fill(a.event, { observed: m.words['observed'], drawn: m.words['alt.event'] ?? '' }).trim();
   // Thoughts take the marks' place, in the picture and in its words.

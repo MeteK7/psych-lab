@@ -3,7 +3,7 @@
  * Turkish is a first version for you to read, not a checked translation. The English safety line is
  * CS3's own, reviewed text (content `safety`).
  */
-import { CS_NOT_ENOUGH } from '../../../../content';
+import { CS_NOT_ENOUGH_V5 } from '../../../../content/cs-not-enough-v5';
 
 export type PageLanguage = 'en' | 'tr';
 
@@ -63,7 +63,7 @@ export const TEXT: Record<PageLanguage, VoiceText> = {
     refused: 'The approved limit has been reached, so there are no more replies.',
     invalid: 'This message couldn’t be sent. It may be too long (up to 2,000 characters).',
     heavyTitle: 'This sounds like more than an everyday moment',
-    safety: CS_NOT_ENOUGH.safety,
+    safety: CS_NOT_ENOUGH_V5.safety,
     keepTitle: 'What you leave with',
     copy: 'Copy',
     copied: 'Copied.',
