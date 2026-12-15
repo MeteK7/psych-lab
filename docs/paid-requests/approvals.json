@@ -98,7 +98,7 @@
       ],
       "maxRequests": 50,
       "ceilingUsd": 1.5,
-      "status": "open",
+      "status": "closed",
       "until": "2026-12-31",
       "prices": {
         "gemini-3.8-flash": {
@@ -107,7 +107,7 @@
           "checked": "2026-12-14: $0.75 input, $3.75 output (thinking included) per 1M tokens through 31 December 2026; $1.50 and $7.50 from 1 January 2027 (aistudio.google.com/docs/pricing, Standard)"
         }
       },
-      "note": "Proposed in docs/cs3-voice/plan.md (Questions, 4). For the evaluation script only, not the relay: real words through the relay need their own approval, after the evaluation is read and project logging is confirmed off. The headroom over 42 allows a re-run of a few moments after a dropped connection; a re-run of the whole set after the instruction is refined needs a new approval."
+      "note": "Proposed in docs/cs3-voice/plan.md (Questions, 4). For the evaluation script only, not the relay: real words through the relay need their own approval, after the evaluation is read and project logging is confirmed off. The headroom over 42 allows a re-run of a few moments after a dropped connection; a re-run of the whole set after the instruction is refined needs a new approval. Done 2026-12-14: round r1, 42 requests, about $0.20 counted (docs/cs3-voice/runs/r1). Closed 2026-12-15: parked (the CS3 voice is set aside for a possible future \"Conversation guide\"; no more requests)."
     }
   ]
 }

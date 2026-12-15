@@ -1,5 +1,7 @@
 # CS3 voice: plan (2026-12-14)
 
+> **Parked (2026-12-15).** Kept for a possible future, separate feature: an optional "Conversation guide" in the app. It is not CS3. No further work and no more Gemini requests; approval `cs3-voice-r1` is closed after round r1 (42 requests).
+
 **Approving this authorizes** the following, all in the Lab and docs only:
 - the test set;
 - the decision record;
