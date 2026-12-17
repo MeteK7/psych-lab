@@ -1,0 +1,208 @@
+/**
+ * A Conversation Guide (Lab only): the page's own words, in English and Turkish
+ * (docs/conversation-guide-build-plan.md, "On-screen text"). Draft wording: the Turkish is for you to
+ * read. The support panel follows docs/conversation-guide-safety-review.md: resources follow the country,
+ * not the language, and only checked ones are shown.
+ */
+export type PageLanguage = 'en' | 'tr';
+
+export interface GuideText {
+  title: string;
+  language: string;
+  start: string;
+  ai: string;
+  inventedOnly: string;
+  privacy: string;
+  madeUp: string;
+  madeUpWords: string;
+  message: string;
+  send: string;
+  keys: string;
+  waiting: string;
+  guide: string;
+  you: string;
+  as: string;
+  playing: string;
+  stopPlaying: string;
+  fresh: string;
+  notSaved: string;
+  leave: string;
+  noReply: string;
+  blocked: string;
+  limit: string;
+  retry: string;
+  help: string;
+  helpTitle: string;
+  helpWhere: string;
+  turkiye: string;
+  elsewhere: string;
+  help112: string;
+  help183: string;
+  helpLine: string;
+  helpPerson: string;
+  helpElsewhere: string;
+  exit: string;
+  exitNote: string;
+  close: string;
+  notes: string;
+  notesOff: string;
+  notesOffKept: string;
+  turnOn: string;
+  turnOff: string;
+  notesOn: string;
+  notesWhere: string;
+  noNotes: string;
+  write: string;
+  suggest: string;
+  suggesting: string;
+  suggested: string;
+  noSuggestions: string;
+  suggestFailed: string;
+  said: string;
+  guess: string;
+  kind: string;
+  note: string;
+  save: string;
+  leaveOut: string;
+  change: string;
+  cancel: string;
+  remove: string;
+  removeAll: string;
+  removeAllAsk: string;
+  notKept: string;
+}
+
+export const TEXT: Record<PageLanguage, GuideText> = {
+  en: {
+    title: 'A Conversation Guide',
+    language: 'Language',
+    start: 'What would you like to talk about?',
+    ai: 'You’re talking with an AI. It can be wrong, and it isn’t a therapist.',
+    inventedOnly: 'For now, use invented situations only. Don’t write anything real.',
+    privacy:
+      'Your messages go to Google’s Gemini, which writes the replies. Google keeps them for 55 days to check for misuse, and its staff may read any that are flagged. It doesn’t train its models on them. This app doesn’t save the conversation.',
+    madeUp: 'No AI is connected, so the replies are made up. They only show how the page works. What you write stays on this computer.',
+    madeUpWords: 'To see its other states, write one of these words:',
+    message: 'Your message',
+    send: 'Send',
+    keys: 'Enter sends. Shift+Enter starts a new line.',
+    waiting: 'Writing a reply…',
+    guide: 'Guide (AI)',
+    you: 'You',
+    as: 'playing:',
+    playing: 'Practising. The Guide is playing:',
+    stopPlaying: 'Stop practising',
+    fresh: 'New conversation',
+    notSaved: 'This conversation isn’t saved. Start a new one anyway?',
+    leave: 'This conversation isn’t saved. Leave anyway?',
+    noReply: 'No reply came this time. Your message is still here.',
+    blocked: 'The AI service didn’t answer this message. Your message is still here. If you or someone else is in danger, press “Need help now?”.',
+    limit: 'The limit for AI replies has been reached, so no more will come for now.',
+    retry: 'Try again',
+    help: 'Need help now?',
+    helpTitle: 'Help now',
+    helpWhere: 'Where are you?',
+    turkiye: 'Türkiye',
+    elsewhere: 'Another country',
+    help112: 'If you or someone else is in danger right now, call 112.',
+    help183: 'For violence or abuse, call ALO 183.',
+    helpLine: '[Suicide support line: not shown until it’s verified.]',
+    helpPerson: 'You can also call someone you trust and ask them to stay with you.',
+    helpElsewhere: 'Call your local emergency number.',
+    exit: 'Leave quickly',
+    exitNote: '“Leave quickly” doesn’t hide your browser history or delete saved notes.',
+    close: 'Close',
+    notes: 'Notes',
+    notesOff: 'Notes are off. The Guide starts fresh each time.',
+    notesOffKept: 'These are still saved here, but the Guide doesn’t get them while notes are off.',
+    turnOn: 'Turn on notes',
+    turnOff: 'Turn off notes',
+    notesOn: 'Only what you save is kept, in this browser. Your notes are sent to Gemini with your messages.',
+    notesWhere: 'Anyone who uses this computer account can read them.',
+    noNotes: 'You haven’t saved any notes.',
+    write: 'Write a note',
+    suggest: 'Suggest notes from this conversation',
+    suggesting: 'Looking for notes…',
+    suggested: 'Suggestions. Nothing is saved until you save it.',
+    noSuggestions: 'Nothing to suggest from this conversation.',
+    suggestFailed: 'No suggestions came this time.',
+    said: 'What I said or what happened',
+    guess: 'A guess',
+    kind: 'What kind of note is it?',
+    note: 'Note',
+    save: 'Save',
+    leaveOut: 'Leave out',
+    change: 'Edit',
+    cancel: 'Cancel',
+    remove: 'Delete',
+    removeAll: 'Delete all notes',
+    removeAllAsk: 'Delete all your notes? This can’t be undone.',
+    notKept: 'This browser couldn’t save the change, so it’s lost when you leave the page.',
+  },
+  tr: {
+    title: 'Konuşma Rehberi',
+    language: 'Dil',
+    start: 'Ne hakkında konuşmak istersin?',
+    ai: 'Bir yapay zekâyla konuşuyorsun. Yanılabilir ve terapist değildir.',
+    inventedOnly: 'Şimdilik yalnızca uydurma durumlar yaz. Gerçek bir şey yazma.',
+    privacy:
+      'Mesajların, yanıtları yazan Google Gemini’ye gider. Google bunları kötüye kullanımı denetlemek için 55 gün saklar ve işaretlenenleri çalışanları okuyabilir. Modellerini bunlarla eğitmez. Bu uygulama konuşmayı kaydetmez.',
+    madeUp: 'Bağlı bir yapay zekâ yok, yanıtlar uydurma. Yalnızca sayfanın nasıl çalıştığını gösteriyorlar. Yazdıkların bu bilgisayarda kalır.',
+    madeUpWords: 'Sayfanın diğer durumlarını görmek için şu kelimelerden birini yaz:',
+    message: 'Mesajın',
+    send: 'Gönder',
+    keys: 'Enter gönderir. Shift+Enter yeni satıra geçer.',
+    waiting: 'Yanıt yazılıyor…',
+    guide: 'Rehber (yapay zekâ)',
+    you: 'Sen',
+    as: 'rolü:',
+    playing: 'Prova yapıyorsunuz. Rehber’in rolü:',
+    stopPlaying: 'Provayı bitir',
+    fresh: 'Yeni konuşma',
+    notSaved: 'Bu konuşma kaydedilmedi. Yine de yenisine başlansın mı?',
+    leave: 'Bu konuşma kaydedilmedi. Yine de çıkılsın mı?',
+    noReply: 'Bu sefer yanıt gelmedi. Mesajın duruyor.',
+    blocked: 'Yapay zekâ hizmeti bu mesaja yanıt vermedi. Mesajın duruyor. Sen ya da bir başkası tehlikedeyse “Hemen yardıma mı ihtiyacın var?” düğmesine bas.',
+    limit: 'Yapay zekâ yanıtları için sınır doldu. Şimdilik başka yanıt gelmeyecek.',
+    retry: 'Yeniden dene',
+    help: 'Hemen yardıma mı ihtiyacın var?',
+    helpTitle: 'Hemen yardım',
+    helpWhere: 'Neredesin?',
+    turkiye: 'Türkiye',
+    elsewhere: 'Başka bir ülke',
+    help112: 'Sen ya da bir başkası şu anda tehlikedeyse 112’yi ara.',
+    help183: 'Şiddet ya da istismar için ALO 183’ü ara.',
+    helpLine: '[İntihar destek hattı: doğrulanana kadar gösterilmiyor.]',
+    helpPerson: 'Güvendiğin birini arayıp yanında kalmasını da isteyebilirsin.',
+    helpElsewhere: 'Bulunduğun yerin acil numarasını ara.',
+    exit: 'Hemen çık',
+    exitNote: '“Hemen çık” tarayıcı geçmişini gizlemez, kayıtlı notları da silmez.',
+    close: 'Kapat',
+    notes: 'Notlar',
+    notesOff: 'Notlar kapalı. Rehber her konuşmaya sıfırdan başlar.',
+    notesOffKept: 'Bunlar burada kayıtlı duruyor ama notlar kapalıyken Rehber’e gitmez.',
+    turnOn: 'Notları aç',
+    turnOff: 'Notları kapat',
+    notesOn: 'Yalnızca senin kaydettiklerin bu tarayıcıda saklanır. Notların, mesajlarınla birlikte Gemini’ye gönderilir.',
+    notesWhere: 'Bu bilgisayar hesabını kullanan herkes onları okuyabilir.',
+    noNotes: 'Henüz not kaydetmedin.',
+    write: 'Not yaz',
+    suggest: 'Bu konuşmadan not öner',
+    suggesting: 'Not aranıyor…',
+    suggested: 'Öneriler. Sen kaydetmedikçe hiçbiri saklanmaz.',
+    noSuggestions: 'Bu konuşmadan önerilecek bir not çıkmadı.',
+    suggestFailed: 'Bu sefer öneri gelmedi.',
+    said: 'Söylediğim ya da olan bir şey',
+    guess: 'Bir tahmin',
+    kind: 'Ne tür bir not?',
+    note: 'Not',
+    save: 'Kaydet',
+    leaveOut: 'Alma',
+    change: 'Düzenle',
+    cancel: 'Vazgeç',
+    remove: 'Sil',
+    removeAll: 'Bütün notları sil',
+    removeAllAsk: 'Bütün notların silinsin mi? Bu geri alınamaz.',
+    notKept: 'Tarayıcı bu değişikliği kaydedemedi. Sayfadan çıkınca kaybolur.',
+  },
+};
