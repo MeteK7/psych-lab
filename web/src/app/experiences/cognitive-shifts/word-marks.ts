@@ -5,7 +5,7 @@ import { words } from './cs-not-enough-rules';
 /**
  * The person's own text, word by word: each word can be marked, or unmarked again. Every word is a native
  * button, so it works with the keyboard and screen readers; with a mouse, dragging marks several at once.
- * It only notes which words were marked: nothing reads or judges them.
+ * It only notes which words were marked: nothing reads or judges them. Short words ("I", "so") are at least 24px wide, the smallest accessible target.
  */
 @Component({
   selector: 'app-word-marks',
@@ -20,7 +20,7 @@ import { words } from './cs-not-enough-rules';
   styles: `
     .text { display: flex; flex-wrap: wrap; row-gap: 0.35rem; padding: 0.75rem 0.875rem; margin: 0 0 1rem; border: 1px solid var(--border);
             border-radius: 8px; font-size: 1.1rem; user-select: none; touch-action: manipulation; }
-    button { font: inherit; color: inherit; background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 0.1rem 0.16rem; margin: 0; cursor: pointer; overflow-wrap: anywhere; }
+    button { font: inherit; color: inherit; background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 0.1rem 0.16rem; min-width: 24px; min-height: 24px; margin: 0; cursor: pointer; overflow-wrap: anywhere; }
     button:hover { border-bottom-color: var(--border); background: transparent; }
     button[aria-pressed='true'] { background: color-mix(in srgb, var(--accent) 18%, transparent); border-bottom-color: var(--accent); }
   `,

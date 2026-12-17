@@ -130,10 +130,11 @@ describe('App footer', () => {
     expect(footer()).toBe('Local prototype · your data stays on this computer · About');
   });
 
-  it('gives the CS3 voice page the note about Gemini', async () => {
+  it('gives the pages whose words go to Gemini a note about it', async () => {
     const { routes } = await import('./app.routes');
     const voice = routes.find((r) => r.path === 'lab/cs3-voice')!;
     expect(voice.data?.['footer']).toBe('On this page, what you write is sent to Google’s Gemini so it can reply. This app doesn’t keep it. Google keeps it for a limited time to check for misuse, and doesn’t use it to train its models.');
-    expect(routes.filter((r) => r.data?.['footer']).map((r) => r.path)).toEqual(['lab/cs3-voice']);
+    expect(routes.filter((r) => r.data?.['footer']).map((r) => r.path)).toEqual(['lab/cs3-voice', 'lab/guide']);
+    expect(routes.find((r) => r.path === 'lab/guide')!.data?.['footer']).toContain('sent to Google’s Gemini');
   });
 });
