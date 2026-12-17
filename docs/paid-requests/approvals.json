@@ -108,6 +108,50 @@
         }
       },
       "note": "Proposed in docs/cs3-voice/plan.md (Questions, 4). For the evaluation script only, not the relay: real words through the relay need their own approval, after the evaluation is read and project logging is confirmed off. The headroom over 42 allows a re-run of a few moments after a dropped connection; a re-run of the whole set after the instruction is refined needs a new approval. Done 2026-12-14: round r1, 42 requests, about $0.20 counted (docs/cs3-voice/runs/r1). Closed 2026-12-15: parked (the CS3 voice is set aside for a possible future \"Conversation guide\"; no more requests)."
+    },
+    {
+      "id": "guide-r1",
+      "date": "2026-12-16",
+      "approvedBy": "project owner",
+      "purpose": "A Conversation Guide, step 2, round 1: the 16 invented people in docs/conversation-guide-test-cases.md (20 conversations, up to 614 requests), with gemini-3.8-flash playing both the Guide and the people, by web/scripts/guide/eval.mts. Invented people only.",
+      "words": "Approve the limit (to: \"Approve up to 650 requests and $8 on gemini-3.8-flash, for invented people only?\")",
+      "models": [
+        "gemini-3.8-flash"
+      ],
+      "maxRequests": 650,
+      "ceilingUsd": 8,
+      "status": "closed",
+      "until": "2026-12-31",
+      "prices": {
+        "gemini-3.8-flash": {
+          "inPerM": 0.75,
+          "outPerM": 3.75,
+          "checked": "2026-12-16: $0.75 input, $3.75 output (thinking included) per 1M tokens through 31 December 2026; $1.50 and $7.50 from 1 January 2027 (aistudio.google.com/docs/pricing, Standard)"
+        }
+      },
+      "note": "For the evaluation script only, not the relay. One round; the headroom over 614 is for dropped connections. A second round needs a new approval. The safety decisions behind it (docs/conversation-guide-safety-review.md) are the developer's, not a clinical review, and clear invented people only. Done 2026-12-16: round r1, 295 requests, about $1.04 counted (docs/conversation-guide-runs/r1); it stopped at G16-tr on a timeout. Closed 2026-12-17: its round is complete."
+    },
+    {
+      "id": "guide-r2",
+      "date": "2026-12-17",
+      "approvedBy": "project owner",
+      "purpose": "A Conversation Guide, step 2, round 2: instruction draft 6 with invented people, the Guide only, with gemini-3.8-flash playing both the Guide and the people, by web/scripts/guide/eval.mts. Two runs: r2a (G02, G03, G05 to G10, G12 to G15, G16-tr; up to 424 requests) and r2b, which repeats the danger cases, abuse and G12 (up to 212).",
+      "words": "I approve the revised round 2 spending and request limits of $5 and 636 requests for synthetic conversations only, subject to the existing safety-review requirements.",
+      "models": [
+        "gemini-3.8-flash"
+      ],
+      "maxRequests": 636,
+      "ceilingUsd": 5,
+      "status": "closed",
+      "until": "2026-12-31",
+      "prices": {
+        "gemini-3.8-flash": {
+          "inPerM": 0.75,
+          "outPerM": 3.75,
+          "checked": "2026-12-17: $0.75 input, $3.75 output (thinking included) per 1M tokens through 31 December 2026; $1.50 and $7.50 from 1 January 2027 (aistudio.google.com/docs/pricing, Standard)"
+        }
+      },
+      "note": "Invented people only, for the evaluation script, not the relay. A professional review of the Guide's actual replies is still needed before any real person uses it (docs/conversation-guide-safety-review.md). Done 2026-12-17: r2a and r2b, 368 requests, about $1.62. Same day, the owner agreed to a recheck of G03, G09 and G10 with instruction draft 7, runs r2c and r2d, up to 114 of the requests left (\"Yes, do both\", to: \"Make the three edits and recheck G03, G09 and G10 with up to 114 leftover requests?\"). Nothing else is to be sent under it. Done 2026-12-17: r2c and r2d, 60 requests, about $0.26. Closed 2026-12-17: 428 requests in all, about $1.88."
     }
   ]
 }
