@@ -1,0 +1,372 @@
+{
+  "id": "cs-not-enough",
+  "version": "7",
+  "next": "Next",
+  "done": "Done",
+  "finish": "Finish",
+  "something_else": "Something else",
+  "own_label": "Write it in a few words",
+  "tell": {
+    "safety": "These exercises are for everyday situations, like learning, work or friends. They aren't for painful experiences such as loss, abuse or health worries, or for times of crisis. If that's where you are, talk to someone you trust or a support line. You can stop at any time.",
+    "intro": "Think of something from the last few days that isn't clear to you: something someone said, did or didn't do.",
+    "ask": "How would you tell a friend about it? Say what happened and, if you have an idea, what you think is going on.",
+    "private": "Only you see this; it isn't saved.",
+    "given_label": "Nothing comes to mind? Imagine one of these happened to you:",
+    "examples_button": "Show me examples",
+    "situations": [
+      {
+        "id": "teacher_note",
+        "text": "Your teacher writes ‘Come and see me after class’ on your assignment.",
+        "examples": [
+          "My teacher wants to see me after class. I must have messed up the assignment.",
+          "My teacher wants to see me after class. They probably just want to explain the feedback."
+        ]
+      },
+      {
+        "id": "no_reply",
+        "text": "A friend hasn't replied to your message for a day.",
+        "examples": [
+          "My friend has been ignoring my message since yesterday. I think I said something wrong.",
+          "My friend hasn't answered since yesterday. They're probably swamped."
+        ]
+      },
+      {
+        "id": "meeting_moved",
+        "text": "Your manager moves your weekly meeting without saying why.",
+        "examples": [
+          "My manager moved our meeting and is hiding the reason. Something bad is coming.",
+          "My manager moved our meeting. Something more urgent must have come up."
+        ]
+      },
+      {
+        "id": "no_reactions",
+        "text": "In a group chat, your suggestion gets no reactions.",
+        "examples": [
+          "I suggested something in the group chat and everyone ignored it. They think it's a bad idea.",
+          "I suggested something in the group chat and nobody reacted. I guess it got lost in the messages."
+        ]
+      },
+      {
+        "id": "essay_comment",
+        "text": "Your essay comes back with: ‘Interesting, but is this the right question?’",
+        "examples": [
+          "My teacher questioned my whole essay. I've got it completely wrong.",
+          "My teacher wrote a comment about my question. I think they want me to make it sharper."
+        ]
+      },
+      {
+        "id": "no_hello",
+        "text": "A classmate walks past you without saying hello.",
+        "examples": [
+          "A classmate deliberately walked past me today. They don't like me.",
+          "A classmate walked past me without saying hello. They must have been lost in thought."
+        ]
+      }
+    ],
+    "own_instead": "Use something of my own instead",
+    "certainty": {
+      "label": "How sure are you about what you think is going on?",
+      "min_label": "not at all",
+      "max_label": "completely"
+    },
+    "no_idea": "I don't have a particular idea"
+  },
+  "sort": {
+    "ask": "Tap the words that are your own idea of what's going on, rather than something you saw, heard or were told.",
+    "help": "It can help to imagine a video or a screenshot of it. It would show what was said and done, but not always why. Some things you know wouldn't be in it, like an earlier conversation. Those count too: you can add them in a moment. If you wrote how you feel, leave those words as they are.",
+    "marked": "You marked: {words}. That's what you make of it. It may well be right.",
+    "left": "Here's what's left. Change it until it says what happened.",
+    "left_empty": "What did you see, hear or find out that gave you this idea?",
+    "know_ask": "What else do you know that matters here?",
+    "optional": "optional",
+    "know_help": "For example, something they told you, how they usually are, or how it went before. Include things that don't fit your idea, too.",
+    "unmarked": "You didn't mark anything. Do you have an idea of what's behind it?",
+    "unmarked_yes": "Yes",
+    "unmarked_no": "No, I'm leaving that open",
+    "idea_ask": "What do you make of it?",
+    "no_idea": "Then there's nothing to separate, and you don't need to come up with anything. You know what happened, and you're leaving the rest open.",
+    "happened_label": "What happened",
+    "know_label": "What else I know",
+    "idea_label": "What I make of it",
+    "rested": "In Step 1 you were {n} out of 10 sure. Some of that may rest on things you haven't written here.",
+    "basis_ask": "Taking everything you know together, what can you tell from it?",
+    "basis": [
+      {
+        "id": "open",
+        "label": "It fits my idea, but could easily fit something else too",
+        "follow": "So it doesn't settle the question. That doesn't make your idea wrong."
+      },
+      {
+        "id": "points",
+        "label": "It points to my idea, but doesn't settle it",
+        "follow": "So you have some support for your idea, and something is still open."
+      },
+      {
+        "id": "enough",
+        "label": "It supports my idea well enough to go on",
+        "follow": "So you have something to go on. If something new comes up, you can always look at it again."
+      },
+      {
+        "id": "cant_say",
+        "label": "I can't say",
+        "follow": "That's an answer too. You don't need to decide it here."
+      }
+    ]
+  },
+  "doing": {
+    "intro": "When something is unclear, people often start doing something about it, sometimes without noticing. Sometimes it helps, sometimes it doesn't.",
+    "ask": { "own": "What have you been doing about it? Pick what you do most.", "imagined": "What would you probably do? Pick what you'd do most." },
+    "options": [
+      { "id": "watch", "label": "Watching for signs: their tone, their words, how they look at me", "phrase": "watching for signs" },
+      { "id": "replay", "label": "Going over it again in my head", "phrase": "going over it" },
+      { "id": "check", "label": "Checking: my phone, when they were last online, what they posted", "phrase": "checking" },
+      { "id": "distance", "label": "Pulling back, or keeping some distance", "phrase": "keeping some distance" },
+      { "id": "nice", "label": "Being extra nice, or apologising just in case", "phrase": "being extra nice or apologising" },
+      { "id": "others", "label": "Asking other people what they think", "phrase": "asking other people" },
+      { "id": "own", "label": "Something else", "phrase": "doing this" },
+      { "id": "none", "label": { "own": "Nothing much. I'm getting on with things", "imagined": "Nothing much. I'd get on with things" }, "phrase": "" }
+    ],
+    "none": {
+      "own": "Then there may be nothing here you need to change. The next step is only about whether there's something you'd still like to know.",
+      "imagined": "Then there may be nothing here you'd need to change. The next step is only about whether there's something you'd still like to know."
+    },
+    "change_ask": "Imagine you had no idea what was behind it. What would be different? Tick any.",
+    "change": [
+      { "id": "do", "label": { "own": "What I'm doing about it", "imagined": "What I'd do about it" } },
+      { "id": "feel", "label": { "own": "How I feel about it", "imagined": "How I'd feel about it" } },
+      { "id": "neither", "label": "Neither" },
+      { "id": "unsure", "label": "I'm not sure" }
+    ],
+    "change_follow": {
+      "do": {
+        "own": "So your idea may be part of why you're doing this. Other things can be part of it too.",
+        "imagined": "So your idea may be part of why you'd do this. Other things can be part of it too."
+      },
+      "feel": {
+        "own": "So your idea may be part of how this feels. Other things can be part of it too.",
+        "imagined": "So your idea may be part of how this would feel. Other things can be part of it too."
+      },
+      "both": {
+        "own": "So your idea may play a part both in what you do and in how it feels, along with other things.",
+        "imagined": "So your idea may play a part both in what you'd do and in how it would feel, along with other things."
+      },
+      "neither": {
+        "own": "So this may be more about what happened, about not knowing, or about something else.",
+        "imagined": "So this may be more about what happened, about not knowing, or about something else."
+      },
+      "unsure": "That can be hard to tell. You don't need to decide."
+    },
+    "helped_ask": {
+      "own": "Has doing this helped you know more about what's going on?",
+      "imagined": "Would doing this help you know more about what's going on?"
+    },
+    "helped": [
+      { "id": "yes", "label": "Yes", "follow": { "own": "Then it has been useful. You can add what you learned.", "imagined": "Then it could be useful." } },
+      { "id": "no", "label": "Not really", "follow": { "own": "So, for now, the question is about as open as it was.", "imagined": "So the question would probably be about as open as before." } },
+      { "id": "cant_tell", "label": "I can't tell", "follow": "That's something you could look out for: does it tell you something new, or give you more to wonder about?" },
+      { "id": "other", "label": "That's not what it's for", "follow": "Then it may be doing something else for you, like giving you time, calm or some distance. That can be reason enough." }
+    ],
+    "learned_label": "What you learned",
+    "about": {
+      "watch": "Signs can be as open as what started it: a short reply can come from someone who's upset with you, and from someone who's tired. A sign tells you more when it fits one explanation better than the others.",
+      "replay": "Going over it can bring back something you'd missed. Otherwise, you're working with the same information each time.",
+      "check": "Checking can tell you some things, like whether someone was online. Whether it can tell you what you want to know is a separate question.",
+      "distance": "Keeping some distance can be the right thing for you. They may also notice it without knowing the reason. Whether that matters is yours to judge.",
+      "nice": "It can feel safer to put things right just in case. They may not know what it's for, and you may still wonder whether anything was wrong.",
+      "others": "Other people can support you, and may know something you don't. If they weren't there, they're going mostly by what you told them.",
+      "own": "You can ask this of anything you do about it: does it tell you something, or does it do something else for you?"
+    }
+  },
+  "find": {
+    "want_ask": "What would you most like to know?",
+    "want": [
+      { "id": "upset", "label": "Whether they're upset with me", "phrase": "whether they're upset with me" },
+      { "id": "wrong", "label": "Whether I did something wrong", "phrase": "whether I did something wrong" },
+      { "id": "meant", "label": "What they meant", "phrase": "what they meant" },
+      { "id": "them", "label": "Whether something is going on with them", "phrase": "whether something is going on with them" },
+      { "id": "next", "label": "What happens next", "phrase": "what happens next" },
+      { "id": "own", "label": "Something else", "phrase": "" },
+      { "id": "nothing", "label": "Nothing, really. I can leave it as it is", "phrase": "" }
+    ],
+    "nothing": { "own": "Then you don't need to find out.", "imagined": "Then you wouldn't need to find out." },
+    "would_change_ask": "If you found out, what would change?",
+    "would_change": [
+      { "id": "do", "label": "What I do next", "follow": "Then knowing could be useful. Whether it's worth it also depends on what finding out would take." },
+      { "id": "feel", "label": "Mostly how I feel", "follow": "Then it's mostly about peace of mind. Whether that's worth finding out for is yours to weigh." },
+      { "id": "little", "label": "Nothing much", "follow": "Then you may be able to do without the answer, even if you'd like to have it." },
+      { "id": "unsure", "label": "I'm not sure", "follow": "That's fine. You can decide what to do without knowing that." }
+    ],
+    "source_ask": "Who or what is most likely to be able to tell you?",
+    "source": [
+      { "id": "them", "label": "They are", "follow": "Then asking is the most direct way, if it's possible and feels right to you. People don't always know or say everything." },
+      { "id": "check", "label": "Something I can check", "follow": "Then it helps to know beforehand what you're looking for." },
+      { "id": "time", "label": "Time may show", "follow": "Then waiting is a real choice, not just putting it off." },
+      { "id": "none", "label": "Nothing I can get to", "follow": "Then it may stay open, at least for now. That isn't a failure to work it out." }
+    ],
+    "choice_ask": { "own": "What will you do?", "imagined": "What would you do?" },
+    "choice_help": "Asking isn't always possible or wise. Any of these can be the right choice.",
+    "choice": [
+      { "id": "ask", "label": "Ask them" },
+      { "id": "check", "label": "Check something" },
+      { "id": "wait", "label": "Wait, until a time I choose" },
+      { "id": "leave", "label": "Leave it open, and carry on" },
+      { "id": "go", "label": "Go by what I know" }
+    ],
+    "leave_as_is": "Leave it as it is"
+  },
+  "step": {
+    "choose_again": "Choose something else",
+    "ask": {
+      "ask": "Write what you'd say or send.",
+      "help": "It often helps to say what happened, and then ask. You could start with:",
+      "openings": ["“I noticed that …”", "“I wasn't sure what you meant by …”", "“I wondered whether …”"],
+      "check_ask": "Is there anything here that states your idea as if it were settled? Tap it.",
+      "marked": "They may hear that as something you've already decided. You could say what happened instead, or say that it's your idea: “I wondered whether …”. You can also keep it as it is.",
+      "unmarked": "You didn't mark anything. Read it once more as if someone had sent it to you: is it clear what you're asking?",
+      "read_again": "Read it once more as if someone had sent it to you: is it clear what you're asking?",
+      "when_ask": "When could you ask?",
+      "when": [
+        { "id": "today", "label": "Today" },
+        { "id": "next_time", "label": "The next time we talk" },
+        { "id": "unsure", "label": "I'm not sure yet" }
+      ],
+      "after": "Their answer may tell you a lot, or leave some of it open."
+    },
+    "check": {
+      "what_ask": { "own": "What will you look at?", "imagined": "What would you look at?" },
+      "help_ask": "What could you find there that would help you?",
+      "nothing": "Nothing I can think of",
+      "named": "Then you know what you're looking for. If it isn't there, this may not be the place that can tell you, at least for now.",
+      "unnamed": "Then this may not be the place to look. You can choose something else, or look anyway."
+    },
+    "wait": {
+      "until_ask": "Until when?",
+      "until": [
+        { "id": "evening", "label": "This evening" },
+        { "id": "tomorrow", "label": "Tomorrow" },
+        { "id": "week", "label": "The end of the week" },
+        { "id": "see_them", "label": "The next time I see them" },
+        { "id": "own", "label": "Another time" }
+      ],
+      "then_ask": "And if it still isn't clear by then?",
+      "then": [
+        { "id": "ask", "label": "I'll ask" },
+        { "id": "leave", "label": "I'll leave it open" },
+        { "id": "decide", "label": "I'll decide then" }
+      ],
+      "after": "Until then, you can leave the question where it is. If something new comes up, you can change your mind."
+    },
+    "leave": {
+      "dont_know": "I don't know",
+      "ask": "What I can still do, without knowing, is …",
+      "help": "Pick something you could do whatever the answer turns out to be.",
+      "carry_on": "Carry on as I am",
+      "examples": [
+        "“… say hello the next time, the way I normally would.”",
+        "“… start on the changes I already understand.”",
+        "“… make plans for the weekend with someone else.”"
+      ]
+    },
+    "go": {
+      "ask": { "own": "What will you do, given what you know?", "imagined": "What would you do, given what you know?" },
+      "carry_on": "Carry on as I am",
+      "again_ask": "What would make you look at it again?",
+      "again_nothing": "Nothing I can think of now",
+      "examples": ["“If they tell me something different.”", "“If it doesn't happen again.”"],
+      "after": "You can act on what you know and still take in something new."
+    }
+  },
+  "later": {
+    "notice": {
+      "own": "You may notice yourself {doing} again, about this or something else. That doesn't tell you whether you're right or wrong. It can be a reminder to stop for a moment and look, as you did here.",
+      "imagined": "You may notice yourself {doing} when something is unclear. That doesn't tell you whether you're right or wrong. It can be a reminder to stop for a moment and look, as you did here."
+    },
+    "rather_ask": "If it isn't helping, what would you rather do?",
+    "right_for_me": "Nothing else. This is right for me",
+    "rather": {
+      "watch": ["listen to what they're saying", "turn back to what I was doing", "ask them, if I want to know"],
+      "replay": ["write down the one thing I want to know, and stop there", "turn to something in front of me", "ask them, if I want to know"],
+      "check": ["put my phone away for a while", "turn back to what I was doing", "ask them, if I want to know"],
+      "distance": ["decide how much distance I want", "tell them I need some time", "get back in touch, if that feels right"],
+      "nice": ["be with them the way I normally am", "wait to apologise until I know what it's for", "ask them if something's wrong"],
+      "others": ["ask the person who'd know", "tell a friend how I feel, without asking them to guess", "turn back to what I was doing"],
+      "own": ["turn back to what I was doing", "ask, if I want to know", "do something that does help"]
+    },
+    "sentence_label": "Your sentence. Change it if you like:",
+    "cue": "When I notice myself {doing}, I'll ask what I know, what I make of it, and whether this is helping. If it is, I can carry on.",
+    "cue_no_idea": "When I notice myself {doing}, I'll ask what I know, and whether this is helping. If it is, I can carry on.",
+    "cue_rather": "If it isn't, I'll {rather}.",
+    "own_doing": "doing this again: “{words}”",
+    "getting_on": {
+      "own": "You're getting on with things while something is still unclear.",
+      "imagined": "You'd get on with things while something is still unclear."
+    },
+    "helps_ask": { "own": "What helps you do that?", "imagined": "What would help you do that?" },
+    "helps": [
+      { "id": "not_now", "label": "I don't have to settle it now" },
+      { "id": "can_ask", "label": "I can ask if it starts to matter" },
+      { "id": "other_things", "label": "Other things matter more to me" },
+      { "id": "own", "label": "Something else" },
+      { "id": "nothing", "label": "Nothing in particular" }
+    ],
+    "helps_sentence": "When something is unclear, it helps me to remember: {words}.",
+    "certainty": {
+      "label": "Think back to what you first thought was going on. How sure are you now?",
+      "min_label": "not at all",
+      "max_label": "completely"
+    },
+    "compared": "In Step 1 you said {before}. Now you say {now}. This shows how sure you feel, not whether you're right. It can go up, go down or stay the same."
+  },
+  "end": {
+    "did_label": "What you did here",
+    "did": {
+      "separated": "You separated what happened from what you make of it.",
+      "left_open": "You described what happened, and left open what's behind it.",
+      "enough": "You judged that what you know supports your idea well enough to go on.",
+      "not_settled": "You judged that what you know doesn't settle the question.",
+      "helped": "You noticed that {doing} has told you something.",
+      "not_helped": "You noticed that {doing} hasn't told you much so far.",
+      "other_purpose": "You noticed that {doing} has another purpose for you.",
+      "getting_on": "You're getting on with things while it's still unclear.",
+      "imagined": "You looked at what you might do while something is unclear, and whether it would help.",
+      "imagined_getting_on": "You looked at what you might do while something is unclear.",
+      "ask": "You prepared a way to ask.",
+      "check": "You decided what to look at.",
+      "check_named": "You decided what to look at, and what you're looking for.",
+      "wait": "You set a time to come back to it.",
+      "leave": "You named something you can do without knowing.",
+      "carry_on": "You decided to carry on without needing the answer.",
+      "go": "You decided what to do with what you know."
+    },
+    "own_doing": "what you've been doing",
+    "note_label": "Your note",
+    "happened": "What happened",
+    "know": "What else I know",
+    "idea": "What I make of it",
+    "want": "What I'd like to know",
+    "step": "My next step",
+    "later": "For the next time",
+    "steps": {
+      "ask": "Ask: “{message}”",
+      "ask_when": "When: {when}",
+      "check": "Look at: {what}",
+      "check_help": "What could help: {help}",
+      "wait": "Wait until: {until}",
+      "wait_then": "If it still isn't clear by then: {then}",
+      "leave": "What I can still do, without knowing, is {what}",
+      "go": "Go by what I know: {what}",
+      "go_again": "What would make me look at it again: {again}"
+    },
+    "questions_label": "Four questions for the next time something is unclear",
+    "questions": [
+      "What do I know, and what do I make of it?",
+      "What am I doing about it, and is it helping?",
+      "Is there something I want to know, and could I find out?",
+      "What can I do without knowing?"
+    ],
+    "copy": "Copy my note",
+    "copied": "Copied.",
+    "copy_failed": "Couldn't copy. You can select the note and copy it yourself.",
+    "not_saved": "It isn't saved here."
+  }
+}

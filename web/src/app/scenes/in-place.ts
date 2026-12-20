@@ -544,6 +544,66 @@ export interface InPlaceView {
   focus: string | null;
   /** The viewer's own step (`step` only). */
   step?: { id: string; reading: Reading };
+  /**
+   * Readings held as thoughts beside the viewer, in order (CS3 v6, Lab): each the same small thought,
+   * outside what happened. With none, nothing changes.
+   */
+  thoughts?: readonly string[];
+  /**
+   * Every reading that could be held, in the order of their seats (nearest the viewer first): each keeps
+   * its own seat, so holding one more never moves the others. Without it, thoughts sit in their own order.
+   */
+  seating?: readonly string[];
+}
+
+/** A thought: one size for every one, so none outweighs another; room for three lines of the content's words. */
+export const THOUGHT = { w: 164, h: 62, gap: 8 } as const;
+
+/**
+ * Where thoughts go: a column on the viewer's side and a row above what happened, all in the region of
+ * what isn't known (they are possibilities), never inside what happened; nearest `to` first.
+ */
+export function thoughtCells(to: readonly [number, number]): Box[] {
+  const x = AROUND.x + 12;
+  const y = AROUND.y + 10;
+  const column = Array.from({ length: 6 }, (_, k) => ({ x, y: y + k * (THOUGHT.h + THOUGHT.gap), w: THOUGHT.w, h: THOUGHT.h }));
+  const row = Array.from({ length: 3 }, (_, k) => ({ x: x + (k + 1) * (THOUGHT.w + THOUGHT.gap), y, w: THOUGHT.w, h: THOUGHT.h }));
+  const away = (b: Box) => Math.hypot(b.x + b.w / 2 - to[0], b.y + b.h / 2 - to[1]);
+  return [...column, ...row].map((b, k) => ({ b, k })).sort((p, q) => away(p.b) - away(q.b) || p.k - q.k).map(({ b }) => b);
+}
+
+/**
+ * The thoughts, each the same open shape (dashed: only possible) with two small dots towards the viewer,
+ * and the reading's own words inside. The person's own words are never among them: a reading they wrote
+ * is named by the content's caption.
+ */
+function depictThoughts(ids: readonly string[], placed: Placed, m: Meaning, seating?: readonly string[]): SceneElement[] {
+  const viewer = m.rep.elements.find((e) => e.own);
+  const at = viewer ? placed.at.get(viewer.id) : undefined;
+  // Towards the viewer's head; with no viewer drawn, towards the left edge of what happened.
+  const target: [number, number] = at ? [at.x + at.w / 2, at.y + 14] : [placed.event.x, placed.event.y + placed.event.h / 2];
+  const cells = thoughtCells(target);
+  return ids.flatMap((id, k) => {
+    const seat = seating?.indexOf(id) ?? -1;
+    const b = cells[seat >= 0 ? seat : k];
+    if (!b) return [];
+    const px = Math.min(Math.max(target[0], b.x), b.x + b.w);
+    const py = Math.min(Math.max(target[1], b.y), b.y + b.h);
+    const len = Math.hypot(target[0] - px, target[1] - py) || 1;
+    const [dx, dy] = [(target[0] - px) / len, (target[1] - py) / len];
+    const els: SceneElement[] = [
+      rect(`thought-${id}`, b.x, b.y, b.w, b.h, 14, STYLE.open, [id], 'A thought beside the viewer: only possible, the same size as every other.'),
+      circle(`thought-${id}-near`, px + dx * 8, py + dy * 8, 3.5, STYLE.hair, [id], 'Says it is a thought, and whose.'),
+      circle(`thought-${id}-far`, px + dx * 17, py + dy * 17, 2, STYLE.hair, [id], 'Says it is a thought, and whose.'),
+      kit.label(`thought-${id}-words`, id, [b.x + b.w / 2, b.y + 20], 'middle', [id], 'The reading, in the content’s own words.', { width: b.w - 20, tone: 'label-soft', names: [`thought-${id}`] }),
+    ];
+    const lead = els[0].id;
+    return els.map((e, n) =>
+      n === 0
+        ? ({ ...e, enter: { effect: 'fade', why: 'A reading held beside the viewer.' }, exit: { effect: 'fade', why: 'It is no longer held.' } } as SceneElement)
+        : ({ ...e, enter: { with: lead }, exit: { with: lead } } as SceneElement),
+    );
+  });
 }
 
 /** Named for the reading, entering together and leaving together, led by its first shape. */
@@ -586,18 +646,21 @@ export function composeInPlace(m: Meaning, view: InPlaceView, alt: string, as?: 
   const captionChange = lead ? { enter: { with: lead } } : { enter: { effect: 'fade', why: 'Names the explanation now looked at.' } };
   if (view.phase === 'step' && view.step) forms.push(...together(view.step.id, depictAround(m, view.step.reading, placed, true), 'Their own next step, at their side: not an outcome.'));
 
+  // Thoughts beside the viewer, where asked for: they take the marks' place.
+  const thoughts = (view.thoughts ?? []).filter((id) => m.words[id]);
+  if (thoughts.length) forms.push(...depictThoughts(thoughts, placed, m, view.seating));
   // One equal mark for each explanation in view; a ring on the one looked at.
   const step = 22;
   const x0 = AROUND.x + AROUND.w / 2 - ((shown.length - 1) * step) / 2;
   const markY = AROUND.y + AROUND.h - 14;
-  shown.forEach((id, k) => forms.push(circle(`mark-${id}`, x0 + k * step, markY, 4, STYLE.mark, [id], 'One explanation in view: every one the same.')));
+  if (!thoughts.length) shown.forEach((id, k) => forms.push(circle(`mark-${id}`, x0 + k * step, markY, 4, STYLE.mark, [id], 'One explanation in view: every one the same.')));
   const at = focus ? shown.indexOf(focus) : -1;
   if (at >= 0) forms.push({ ...circle('mark-ring', x0 + at * step, markY, 8, STYLE.fine, ['base:possible'], 'Which explanation is looked at now.'), moves: { why: 'It follows the explanation being looked at.' } });
 
   const labels: SceneElement[] = [
     label('observed-heading', 'heading', [placed.event.x + 14, placed.event.y + 24], 'start', ['base:observed'], 'Says the middle is what happened.', { tone: 'label', names: ['event'] }),
     label('observed-caption', 'observed', [IN_PLACE_FRAME.width / 2, AROUND.y + AROUND.h + 28], 'middle', ['base:observed'], 'Says what happened, in the exercise’s own words.', { width: 720 }),
-    ...(shown.length ? [label('possible-note', 'note', [IN_PLACE_FRAME.width / 2, AROUND.y + AROUND.h + 56], 'middle', ['base:possible'], 'Says these are possibilities, not information.', { width: 720, tone: 'label-soft' })] : []),
+    ...(shown.length || thoughts.length ? [label('possible-note', 'note', [IN_PLACE_FRAME.width / 2, AROUND.y + AROUND.h + 56], 'middle', ['base:possible'], 'Says these are possibilities, not information.', { width: 720, tone: 'label-soft' })] : []),
     ...(focus
       ? [{ ...label(`${focus}:caption`, focus, [IN_PLACE_FRAME.width / 2, AROUND.y + 30], 'middle', [focus], 'Names the explanation looked at.', { width: 620, names: ['around'] }), ...captionChange } as SceneElement]
       : []),

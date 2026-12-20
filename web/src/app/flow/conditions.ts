@@ -21,11 +21,12 @@ export type StepId =
   | 'cs2_map'
   | 'cs2_reflect'
   | 'cs2_change'
-  | 'cs3_situation'
-  | 'cs3_first'
-  | 'cs3_fit'
-  | 'cs3_find'
-  | 'cs3_after'
+  | 'cs3_tell'
+  | 'cs3_sort'
+  | 'cs3_doing'
+  | 'cs3_find_out'
+  | 'cs3_step'
+  | 'cs3_later'
   | 'cam_moment'
   | 'cam_own_eyes'
   | 'cam_step_back'
@@ -65,11 +66,12 @@ export const STEP_NAMES: Record<StepId, string> = {
   cs2_map: 'Place each cause',
   cs2_reflect: 'What the map shows',
   cs2_change: 'Anything to change?',
-  cs3_situation: 'An unclear situation',
-  cs3_first: 'Your first reading',
-  cs3_fit: 'Could these explain it?',
-  cs3_find: 'Can you find out?',
-  cs3_after: 'Your first reading, looked at again',
+  cs3_tell: 'Something unclear',
+  cs3_sort: 'What happened, and what you make of it',
+  cs3_doing: "While it's unclear",
+  cs3_find_out: 'Do you want to find out?',
+  cs3_step: 'Your next step',
+  cs3_later: 'The next time something is unclear',
   cam_moment: 'The moment',
   cam_own_eyes: 'Through your own eyes',
   cam_step_back: 'Step back',

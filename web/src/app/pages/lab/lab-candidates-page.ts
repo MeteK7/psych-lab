@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { CS_NOT_ENOUGH } from '../../../content';
+import { CS_NOT_ENOUGH_V5 } from '../../../content/cs-not-enough-v5';
 import { AppEnvironment } from '../../shared/app-environment';
 import { Composed, InteractiveFigure, Layer, SurfaceScheme, composeScene, kit, lookupOf, spacingWarnings, validateScene } from '../../shared/visual';
 
@@ -21,7 +21,7 @@ export interface Source {
 
 /** CS3's own scenarios and readings, as the exercise's content gives them (v4), unchanged. */
 function cs3Sources(): Source[] {
-  const c = CS_NOT_ENOUGH;
+  const c = CS_NOT_ENOUGH_V5;
   return c.situation.scenarios.map((s) => ({
     id: `cs3-${s.id}`,
     name: `CS3 · ${s.text}`,

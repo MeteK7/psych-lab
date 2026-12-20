@@ -19,6 +19,7 @@ export const OPEN_READING = 'unnamed';
  * - `own`: which of the person's own readings there are (`none`, `first`, `added`, `both`), never their words;
  * - `look`: the reading looked at in Step 3 (a content id, `own_first` or `own_added`);
  * - `find`: the person's choice in Step 4 (a content id).
+ * - `thoughts`: readings held as thoughts beside "You" (CS3 v6, Lab only): comma-separated ids, as `look` takes them.
  */
 export type SituationFacets = Readonly<Record<string, string | undefined>>;
 

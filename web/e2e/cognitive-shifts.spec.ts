@@ -30,9 +30,6 @@ async function choose(page: Page, first: ReturnType<Page['locator']>, arrows = 0
   for (let i = 0; i < arrows; i++) await page.keyboard.press('ArrowRight');
 }
 
-/** CS3's picture: the slot's figure, named by its text alternative. */
-const picture = (page: Page) => page.locator('app-cs-not-enough app-visual-slot figure');
-
 async function step(page: Page, title: string): Promise<void> {
   await expect(page.locator('h2.progress')).toContainText(title);
   await expectNoSeriousA11yIssues(page, title);
@@ -138,179 +135,83 @@ test.describe('Cognitive shifts, keyboard only', () => {
 
   test('Not enough to go on', async ({ page }) => {
     const id = await open(page, 'cs_not_enough_to_go_on');
-    await step(page, 'An unclear situation');
-    await choose(page, page.getByRole('radio').first(), 1); // the second situation
-    await expect(page.getByRole('radio', { name: /A friend hasn't replied/ })).toBeChecked();
-    // The selected situation's picture, at once and before Next: what happened only.
-    await expect(picture(page)).toHaveAttribute('aria-label', /^What happened, in the middle: A friend hasn't replied to your message for a day\. .* Around it, a closed space for what isn’t known\.$/);
-    await expectNoSeriousA11yIssues(page, 'a situation selected');
+    const marks = page.locator('app-word-marks button');
+    await step(page, 'Something unclear');
+    await typeInto(page, /How would you tell a friend about it/, 'They were PRIVATE cold today.');
+    await rateByKeyboard(page, 'How sure are you about what you think is going on?', 8);
     await pressButton(page, 'Next');
 
-    await step(page, 'Your first reading');
-    // The picture comes first in Steps 2–5, named by its text alternative: here, what happened only.
-    await expect(picture(page)).toHaveAttribute('aria-label', /^What happened, in the middle: A friend hasn't replied to your message for a day\. .* Around it, a closed space for what isn’t known\.$/);
-    // Announced once: one image in the accessibility tree, named by the text alternative.
-    expect((await page.locator('app-cs-not-enough app-visual-slot').ariaSnapshot()).match(/\bimg "/g)).toHaveLength(1);
-    await choose(page, page.getByRole('radio').first(), 1); // the second reading
-    await expect(page.getByRole('radio', { name: "They don't want to talk to me." })).toBeChecked();
-    await rateByKeyboard(page, 'How sure are you that this reading is right?', 8);
-    await pressButton(page, 'Next');
-
-    await step(page, 'Could these explain it?');
-    await expect(page.getByRole('heading', { name: 'What happened' })).toBeVisible();
-    // Looking at a possibility, by keyboard: its own buttons under the picture, the first reading named in words.
-    const looks = page.getByRole('group', { name: 'Look at a possibility' });
-    await expect(looks.getByRole('button')).toHaveCount(6);
-    await pressButton(page, "They don't want to talk to me. · your first reading");
-    await expect(looks.getByRole('button', { name: /^They don't want to talk to me\./ })).toHaveAttribute('aria-pressed', 'true');
-    await expect(picture(page)).toHaveAttribute('aria-label', /Around it, one possible explanation, drawn dashed: “They don't want to talk to me\.”/);
-    await pressButton(page, 'They saw it at a bad moment and forgot.');
-    await expect(picture(page)).toHaveAttribute('aria-label', /drawn dashed: “They saw it at a bad moment and forgot\.”/);
-    await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(0); // looking never ticks
-    await expectNoSeriousA11yIssues(page, 'looking at a possibility');
-    await choose(page, page.getByRole('checkbox', { name: "They've got a lot going on right now." }));
-    await choose(page, page.getByRole('checkbox', { name: 'They saw it at a bad moment and forgot.' }));
+    // The person's own text, word by word: each word is a button.
+    await step(page, 'What happened, and what you make of it');
+    await tabTo(page, marks.nth(3));
+    await page.keyboard.press('Space');
+    await expect(marks.nth(3)).toHaveAttribute('aria-pressed', 'true');
     await pressButton(page, 'Done');
-    await expect(page.getByRole('status')).toContainText('What happened could fit 3 readings, including yours.');
-    // Done is replaced by Next: the keyboard's place goes with it.
-    await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeFocused();
-    await expectNoSeriousA11yIssues(page, 'what the facts could fit');
-    await page.keyboard.press('Enter');
-
-    await step(page, 'Can you find out?');
-    await choose(page, page.getByRole('radio', { name: "I'll ask them" }));
-    await expect(page.getByRole('status')).toContainText('One way to ask without assuming your reading');
-    await expect(picture(page)).toHaveAttribute('aria-label', /At your side, your own next step: “I'll ask them”\. Nothing else changes/);
-    await expectNoSeriousA11yIssues(page, 'how to find out');
+    await expect(page.getByRole('status').first()).toContainText("You marked: “cold”. That's what you make of it. It may well be right.");
+    await expect(page.getByRole('textbox', { name: /Here's what's left/ })).toHaveValue('They were PRIVATE today.');
+    await choose(page, page.getByRole('radio', { name: 'It fits my idea, but could easily fit something else too' }));
+    await expectNoSeriousA11yIssues(page, 'what they can tell from it');
     await pressButton(page, 'Next');
 
-    await step(page, 'Your first reading, looked at again');
-    await expect(page.getByText("In Step 2, this was your first reading: ‘They don't want to talk to me.’")).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Two questions to keep' })).toBeVisible();
-    await expect(page.getByRole('status')).toHaveCount(0); // no comparison before rating
-    await expect(picture(page)).toHaveCount(0); // and no picture
-    await rateByKeyboard(page, 'Thinking back to that first reading: how sure are you now that it was right?', 5);
-    await expect(page.getByRole('status')).toContainText('In Step 2 you rated it 8. Now you rate it 5.');
-    await expect(picture(page)).toHaveAttribute('aria-label', /The scene, quiet\./);
-    await expectNoSeriousA11yIssues(page, 'first reading looked at again');
+    await step(page, "While it's unclear");
+    await choose(page, page.getByRole('radio', { name: /^Watching for signs/ }));
+    await choose(page, page.getByRole('checkbox', { name: 'How I feel about it' }));
+    await choose(page, page.getByRole('radio', { name: 'Yes', exact: true }), 1); // → Not really
+    await expect(page.getByRole('radio', { name: 'Not really' })).toBeChecked();
+    await expectNoSeriousA11yIssues(page, 'what they do about it');
+    await pressButton(page, 'Next');
+
+    await step(page, 'Do you want to find out?');
+    await choose(page, page.getByRole('radio', { name: "Whether they're upset with me" }));
+    await choose(page, page.getByRole('radio', { name: 'What I do next' }));
+    await choose(page, page.getByRole('radio', { name: 'They are' }));
+    await choose(page, page.getByRole('radio', { name: 'Ask them' }));
+    await expectNoSeriousA11yIssues(page, 'what they will do');
+    await pressButton(page, 'Next');
+
+    await step(page, 'Your next step');
+    await typeInto(page, /Write what you'd say or send/, 'PRIVATE why so cold?');
+    await pressButton(page, 'Done');
+    await tabTo(page, marks.nth(3));
+    await page.keyboard.press('Enter');
+    await pressButton(page, 'Done');
+    await expect(page.getByText(/They may hear that as something you've already decided/)).toBeVisible();
+    await choose(page, page.getByRole('radio', { name: 'Today' }));
+    await expectNoSeriousA11yIssues(page, 'asking');
+
+    // Back to the choice, and on again: what was written is still there.
+    await pressButton(page, 'Choose something else');
+    await step(page, 'Do you want to find out?');
+    await expect(page.getByRole('radio', { name: 'Ask them' })).toBeChecked();
+    await pressButton(page, 'Next');
+    await step(page, 'Your next step');
+    await expect(page.getByRole('textbox', { name: /Write what you'd say or send/ })).toHaveValue('PRIVATE why so cold?');
+    await pressButton(page, 'Next');
+
+    await step(page, 'The next time something is unclear');
+    await choose(page, page.getByRole('radio', { name: 'Nothing else. This is right for me' }));
+    await expect(page.getByRole('textbox', { name: /Your sentence/ })).toHaveValue(/^When I notice myself watching for signs, .* If it is, I can carry on\.$/);
+    await rateByKeyboard(page, 'Think back to what you first thought was going on. How sure are you now?', 8);
+    await expect(page.getByRole('status')).toContainText('In Step 1 you said 8. Now you say 8.');
+    await expectNoSeriousA11yIssues(page, 'the next time');
     await pressButton(page, 'Finish');
+
     await expect(page.getByRole('heading', { name: 'Exercise complete' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Plan your first step' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'What you did here' })).toBeVisible();
+    await expect(page.getByText('You prepared a way to ask.')).toBeVisible();
+    await expect(page.getByText(/PRIVATE why so cold\?/)).toBeVisible(); // their note, on the page only
+    await expect(page.getByText(/^\s*Finished at \d\d:\d\d\. Only that you did this exercise, and when, is kept\./)).toBeVisible();
+    await expectNoSeriousA11yIssues(page, 'the end page');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expectNoSeriousA11yIssues(page, 'the end page, dark');
 
     await expect.poll(async () => (await savedSession(page, id)).status).toBe('completed');
-    // Try it keeps only that the exercise ran, and when (M1), and which picture each step drew; the
-    // ratings are checked in cs-exercises.spec.ts.
+    // Try it keeps only that the exercise ran, and when; the ratings are checked in cs-not-enough.spec.ts.
     const saved = await savedSession(page, id);
     expect(saved.ratings).toBeNull();
-    for (const name of ['cs3_first', 'cs3_fit', 'cs3_find', 'cs3_after'])
-      expect(saved.steps.find((s) => s.step === name)?.result, name).toEqual({ visual_source: expect.stringMatching(/^scene:cs3\.situation@1;theme:cognitive@\d+$/) });
-  });
-
-  test('Not enough to go on: a person who moves on at once still has the picture drawn, and recorded', async ({ page }) => {
-    const id = await open(page, 'cs_not_enough_to_go_on');
-    await choose(page, page.getByRole('radio').first(), 5); // the missed hello
-    await pressButton(page, 'Next');
-    // No waiting for the picture: the reading is chosen, rated and left straight away.
-    await step(page, 'Your first reading');
-    await choose(page, page.getByRole('radio').first());
-    await rateByKeyboard(page, 'How sure are you that this reading is right?', 6);
-    await pressButton(page, 'Next');
-    await step(page, 'Could these explain it?');
-    await expect
-      .poll(async () => (await savedSession(page, id)).steps.find((s) => s.step === 'cs3_first')?.result)
-      .toEqual({ visual_source: expect.stringMatching(/^scene:cs3\.situation@1;theme:cognitive@\d+$/) });
-  });
-
-  test('Not enough to go on: on a wide window, the picture sits beside the exercise and stays in view', async ({ page }) => {
-    await page.setViewportSize({ width: 1600, height: 900 });
-    await open(page, 'cs_not_enough_to_go_on');
-    const content = page.locator('app-cs-not-enough .content');
-    const besideIt = async () => {
-      const [left, right] = [await content.boundingBox(), await picture(page).boundingBox()];
-      expect(right!.x, 'the picture is right of the exercise').toBeGreaterThanOrEqual(left!.x + left!.width);
-      expect(right!.width, 'its smallest words (13 of 960 units) at 11px or more').toBeGreaterThanOrEqual(813);
-      // Text and picture split 46 : 54, inside the page's column: nothing reaches past the window.
-      expect(left!.width / right!.width, 'text : picture 46 : 54').toBeCloseTo(46 / 54, 2);
-      const visible = await page.evaluate(() => document.documentElement.clientWidth);
-      expect(right!.x + right!.width, 'the picture ends inside the window').toBeLessThanOrEqual(visible);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth), 'no sideways scrolling').toBeLessThanOrEqual(visible);
-    };
-    // Step 1: on the right as soon as a situation is selected, and it follows the selection.
-    await expect(picture(page)).toHaveCount(0);
-    await choose(page, page.getByRole('radio').first(), 1);
-    await expect(picture(page)).toHaveAttribute('aria-label', /^What happened, in the middle: A friend hasn't replied/);
-    await besideIt();
-    await page.keyboard.press('ArrowRight');
-    await expect(picture(page)).toHaveAttribute('aria-label', /^What happened, in the middle: Your manager moves your weekly meeting/);
-    await expectNoSeriousA11yIssues(page, 'a situation selected, side by side');
-    await pressButton(page, 'Next');
-    await step(page, 'Your first reading');
-    await choose(page, page.getByRole('radio').first());
-    await rateByKeyboard(page, 'How sure are you that this reading is right?', 6);
-    await pressButton(page, 'Next');
-
-    // Step 3: the picture and its look buttons on the right, the tick boxes on the left, both in view.
-    await step(page, 'Could these explain it?');
-    await besideIt();
-    const looks = page.getByRole('group', { name: 'Look at a possibility' });
-    const [pictureBox, looksBox] = [await picture(page).boundingBox(), await looks.boundingBox()];
-    expect(looksBox!.y, 'the look buttons are under the picture').toBeGreaterThanOrEqual(pictureBox!.y + pictureBox!.height);
-    expect(looksBox!.x).toBeGreaterThanOrEqual(pictureBox!.x - 1);
-    // It starts level with the exercise's title, not below the step heading, so it and its look buttons
-    // fit on the screen without scrolling.
-    const title = await page.getByRole('heading', { level: 1 }).boundingBox();
-    expect(Math.abs(pictureBox!.y - title!.y), 'the picture starts level with the title').toBeLessThanOrEqual(24);
-    await expect(looks).toBeInViewport({ ratio: 1 });
-    // The title sits close under the top bar.
-    const bar = await page.getByRole('banner').boundingBox();
-    expect(title!.y - (bar!.y + bar!.height), 'top bar to title').toBeLessThanOrEqual(28);
-    await expect(picture(page)).toBeInViewport();
-    await expect(page.getByRole('checkbox').first()).toBeInViewport();
-    // At 1600 x 900 all of Step 3 is in view at once, without scrolling: the picture, its look buttons, the
-    // tick boxes and Done.
-    await expect(picture(page)).toBeInViewport({ ratio: 1 });
-    await expect(page.getByRole('button', { name: 'Done' })).toBeInViewport();
-    expect(await page.evaluate(() => window.scrollY), 'nothing scrolled').toBe(0);
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
-      'no sideways scrolling',
-    ).toBe(true);
-  });
-
-  test('Not enough to go on: below 1600px, the picture stays in the step, first', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await open(page, 'cs_not_enough_to_go_on');
-    await choose(page, page.getByRole('radio').first(), 1);
-    // Step 1: under the situations, so the list doesn't move.
-    await expect(page.locator('app-cs-not-enough fieldset.choice ~ app-visual-slot figure')).toHaveCount(1);
-    await pressButton(page, 'Next');
-    await step(page, 'Your first reading');
-    await expect(picture(page)).toBeVisible();
-    await expect(page.locator('app-cs-not-enough .content > app-visual-slot:first-child')).toHaveCount(1);
-    // The page keeps its usual column.
-    expect((await page.locator('main').boundingBox())!.width).toBeLessThanOrEqual(960);
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
-      'no sideways scrolling',
-    ).toBe(true);
-  });
-
-  test('Not enough to go on: in the dark, and with reduced motion the picture cuts to what is looked at', async ({ page }) => {
-    await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
-    await open(page, 'cs_not_enough_to_go_on');
-    await choose(page, page.getByRole('radio').first(), 2); // the moved meeting
-    await pressButton(page, 'Next');
-    await choose(page, page.getByRole('radio').first());
-    await rateByKeyboard(page, 'How sure are you that this reading is right?', 6);
-    await pressButton(page, 'Next');
-    await step(page, 'Could these explain it?');
-    await pressButton(page, "They're under pressure from above.");
-    await expect(picture(page)).toHaveAttribute('aria-label', /drawn dashed: “They're under pressure from above\.”/);
-    const drawn = () => page.locator('app-visual-slot figure svg').evaluate((svg) => svg.outerHTML);
-    const cut = await drawn();
-    await page.waitForTimeout(400);
-    expect(await drawn()).toBe(cut);
-    await expectNoSeriousA11yIssues(page, 'looking at a possibility, dark');
+    expect(saved.steps.map((s) => s.step)).toEqual(['cs3_tell', 'cs3_sort', 'cs3_doing', 'cs3_find_out', 'cs3_step', 'cs3_later']);
+    for (const s of saved.steps) expect(s.result, s.step).toEqual({});
+    expect(JSON.stringify(saved)).not.toContain('PRIVATE');
   });
 });
 
@@ -454,9 +355,6 @@ test.describe('Cognitive shifts area', () => {
 
   test('shows the scale labels as a key right beside the scale', async ({ page }) => {
     await open(page, 'cs_not_enough_to_go_on');
-    await choose(page, page.getByRole('radio').first());
-    await pressButton(page, 'Next');
-
     const scale = page.locator('app-rating-scale');
     const box = async (locator: ReturnType<Page['locator']>) => (await locator.boundingBox())!;
     const options = await box(scale.locator('.options'));

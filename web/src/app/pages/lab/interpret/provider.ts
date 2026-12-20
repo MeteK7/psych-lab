@@ -4,7 +4,7 @@
  * adapter (`providers/`) implements it; nothing outside the adapter knows which provider is used.
  * No SDK is imported here.
  */
-export type Step = 'connectivity' | 'candidate' | 'critic' | 'entailment' | 'forms' | 'voice';
+export type Step = 'connectivity' | 'candidate' | 'critic' | 'entailment' | 'forms' | 'voice' | 'guide';
 
 /** A JSON Schema, as the runner holds it; an adapter translates it to what its service supports. */
 export type JsonSchema = Record<string, unknown>;
@@ -14,6 +14,8 @@ export interface ProviderRequest {
   system: string;
   user: string;
   schema: JsonSchema;
+  /** A conversation, oldest first, sent in place of `user` (the Conversation Guide). */
+  turns?: readonly { who: 'user' | 'model'; text: string }[];
 }
 
 export interface ProviderReply {

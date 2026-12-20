@@ -1,4 +1,4 @@
-import { CS_NOT_ENOUGH } from '../../../content';
+import { CS_NOT_ENOUGH_V5 } from '../../../content/cs-not-enough-v5';
 // The Visual Lab's prepared art, in this spec only: CS3 must draw the same with or without it loaded.
 import { ART_SETS, usePrepared } from '../../pages/lab/stage/prepared';
 import { PREPARED } from '../objects';
@@ -13,23 +13,23 @@ import { Cs3SceneSource } from './source';
  */
 describe('CS3 picture: cs3.situation', () => {
   it('has a scene for each of CS3’s situations, in CS3’s order', () => {
-    expect(CS3_SCENES.map((s) => s.id)).toEqual(CS_NOT_ENOUGH.situation.scenarios.map((s) => s.id));
+    expect(CS3_SCENES.map((s) => s.id)).toEqual(CS_NOT_ENOUGH_V5.situation.scenarios.map((s) => s.id));
   });
 
   it('offers every reading to look at in CS3’s order, the person’s own after them and “something else” last (the order CS3’s buttons use)', () => {
     for (const sc of CS3_SCENES) {
-      const ids = CS_NOT_ENOUGH.situation.scenarios.find((s) => s.id === sc.id)!.readings.map((r) => r.id);
+      const ids = CS_NOT_ENOUGH_V5.situation.scenarios.find((s) => s.id === sc.id)!.readings.map((r) => r.id);
       expect(explorable(sc.meaning), sc.id).toEqual([...ids, OPEN_READING]);
       const own = withOwnReadings(sc.meaning, [{ id: OWN_FIRST }, { id: OWN_ADDED }]);
       expect(explorable(own), sc.id).toEqual([...ids, OWN_FIRST, OWN_ADDED, OPEN_READING]);
-      expect([own.words[OWN_FIRST], own.words[OWN_ADDED]]).toEqual([CS_NOT_ENOUGH.scene.own_caption, CS_NOT_ENOUGH.scene.own_caption]);
+      expect([own.words[OWN_FIRST], own.words[OWN_ADDED]]).toEqual([CS_NOT_ENOUGH_V5.scene.own_caption, CS_NOT_ENOUGH_V5.scene.own_caption]);
     }
   });
 
   it('names the people in what happened with the content’s words', () => {
     for (const sc of CS3_SCENES)
       for (const [key, word] of Object.entries(sc.meaning.words).filter(([k]) => k.startsWith('el.')))
-        expect(CS_NOT_ENOUGH.scene.names[key.slice(3)], `${sc.id} ${key}`).toBe(word);
+        expect(CS_NOT_ENOUGH_V5.scene.names[key.slice(3)], `${sc.id} ${key}`).toBe(word);
   });
 
   it('draws every phase as cs3.situation@1, with its text alternative', () => {

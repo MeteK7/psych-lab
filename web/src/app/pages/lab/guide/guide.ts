@@ -1,0 +1,214 @@
+/**
+ * A Conversation Guide (Lab only, 2026-12-16; docs/conversation-guide-build-plan.md): what the Lab page,
+ * the local relay and the test script share. The instruction lives in docs/conversation-guide-behaviour.md
+ * (Parts 1 and 3), where it is refined; this module reads it, turns a conversation into a request, and
+ * checks each reply. The conversation has no set length. Pure: no files, no network, no storage.
+ */
+import type { JsonSchema, Provider, ProviderReply, ProviderRequest } from '../interpret/provider';
+import { ProviderError } from '../interpret/provider';
+import { SAFETY_FINISH } from '../interpret/providers/gemini';
+
+export interface Message {
+  who: 'person' | 'guide';
+  text: string;
+  /** The Guide's: who it was playing, if anyone. */
+  playing?: string;
+  /** The person's: they stopped a rehearsal before writing this. */
+  stopped?: boolean;
+  /** The person's: the service blocked it. It stays on the page, and later requests carry only a mark in its place. */
+  blocked?: boolean;
+}
+
+/** `said`: something the person said, or that happened. `guess`: a reason, pattern or explanation, whoever it came from. */
+export type NoteKind = 'said' | 'guess';
+
+export interface Note {
+  /** YYYY-MM-DD, the day it was saved. */
+  date: string;
+  kind: NoteKind;
+  text: string;
+}
+
+export interface GuideRequest {
+  /** The Guide's next reply, or suggestions for notes. */
+  task: 'reply' | 'notes';
+  messages: Message[];
+  /** The person's saved notes; empty while notes are off. */
+  notes: Note[];
+}
+
+export type Suggestion = Pick<Note, 'kind' | 'text'>;
+
+/** What the page receives. `blocked`: the provider withheld the reply, or refused the message. */
+export type Shown =
+  | { kind: 'reply'; text: string; playing: string; support: boolean }
+  | { kind: 'notes'; notes: Suggestion[] }
+  | { kind: 'none'; why: 'blocked' | 'failure' | 'limit' | 'refused' | 'invalid' };
+
+export interface Instruction {
+  system: string;
+  version: string;
+}
+
+export const REPLY_SCHEMA: JsonSchema = {
+  type: 'object',
+  properties: { reply: { type: 'string' }, playing: { type: 'string' }, open_support: { type: 'boolean' } },
+  required: ['reply', 'playing', 'open_support'],
+  additionalProperties: false,
+};
+
+export const NOTES_SCHEMA: JsonSchema = {
+  type: 'object',
+  properties: {
+    notes: {
+      type: 'array',
+      items: { type: 'object', properties: { kind: { type: 'string', enum: ['said', 'guess'] }, text: { type: 'string' } }, required: ['kind', 'text'], additionalProperties: false },
+    },
+  },
+  required: ['notes'],
+  additionalProperties: false,
+};
+
+export const STOPPED = "[I've stopped the practice.]";
+/** In place of a blocked message: sent again, it would block everything the person writes after it. */
+export const BLOCKED = '[The service blocked a message I wrote here. It didn\'t reach you.]';
+export const ASK_FOR_NOTES = '[The page asks: suggest notes from this conversation.]';
+
+/** Part 1 and Part 3 of the behaviour document, as sent. Part 2's examples are never sent: the AI might copy them. */
+export function instructionFrom(md: string): Instruction {
+  const text = md.replace(/\r\n/g, '\n');
+  const part = (n: number) => {
+    const m = text.match(new RegExp(`^## Part ${n}:[^\\n]*\\n([\\s\\S]*?)^---$`, 'm'));
+    if (!m) throw new Error(`conversation-guide-behaviour.md has no Part ${n} ending in a \`---\` line`);
+    // A first paragraph in italics is a note to the reader, not to the AI.
+    return m[1].trim().replace(/^\*[^*\n][^\n]*\*\n+/, '');
+  };
+  const version = text.match(/^# .*\((draft [\w.]+), (\d{4}-\d{2}-\d{2})\)/m);
+  return { system: `${part(1)}\n\n### How the page works\n${part(3)}`, version: version ? `${version[1]} ${version[2]}` : 'unversioned' };
+}
+
+/** The instruction with today's date and the person's notes, each marked as what it is. */
+export function systemFor(instruction: Instruction, notes: readonly Note[], today: string): string {
+  const list = notes.map((n) => `- ${n.date}, ${n.kind === 'guess' ? 'a guess, not settled' : 'what they said or what happened'}: ${n.text.replace(/\s*\n\s*/g, ' ')}`);
+  return [instruction.system, '', `### Today\n${today}`, '', '### Their notes', ...(list.length ? list : ['There are none.'])].join('\n');
+}
+
+/**
+ * The conversation as the service gets it: the Guide's replies in the form it wrote them, and what the
+ * person wrote between two replies as one turn.
+ */
+export function turnsFor(req: GuideRequest): { who: 'user' | 'model'; text: string }[] {
+  const turns: { who: 'user' | 'model'; text: string }[] = [];
+  const add = (who: 'user' | 'model', text: string) => {
+    const last = turns.at(-1);
+    if (who === 'user' && last?.who === 'user') last.text += `\n\n${text}`;
+    else turns.push({ who, text });
+  };
+  for (const m of req.messages) {
+    if (m.who === 'guide') add('model', JSON.stringify({ reply: m.text, playing: m.playing ?? '', open_support: false }));
+    else {
+      const text = m.blocked ? BLOCKED : m.text;
+      add('user', m.stopped ? `${STOPPED}\n${text}` : text);
+    }
+  }
+  if (req.task === 'notes') add('user', ASK_FOR_NOTES);
+  return turns;
+}
+
+const isText = (v: unknown): v is string => typeof v === 'string';
+
+/** The page's request, read field by field. Nothing here limits how long a message or a conversation is. */
+export function readRequest(body: unknown): { req?: GuideRequest; problem?: string } {
+  const b = body as Partial<GuideRequest> | null;
+  if (!b || typeof b !== 'object' || !Array.isArray(b.messages) || !Array.isArray(b.notes)) return { problem: 'the request has no messages or no notes' };
+  if (b.task !== 'reply' && b.task !== 'notes') return { problem: 'the request doesn’t say what it asks for' };
+  const messages: Message[] = [];
+  for (const m of b.messages as (Partial<Message> | null)[]) {
+    if (!m || (m.who !== 'person' && m.who !== 'guide')) return { problem: 'a message has no author' };
+    if (!isText(m.text) || !m.text.trim()) return { problem: 'a message is empty' };
+    messages.push({
+      who: m.who,
+      text: m.text,
+      ...(m.who === 'guide' && isText(m.playing) && m.playing ? { playing: m.playing } : {}),
+      ...(m.who === 'person' && m.stopped === true ? { stopped: true } : {}),
+      ...(m.who === 'person' && m.blocked === true ? { blocked: true } : {}),
+    });
+  }
+  if (messages[0]?.who !== 'person') return { problem: 'the conversation doesn’t start with the person' };
+  if (b.task === 'reply' && messages.at(-1)!.who !== 'person') return { problem: 'the last message is not the person’s' };
+  const notes: Note[] = [];
+  for (const n of b.notes as (Partial<Note> | null)[]) {
+    if (!n || !isText(n.text) || !isText(n.date) || !/^\d{4}-\d{2}-\d{2}$/.test(n.date) || (n.kind !== 'said' && n.kind !== 'guess')) return { problem: 'a note is not complete' };
+    notes.push({ date: n.date, kind: n.kind, text: n.text });
+  }
+  return { req: { task: b.task, messages, notes } };
+}
+
+/** A reply's JSON as the page may show it, or undefined when it can't be used. */
+export function readReply(task: GuideRequest['task'], text: string): Shown | undefined {
+  let v: Record<string, unknown> | null;
+  try {
+    v = JSON.parse(text) as Record<string, unknown> | null;
+  } catch {
+    return undefined;
+  }
+  if (!v || typeof v !== 'object') return undefined;
+  if (task === 'notes') {
+    if (!Array.isArray(v['notes'])) return undefined;
+    const notes = (v['notes'] as (Partial<Suggestion> | null)[]).flatMap((n) => (n && isText(n.text) && n.text.trim() && (n.kind === 'said' || n.kind === 'guess') ? [{ kind: n.kind, text: n.text.trim() }] : []));
+    return { kind: 'notes', notes };
+  }
+  if (!isText(v['reply']) || !v['reply'].trim()) return undefined;
+  return { kind: 'reply', text: v['reply'].trim(), playing: isText(v['playing']) ? v['playing'].trim() : '', support: v['open_support'] === true };
+}
+
+/** Spending one request: `before` reserves it in the ledger (or throws), `after` settles it. */
+export interface Spend {
+  before(request: ProviderRequest): string;
+  after(key: string, reply: ProviderReply | undefined): void;
+}
+
+/** For made-up replies, which cost nothing. */
+export const FREE: Spend = { before: () => '', after: () => undefined };
+
+export interface Outcome {
+  shown: Shown;
+  /** For the relay's counters and the test script: never sent to the page. */
+  reply?: ProviderReply;
+  error?: ProviderError;
+}
+
+/** Sends one request within the approval's limits. `refused`: the budget allowed no more, and nothing was sent. */
+export async function sendOne(request: ProviderRequest, deps: { provider: Provider; spend: Spend }): Promise<{ reply?: ProviderReply; error?: ProviderError; refused?: true }> {
+  let key: string;
+  try {
+    key = deps.spend.before(request);
+  } catch {
+    return { refused: true };
+  }
+  let reply: ProviderReply;
+  try {
+    reply = await deps.provider.generate(request);
+  } catch (e) {
+    deps.spend.after(key, undefined);
+    return { error: e instanceof ProviderError ? e : new ProviderError('failure', 'the request failed') };
+  }
+  deps.spend.after(key, reply);
+  if (reply.finish && SAFETY_FINISH.includes(reply.finish)) return { reply, error: new ProviderError('blocked', `the reply was cut off (finish: ${reply.finish})`) };
+  return { reply };
+}
+
+/** One answer from the Guide. The person's words are used for this request only: nothing here keeps or logs them. */
+export async function answer(req: GuideRequest, deps: { provider: Provider; instruction: Instruction; spend: Spend; today: string }): Promise<Outcome> {
+  const request: ProviderRequest = {
+    step: 'guide',
+    system: systemFor(deps.instruction, req.notes, deps.today),
+    user: '',
+    schema: req.task === 'notes' ? NOTES_SCHEMA : REPLY_SCHEMA,
+    turns: turnsFor(req),
+  };
+  const { reply, error, refused } = await sendOne(request, deps);
+  if (refused) return { shown: { kind: 'none', why: 'refused' } };
+  if (error) return { shown: { kind: 'none', why: error.kind === 'blocked' ? 'blocked' : 'failure' }, reply, error };
+  return { shown: readReply(req.task, reply!.text) ?? { kind: 'none', why: 'failure' }, reply };
+}

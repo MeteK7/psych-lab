@@ -6,6 +6,7 @@ import { AreaPage } from './pages/area/area-page';
 import { ExperimentPage } from './pages/experiment/experiment-page';
 import { HomePage } from './pages/home/home-page';
 import { RecordsPage } from './pages/records/records-page';
+import type { LabGuidePage } from './pages/lab/guide/lab-guide-page';
 import { exerciseAvailable, inBooth, notInBooth } from './shared/access';
 
 export const routes: Routes = [
@@ -69,6 +70,22 @@ export const routes: Routes = [
     title: 'CS3 with a voice',
     canActivate: [notInBooth],
     data: { footer: 'On this page, what you write is sent to Google’s Gemini so it can reply. This app doesn’t keep it. Google keeps it for a limited time to check for misuse, and doesn’t use it to train its models.' },
+  },
+  // A Conversation Guide (2026-12-16): open conversation, rehearsal and notes, through a local relay or with made-up replies. Lab only, development build only (the page checks).
+  {
+    path: 'lab/guide',
+    loadComponent: () => import('./pages/lab/guide/lab-guide-page').then((m) => m.LabGuidePage),
+    title: 'A Conversation Guide',
+    canActivate: [notInBooth],
+    canDeactivate: [(page: LabGuidePage) => page.mayLeave()],
+    data: { footer: 'On this page, when the AI is connected, what you write is sent to Google’s Gemini so it can reply. Google keeps it for 55 days to check for misuse, and doesn’t use it to train its models. This app doesn’t keep the conversation; notes you save stay in this browser.' },
+  },
+  // CS3 v6 (2026-12-15): two earlier versions, v5 and v6 (English and Turkish). The app has v7. Lab only, development build only (the page checks).
+  {
+    path: 'lab/cs3-v6',
+    loadComponent: () => import('./pages/lab/cs3-v6/lab-cs3-v6-page').then((m) => m.LabCs3V6Page),
+    title: 'CS3: earlier versions',
+    canActivate: [notInBooth],
   },
   // Engine Stage 2 (2026-12-10): other situations in CS3's scene. Lab only, development build only (the page checks).
   {

@@ -1,4 +1,4 @@
-import { CS_NOT_ENOUGH } from '../../../content';
+import { CS_NOT_ENOUGH_V5 } from '../../../content/cs-not-enough-v5';
 import type { RepElement, Statement } from '../../shared/visual';
 import type { Meaning, Reading } from '../meaning';
 
@@ -20,8 +20,8 @@ import type { Meaning, Reading } from '../meaning';
  * isn't stated here. Reported in the review rather than worked around.
  */
 
-const MOVED = CS_NOT_ENOUGH.situation.scenarios.find((s) => s.id === 'meeting_moved')!;
-const PICTURE = CS_NOT_ENOUGH.scene;
+const MOVED = CS_NOT_ENOUGH_V5.situation.scenarios.find((s) => s.id === 'meeting_moved')!;
+const PICTURE = CS_NOT_ENOUGH_V5.scene;
 /** The names beside the people in what happened, from the content. */
 const names = (...ids: string[]) => Object.fromEntries(ids.map((id) => [`el.${id}`, PICTURE.names[id]]));
 
@@ -93,10 +93,10 @@ export const MEETING_MOVED: Meaning = {
   readings,
   first: MOVED.readings[0].id,
   words: {
-    heading: CS_NOT_ENOUGH.fit.facts_label,
+    heading: CS_NOT_ENOUGH_V5.fit.facts_label,
     observed: MOVED.text,
-    note: CS_NOT_ENOUGH.fit.note_always,
-    unnamed: CS_NOT_ENOUGH.fit.something_else,
+    note: CS_NOT_ENOUGH_V5.fit.note_always,
+    unnamed: CS_NOT_ENOUGH_V5.fit.something_else,
     ...Object.fromEntries(MOVED.readings.map((r) => [r.id, r.text])),
     ...names('own', 'manager'),
     'alt.event': PICTURE.alt.drawn['meeting_moved'],
@@ -116,7 +116,7 @@ export const MEETING_MOVED: Meaning = {
  * around the conversation. "Bad idea" and "agree" are about what people think: neither thought is
  * drawn, only what the reading says besides it (something held back; some of them).
  */
-const NO_REACTIONS = CS_NOT_ENOUGH.situation.scenarios.find((s) => s.id === 'no_reactions')!;
+const NO_REACTIONS = CS_NOT_ENOUGH_V5.situation.scenarios.find((s) => s.id === 'no_reactions')!;
 
 const quietReadings: Record<string, Reading> = {
   // "It got buried and people haven't really read it": later messages push it out of view. Not
@@ -180,10 +180,10 @@ export const NO_REACTIONS_MEANING: Meaning = {
   readings: quietReadings,
   first: NO_REACTIONS.readings[0].id,
   words: {
-    heading: CS_NOT_ENOUGH.fit.facts_label,
+    heading: CS_NOT_ENOUGH_V5.fit.facts_label,
     observed: NO_REACTIONS.text,
-    note: CS_NOT_ENOUGH.fit.note_always,
-    unnamed: CS_NOT_ENOUGH.fit.something_else,
+    note: CS_NOT_ENOUGH_V5.fit.note_always,
+    unnamed: CS_NOT_ENOUGH_V5.fit.something_else,
     ...Object.fromEntries(NO_REACTIONS.readings.map((r) => [r.id, r.text])),
     ...names('own', 'group'),
     // The mark by something whose form is unclear ("It wasn't clear what I was suggesting").
@@ -227,13 +227,13 @@ export function findSteps(other: string): Readonly<Record<string, Reading>> {
  * Where two readings can't be told apart without inventing something, they are drawn alike and the
  * caption carries the difference (listed in `alike` on each scene, with why).
  */
-const scenario = (id: string) => CS_NOT_ENOUGH.situation.scenarios.find((s) => s.id === id)!;
+const scenario = (id: string) => CS_NOT_ENOUGH_V5.situation.scenarios.find((s) => s.id === id)!;
 const open: Reading = { elements: [el('anyone', 'presence')], statements: [], origin: 'content' };
 const wordsOf = (sc: ReturnType<typeof scenario>, extra: Record<string, string>) => ({
-  heading: CS_NOT_ENOUGH.fit.facts_label,
+  heading: CS_NOT_ENOUGH_V5.fit.facts_label,
   observed: sc.text,
-  note: CS_NOT_ENOUGH.fit.note_always,
-  unnamed: CS_NOT_ENOUGH.fit.something_else,
+  note: CS_NOT_ENOUGH_V5.fit.note_always,
+  unnamed: CS_NOT_ENOUGH_V5.fit.something_else,
   ...Object.fromEntries(sc.readings.map((r) => [r.id, r.text])),
   ...names('own'),
   'alt.event': PICTURE.alt.drawn[sc.id],

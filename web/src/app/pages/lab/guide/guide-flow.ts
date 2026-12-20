@@ -1,0 +1,101 @@
+import { computed, signal } from '@angular/core';
+
+import type { GuideRequest, Message, Note, Shown, Suggestion } from './guide';
+
+export type Problem = Extract<Shown, { kind: 'none' }>['why'];
+
+/**
+ * A Conversation Guide (Lab only): the conversation's state, held in memory only. It has no set length
+ * and no stages. The person can always write, also after a reply that didn't come. The support panel
+ * opens by itself only when the Guide signals suicide, self-harm or a medical emergency. It doesn't for a
+ * blocked message: that could be about abuse, and someone may see the screen. The page then points to
+ * the button instead. Nothing said is ever dropped, except when the person starts again or leaves.
+ */
+export class GuideFlow {
+  readonly messages = signal<readonly Message[]>([]);
+  readonly waiting = signal(false);
+  /** Why the last message brought no reply, if it didn't. */
+  readonly problem = signal<Problem | null>(null);
+  readonly supportOpen = signal(false);
+  /** The person stopped a rehearsal: told to the Guide with their next message. */
+  private readonly stopped = signal(false);
+  /** Counts conversations, so a reply to an earlier one is ignored. */
+  private round = 0;
+
+  readonly started = computed(() => this.messages().length > 0);
+  readonly hasReply = computed(() => this.messages().some((m) => m.who === 'guide'));
+  /** Who the Guide is playing now, or ''. */
+  readonly playing = computed(() => {
+    if (this.stopped()) return '';
+    return [...this.messages()].reverse().find((m) => m.who === 'guide')?.playing ?? '';
+  });
+
+  /** Adds the person's message. False when there is nothing to send, or a reply is on its way. */
+  say(text: string): boolean {
+    const t = text.trim();
+    if (!t || this.waiting()) return false;
+    this.messages.update((m) => [...m, { who: 'person', text: t, ...(this.stopped() ? { stopped: true } : {}) }]);
+    return true;
+  }
+
+  /** The request for the Guide's next reply, and the conversation it belongs to. */
+  ask(notes: readonly Note[]): { req: GuideRequest; round: number } {
+    this.problem.set(null);
+    this.waiting.set(true);
+    return { req: { task: 'reply', messages: [...this.messages()], notes: [...notes] }, round: this.round };
+  }
+
+  receive(shown: Shown, round: number): void {
+    if (round !== this.round || !this.waiting()) return;
+    this.waiting.set(false);
+    if (shown.kind === 'reply') {
+      this.messages.update((m) => [...m, { who: 'guide', text: shown.text, ...(shown.playing ? { playing: shown.playing } : {}) }]);
+      this.stopped.set(false);
+      if (shown.support) this.supportOpen.set(true);
+      return;
+    }
+    const why = shown.kind === 'none' ? shown.why : 'failure';
+    this.problem.set(why);
+    if (why === 'blocked') this.markLast(true);
+  }
+
+  /** Trying again sends a blocked message as it was written. */
+  retry(): void {
+    this.markLast(false);
+  }
+
+  /** Marks the person's last message as blocked, or takes the mark off. */
+  private markLast(blocked: boolean): void {
+    this.messages.update((all) => {
+      const last = all.at(-1);
+      if (last?.who !== 'person') return all;
+      const { blocked: _, ...rest } = last;
+      return [...all.slice(0, -1), blocked ? { ...rest, blocked } : rest];
+    });
+  }
+
+  stopPlaying(): void {
+    if (this.playing()) this.stopped.set(true);
+  }
+
+  /** Everything said is dropped. */
+  reset(): void {
+    this.round++;
+    this.messages.set([]);
+    this.waiting.set(false);
+    this.problem.set(null);
+    this.supportOpen.set(false);
+    this.stopped.set(false);
+  }
+
+  /** The request for suggested notes, from the conversation as it stands. */
+  askForNotes(notes: readonly Note[]): { req: GuideRequest; round: number } {
+    return { req: { task: 'notes', messages: [...this.messages()], notes: [...notes] }, round: this.round };
+  }
+
+  /** Suggestions for this conversation, or undefined when they came too late or not at all. */
+  suggestions(shown: Shown, round: number): Suggestion[] | 'late' | 'none' {
+    if (round !== this.round) return 'late';
+    return shown.kind === 'notes' ? shown.notes : 'none';
+  }
+}
