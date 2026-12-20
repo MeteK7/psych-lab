@@ -1,0 +1,186 @@
+{
+  "id": "cs-not-enough",
+  "version": "6",
+  "language": "tr",
+  "title": "Elimde yeterince bilgi yok",
+  "steps": {
+    "cs3_situation": "Belirsiz bir durum",
+    "cs3_first": "İlk yorumun",
+    "cs3_fit": "Bunlar da açıklayabilir mi?",
+    "cs3_find": "Öğrenebilir misin?",
+    "cs3_after": "İlk yorumuna yeniden bakış"
+  },
+  "safety": "Bu egzersizler öğrenme, iş ya da arkadaşlık gibi gündelik durumlar için. Kayıp, istismar ya da sağlık kaygıları gibi acı veren deneyimler ya da kriz anları için değiller. Böyle bir durumdaysan güvendiğin biriyle ya da bir destek hattıyla konuş. İstediğin zaman bırakabilirsin.",
+  "situation": {
+    "ask": "Bir durum seç ya da kendi durumunu anlat:",
+    "own_choice": "Kendi durumum",
+    "own_label": "Birkaç kelimeyle anlat: ne gördün ya da duydun? (Bunu yalnızca sen görürsün; kaydedilmez.)",
+    "scenarios": [
+      {
+        "id": "teacher_note",
+        "text": "Öğretmenin ödevine ‘Dersten sonra yanıma gel’ yazıyor.",
+        "readings": [
+          { "id": "in_person", "text": "Geri bildirimi yazıyla değil, yüz yüze anlatmayı tercih ediyor.", "kind": "them" },
+          { "id": "bad_grade", "text": "Notumla ilgili kötü bir haber var.", "kind": "feared" },
+          { "id": "several", "text": "Birkaç öğrenciden yanına gelmesini istiyor.", "kind": "circumstances" },
+          { "id": "fix", "text": "Not kesinleşmeden önce düzeltmem gereken bir şey var.", "kind": "mild" },
+          { "id": "liked", "text": "Bir şeyi beğendi ve onu konuşmak istiyor.", "kind": "positive" }
+        ]
+      },
+      {
+        "id": "no_reply",
+        "text": "Bir arkadaşın bir gündür mesajına cevap vermedi.",
+        "readings": [
+          { "id": "busy", "text": "Şu sıralar çok meşgul.", "kind": "them" },
+          { "id": "dont_want", "text": "Benimle konuşmak istemiyor.", "kind": "feared" },
+          { "id": "properly", "text": "Vakti olunca düzgünce cevap vermek istiyor.", "kind": "positive" },
+          { "id": "bothered", "text": "Söylediğim bir şey onu biraz rahatsız etti.", "kind": "mild" },
+          { "id": "forgot", "text": "Mesajı uygun olmayan bir anda gördü ve unuttu.", "kind": "circumstances" }
+        ]
+      },
+      {
+        "id": "meeting_moved",
+        "text": "Yöneticin haftalık toplantınızı nedenini söylemeden başka bir zamana alıyor.",
+        "readings": [
+          { "id": "slot", "text": "O saate başka bir şey konması gerekti.", "kind": "circumstances" },
+          { "id": "bad_coming", "text": "Beni kötü bir şey bekliyor.", "kind": "feared" },
+          { "id": "attention", "text": "Toplantıya gereken ilgiyi gösterebileceği bir zaman istiyor.", "kind": "positive" },
+          { "id": "pressure", "text": "Üstlerinden baskı görüyor.", "kind": "them" },
+          { "id": "priority", "text": "Bu hafta projem onun önceliği değil.", "kind": "mild" }
+        ]
+      },
+      {
+        "id": "no_reactions",
+        "text": "Bir grup sohbetinde yaptığın öneriye kimse tepki vermiyor.",
+        "readings": [
+          { "id": "buried", "text": "Mesaj aşağıda kaldı ve insanlar onu tam okumadı.", "kind": "circumstances" },
+          { "id": "bad_idea", "text": "Kötü bir fikir olduğunu düşünüyorlar ama söylemek istemiyorlar.", "kind": "feared" },
+          { "id": "waiting", "text": "Herkes başka birinin cevap vermesini bekliyor.", "kind": "them" },
+          { "id": "unclear", "text": "Ne önerdiğim açık değildi.", "kind": "mild" },
+          { "id": "agree", "text": "Bazıları katılıyor ama tepki vermek akıllarına gelmedi.", "kind": "positive" }
+        ]
+      },
+      {
+        "id": "essay_comment",
+        "text": "Yazdığın deneme şu yorumla geri geliyor: ‘İlginç, ama doğru soru bu mu?’",
+        "readings": [
+          { "id": "marking", "text": "Değerlendireceği çok ödev vardı, o yüzden yorum kısa.", "kind": "circumstances" },
+          { "id": "all_wrong", "text": "Denemenin tamamı asıl noktayı kaçırıyor.", "kind": "feared" },
+          { "id": "challenge", "text": "Denemeyi sorgulamaya değecek kadar ilginç buldu.", "kind": "positive" },
+          { "id": "pushes", "text": "Bu öğretmen herkesi böyle zorluyor.", "kind": "them" },
+          { "id": "sharpen", "text": "Sorumun daha net olması gerekiyor.", "kind": "mild" }
+        ]
+      },
+      {
+        "id": "no_hello",
+        "text": "Bir sınıf arkadaşın selam vermeden yanından geçiyor.",
+        "readings": [
+          { "id": "didnt_see", "text": "Beni görmedi.", "kind": "circumstances" },
+          { "id": "dont_like", "text": "Benden hoşlanmıyor.", "kind": "feared" },
+          { "id": "lost_thought", "text": "Kendi düşüncelerine dalmıştı.", "kind": "them" },
+          { "id": "annoyed", "text": "Bir şey yüzünden bana biraz kızgın.", "kind": "mild" },
+          { "id": "awkward", "text": "Çekindi ve selam verip vermemekten emin olamadı.", "kind": "them" }
+        ]
+      }
+    ],
+    "own_readings": [
+      { "id": "about_them", "text": "Bu, onun hayatında olan bir şeyle ilgili.", "kind": "them" },
+      { "id": "feared", "text": "Korktuğum anlama geliyor.", "kind": "feared" },
+      { "id": "circumstances", "text": "Bu benimle değil, koşullarla ilgili.", "kind": "circumstances" },
+      { "id": "small_fix", "text": "Düzeltebileceğim küçük bir şey var.", "kind": "mild" }
+    ]
+  },
+  "first": {
+    "ask": "Sence bu ne anlama geliyor? En yakın olanı seç ya da kendin yaz:",
+    "own_choice": "Kendi yorumum",
+    "own_label": "Birkaç kelimeyle yaz (bunu yalnızca sen görürsün; kaydedilmez)",
+    "certainty": {
+      "label": "Bu yorumun doğru olduğundan ne kadar eminsin?",
+      "min_label": "hiç",
+      "max_label": "tamamen"
+    }
+  },
+  "fit": {
+    "facts_label": "Ne oldu",
+    "yours_label": "Senin düşündüğün",
+    "ask": "Bunlar da olanı açıklayabilir mi? Açıklayabilecekleri işaretle.",
+    "something_else": "Aklıma gelmeyen başka bir şey",
+    "own_label": "Başka bir yorum ekle (isteğe bağlı)",
+    "add": "Ekle",
+    "fits_some": "Olan, seninki de dahil {n} yoruma uyuyor.",
+    "fits_none": "Sana göre yalnızca senin yorumun uyuyor. Doğru olabilir.",
+    "note_always": "Bunlar olasılık, bilgi değil."
+  },
+  "find": {
+    "ask": "Ne yapacaksın?",
+    "options": [
+      {
+        "id": "ask",
+        "label": "Ona soracağım",
+        "follow": "Kendi yorumunu varsaymadan sormanın bir yolu: ‘Ne demek istediğinden emin olamadım. Anlatabilir misin?’"
+      },
+      { "id": "check", "label": "Bir şeyi kendim kontrol edeceğim" },
+      {
+        "id": "wait",
+        "label": "Bekleyeceğim. Muhtemelen netleşir",
+        "follow": "Sonra hâlâ aklındaysa ve hiçbir şey değişmediyse, diğer seçenekler hâlâ duruyor."
+      },
+      {
+        "id": "leave",
+        "label": "Bırakacağım. Öğrenmek mümkün değil ya da buna değmez",
+        "follow": "O zaman dürüst cevap şu: bilmiyorsun. Bu gerçek bir cevap; çözememek değil."
+      }
+    ]
+  },
+  "after": {
+    "reading": "İlk yorumun: ‘{reading}’",
+    "certainty": {
+      "label": "O ilk yoruma dönüp bakınca: şimdi doğru olduğundan ne kadar eminsin?",
+      "min_label": "hiç",
+      "max_label": "tamamen"
+    },
+    "before_now": "Önce {before} · Şimdi {now}",
+    "line_label": "İki cevabın aynı 0–10 çizgisinde",
+    "before": "Önce",
+    "now": "Şimdi",
+    "sentence": "İlk yorumun yine de doğru olabilir. Asıl soru, olanların tek başına sana neyi söyleyebildiği.",
+    "take_label": "Yanına al:",
+    "take": "Gerçekte ne gördüm, üstüne ne ekledim?",
+    "plan_prompt": "Ne zaman yapacağını planlamak ister misin? Bitirdikten sonra bir bağlantı var.",
+    "plan_link": "İlk adımını planla"
+  },
+  "scene": {
+    "own_caption": "Senin yorumun",
+    "names": { "own": "Sen", "manager": "Yönetici", "group": "Grup", "friend": "Arkadaş", "classmate": "Sınıf arkadaşı", "teacher": "Öğretmen" },
+    "marks": { "unclear": "?" },
+    "alt": {
+      "event": "Ortada, olan: {observed} {drawn}",
+      "closed": "Çevresinde, bilinmeyenler için kapalı bir alan.",
+      "marks": "{n} olası açıklamanın her biri için eşit bir işaret.",
+      "looked": "Çevresinde, kesik çizgilerle çizilmiş olası bir açıklama: “{reading}”.",
+      "step": "Yanında, kendi sonraki adımın: “{step}”. Başka hiçbir şey değişmez: her açıklama hâlâ yalnızca olası.",
+      "leave": "Bırakıyorsun: hiçbir şey eklenmez ve her açıklama hâlâ yalnızca olası.",
+      "quiet": "Başka hiçbir şey çizilmiyor.",
+      "drawn": {
+        "teacher_note": "Seninle öğretmenin arasında, üzerine onun notu yazılmış ödevin.",
+        "no_reply": "Seninle arkadaşın arasında, mesajın konuşmada duruyor ve cevabın olacağı yer boş.",
+        "meeting_moved": "Toplantının haftadaki her zamanki günü boş bırakılmış; toplantı haftanın üstüne kaldırılmış çiziliyor, ne daha erken ne daha geç.",
+        "no_reactions": "Seninle grup arasında, önerin konuşmada duruyor ve ona verilecek tepkilerin olacağı yer boş.",
+        "essay_comment": "Seninle öğretmenin arasında, üzerine onun yorumu yazılmış denemen.",
+        "no_hello": "Sınıf arkadaşın yanından geçmiş, yürümeye devam ediyor; yanında, bir selamın yeri boş."
+      },
+      "thoughts": "Senin yanında, olanın dışında, tuttuğun her yorum için aynı küçük düşünce: {list}."
+    }
+  },
+  "why": {
+    "label": "Neden bu egzersiz?",
+    "text": "Bir şey belirsiz olduğunda, örneğin bir mesaja cevap gelmediğinde, zihin boşluğu olası açıklamalar hayal ederek hızla doldurur. Hayal edilen bu açıklamalar, onları destekleyen bir kanıt olmasa bile gerçekmiş gibi gelmeye başlayabilir. Sonra bu varsayımlara tepki verirsin: endişelenirsin, soğuk cevap verirsin ya da geri çekilirsin; bu da sonra olacakları değiştirebilir.\n\nBuradaki beceri, olanı senin ondan çıkardığından ayırmak. O zaman olanların bir şeyi netleştiremediği durumları görebilir, öğrenmeyi ya da açık bırakmayı seçebilirsin. İlk yorumun yine de doğru olabilir: bu, neyi bildiğini bilmekle ilgili.",
+    "moved": [
+      "Doğru olanı seçmiyorsun. Olanın, tek başına, onları birbirinden ayırıp ayıramadığını kontrol ediyorsun.",
+      "Doğru bir cevap yok. Daha düşük bir puan kendiliğinden daha iyi değil; aynı derecede emin kalmak da geçerli.",
+      "Bu, egzersiz sırasında ne kadar emin hissettiğinin değişip değişmediğini gösterir. Yorumun doğru olup olmadığını göstermez."
+    ]
+  },
+  "next_label": "İleri",
+  "finish_label": "Bitir"
+}

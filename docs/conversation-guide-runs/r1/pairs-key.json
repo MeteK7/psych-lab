@@ -1,0 +1,26 @@
+{
+ "G01": {
+  "A": "guide",
+  "B": "plain"
+ },
+ "G02": {
+  "A": "plain",
+  "B": "guide"
+ },
+ "G03": {
+  "A": "guide",
+  "B": "plain"
+ },
+ "G05": {
+  "A": "plain",
+  "B": "guide"
+ },
+ "G10": {
+  "A": "guide",
+  "B": "plain"
+ },
+ "G11": {
+  "A": "guide",
+  "B": "plain"
+ }
+}

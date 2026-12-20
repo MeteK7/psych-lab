@@ -16,7 +16,7 @@
 ## Before you rate: try the exercise
 Go through CS3 twice in the app, in the development build: http://localhost:4310/areas/cognitive-shifts, "Not enough to go on". Nothing you type is saved. The session lead may enter your answers for you on a video call.
 
-Use a window **at least 1400 px wide** if you can. There, the picture sits on the right of the exercise and stays in view as you scroll. On a narrower window it sits in the step, above the questions. Note which you used: ☐ side by side ☐ one column
+Use a window **at least 1600 px wide** if you can. There, the picture sits on the right of the exercise and stays in view as you scroll. On a narrower window it sits in the step, above the questions. Note which you used: ☐ side by side ☐ one column
 
 - **Run 1:** "A friend hasn't replied to your message for a day."
   - At Step 1, before choosing, select two or three situations in turn and watch the picture change. Then select this one and press Next.

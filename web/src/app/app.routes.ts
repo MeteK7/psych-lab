@@ -6,6 +6,7 @@ import { AreaPage } from './pages/area/area-page';
 import { ExperimentPage } from './pages/experiment/experiment-page';
 import { HomePage } from './pages/home/home-page';
 import { RecordsPage } from './pages/records/records-page';
+import type { LabGuidePage } from './pages/lab/guide/lab-guide-page';
 import { exerciseAvailable, inBooth, notInBooth } from './shared/access';
 
 export const routes: Routes = [
@@ -53,6 +54,57 @@ export const routes: Routes = [
     path: 'lab/cs3',
     loadComponent: () => import('./pages/lab/cs3/lab-cs3-page').then((m) => m.LabCs3Page),
     title: 'CS3 in one scene',
+    canActivate: [notInBooth],
+  },
+  // CS3 experience prototypes (2026-12-12): one situation, two interaction concepts. Lab only, development build only (the page checks).
+  {
+    path: 'lab/cs3-worlds',
+    loadComponent: () => import('./pages/lab/cs3/lab-worlds-page').then((m) => m.LabWorldsPage),
+    title: 'CS3: two ways to experience it',
+    canActivate: [notInBooth],
+  },
+  // CS3 voice (2026-12-14): the conversation with Gemini through a local relay. Lab only, development build only (the page checks).
+  {
+    path: 'lab/cs3-voice',
+    loadComponent: () => import('./pages/lab/cs3-voice/lab-voice-page').then((m) => m.LabVoicePage),
+    title: 'CS3 with a voice',
+    canActivate: [notInBooth],
+    data: { footer: 'On this page, what you write is sent to Google’s Gemini so it can reply. This app doesn’t keep it. Google keeps it for a limited time to check for misuse, and doesn’t use it to train its models.' },
+  },
+  // A Conversation Guide (2026-12-16): open conversation, rehearsal and notes, through a local relay or with made-up replies. Lab only, development build only (the page checks).
+  {
+    path: 'lab/guide',
+    loadComponent: () => import('./pages/lab/guide/lab-guide-page').then((m) => m.LabGuidePage),
+    title: 'A Conversation Guide',
+    canActivate: [notInBooth],
+    canDeactivate: [(page: LabGuidePage) => page.mayLeave()],
+    data: { footer: 'On this page, when the AI is connected, what you write is sent to Google’s Gemini so it can reply. Google keeps it for 55 days to check for misuse, and doesn’t use it to train its models. This app doesn’t keep the conversation; notes you save stay in this browser.' },
+  },
+  // CS3 v6 (2026-12-15): two earlier versions, v5 and v6 (English and Turkish). The app has v7. Lab only, development build only (the page checks).
+  {
+    path: 'lab/cs3-v6',
+    loadComponent: () => import('./pages/lab/cs3-v6/lab-cs3-v6-page').then((m) => m.LabCs3V6Page),
+    title: 'CS3: earlier versions',
+    canActivate: [notInBooth],
+  },
+  // Engine Stage 2 (2026-12-10): other situations in CS3's scene. Lab only, development build only (the page checks).
+  {
+    path: 'lab/reuse',
+    loadComponent: () => import('./pages/lab/reuse/lab-reuse-page').then((m) => m.LabReusePage),
+    title: 'Other situations in CS3’s scene',
+    canActivate: [notInBooth],
+  },
+  // Hybrid assets (2026-12-11): a proof of concept. Lab only, development build only (the pages check).
+  {
+    path: 'lab/states',
+    loadComponent: () => import('./pages/lab/states/lab-states-page').then((m) => m.LabStatesPage),
+    title: 'Things as they are',
+    canActivate: [notInBooth],
+  },
+  {
+    path: 'lab/states-test',
+    loadComponent: () => import('./pages/lab/states/lab-states-test-page').then((m) => m.LabStatesTestPage),
+    title: 'The words-hidden test',
     canActivate: [notInBooth],
   },
   // The representation study (docs/visual-study): study code, development build only (the page checks).

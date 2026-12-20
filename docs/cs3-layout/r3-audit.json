@@ -1,0 +1,182 @@
+[
+  {
+    "config": "side by side 1600 light",
+    "situation": "teacher_note",
+    "problems": [],
+    "errors": 0
+  },
+  {
+    "config": "side by side 1600 light",
+    "situation": "no_reply",
+    "problems": [],
+    "errors": 0
+  },
+  {
+    "config": "side by side 1600 light",
+    "situation": "meeting_moved",
+    "problems": [],
+    "errors": 0
+  },
+  {
+    "config": "side by side 1600 light",
+    "situation": "no_reactions",
+    "problems": [],
+    "errors": 0
+  },
+  {
+    "config": "side by side 1600 light",
+    "situation": "essay_comment",
+    "problems": [],
+    "errors": 0
+  },
+  {
+    "config": "side by side 1600 light",
+    "situation": "no_hello",
+    "problems": [],
+    "errors": 0
+  },
+  {
+    "config": "one column 1440 light",
+    "situation": "teacher_note",
+    "problems": [],
+    "errors": 0
+  },
+  {
+    "config": "one column 1440 light",
+    "situation": "no_reply",
+    "problems": [],
+    "errors": 0
+  },
+  {
+    "config": "one column 1440 light",
+    "situation": "meeting_moved",
+    "problems": [],
+    "errors": 0
+  },
+  {
+    "config": "one column 1440 light",
+    "situation": "no_reactions",
+    "problems": [],
+    "errors": 0
+  },
+  {
+    "config": "one column 1440 light",
+    "situation": "essay_comment",
+    "problems": [],
+    "errors": 0
+  },
+  {
+    "config": "one column 1440 light",
+    "situation": "no_hello",
+    "problems": [],
+    "errors": 0
+  },
+  {
+    "config": "side by side 1920 dark, reduced motion",
+    "situation": "teacher_note",
+    "problems": [],
+    "errors": 0
+  },
+  {
+    "config": "side by side 1920 dark, reduced motion",
+    "situation": "no_reply",
+    "problems": [],
+    "errors": 0
+  },
+  {
+    "config": "side by side 1920 dark, reduced motion",
+    "situation": "meeting_moved",
+    "problems": [],
+    "errors": 0
+  },
+  {
+    "config": "side by side 1920 dark, reduced motion",
+    "situation": "no_reactions",
+    "problems": [],
+    "errors": 0
+  },
+  {
+    "config": "side by side 1920 dark, reduced motion",
+    "situation": "essay_comment",
+    "problems": [],
+    "errors": 0
+  },
+  {
+    "config": "side by side 1920 dark, reduced motion",
+    "situation": "no_hello",
+    "problems": [],
+    "errors": 0
+  },
+  {
+    "config": "side by side 1600 forced colours",
+    "situation": "teacher_note",
+    "problems": [],
+    "errors": 0
+  },
+  {
+    "config": "side by side 1600 forced colours",
+    "situation": "no_reply",
+    "problems": [],
+    "errors": 0
+  },
+  {
+    "config": "side by side 1600 forced colours",
+    "situation": "meeting_moved",
+    "problems": [],
+    "errors": 0
+  },
+  {
+    "config": "side by side 1600 forced colours",
+    "situation": "no_reactions",
+    "problems": [],
+    "errors": 0
+  },
+  {
+    "config": "side by side 1600 forced colours",
+    "situation": "essay_comment",
+    "problems": [],
+    "errors": 0
+  },
+  {
+    "config": "side by side 1600 forced colours",
+    "situation": "no_hello",
+    "problems": [],
+    "errors": 0
+  },
+  {
+    "config": "200% zoom of 1600 (800 css px)",
+    "situation": "teacher_note",
+    "problems": [],
+    "errors": 0
+  },
+  {
+    "config": "200% zoom of 1600 (800 css px)",
+    "situation": "no_reply",
+    "problems": [],
+    "errors": 0
+  },
+  {
+    "config": "200% zoom of 1600 (800 css px)",
+    "situation": "meeting_moved",
+    "problems": [],
+    "errors": 0
+  },
+  {
+    "config": "200% zoom of 1600 (800 css px)",
+    "situation": "no_reactions",
+    "problems": [],
+    "errors": 0
+  },
+  {
+    "config": "200% zoom of 1600 (800 css px)",
+    "situation": "essay_comment",
+    "problems": [],
+    "errors": 0
+  },
+  {
+    "config": "200% zoom of 1600 (800 css px)",
+    "situation": "no_hello",
+    "problems": [],
+    "errors": 0
+  }
+]

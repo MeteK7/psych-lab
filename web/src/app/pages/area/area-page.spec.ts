@@ -148,7 +148,7 @@ describe('AreaPage', () => {
         'Perspective-getting',
         'Stepping back (self-distancing)',
       ]);
-      expect(cards.map((c) => /About (\d+) minutes/.exec(c.textContent ?? '')?.[1])).toEqual(['5', '5', '4', '6']);
+      expect(cards.map((c) => /About (\d+) minutes/.exec(c.textContent ?? '')?.[1])).toEqual(['5', '5', '8', '6']);
       // Its own topic (camera-angle-design.md §1).
       expect(root.textContent).toContain('When you keep replaying a moment');
       expect(root.textContent).toContain('without anything you write');

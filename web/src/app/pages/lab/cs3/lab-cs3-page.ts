@@ -1,7 +1,8 @@
 import { Component, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { CS_NOT_ENOUGH, fill } from '../../../../content';
+import { fill } from '../../../../content';
+import { CS_NOT_ENOUGH_V5 } from '../../../../content/cs-not-enough-v5';
 import { CardPick } from '../../../experiences/cognitive-shifts/card-pick';
 import { fitNote } from '../../../experiences/cognitive-shifts/cs-logic';
 import { RatingScale } from '../../../shared/rating-scale';
@@ -234,14 +235,14 @@ const NONE: Values = {};
 export class LabCs3Page {
   protected readonly env = inject(AppEnvironment);
   private readonly injector = inject(Injector);
-  protected readonly c = CS_NOT_ENOUGH;
+  protected readonly c = CS_NOT_ENOUGH_V5;
   protected readonly scenes = CS3_SCENES;
   protected readonly sceneId = signal(CS3_SCENES[0].id);
   protected readonly scene = computed(() => this.scenes.find((s) => s.id === this.sceneId())!);
   protected readonly m = computed(() => this.scene().meaning);
   protected readonly none = NONE;
   protected readonly sets = ART_SETS;
-  protected readonly cards = computed(() => CS_NOT_ENOUGH.situation.scenarios.find((s) => s.id === this.sceneId())!.readings);
+  protected readonly cards = computed(() => CS_NOT_ENOUGH_V5.situation.scenarios.find((s) => s.id === this.sceneId())!.readings);
 
   protected readonly direction = signal<Direction>('in-place');
   protected readonly scheme = signal<SurfaceScheme>('light');

@@ -25,7 +25,7 @@ const PRIVATE = 'PRIVATE';
 describe('MCII rules', () => {
   it('knows its own steps', () => {
     expect(isMciiStage('mcii_plan')).toBe(true);
-    expect(isMciiStage('cs3_first')).toBe(false);
+    expect(isMciiStage('cs3_tell')).toBe(false);
     expect(isMciiStage(undefined)).toBe(false);
   });
 

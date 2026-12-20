@@ -54,7 +54,8 @@
 | `web/src/content/mcii.v2.json` | 2 | Your wish, and what's in the way (development only; also see `mcii-design.md` §7) |
 | `web/src/content/science/mcii.v1.json` | 1 | Why this exercise? (Your wish, and what's in the way) |
 | `web/src/content/science/sources-mcii.v1.json` | 1 | Sources in that explanation |
-| `web/src/content/cs-not-enough.v5.json`, block `scene` | 5 | CS3's picture: the look buttons, the words in the picture, the text alternatives (development only; review with `cs3-picture-review-form.md` part B) |
+| `web/src/content/cs-not-enough.v7.json` | 7 | Not enough to go on (development only; with `cs3-v7-full-description.md`, which lists every text and when it appears) |
+| `web/src/content/science/cs-not-enough.v2.json` | 2 | Why this exercise? (Not enough to go on) |
 | `web/src/app/flow/conditions.ts` | — | Card names, descriptions, method names, "What happens" lists |
 | `web/src/app/areas.ts` | — | Home and area texts |
 | `web/src/app/pages/experiment/experiment-texts.ts` | — | My experiment page |
@@ -64,4 +65,4 @@ Add one row per reviewer per file. "Result" is **pass** or **changes needed**; l
 
 | Date | Reviewer | File | Version | Result | Notes and changes |
 |---|---|---|---|---|---|
-| | | | | | |
+| 2026-12-10 | Project owner, who also approved the texts | `web/src/content/cs-not-enough.v5.json` | 5 | Pass, for development only | Not an independent review: at least one other reviewer is still needed, and `cognitive-shifts-review-plan.md` §2 asks for three besides the owner. No changes |

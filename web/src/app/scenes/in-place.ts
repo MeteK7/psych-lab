@@ -3,6 +3,8 @@ import type { RepElement, Statement } from '../shared/visual';
 import { Box, STYLE, bubble, calendar, card, circle, line, person, rect } from './objects';
 import type { Meaning, Reading } from './meaning';
 import { drawable } from './meaning';
+import { arrange } from './arrange';
+import { Told, apartSets, byName, namedIn, ownScene, thing as thingBy } from './own-scene';
 
 /**
  * The in-place composition: CS3 Stage 1a in the Visual Lab (2026-12-03), moved here for CS3 itself
@@ -17,6 +19,10 @@ import { drawable } from './meaning';
  * from its reported and implied statements, each reading from its own possible statements, each
  * drawn by a rule for its predicate, at the anchors the event's elements left. Nothing here names a
  * domain or a scenario (the domain-word audit runs on this file).
+ *
+ * An explanation that says nothing about anything in the event has nothing to be drawn around: it is
+ * drawn as a small scene of its own, beside the event (own-scene.ts). An event of things alone takes less
+ * room, so there is more around it (engine Stage 2, 2026-12-10).
  *
  * Phases, for an exercise's steps:
  * - `event`: what happened, and the region closed. Nothing about any explanation.
@@ -33,8 +39,10 @@ const AROUND: Box = { x: 24, y: 44, w: 912, h: 432 };
 /** What happened, in the middle. */
 const EVENT: Box = { x: 224, y: 160, w: 512, h: 288 };
 const FLOOR = EVENT.y + EVENT.h - 14;
+/** What happened, when no one is in it and nothing is said or placed there: smaller, with more room around it. */
+const THINGS_ALONE: Box = { ...EVENT, x: 330, w: 300 };
 /** The region's free parts: beside the event on each side, and above it. */
-const SIDE = { left: { x0: AROUND.x + 14, x1: EVENT.x - 14 }, right: { x0: EVENT.x + EVENT.w + 14, x1: AROUND.x + AROUND.w - 14 } } as const;
+const sidesOf = (event: Box) => ({ left: { x0: AROUND.x + 14, x1: event.x - 14 }, right: { x0: event.x + event.w + 14, x1: AROUND.x + AROUND.w - 14 } });
 const TOP: Box = { x: EVENT.x, y: AROUND.y + 50, w: EVENT.w, h: EVENT.y - AROUND.y - 58 };
 
 type Side = 'left' | 'right';
@@ -45,6 +53,8 @@ interface Anchor extends Box {
 /** What the event drew, and where: each element's box, the side it stands on, and the places it left empty. */
 export interface Placed {
   els: SceneElement[];
+  /** The room what happened takes. */
+  event: Box;
   at: ReadonlyMap<string, Anchor>;
   /** Places the event leaves empty (where something was): an explanation may fill them, dashed. */
   vacated: ReadonlySet<string>;
@@ -71,6 +81,7 @@ export function depictEvent(m: Meaning): Placed {
 
   // The people: the viewer on the left, the others on the right; each named above.
   const people = m.rep.elements.filter((e) => e.kind === 'presence' && look(e.id) === 'figure' && about(e.id).length);
+  const event = people.length || m.rep.elements.some((e) => ['thread', 'page', 'sequence'].includes(look(e.id))) ? EVENT : THINGS_ALONE;
   const viewer = people.find((e) => e.own);
   const rest = people.filter((e) => !e.own).slice(0, 2);
   const members = new Map<string, Box[]>();
@@ -201,6 +212,44 @@ export function depictEvent(m: Meaning): Placed {
     at.set(to, box);
   }
 
+  // A thing moved along in time: the way it goes, where it was (its outline, empty) and where it is now.
+  // How far isn't drawn to any scale: the way has no days on it.
+  for (const s of ss.filter((x) => x.say.p === 'shifts')) {
+    const { what, later } = s.say as { what: string; later: boolean };
+    if (at.has(what) || vacated.size) continue;
+    const [x0, x1] = [event.x + 26, event.x + event.w - 26];
+    const foot = FLOOR - 36;
+    const w = 72;
+    const [first, second] = [x0 + 28, x1 - 92];
+    const [was, now] = later ? [first, second] : [second, first];
+    const top = foot - w * 1.6;
+    const r = { look, words: m.words };
+    els.push(
+      line(`${what}-way`, [x0, foot], [x1, foot], STYLE.fine, [s.id], 'The way time goes: to the right.'),
+      line(`${what}-way-head-1`, [x1 - 9, foot - 7], [x1, foot], STYLE.fine, [s.id], 'The way time goes: to the right.'),
+      line(`${what}-way-head-2`, [x1 - 9, foot + 7], [x1, foot], STYLE.fine, [s.id], 'The way time goes: to the right.'),
+      ...thingBy({ ...r, style: STYLE.open }, what, was, foot, w, [s.id], 'Where it was: only its outline.').map((e) => ({ ...e, id: `${e.id}-was`, ...(e.kind === 'label' ? { names: (e.names ?? []).map((n) => `${n}-was`) } : {}) }) as SceneElement),
+      kit.path(`${what}-moved`, `M${was} ${top - 10}Q${(was + now) / 2} ${top - 62} ${now - (later ? 4 : -4)} ${top - 12}`, STYLE.hair, [s.id], later ? 'It moved along: later than it was.' : 'It moved back: earlier than it was.'),
+      line(`${what}-moved-head-1`, [now - (later ? 15 : -15), top - 14], [now - (later ? 4 : -4), top - 12], STYLE.hair, [s.id], 'To here.'),
+      line(`${what}-moved-head-2`, [now - (later ? 7 : -7), top - 23], [now - (later ? 4 : -4), top - 12], STYLE.hair, [s.id], 'To here.'),
+      ...thingBy({ ...r, style: STYLE.key }, what, now, foot, w, [s.id], 'Where it is now.'),
+    );
+    at.set(what, { x: now - 6, y: top, w: w + 6, h: foot - top });
+  }
+
+  // Nothing above draws any of it: things alone, arranged by what is said of them; and failing that, what it
+  // names, by name alone, and nothing claimed of it.
+  if (!els.length && ss.length) {
+    const told: Told = { ss, elements, look, count: (id) => countOf(elements.get(id)), words: m.words, id: 'base:observed' };
+    const about = m.rep.statements.flatMap((s) => (s.say.p === 'question' ? [s.say.about] : []));
+    const asked = ss.find((s) => about.includes(s.id));
+    const focus = asked && namedIn(asked, elements)[0];
+    const things = arrange({ ...told, phases, focus }, { x: event.x + 14, y: event.y + 40, w: event.w - 28, h: FLOOR - event.y - 40 });
+    els.push(...(things.els.length ? things.els : byName(told, { ...event, y: event.y + 30, h: event.h - 30 })));
+    things.at.forEach((box, id) => at.set(id, box));
+    if (!things.els.length) for (const e of els) if (e.kind === 'shape' && e.geometry.type === 'rect') at.set(e.id, { x: e.geometry.x, y: e.geometry.y, w: e.geometry.width, h: e.geometry.height });
+  }
+
   // Something not given by one to another: where it would be, left empty, beside the one who didn't give it.
   for (const s of ss.filter((x) => x.say.p === 'exchange-absent')) {
     const say = s.say as { from: string; to: string };
@@ -210,7 +259,7 @@ export function depictEvent(m: Meaning): Placed {
     const x = a.side === 'right' ? a.x - w - 26 : a.x + a.w + 26;
     els.push(...bubble(`${say.from}-unsaid`, x, a.y - 30, w, 2, a.side === 'right' ? 'right' : 'left', STYLE.open, [s.id], 'What wasn’t said: its place, empty.').filter((e) => e.id.endsWith('-shape')));
   }
-  return { els, at, vacated, members, surface };
+  return { els, event, at, vacated, members, surface };
 }
 
 /** A small clock, for a later time. */
@@ -232,9 +281,13 @@ export function depictAround(m: Meaning, r: Reading, placed: Placed, step = fals
   const thing = step ? STYLE.intended : STYLE.open;
   const out: SceneElement[] = [];
   // How far down each side is already used, so things on one side stack, never overlap.
-  const used: Record<Side, number> = { left: EVENT.y + 40, right: EVENT.y + 40 };
+  const used: Record<Side, number> = { left: placed.event.y + 40, right: placed.event.y + 40 };
+  const SIDE = sidesOf(placed.event);
+  // The sides something is drawn at, so a scene of its own takes a free one.
+  const taken = new Set<Side>();
   const sideOf = (a: Anchor | undefined): Side => a?.side ?? 'right';
   const stack = (side: Side, h: number) => {
+    taken.add(side);
     const y = used[side];
     used[side] += h + 12;
     return { x: (SIDE[side].x0 + SIDE[side].x1) / 2, y };
@@ -261,6 +314,7 @@ export function depictAround(m: Meaning, r: Reading, placed: Placed, step = fals
       const { x, y } = stack(side, 34);
       out.push(...clock(id, x, y + 17, thing, cites, why));
     } else if (l === 'figure') {
+      taken.add(side);
       out.push(...person(id, (SIDE[side].x0 + SIDE[side].x1) / 2, FLOOR, 'standing', 0.8, cites, why, true));
     } else entries(id, side, cites, why);
   };
@@ -284,7 +338,7 @@ export function depictAround(m: Meaning, r: Reading, placed: Placed, step = fals
           drawNew(other, side, [s.id], step ? 'What they would wait for.' : 'Something waiting for them, not known.');
           // A dotted lead from it to the edge of what happened, on their side: it is theirs, and still outside what is known.
           const y = top + 14;
-          const [x0, x1] = side === 'left' ? [(SIDE.left.x0 + SIDE.left.x1) / 2 + 42, EVENT.x] : [EVENT.x + EVENT.w, (SIDE.right.x0 + SIDE.right.x1) / 2 - 42];
+          const [x0, x1] = side === 'left' ? [(SIDE.left.x0 + SIDE.left.x1) / 2 + 42, placed.event.x] : [placed.event.x + placed.event.w, (SIDE.right.x0 + SIDE.right.x1) / 2 - 42];
           if (look(other) !== 'figure' && look(other) !== 'clock' && !(look(other) === 'bubble' && placed.surface)) out.push(line(`${other}-toward`, [x0 + 4, y], [x1 - 4, y], thing, [s.id], 'Toward them, from outside what is known.'));
         }
         break;
@@ -316,6 +370,7 @@ export function depictAround(m: Meaning, r: Reading, placed: Placed, step = fals
         } else if (from && !to) {
           // To others who aren't in what happened: a few of them, open, beyond the sender, each with what was sent.
           const side = sideOf(from);
+          taken.add(side);
           const n = countOf(elements.get(say['to']));
           const cx = (SIDE[side].x0 + SIDE[side].x1) / 2;
           for (let k = 0; k < n; k++) {
@@ -325,6 +380,7 @@ export function depictAround(m: Meaning, r: Reading, placed: Placed, step = fals
           }
         } else if (to && !from) {
           const side = sideOf(to);
+          taken.add(side);
           const raised = ss.some((x) => x.say.p === 'above' && (x.say as { a: string }).a === say['from']);
           const above = ss.find((x) => x.say.p === 'above' && (x.say as { a: string }).a === say['from']);
           const cx = (SIDE[side].x0 + SIDE[side].x1) / 2 + (side === 'right' ? 18 : -18);
@@ -427,6 +483,49 @@ export function depictAround(m: Meaning, r: Reading, placed: Placed, step = fals
         break;
     }
   }
+  // What says nothing about anything in the event, and so wasn't drawn around it: a small scene of its own
+  // beside it, each set of statements that go together on a side of its own (the right first).
+  const cited = new Set(out.flatMap((e) => ('purpose' in e && e.purpose ? kit.citesOf(e.purpose) : [])));
+  // With no one in the event, an explanation about a thing in it has that thing in its own scene again.
+  const alone = placed.event === THINGS_ALONE;
+  const loose = ss.filter((s) => !cited.has(s.id) && namedIn(s, elements).length && (alone || !namedIn(s, elements).some((id) => placed.at.has(id))));
+  // Asked for a cause, an explanation may have brought about what it is about: an open lead to the event says so, as possibly.
+  const why = m.rep.statements.some((s) => s.say.p === 'question' && s.say.asks === 'cause');
+  const besideEvent = (side: Side, set: readonly Statement[], lead: boolean): boolean => {
+    const frame: Box = { x: side === 'right' ? SIDE.right.x0 + 24 : SIDE.left.x0, y: EVENT.y, w: SIDE[side].x1 - SIDE[side].x0 - 24, h: EVENT.h };
+    const box: Box = { x: frame.x + 14, y: frame.y + 14, w: frame.w - 28, h: FLOOR - frame.y - 14 };
+    const here = new Map([...elements].filter(([id]) => (lead && alone) || !placed.at.has(id)));
+    const told: Told = { ss: set, elements: here, look, count: (id) => countOf(here.get(id)), words: m.words, ...(step ? { style: thing } : {}), id: 'base:possible' };
+    const own = lead ? ownScene(told, box) : [];
+    const scene = lead && !own.length ? arrange(told, box).els : own;
+    const drawn = scene.length ? scene : byName(told, box);
+    if (!drawn.length) return false;
+    out.push(
+      rect(`frame-${side}`, frame.x, frame.y, frame.w, frame.h, 14, STYLE.screen, ['base:possible'], 'A place of its own for the explanation, beside what happened.'),
+      rect(`frame-${side}-edge`, frame.x, frame.y, frame.w, frame.h, 14, { role: 'subject', line: 'fine', dash: 'tentative' }, ['base:possible'], 'Its edge, dashed: all of it only possible.'),
+      ...drawn,
+    );
+    if (lead && why && !step) {
+      const [from, tip] = side === 'right' ? [frame.x - 4, placed.event.x + placed.event.w + 4] : [frame.x + frame.w + 4, placed.event.x - 4];
+      const back = side === 'right' ? 7 : -7;
+      const y = EVENT.y + EVENT.h / 2;
+      // Said to have brought about something that happened: the lead is how that is drawn.
+      const brought = set.filter((s) => s.say.p === 'causes' && m.rep.statements.some((x) => x.id === (s.say as { effect: string }).effect)).map((s) => s.id);
+      out.push(
+        line(`lead-${side}`, [from, y], [tip, y], STYLE.open, ['base:possible', ...brought], 'What might have brought it about: from the explanation to what happened.'),
+        line(`lead-${side}-1`, [tip + back, y - 6], [tip, y], STYLE.fine, ['base:possible'], 'Towards what happened.'),
+        line(`lead-${side}-2`, [tip + back, y + 6], [tip, y], STYLE.fine, ['base:possible'], 'Towards what happened.'),
+      );
+    }
+    return true;
+  };
+  for (const set of apartSets(loose, elements)) {
+    const side = (['right', 'left'] as const).find((x) => !taken.has(x));
+    if (!side) break;
+    if (besideEvent(side, set, true)) taken.add(side);
+  }
+  // What names something in the event and that no rule draws: the rest of what it names, by name alone.
+  if (!out.length && ss.length) besideEvent('right', ss, false);
   // Someone the reading names and says nothing more of: left open, on the far side.
   if (!ss.length && !step) {
     const who = r.elements.find((e) => e.kind === 'presence');
@@ -445,6 +544,66 @@ export interface InPlaceView {
   focus: string | null;
   /** The viewer's own step (`step` only). */
   step?: { id: string; reading: Reading };
+  /**
+   * Readings held as thoughts beside the viewer, in order (CS3 v6, Lab): each the same small thought,
+   * outside what happened. With none, nothing changes.
+   */
+  thoughts?: readonly string[];
+  /**
+   * Every reading that could be held, in the order of their seats (nearest the viewer first): each keeps
+   * its own seat, so holding one more never moves the others. Without it, thoughts sit in their own order.
+   */
+  seating?: readonly string[];
+}
+
+/** A thought: one size for every one, so none outweighs another; room for three lines of the content's words. */
+export const THOUGHT = { w: 164, h: 62, gap: 8 } as const;
+
+/**
+ * Where thoughts go: a column on the viewer's side and a row above what happened, all in the region of
+ * what isn't known (they are possibilities), never inside what happened; nearest `to` first.
+ */
+export function thoughtCells(to: readonly [number, number]): Box[] {
+  const x = AROUND.x + 12;
+  const y = AROUND.y + 10;
+  const column = Array.from({ length: 6 }, (_, k) => ({ x, y: y + k * (THOUGHT.h + THOUGHT.gap), w: THOUGHT.w, h: THOUGHT.h }));
+  const row = Array.from({ length: 3 }, (_, k) => ({ x: x + (k + 1) * (THOUGHT.w + THOUGHT.gap), y, w: THOUGHT.w, h: THOUGHT.h }));
+  const away = (b: Box) => Math.hypot(b.x + b.w / 2 - to[0], b.y + b.h / 2 - to[1]);
+  return [...column, ...row].map((b, k) => ({ b, k })).sort((p, q) => away(p.b) - away(q.b) || p.k - q.k).map(({ b }) => b);
+}
+
+/**
+ * The thoughts, each the same open shape (dashed: only possible) with two small dots towards the viewer,
+ * and the reading's own words inside. The person's own words are never among them: a reading they wrote
+ * is named by the content's caption.
+ */
+function depictThoughts(ids: readonly string[], placed: Placed, m: Meaning, seating?: readonly string[]): SceneElement[] {
+  const viewer = m.rep.elements.find((e) => e.own);
+  const at = viewer ? placed.at.get(viewer.id) : undefined;
+  // Towards the viewer's head; with no viewer drawn, towards the left edge of what happened.
+  const target: [number, number] = at ? [at.x + at.w / 2, at.y + 14] : [placed.event.x, placed.event.y + placed.event.h / 2];
+  const cells = thoughtCells(target);
+  return ids.flatMap((id, k) => {
+    const seat = seating?.indexOf(id) ?? -1;
+    const b = cells[seat >= 0 ? seat : k];
+    if (!b) return [];
+    const px = Math.min(Math.max(target[0], b.x), b.x + b.w);
+    const py = Math.min(Math.max(target[1], b.y), b.y + b.h);
+    const len = Math.hypot(target[0] - px, target[1] - py) || 1;
+    const [dx, dy] = [(target[0] - px) / len, (target[1] - py) / len];
+    const els: SceneElement[] = [
+      rect(`thought-${id}`, b.x, b.y, b.w, b.h, 14, STYLE.open, [id], 'A thought beside the viewer: only possible, the same size as every other.'),
+      circle(`thought-${id}-near`, px + dx * 8, py + dy * 8, 3.5, STYLE.hair, [id], 'Says it is a thought, and whose.'),
+      circle(`thought-${id}-far`, px + dx * 17, py + dy * 17, 2, STYLE.hair, [id], 'Says it is a thought, and whose.'),
+      kit.label(`thought-${id}-words`, id, [b.x + b.w / 2, b.y + 20], 'middle', [id], 'The reading, in the content’s own words.', { width: b.w - 20, tone: 'label-soft', names: [`thought-${id}`] }),
+    ];
+    const lead = els[0].id;
+    return els.map((e, n) =>
+      n === 0
+        ? ({ ...e, enter: { effect: 'fade', why: 'A reading held beside the viewer.' }, exit: { effect: 'fade', why: 'It is no longer held.' } } as SceneElement)
+        : ({ ...e, enter: { with: lead }, exit: { with: lead } } as SceneElement),
+    );
+  });
 }
 
 /** Named for the reading, entering together and leaving together, led by its first shape. */
@@ -475,7 +634,7 @@ export function composeInPlace(m: Meaning, view: InPlaceView, alt: string, as?: 
     // its edge, dotted, says it is closed.
     path('around', kit.roundedRect(AROUND.x, AROUND.y, AROUND.w, AROUND.h, 20), { role: 'mid', material: 'tonal', line: 'hair' }, ['base:possible'], 'What isn’t known: around what happened. Closed until an explanation is looked at.', {}, ['concept']),
     path('around-edge', kit.roundedRect(AROUND.x, AROUND.y, AROUND.w, AROUND.h, 20), { role: 'subject', line: 'fine', dash: 'tentative' }, ['base:possible'], 'Its edge: closed, and only possible.', {}, ['concept']),
-    path('event', kit.roundedRect(EVENT.x, EVENT.y, EVENT.w, EVENT.h, 14), { role: 'ground', material: 'tonal', line: 'fine' }, ['base:observed'], 'What happened: solid, in the middle, the same in every state.', {}, ['concept']),
+    path('event', kit.roundedRect(placed.event.x, placed.event.y, placed.event.w, placed.event.h, 14), { role: 'ground', material: 'tonal', line: 'fine' }, ['base:observed'], 'What happened: solid, in the middle, the same in every state.', {}, ['concept']),
   ];
   const forms: SceneElement[] = [...placed.els];
   const around = focus ? together(focus, depictAround(m, m.readings[focus], placed), 'Another explanation is looked at: it is drawn around what happened, which stays as it is.') : [];
@@ -487,18 +646,21 @@ export function composeInPlace(m: Meaning, view: InPlaceView, alt: string, as?: 
   const captionChange = lead ? { enter: { with: lead } } : { enter: { effect: 'fade', why: 'Names the explanation now looked at.' } };
   if (view.phase === 'step' && view.step) forms.push(...together(view.step.id, depictAround(m, view.step.reading, placed, true), 'Their own next step, at their side: not an outcome.'));
 
+  // Thoughts beside the viewer, where asked for: they take the marks' place.
+  const thoughts = (view.thoughts ?? []).filter((id) => m.words[id]);
+  if (thoughts.length) forms.push(...depictThoughts(thoughts, placed, m, view.seating));
   // One equal mark for each explanation in view; a ring on the one looked at.
   const step = 22;
   const x0 = AROUND.x + AROUND.w / 2 - ((shown.length - 1) * step) / 2;
   const markY = AROUND.y + AROUND.h - 14;
-  shown.forEach((id, k) => forms.push(circle(`mark-${id}`, x0 + k * step, markY, 4, STYLE.mark, [id], 'One explanation in view: every one the same.')));
+  if (!thoughts.length) shown.forEach((id, k) => forms.push(circle(`mark-${id}`, x0 + k * step, markY, 4, STYLE.mark, [id], 'One explanation in view: every one the same.')));
   const at = focus ? shown.indexOf(focus) : -1;
   if (at >= 0) forms.push({ ...circle('mark-ring', x0 + at * step, markY, 8, STYLE.fine, ['base:possible'], 'Which explanation is looked at now.'), moves: { why: 'It follows the explanation being looked at.' } });
 
   const labels: SceneElement[] = [
-    label('observed-heading', 'heading', [EVENT.x + 14, EVENT.y + 24], 'start', ['base:observed'], 'Says the middle is what happened.', { tone: 'label', names: ['event'] }),
+    label('observed-heading', 'heading', [placed.event.x + 14, placed.event.y + 24], 'start', ['base:observed'], 'Says the middle is what happened.', { tone: 'label', names: ['event'] }),
     label('observed-caption', 'observed', [IN_PLACE_FRAME.width / 2, AROUND.y + AROUND.h + 28], 'middle', ['base:observed'], 'Says what happened, in the exercise’s own words.', { width: 720 }),
-    ...(shown.length ? [label('possible-note', 'note', [IN_PLACE_FRAME.width / 2, AROUND.y + AROUND.h + 56], 'middle', ['base:possible'], 'Says these are possibilities, not information.', { width: 720, tone: 'label-soft' })] : []),
+    ...(shown.length || thoughts.length ? [label('possible-note', 'note', [IN_PLACE_FRAME.width / 2, AROUND.y + AROUND.h + 56], 'middle', ['base:possible'], 'Says these are possibilities, not information.', { width: 720, tone: 'label-soft' })] : []),
     ...(focus
       ? [{ ...label(`${focus}:caption`, focus, [IN_PLACE_FRAME.width / 2, AROUND.y + 30], 'middle', [focus], 'Names the explanation looked at.', { width: 620, names: ['around'] }), ...captionChange } as SceneElement]
       : []),
@@ -509,4 +671,17 @@ export function composeInPlace(m: Meaning, view: InPlaceView, alt: string, as?: 
     { id: 'labels', plane: 'annotation', elements: labels },
   ];
   return composeScene({ id: as?.id ?? `${m.id}.in-place`, version: as?.version ?? 1, theme: m.theme, size: IN_PLACE_FRAME, layers, alt, seed: m.id }, m.words);
+}
+
+/** What a meaning says that its pictures don't show: each drawable statement no element cites, and where it is said. */
+export function notDrawn(m: Meaning): { where: string; statement: Statement }[] {
+  const placed = depictEvent(m);
+  const missing = (where: string, ss: readonly Statement[], els: readonly SceneElement[]) => {
+    const cited = new Set(els.flatMap((e) => ('purpose' in e && e.purpose ? kit.citesOf(e.purpose) : [])));
+    return ss.filter((s) => drawable(s) && !cited.has(s.id)).map((statement) => ({ where, statement }));
+  };
+  return [
+    ...missing('event', m.rep.statements.filter((s) => ESTABLISHED.includes(s.commitment)), placed.els),
+    ...Object.entries(m.readings).flatMap(([id, r]) => missing(id, r.statements, depictAround(m, r, placed))),
+  ];
 }

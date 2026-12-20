@@ -77,7 +77,7 @@ export function toGeminiSchema(schema: JsonSchema): JsonSchema {
 
 /** The part of the SDK client this adapter uses. */
 export interface GeminiClient {
-  models: { generateContent(request: { model: string; contents: string; config: Record<string, unknown> }): Promise<GeminiResponse> };
+  models: { generateContent(request: { model: string; contents: string | { role: 'user' | 'model'; parts: { text: string }[] }[]; config: Record<string, unknown> }): Promise<GeminiResponse> };
 }
 
 export interface GeminiResponse {
@@ -103,6 +103,9 @@ export function geminiError(e: unknown): ProviderError {
   return new ProviderError('failure', message, status);
 }
 
+/** How the service says it withheld a reply for its content, rather than failing to write one. */
+export const SAFETY_FINISH: readonly string[] = ['SAFETY', 'PROHIBITED_CONTENT', 'BLOCKLIST', 'SPII'];
+
 export function geminiProvider(client: GeminiClient, model: string): Provider {
   if (!GEMINI_MODELS[model]) throw new ProviderError('model', `'${model}' isn't one of the checked models (${Object.keys(GEMINI_MODELS).join(', ')}). No request was sent.`);
   return {
@@ -113,7 +116,7 @@ export function geminiProvider(client: GeminiClient, model: string): Provider {
       try {
         res = await client.models.generateContent({
           model,
-          contents: r.user,
+          contents: r.turns ? r.turns.map((t) => ({ role: t.who, parts: [{ text: t.text }] })) : r.user,
           config: {
             systemInstruction: r.system,
             responseMimeType: 'application/json',
@@ -128,6 +131,7 @@ export function geminiProvider(client: GeminiClient, model: string): Provider {
       if (res.promptFeedback?.blockReason) throw new ProviderError('blocked', `the request was blocked: ${res.promptFeedback.blockReason}`);
       const finish = res.candidates?.[0]?.finishReason;
       const text = res.text ?? '';
+      if (!text && finish && SAFETY_FINISH.includes(finish)) throw new ProviderError('blocked', `the reply was blocked (finish: ${finish})`);
       if (!text) throw new ProviderError('malformed', `the reply has no text${finish ? ` (finish: ${finish})` : ''}`);
       const u = res.usageMetadata;
       const usage = u ? Object.fromEntries(Object.entries({ input: u.promptTokenCount, output: u.candidatesTokenCount, thinking: u.thoughtsTokenCount, total: u.totalTokenCount }).filter(([, v]) => typeof v === 'number')) as Record<string, number> : undefined;

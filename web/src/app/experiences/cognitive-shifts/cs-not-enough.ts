@@ -1,455 +1,450 @@
-import { NgTemplateOutlet } from '@angular/common';
-import { Component, DestroyRef, Injector, afterNextRender, computed, inject, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 
 import { CS_NOT_ENOUGH, fill } from '../../../content';
 import { StepId } from '../../flow/conditions';
 import { Experience, StepOutcome } from '../../flow/step-outcome';
-import { CS3_SCENE_REQUEST, OPEN_READING, OWN_ADDED, OWN_FIRST, ownFacet } from '../../scenes/cs3/facets';
-import { provideCs3Visuals } from '../../scenes/cs3/source';
 import { RatingScale } from '../../shared/rating-scale';
-import { VISUAL_SOURCE, VisualRequest, VisualSlot } from '../../shared/visual';
-import { CardPick } from './card-pick';
-import { fitNote, offersPlan } from './cs-logic';
-import { CsStore, Pick } from './cs-store';
+import {
+  Answers, Worded, aboutDoing, asksAgain, asksForIdea, asksRather, canGoByWhatTheyKnow, changeFollow, choice, composedSentence, doingPhrase,
+  dontKnow, happened, hasIdea, idea, imagined, isDoing, known, leftOver, markedPhrases, outcome, quoted, ready, toggleChange, wantsNothing, worded,
+} from './cs-not-enough-rules';
+import { CsStore } from './cs-store';
+import { Option, OptionList } from './option-list';
+import { WordMarks } from './word-marks';
 
 /**
- * CS3 · Not enough to go on (cs3-redesign-proposal.md, revision 2): name the first reading, check
- * which other readings the facts of the moment could also fit, then decide whether and how to
- * find out. Own texts stay in CsStore; only ids, the choice and the two ratings are reported.
+ * CS3 · Not enough to go on, in six steps (v7, docs/cs3-v7-full-description.md; approved and made live on
+ * 2026-12-15). The text is in content/cs-not-enough.v7.json and every rule in cs-not-enough-rules.ts; this
+ * component shows one step at a time, and the end page is cs-not-enough-end.ts. Within a step, the next
+ * question appears once the one before it is answered. It has no picture.
  *
- * The picture (cs3-integration-proposal.md, Phase B; R2 accepted `cs3.situation@1`): one scene for
- * CS3's six situations (none for a situation the person describes themself). In Step 1 it shows what
- * happened in the situation selected, as soon as it is selected, and nothing more; in Steps 2–4 it comes
- * first; in Step 5, only after the rating. From 1400px it sits beside the exercise, on the right, in view
- * while the left side scrolls; below that, in the step's flow (layout revision, 2026-12-09). It is an
- * illustration: the step works without it and its text says everything it does. It is asked for in
- * closed words only, never the person's own; looking at a reading in Step 3 never ticks or records
- * anything; and each pictured step records which picture was drawn (`visual_source`), nothing the person
- * did with it.
+ * What the person writes stays in CsStore. Only the situation's id, what they chose to do and the two
+ * ratings are reported, as before; Try it keeps none of them (flow/result-sink.ts).
  */
 @Component({
   selector: 'app-cs-not-enough',
-  imports: [CardPick, NgTemplateOutlet, RatingScale, VisualSlot],
-  providers: [provideCs3Visuals()],
+  imports: [OptionList, RatingScale, WordMarks],
   template: `
-    <!-- The picture's slot, in one place: beside the exercise on a large window, in the step's flow otherwise. -->
-    <ng-template #sceneTpl let-request>
-      <app-visual-slot class="scene" [request]="request" ratio="960 / 560" />
-    </ng-template>
-    <!-- Looking is its own group, under the picture and apart from the tick boxes: it never ticks or records. -->
-    <ng-template #lookTpl>
-      <fieldset class="look">
-        <legend>{{ c.scene.look_legend }}</legend>
-        <p class="hint">{{ c.scene.look_hint }}</p>
-        <div class="look-list">
-          @for (option of looks(); track option.id) {
-            <button type="button" [attr.aria-pressed]="looked() === option.id" (click)="look(option.id)">
-              {{ option.text }}@if (option.first) {<span class="first-tag"> · {{ c.scene.first_tag }}</span>}
-            </button>
-          }
-        </div>
-      </fieldset>
-    </ng-template>
-    <!-- Beside the exercise (from 1400px): the picture first for the keyboard in Steps 2–4, after the step in
-         Steps 1 and 5, where it comes only with an answer. -->
-    <ng-template #stageTpl>
-      <div class="stage">
-        @if (picture(); as request) {
-          <ng-container *ngTemplateOutlet="sceneTpl; context: { $implicit: request }" />
-          @if (stage() === 'cs3_fit') {
-            <ng-container *ngTemplateOutlet="lookTpl" />
-          }
+    @let x = a();
+    @switch (stage()) {
+      @case ('cs3_tell') {
+        <p class="safety">{{ c.tell.safety }}</p>
+        @if (situation(); as s) {
+          <p class="quote" data-cs3="situation">{{ s.text }}</p>
+        } @else {
+          <p>{{ c.tell.intro }}</p>
         }
-      </div>
-    </ng-template>
-
-    <div class="layout" [class.split]="split()">
-      @if (split() && !stageAfter()) {
-        <ng-container *ngTemplateOutlet="stageTpl" />
+        <label class="field">
+          <span class="ask">{{ c.tell.ask }}</span>
+          <textarea rows="4" data-cs3="telling" [value]="x.telling" (input)="put({ telling: value($event) })"></textarea>
+          <span class="sub">{{ c.tell.private }}</span>
+        </label>
+        @if (situation(); as s) {
+          @if (examples()) {
+            <div class="list" data-cs3="examples">
+              @for (example of s.examples; track example) {
+                <button type="button" (click)="put({ telling: example })">“{{ example }}”</button>
+              }
+            </div>
+          } @else {
+            <p><button type="button" (click)="examples.set(true)">{{ c.tell.examples_button }}</button></p>
+          }
+          <p><button type="button" (click)="imagine(null)">{{ c.tell.own_instead }}</button></p>
+        } @else {
+          <div class="list" role="group" aria-labelledby="cs3-given" data-cs3="situations">
+            <p class="ask" id="cs3-given">{{ c.tell.given_label }}</p>
+            @for (s of c.tell.situations; track s.id) {
+              <button type="button" (click)="imagine(s.id)">{{ s.text }}</button>
+            }
+          </div>
+        }
+        <app-rating-scale [item]="c.tell.certainty" [value]="x.before" (valueChange)="put({ before: $event, noIdea: false })" />
+        <label class="check">
+          <input type="checkbox" data-cs3="no-idea" [checked]="x.noIdea" (change)="put({ noIdea: !x.noIdea, before: null })" />
+          {{ c.tell.no_idea }}
+        </label>
       }
-      <div class="content">
-        @switch (stage()) {
-          @case ('cs3_situation') {
-            <p class="safety">{{ c.safety }}</p>
-            <fieldset class="choice">
-              <legend>{{ c.situation.ask }}</legend>
-              @for (scenario of c.situation.scenarios; track scenario.id) {
-                <label class="option" [class.chosen]="choice() === scenario.id">
-                  <input type="radio" name="cs3-situation" [checked]="choice() === scenario.id" (change)="choice.set(scenario.id)" />
-                  <span>{{ scenario.text }}</span>
-                </label>
-              }
-              <label class="option" [class.chosen]="choice() === 'own'">
-                <input type="radio" name="cs3-situation" [checked]="choice() === 'own'" (change)="choice.set('own')" />
-                <span>{{ c.situation.own_choice }}</span>
-              </label>
-            </fieldset>
-            @if (choice() === 'own') {
+      @case ('cs3_sort') {
+        <p class="ask">{{ c.sort.ask }}</p>
+        <p class="hint">{{ c.sort.help }}</p>
+        <app-word-marks [text]="x.telling" [label]="c.sort.ask" [marked]="x.marked" (markedChange)="put({ marked: $event })" />
+        @if (!x.sorted) {
+          <button class="primary" type="button" data-cs3="sorted" (click)="put({ sorted: true })">{{ c.done }}</button>
+        } @else {
+          @if (phrases().length) {
+            <p class="note" role="status">{{ say(c.sort.marked, { words: quotedPhrases() }) }}</p>
+            <label class="field">
+              <span class="ask">{{ left() ? c.sort.left : c.sort.left_empty }}</span>
+              <textarea rows="3" data-cs3="happened" [value]="x.happened ?? left()" (input)="put({ happened: value($event) })"></textarea>
+            </label>
+          } @else if (asksForIdea()) {
+            <app-option-list [legend]="c.sort.unmarked" [options]="yesNo" [value]="x.hasUnmarkedIdea === null ? null : x.hasUnmarkedIdea ? 'yes' : 'no'"
+                             (valueChange)="put({ hasUnmarkedIdea: $event === 'yes' })" />
+            @if (x.hasUnmarkedIdea) {
               <label class="field">
-                <span>{{ c.situation.own_label }}</span>
-                <input type="text" maxlength="120" [value]="ownSituation()" (input)="ownSituation.set(value($event))" />
+                <span class="ask">{{ c.sort.idea_ask }}</span>
+                <textarea rows="2" data-cs3="idea" [value]="x.ideaText" (input)="put({ ideaText: value($event) })"></textarea>
               </label>
             }
-            <!-- The chosen situation's picture, what happened only, under the list, so the list never moves. -->
-            @if (!split() && picture(); as request) {
-              <ng-container *ngTemplateOutlet="sceneTpl; context: { $implicit: request }" />
-            }
-            <button class="primary" type="button" [disabled]="!choice() || (choice() === 'own' && !ownSituation().trim())" (click)="submitSituation()">
-              {{ c.next_label }}
-            </button>
           }
-          @case ('cs3_first') {
-            @if (!split() && picture(); as request) {
-              <ng-container *ngTemplateOutlet="sceneTpl; context: { $implicit: request }" />
-            }
-            <p class="quote">{{ store.scenario()?.text }}</p>
-            <app-card-pick [legend]="c.first.ask" [cards]="readings()" [ownChoice]="c.first.own_choice"
-                           [ownLabel]="c.first.own_label" [(value)]="pick" />
-            <app-rating-scale [item]="c.first.certainty" [(value)]="certainty" />
-            <button class="primary" type="button" [disabled]="!pick() || certainty() === null" (click)="submitFirst()">{{ c.next_label }}</button>
-          }
-          @case ('cs3_fit') {
-            @if (!split() && picture(); as request) {
-              <ng-container *ngTemplateOutlet="sceneTpl; context: { $implicit: request }" />
-              <ng-container *ngTemplateOutlet="lookTpl" />
-            }
-            <!-- The facts of the moment sit next to the question: this checks whether the facts can
-                 tell readings apart, unlike CS1's board, which sorts readings by how well they fit. -->
-            <section class="facts" aria-labelledby="cs3-facts">
-              <h3 id="cs3-facts">{{ c.fit.facts_label }}</h3>
-              <p class="fact">{{ store.scenario()?.text }}</p>
-              <p class="mine">{{ say(c.fit.your_reading, { reading: store.cs3First()?.text ?? '' }) }}</p>
-            </section>
-            <fieldset class="choice">
-              <legend>{{ c.fit.ask }}</legend>
-              <p class="hint">{{ c.fit.hint }}</p>
-              @for (reading of others(); track reading.id) {
-                <label class="check">
-                  <input type="checkbox" [checked]="ticked(reading.id)" (change)="toggle(reading.id)" />
-                  {{ reading.text }}
-                </label>
+          @if (hasIdea()) {
+            <label class="field">
+              <span class="ask">{{ c.sort.know_ask }} <span class="optional">({{ c.sort.optional }})</span></span>
+              <span class="sub">{{ c.sort.know_help }}</span>
+              <textarea rows="3" data-cs3="know" [value]="x.know" (input)="put({ know: value($event) })"></textarea>
+            </label>
+            <dl class="card" data-cs3="together">
+              <dt>{{ c.sort.happened_label }}</dt>
+              <dd>{{ happened() }}</dd>
+              @if (known().length) {
+                <dt>{{ c.sort.know_label }}</dt>
+                <dd>{{ known().join('\\n') }}</dd>
               }
-              @if (store.cs3Own(); as own) {
-                <label class="check">
-                  <input type="checkbox" checked disabled />
-                  {{ own.text }}
-                </label>
-              }
-              <label class="check">
-                <input type="checkbox" [checked]="store.cs3SomethingElse()" (change)="store.cs3SomethingElse.set(!store.cs3SomethingElse())" />
-                {{ c.fit.something_else }}
-              </label>
-            </fieldset>
-            @if (!store.cs3Own()) {
-              <form class="own" (submit)="$event.preventDefault(); addOwn()">
-                <label class="field">
-                  <span>{{ c.fit.own_prompt }}</span>
-                  <span class="sub">{{ c.fit.own_label }}</span>
-                  <input type="text" maxlength="120" [value]="ownText()" (input)="ownText.set(value($event))" />
-                </label>
-                <button type="submit" [disabled]="!ownText().trim()">{{ c.fit.add }}</button>
-              </form>
+              <dt>{{ c.sort.idea_label }}</dt>
+              <dd>{{ idea() }}</dd>
+            </dl>
+            @if (x.before !== null) {
+              <p>{{ say(c.sort.rested, { n: x.before }) }}</p>
             }
-            @if (noteShown()) {
-              <div class="note" role="status">
-                <p>{{ say(c.fit[note().key], { n: note().n }) }}</p>
-                @if (store.cs3SomethingElse()) {
-                  <p>{{ c.fit.note_something }}</p>
-                }
-                <p>{{ c.fit.note_always }}</p>
-              </div>
-              <button class="primary" type="button" id="cs3-fit-next" (click)="submitFit()">{{ c.next_label }}</button>
-            } @else {
-              <button class="primary" type="button" (click)="showNote()">{{ c.fit.done }}</button>
-            }
-          }
-          @case ('cs3_find') {
-            @if (!split() && picture(); as request) {
-              <ng-container *ngTemplateOutlet="sceneTpl; context: { $implicit: request }" />
-            }
-            <p>{{ c.find.intro }}</p>
-            <p class="decide">{{ c.find.decide }}</p>
-            <fieldset class="choice">
-              <legend>{{ c.find.ask }}</legend>
-              @for (option of c.find.options; track option.id) {
-                <label class="option" [class.chosen]="store.cs3Find() === option.id">
-                  <input type="radio" name="cs3-find" [value]="option.id" [checked]="store.cs3Find() === option.id"
-                         (change)="store.cs3Find.set(option.id)" />
-                  <span>{{ option.label }}</span>
-                </label>
-              }
-            </fieldset>
-            @if (follow(); as text) {
+            <app-option-list [legend]="c.sort.basis_ask" [options]="c.sort.basis" [value]="x.basis" (valueChange)="put({ basis: $event })" />
+            @if (follow(c.sort.basis, x.basis); as text) {
               <p class="note" role="status">{{ text }}</p>
             }
-            <button class="primary" type="button" [disabled]="!store.cs3Find()" (click)="submitFind()">{{ c.next_label }}</button>
-          }
-          @case ('cs3_after') {
-            <p class="quote">{{ say(c.after.reading, { reading: store.cs3First()?.text ?? '' }) }}</p>
-            <p>{{ c.after.checked }}</p>
-            <app-rating-scale [item]="c.after.certainty" [(value)]="certainty" />
-            <p>{{ c.after.no_direction }}</p>
-            <!-- Shown only after rating, so the earlier number doesn't pull the new answer towards it. -->
-            @if (certainty() !== null) {
-              <div class="note" role="status">
-                <p>{{ say(c.after.compared, { before: store.cs3CertaintyBefore() ?? 0, now: certainty() ?? 0 }) }}</p>
-                <p>{{ c.after.compared_means }}</p>
-              </div>
-              <!-- The quiet picture comes with the comparison, only after the rating: below the question, so
-                   nothing above it moves and the question is in view from the start (Step 5 only). -->
-              @if (!split() && picture(); as request) {
-                <ng-container *ngTemplateOutlet="sceneTpl; context: { $implicit: request }" />
-              }
-            }
-            <section class="keep" aria-labelledby="cs3-keep">
-              <h3 id="cs3-keep">{{ c.after.keep_heading }}</h3>
-              <ol>
-                @for (question of c.after.keep; track question) {
-                  <li>{{ question }}</li>
-                }
-              </ol>
-            </section>
-            @if (plan()) {
-              <p class="note">{{ c.after.plan_prompt }}</p>
-            }
-            <button class="primary" type="button" [disabled]="certainty() === null" (click)="finish()">{{ c.finish_label }}</button>
+          } @else if (!phrases().length && (x.noIdea || x.hasUnmarkedIdea === false)) {
+            <p class="note" role="status">{{ c.sort.no_idea }}</p>
           }
         }
-      </div>
-      @if (split() && stageAfter()) {
-        <ng-container *ngTemplateOutlet="stageTpl" />
       }
-    </div>
+      @case ('cs3_doing') {
+        <p>{{ c.doing.intro }}</p>
+        <app-option-list [legend]="t(c.doing.ask)" [options]="doingOptions()" [value]="x.doing" (valueChange)="put({ doing: $any($event) })"
+                         [ownLabel]="c.own_label" [own]="x.doingOwn" (ownChange)="put({ doingOwn: $event })" />
+        @if (x.doing === 'none') {
+          <p class="note" role="status">{{ t(c.doing.none) }}</p>
+        }
+        @if (isDoing()) {
+          @if (hasIdea()) {
+            <fieldset class="ticks">
+              <legend>{{ c.doing.change_ask }}</legend>
+              @for (option of changeOptions(); track option.id) {
+                <label class="check">
+                  <input type="checkbox" [value]="option.id" [checked]="x.change.includes(option.id)" (change)="put({ change: toggleChange(x.change, option.id) })" />
+                  {{ option.label }}
+                </label>
+              }
+            </fieldset>
+            @if (changeFollow(); as text) {
+              <p class="note" role="status">{{ t(text) }}</p>
+            }
+          }
+          @if (!hasIdea() || x.change.length) {
+            <app-option-list [legend]="t(c.doing.helped_ask)" [options]="c.doing.helped" [value]="x.helped" (valueChange)="put({ helped: $event })" />
+            @if (follow(c.doing.helped, x.helped); as text) {
+              <div class="note" role="status">
+                <p>{{ text }}</p>
+                @if (about(); as more) {
+                  <p>{{ more }}</p>
+                }
+              </div>
+            }
+            @if (x.helped === 'yes' && !imagined()) {
+              <label class="field">
+                <span class="ask">{{ c.doing.learned_label }} <span class="optional">({{ c.sort.optional }})</span></span>
+                <textarea rows="2" data-cs3="learned" [value]="x.learned" (input)="put({ learned: value($event) })"></textarea>
+              </label>
+            }
+          }
+        }
+      }
+      @case ('cs3_find_out') {
+        <app-option-list [legend]="c.find.want_ask" [options]="c.find.want" [value]="x.want" (valueChange)="put({ want: $event, dontKnow: null })"
+                         [ownLabel]="c.own_label" [own]="x.wantOwn" (ownChange)="put({ wantOwn: $event, dontKnow: null })" />
+        @if (wantsNothing()) {
+          <p class="note" role="status">{{ t(c.find.nothing) }}</p>
+          @if (canGo()) {
+            <app-option-list [legend]="t(c.find.choice_ask)" [options]="calmChoices" [value]="choice()" (valueChange)="put({ choice: $any($event) })" />
+          }
+        } @else if (x.want) {
+          <app-option-list [legend]="c.find.would_change_ask" [options]="c.find.would_change" [value]="x.wouldChange" (valueChange)="put({ wouldChange: $event })" />
+          @if (follow(c.find.would_change, x.wouldChange); as text) {
+            <p class="note" role="status">{{ text }}</p>
+            <app-option-list [legend]="c.find.source_ask" [options]="c.find.source" [value]="x.source" (valueChange)="put({ source: $event })" />
+          }
+          @if (follow(c.find.source, x.source); as text) {
+            <p class="note" role="status">{{ text }}</p>
+            <app-option-list [legend]="t(c.find.choice_ask)" [help]="c.find.choice_help" [options]="choices()" [value]="choice()" (valueChange)="put({ choice: $any($event) })" />
+          }
+        }
+      }
+      @case ('cs3_step') {
+        @switch (choice()) {
+          @case ('ask') {
+            <label class="field">
+              <span class="ask">{{ c.step.ask.ask }}</span>
+              <span class="sub">{{ c.step.ask.help }}</span>
+              <span class="sub openings">
+                @for (opening of c.step.ask.openings; track opening) {
+                  <span>{{ opening }}</span>
+                }
+              </span>
+              <textarea rows="3" data-cs3="message" [value]="x.message" (input)="put({ message: value($event), messageMarked: [], messageChanged: x.messageChecked })"></textarea>
+            </label>
+            @if (!x.messageRead) {
+              <p><button type="button" data-cs3="message-read" [disabled]="!x.message.trim()" (click)="put({ messageRead: true })">{{ c.done }}</button></p>
+            } @else if (x.message.trim()) {
+              @if (hasIdea()) {
+                <dl class="card">
+                  <dt>{{ c.sort.idea_label }}</dt>
+                  <dd>{{ idea() }}</dd>
+                </dl>
+                <p class="ask">{{ c.step.ask.check_ask }}</p>
+                <app-word-marks [text]="x.message" [label]="c.step.ask.check_ask" [marked]="x.messageMarked" (markedChange)="put({ messageMarked: $event })" />
+                @if (!x.messageChecked) {
+                  <p><button type="button" data-cs3="message-checked" (click)="put({ messageChecked: true })">{{ c.done }}</button></p>
+                } @else {
+                  <p class="note" role="status">{{ x.messageMarked.length ? c.step.ask.marked : x.messageChanged ? c.step.ask.read_again : c.step.ask.unmarked }}</p>
+                }
+              } @else {
+                <p class="note" role="status">{{ c.step.ask.read_again }}</p>
+              }
+              @if (!hasIdea() || x.messageChecked) {
+                <app-option-list [legend]="c.step.ask.when_ask" [options]="c.step.ask.when" [value]="x.when" (valueChange)="put({ when: $event })" />
+                @if (x.when) {
+                  <p class="note" role="status">{{ c.step.ask.after }}</p>
+                }
+              }
+            }
+          }
+          @case ('check') {
+            <label class="field">
+              <span class="ask">{{ t(c.step.check.what_ask) }}</span>
+              <input type="text" data-cs3="check-what" [value]="x.checkWhat" (input)="put({ checkWhat: value($event) })" />
+            </label>
+            <label class="field">
+              <span class="ask">{{ c.step.check.help_ask }}</span>
+              <input type="text" data-cs3="check-help" [disabled]="x.checkNothing" [value]="x.checkHelp" (input)="put({ checkHelp: value($event) })" />
+            </label>
+            <label class="check">
+              <input type="checkbox" data-cs3="check-nothing" [checked]="x.checkNothing" (change)="put({ checkNothing: !x.checkNothing })" />
+              {{ c.step.check.nothing }}
+            </label>
+            @if (x.checkNothing || x.checkHelp.trim()) {
+              <p class="note" role="status">{{ x.checkNothing ? c.step.check.unnamed : c.step.check.named }}</p>
+            }
+          }
+          @case ('wait') {
+            <app-option-list [legend]="c.step.wait.until_ask" [options]="c.step.wait.until" [value]="x.until" (valueChange)="put({ until: $event })"
+                             [ownLabel]="c.own_label" [own]="x.untilOwn" (ownChange)="put({ untilOwn: $event })" />
+            @if (x.until) {
+              <app-option-list [legend]="c.step.wait.then_ask" [options]="c.step.wait.then" [value]="x.then" (valueChange)="put({ then: $event })" />
+              @if (x.then) {
+                <p class="note" role="status">{{ c.step.wait.after }}</p>
+              }
+            }
+          }
+          @case ('leave') {
+            @if (!wantsNothing()) {
+              <label class="field">
+                <span class="ask">{{ c.step.leave.dont_know }}</span>
+                <input type="text" data-cs3="dont-know" [value]="dontKnow()" (input)="put({ dontKnow: value($event) })" />
+              </label>
+            }
+            <label class="field">
+              <span class="ask">{{ c.step.leave.ask }}</span>
+              <span class="sub">{{ c.step.leave.help }}</span>
+              <textarea rows="2" data-cs3="can-do" [disabled]="x.carryOn" [value]="x.canDo" (input)="put({ canDo: value($event) })"></textarea>
+            </label>
+            <label class="check">
+              <input type="checkbox" data-cs3="carry-on" [checked]="x.carryOn" (change)="put({ carryOn: !x.carryOn })" />
+              {{ c.step.leave.carry_on }}
+            </label>
+            @if (examples()) {
+              <ul data-cs3="examples">
+                @for (example of c.step.leave.examples; track example) {
+                  <li>{{ example }}</li>
+                }
+              </ul>
+            } @else {
+              <p><button type="button" (click)="examples.set(true)">{{ c.tell.examples_button }}</button></p>
+            }
+          }
+          @case ('go') {
+            <label class="field">
+              <span class="ask">{{ t(c.step.go.ask) }}</span>
+              <textarea rows="2" data-cs3="go-what" [disabled]="x.goCarryOn" [value]="x.goWhat" (input)="put({ goWhat: value($event) })"></textarea>
+            </label>
+            <label class="check">
+              <input type="checkbox" data-cs3="go-carry-on" [checked]="x.goCarryOn" (change)="put({ goCarryOn: !x.goCarryOn })" />
+              {{ c.step.go.carry_on }}
+            </label>
+            <label class="field">
+              <span class="ask">{{ c.step.go.again_ask }}</span>
+              <textarea rows="2" data-cs3="go-again" [disabled]="x.goNothing" [value]="x.goAgain" (input)="put({ goAgain: value($event) })"></textarea>
+            </label>
+            <label class="check">
+              <input type="checkbox" data-cs3="go-nothing" [checked]="x.goNothing" (change)="put({ goNothing: !x.goNothing })" />
+              {{ c.step.go.again_nothing }}
+            </label>
+            @if (examples()) {
+              <ul data-cs3="examples">
+                @for (example of c.step.go.examples; track example) {
+                  <li>{{ example }}</li>
+                }
+              </ul>
+            } @else {
+              <p><button type="button" (click)="examples.set(true)">{{ c.tell.examples_button }}</button></p>
+            }
+            @if (ready()) {
+              <p class="note" role="status">{{ c.step.go.after }}</p>
+            }
+          }
+        }
+        <p><button type="button" (click)="back.emit()">{{ c.step.choose_again }}</button></p>
+      }
+      @case ('cs3_later') {
+        @if (isDoing()) {
+          <p>{{ say(t(c.later.notice), { doing: doingPhrase() }) }}</p>
+          @if (asksRather()) {
+            <app-option-list [legend]="c.later.rather_ask" [options]="rathers()" [value]="x.rather" (valueChange)="put({ rather: $event, sentence: null })"
+                             [ownLabel]="c.own_label" [own]="x.ratherOwn" (ownChange)="put({ ratherOwn: $event, sentence: null })" />
+          }
+        } @else {
+          <p>{{ t(c.later.getting_on) }}</p>
+          <app-option-list [legend]="t(c.later.helps_ask)" [options]="c.later.helps" [value]="x.helps" (valueChange)="put({ helps: $event, sentence: null })"
+                           [ownLabel]="c.own_label" [own]="x.helpsOwn" (ownChange)="put({ helpsOwn: $event, sentence: null })" />
+        }
+        @if (composed(); as text) {
+          <label class="field">
+            <span class="ask">{{ c.later.sentence_label }}</span>
+            <textarea rows="4" data-cs3="sentence" [value]="x.sentence ?? text" (input)="put({ sentence: value($event) })"></textarea>
+          </label>
+        }
+        @if (asksAgain()) {
+          <app-rating-scale [item]="c.later.certainty" [value]="x.now" (valueChange)="put({ now: $event })" />
+          @if (x.now !== null) {
+            <p class="note" role="status">{{ say(c.later.compared, { before: x.before ?? 0, now: x.now }) }}</p>
+          }
+        }
+      }
+    }
+    @if (!doneFirst()) {
+      <button class="primary next" type="button" data-cs3="next" [disabled]="!ready()" (click)="next()">{{ stage() === 'cs3_later' ? c.finish : c.next }}</button>
+    }
   `,
   styles: `
-    .safety { border-left: 4px solid var(--accent); padding-left: 0.75rem; }
-    .quote { font-size: 1.1rem; }
-    .choice { border: 0; padding: 0; margin: 0 0 1rem; }
-    .choice legend { font-weight: 600; margin-bottom: 0.5rem; }
-    .option { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.6rem 0.75rem; margin-bottom: 0.5rem;
-              border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
-    .option.chosen { border-color: var(--accent); border-width: 2px; padding: calc(0.6rem - 1px) calc(0.75rem - 1px); }
-    .option input { margin-top: 0.25rem; }
-    .check { display: flex; gap: 0.5rem; align-items: flex-start; margin-bottom: 0.4rem; }
-    .field { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 0.75rem; max-width: 32rem; }
-    .field input { padding: 0.4rem; font: inherit; }
-    .sub { font-size: 0.875rem; color: var(--muted); }
-    .own { display: flex; gap: 0.75rem; align-items: flex-end; flex-wrap: wrap; margin-bottom: 0.75rem; }
-    .own .field { margin-bottom: 0; }
-    .facts { margin: 0 0 1rem; padding: 0.75rem 0.875rem; border: 1px solid var(--border); border-radius: 8px;
-             background: color-mix(in srgb, var(--text) 4%, transparent); }
-    .facts h3 { margin: 0 0 0.25rem; font-size: 0.95rem; }
-    .facts p { margin: 0; }
-    .fact { font-size: 1.05rem; }
-    .mine { margin-top: 0.5rem !important; color: var(--muted); }
-    .hint { margin: 0 0 0.6rem; color: var(--muted); font-size: 0.95rem; }
-    .decide { color: var(--muted); }
-    .note { border-left: 4px solid var(--accent); padding-left: 0.75rem; }
+    :host { display: block; max-width: 46rem; }
+    .safety, .note { border-left: 4px solid var(--accent); padding-left: 0.75rem; }
+    .note { margin: 0 0 1.25rem; }
     .note p { margin: 0 0 0.4rem; }
-    .keep { margin: 1rem 0; }
-    .keep h3 { font-size: 1rem; margin: 0 0 0.25rem; }
-    .keep ol { margin: 0; padding-left: 1.25rem; }
-    /*
-     * The picture at the column's full width (the slot's own default is narrower). On short windows it
-     * is a little narrower, so more of the step shows below it (R3, 2026-12-08): it fits the window
-     * less the space above it (about 16rem), but never narrower than 887px, where its smallest words
-     * (13 of its 960 units) are still 12px.
-     */
-    .scene { display: block; width: min(100%, max(887px, calc((100vh - 16rem) * 12 / 7))); max-width: none; margin: 0 auto 1rem; }
-    /*
-     * From 1400px (the session page widens CS3's steps there): the exercise on the left, the picture on the
-     * right at up to 960px, kept in view while the left side scrolls. The left column keeps 27.5rem, so the
-     * 0–10 rating scale stays on one line (436px measured); the picture then gets 892px or more, so its
-     * smallest words stay at 12px or more. Below 1400px, all in one column.
-     */
-    .layout.split { display: grid; grid-template-columns: minmax(27.5rem, 1fr) minmax(0, 960px); column-gap: 1.25rem; align-items: start; }
-    .split > .content { grid-column: 1; grid-row: 1; min-width: 0; }
-    .split > .stage { grid-column: 2; grid-row: 1; position: sticky; top: 1rem; }
-    .split .scene { width: 100%; margin: 0 0 1rem; }
-    .look { border: 1px solid var(--border); border-radius: 8px; padding: 0.5rem 0.75rem 0.6rem; margin: 0 0 1rem; }
-    .look legend { font-weight: 600; }
-    .look .hint { margin: 0.1rem 0 0.5rem; }
-    .look-list { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-    .look button { font: inherit; font-size: 0.95rem; text-align: left; padding: 0.35rem 0.6rem; border-radius: 6px;
-                   border: 1px solid var(--border); background: transparent; color: inherit; cursor: pointer; }
-    .look button[aria-pressed='true'] { border-color: var(--accent); border-width: 2px; padding: calc(0.35rem - 1px) calc(0.6rem - 1px); }
-    .first-tag { color: var(--muted); font-size: 0.875rem; }
+    .note p:last-child { margin-bottom: 0; }
+    .quote { font-size: 1.1rem; }
+    .ask, .ticks legend { font-weight: 600; }
+    .optional { font-weight: 400; color: var(--muted); }
+    .hint, .sub { color: var(--muted); font-size: 0.95rem; }
+    .hint { margin: 0 0 0.75rem; }
+    .openings { display: flex; flex-direction: column; padding-left: 0.75rem; }
+    .field { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 1rem; }
+    .field textarea, .field input { font: inherit; padding: 0.5rem; width: 100%; box-sizing: border-box; resize: vertical; }
+    .list { display: grid; gap: 0.4rem; margin: 0 0 1.25rem; }
+    .list p { margin: 0 0 0.1rem; }
+    .list button { text-align: left; }
+    .ticks { border: 0; padding: 0; margin: 0 0 1rem; }
+    .ticks legend { margin-bottom: 0.5rem; padding: 0; }
+    .check { display: flex; gap: 0.5rem; align-items: flex-start; margin-bottom: 0.75rem; }
+    .card { margin: 0 0 1.25rem; padding: 0.75rem 0.875rem; border: 1px solid var(--border); border-radius: 8px;
+            background: color-mix(in srgb, var(--text) 4%, transparent); }
+    dl { margin: 0; }
+    dt { font-weight: 600; font-size: 0.95rem; }
+    dd { margin: 0 0 0.6rem; white-space: pre-line; overflow-wrap: anywhere; }
+    dd:last-child { margin-bottom: 0; }
+    .next { display: block; margin-top: 0.5rem; }
   `,
 })
 export class CsNotEnough implements Experience {
   readonly stage = input.required<StepId>();
   readonly completed = output<StepOutcome>();
+  /** "Choose something else" (Step 5): back to the step before, with every answer kept. */
+  readonly back = output<void>();
 
   protected readonly c = CS_NOT_ENOUGH;
-  protected readonly store = inject(CsStore);
-  private readonly injector = inject(Injector);
-  /** This step's picture source: what it drew is recorded with the step. */
-  private readonly source = inject(VISUAL_SOURCE);
+  /** Everything the person chose or wrote, in memory only. */
+  protected readonly a = inject(CsStore).cs3;
+  protected readonly examples = signal(false);
 
-  protected readonly choice = signal<string | null>(null);
-  protected readonly ownSituation = signal('');
-  protected readonly pick = signal<Pick | null>(null);
-  protected readonly certainty = signal<number | null>(null);
-  protected readonly ownText = signal('');
-  protected readonly noteShown = signal(false);
-  /** The reading looked at in Step 3: held on the page only, never ticked, saved or sent. */
-  protected readonly looked = signal<string | null>(null);
+  protected readonly say = fill;
+  protected readonly toggleChange = toggleChange;
+  protected readonly yesNo: Option[] = [{ id: 'yes', label: CS_NOT_ENOUGH.sort.unmarked_yes }, { id: 'no', label: CS_NOT_ENOUGH.sort.unmarked_no }];
+  protected readonly calmChoices: Option[] = [CS_NOT_ENOUGH.find.choice.find((o) => o.id === 'go')!, { id: 'leave', label: CS_NOT_ENOUGH.find.leave_as_is }];
 
-  /** The chosen scenario's readings, or the general ones for an own situation. */
-  protected readonly readings = computed(
-    () =>
-      this.c.situation.scenarios.find((s) => s.id === this.store.scenario()?.id)?.readings ??
-      this.c.situation.own_readings,
-  );
-  /** Every reading other than the person's first one; all are shown, none chosen in advance. */
-  protected readonly others = computed(() => this.readings().filter((r) => r.id !== this.store.cs3First()?.id));
-  protected readonly note = computed(() => fitNote(this.store.cs3Fits().length + (this.store.cs3Own() ? 1 : 0)));
-  protected readonly follow = computed(() => this.c.find.options.find((o) => o.id === this.store.cs3Find())?.follow);
-  protected readonly plan = computed(() => offersPlan(this.store.cs3Find()));
-
-  /** CS3's six situations have a picture; a situation the person describes themself has none. */
-  protected readonly pictured = computed(() => given(this.store.scenario()?.id));
-  /** Whether the window is wide enough for the picture beside the exercise (the session page widens there too). */
-  private readonly wide = wideWindow(inject(DestroyRef));
-  /**
-   * Picture beside the exercise: on a wide window, in Step 1 (where a picture comes with a choice) and in
-   * every later step of a pictured situation. An own situation keeps one column.
-   */
-  protected readonly split = computed(() => this.wide() && (this.stage() === 'cs3_situation' || this.pictured()));
-  /** Where the picture comes only with an answer (Steps 1 and 5), it follows the step for the keyboard. */
-  protected readonly stageAfter = computed(() => this.stage() === 'cs3_situation' || this.stage() === 'cs3_after');
-  /** The readings to look at, in CS3's order: the person's own after them, "something else" last. Their own words only on these buttons. */
-  protected readonly looks = computed(() => {
-    const first = this.store.cs3First();
-    const own = this.store.cs3Own();
-    return [
-      ...this.readings().map((r) => ({ id: r.id, text: r.text, first: r.id === first?.id })),
-      ...(first?.id === 'own' ? [{ id: OWN_FIRST, text: first.text, first: true }] : []),
-      ...(own ? [{ id: OWN_ADDED, text: own.text, first: false }] : []),
-      { id: OPEN_READING, text: this.c.fit.something_else, first: false },
-    ];
+  protected readonly situation = computed(() => this.c.tell.situations.find((s) => s.id === this.a().situation));
+  protected readonly imagined = computed(() => imagined(this.a()));
+  protected readonly phrases = computed(() => markedPhrases(this.a().telling, this.a().marked));
+  protected readonly quotedPhrases = computed(() => quoted(this.phrases()));
+  protected readonly left = computed(() => leftOver(this.a().telling, this.a().marked));
+  protected readonly asksForIdea = computed(() => asksForIdea(this.a()));
+  protected readonly hasIdea = computed(() => hasIdea(this.a()));
+  protected readonly idea = computed(() => idea(this.a()));
+  protected readonly happened = computed(() => happened(this.a()));
+  protected readonly known = computed(() => known(this.a()));
+  protected readonly isDoing = computed(() => isDoing(this.a()));
+  protected readonly doingPhrase = computed(() => doingPhrase(this.a()));
+  protected readonly doingOptions = computed(() => this.options(this.c.doing.options));
+  protected readonly changeOptions = computed(() => this.options(this.c.doing.change));
+  protected readonly changeFollow = computed(() => changeFollow(this.a()));
+  protected readonly about = computed(() => aboutDoing(this.a()));
+  protected readonly wantsNothing = computed(() => wantsNothing(this.a()));
+  protected readonly canGo = computed(() => canGoByWhatTheyKnow(this.a()));
+  protected readonly choices = computed(() => this.c.find.choice.filter((o) => o.id !== 'go' || this.canGo()));
+  protected readonly choice = computed(() => choice(this.a()));
+  protected readonly dontKnow = computed(() => dontKnow(this.a()));
+  protected readonly asksRather = computed(() => asksRather(this.a()));
+  protected readonly rathers = computed<Option[]>(() => {
+    const doing = this.a().doing;
+    const given = doing && doing !== 'none' ? this.c.later.rather[doing] : [];
+    return [{ id: 'right', label: this.c.later.right_for_me }, ...given.map((text) => ({ id: text, label: upper(text) })), { id: 'own', label: this.c.something_else }];
   });
-  /** What this step asks the picture for, in closed words only; null where none belongs (Step 5 before its rating). */
-  protected readonly picture = computed<VisualRequest | null>(
-    () => {
-      // Step 1: the situation selected, before Next; later steps: the one chosen.
-      const situation = this.stage() === 'cs3_situation' ? this.choice() : this.store.scenario()?.id;
-      if (!situation || !given(situation)) return null;
-      const own = ownFacet(this.store.cs3First()?.id === 'own', this.store.cs3Own() !== null);
-      const look = this.looked();
-      const find = this.store.cs3Find();
-      switch (this.stage()) {
-        case 'cs3_situation':
-        case 'cs3_first':
-          return { scene: CS3_SCENE_REQUEST, facets: { situation, phase: 'event' } };
-        case 'cs3_fit':
-          return { scene: CS3_SCENE_REQUEST, facets: { situation, phase: 'explore', own, ...(look ? { look } : {}) } };
-        case 'cs3_find':
-          return { scene: CS3_SCENE_REQUEST, facets: { situation, phase: 'step', own, ...(find ? { find } : {}) } };
-        case 'cs3_after':
-          return this.certainty() === null ? null : { scene: CS3_SCENE_REQUEST, facets: { situation, phase: 'close', own } };
-        default:
-          return null;
-      }
-    },
-    { equal: (a, b) => JSON.stringify(a) === JSON.stringify(b) },
-  );
+  protected readonly composed = computed(() => composedSentence(this.a()));
+  protected readonly asksAgain = computed(() => asksAgain(this.a()));
+  /** While a "Done" is waiting, "Next" isn't shown: one button to go on with at a time. */
+  protected readonly doneFirst = computed(() => {
+    const a = this.a();
+    if (this.stage() === 'cs3_sort') return !a.sorted;
+    return this.stage() === 'cs3_step' && choice(a) === 'ask' && (!a.messageRead || (hasIdea(a) && !a.messageChecked));
+  });
+  protected readonly ready = computed(() => ready(this.stage(), this.a()));
+
+  protected put(change: Partial<Answers>): void {
+    this.a.update((a) => ({ ...a, ...change }));
+  }
 
   protected value(event: Event): string {
-    return (event.target as HTMLInputElement).value;
+    return (event.target as HTMLInputElement | HTMLTextAreaElement).value;
   }
 
-  protected say(text: string, values: Record<string, string | number>): string {
-    return fill(text, values);
+  protected t(text: Worded): string {
+    return worded(this.a(), text);
   }
 
-  protected ticked(id: string): boolean {
-    return this.store.cs3Fits().includes(id);
+  /** The text that follows an answer, if one is given. */
+  protected follow(options: readonly { id: string; follow: Worded }[], id: string | null): string | null {
+    const option = options.find((o) => o.id === id);
+    return option ? this.t(option.follow) : null;
   }
 
-  /** Looking at a reading; pressing it again stops looking. Never changes a tick. */
-  protected look(id: string): void {
-    this.looked.set(this.looked() === id ? null : id);
+  /** Choosing one of the six, or going back to their own. An example they used goes with its situation. */
+  protected imagine(id: string | null): void {
+    const used = this.situation()?.examples.includes(this.a().telling);
+    this.put({ situation: id, ...(used ? { telling: '' } : {}) });
+    this.examples.set(false);
   }
 
-  /** Done is replaced by the note and Next: focus moves to Next, so the keyboard keeps its place. */
-  protected showNote(): void {
-    this.noteShown.set(true);
-    afterNextRender(() => document.getElementById('cs3-fit-next')?.focus(), { injector: this.injector });
+  protected next(): void {
+    if (this.ready()) this.completed.emit(outcome(this.stage(), this.a()));
   }
 
-  /** Which picture this step drew, for a pictured step (docs/visual-system.md §9): never anything the person did with it. */
-  private provenance(): { visual_source?: string } {
-    return this.pictured() ? { visual_source: this.source.id } : {};
-  }
-
-  protected toggle(id: string): void {
-    this.store.cs3Fits.update((ids) => (ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id]));
-  }
-
-  protected addOwn(): void {
-    const text = this.ownText().trim();
-    if (!text) return;
-    this.store.cs3Own.set({ id: 'own', text });
-    this.ownText.set('');
-  }
-
-  protected done(result: Record<string, unknown>): void {
-    this.completed.emit({ result });
-  }
-
-  protected submitSituation(): void {
-    const id = this.choice();
-    if (!id) return;
-    const scenario = this.c.situation.scenarios.find((s) => s.id === id);
-    this.store.scenario.set(scenario ? { id, text: scenario.text } : { id: 'own', text: this.ownSituation().trim() });
-    this.done({ scenario: scenario ? id : 'own', ...this.provenance() });
-  }
-
-  protected submitFirst(): void {
-    const pick = this.pick();
-    if (!pick) return;
-    this.store.cs3First.set(pick);
-    this.store.cs3CertaintyBefore.set(this.certainty());
-    this.completed.emit({ result: { first: pick.id, ...this.provenance() }, ratings: { cs3_certainty_pre: this.certainty()! } });
-  }
-
-  protected submitFit(): void {
-    const order = this.others().map((r) => r.id);
-    this.done({
-      fits: order.filter((id) => this.ticked(id)),
-      own_added: this.store.cs3Own() !== null,
-      something_else: this.store.cs3SomethingElse(),
-      ...this.provenance(),
-    });
-  }
-
-  protected submitFind(): void {
-    this.done({ choice: this.store.cs3Find(), ...this.provenance() });
-  }
-
-  protected finish(): void {
-    this.completed.emit({
-      result: { ...this.provenance() },
-      ratings: { cs3_certainty_post: this.certainty()! },
-      next: this.plan() ? { label: this.c.after.plan_link, exercise: 'action_bridge' } : undefined,
-    });
+  private options(list: readonly { id: string; label: Worded }[]): Option[] {
+    return list.map((o) => ({ id: o.id, label: this.t(o.label) }));
   }
 }
 
-/** Whether an id is one of CS3's six situations, the ones with a picture. */
-function given(id: string | undefined | null): boolean {
-  return CS_NOT_ENOUGH.situation.scenarios.some((s) => s.id === id);
-}
-
-const WIDE = '(min-width: 1400px)';
-
-/** Whether the window is at least 1400px wide, kept current while the step is open. */
-function wideWindow(destroyRef: DestroyRef) {
-  const query = typeof matchMedia === 'function' ? matchMedia(WIDE) : null;
-  const wide = signal(query?.matches ?? false);
-  const update = (e: MediaQueryListEvent) => wide.set(e.matches);
-  query?.addEventListener?.('change', update);
-  destroyRef.onDestroy(() => query?.removeEventListener?.('change', update));
-  return wide.asReadonly();
-}
+const upper = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two times: hand test</title>
+<!--
+  Test material for the "Two times" idea (docs/conversation-guide-exploration.md, section 7).
+  Self-contained: loads nothing, sends nothing, stores nothing. What is typed lives in this tab only.
+-->
+<style>
+  :root { --ink: #1d1d1f; --muted: #55555c; --line: #8a8a92; --accent: #1a4fa0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: var(--ink); font: 17px/1.5 system-ui, "Segoe UI", sans-serif; }
+  .wrap { max-width: 50rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+  .bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  .bar p { flex: 1 1 100%; margin: .25rem 0 0; color: var(--muted); font-size: .9rem; }
+  button { font: inherit; background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: .35rem .9rem; cursor: pointer; }
+  button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; box-shadow: inset 0 0 0 1px var(--accent); }
+  button:focus-visible, .in:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+  section { margin-top: 2.5rem; }
+  h1 { font-size: 1.5rem; margin: 1.5rem 0 .5rem; }
+  h2 { font-size: 1.3rem; margin: 0 0 .5rem; }
+  h3 { font-size: 1.05rem; margin: 1.25rem 0 .25rem; }
+  p, ul, ol { margin: .4rem 0; }
+  li { margin: .25rem 0; }
+  .q { font-weight: 600; margin: 1rem 0 .3rem; }
+  .q small { font-weight: 400; color: var(--muted); font-size: .92em; }
+  .in { border: 1px solid var(--line); border-radius: 6px; min-height: 3.2rem; padding: .4rem .6rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .in.one { min-height: 2.2rem; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; margin: .5rem 0; }
+  th, td { border: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { padding: .5rem .6rem; font-size: .95rem; }
+  th:first-child { width: 24%; }
+  th small { display: block; font-weight: 400; color: var(--muted); }
+  td .in { border: 0; border-radius: 0; min-height: 4.6rem; }
+  @media print {
+    @page { size: A4; margin: 14mm; }
+    body { font-size: 11pt; line-height: 1.4; }
+    .wrap { max-width: none; padding: 0 1px; }
+    .bar { display: none; }
+    section { margin: 0; break-before: page; }
+    section:first-of-type { break-before: auto; }
+    h1 { margin-top: 0; }
+    .q { margin-top: .65rem; break-after: avoid; }
+    .in, tr { break-inside: avoid; }
+    .in { min-height: 15mm; }
+    .in.one { min-height: 9mm; }
+    td .in { min-height: 19mm; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <button type="button" data-lang="en">English</button>
+    <button type="button" data-lang="tr">Türkçe</button>
+    <button type="button" id="print"></button>
+    <p id="note"></p>
+  </div>
+  <main id="main"></main>
+</div>
+<script>
+const T = {
+en: {
+  print: 'Print or save as PDF',
+  note: 'Choose the language first. You can type here or print the pages and write by hand. Nothing is saved or sent, so print or save as PDF before you close the page.',
+  leave: 'What you typed will be cleared. Switch language?',
+  title: 'Two times',
+  how: [
+    '<p>This is a try-out for two people. It looks at a difficulty that keeps coming back, by comparing two times from your own life: one when it went the usual way, and one when it went differently.</p>',
+    '<h3>What each of you needs</h3><p>Two different everyday difficulties that keep coming back. For example: “I keep agreeing to extra work” or “I put off phone calls”.</p><p>Choose ordinary things you would be comfortable telling the other person. This isn’t for painful experiences such as loss, abuse or health worries, or for times of crisis. You can stop at any time.</p>',
+    '<h3>What you do</h3><p>Each of you works on one difficulty <strong>alone</strong> and on the other in an <strong>interview</strong>. The order is different for each of you:</p><table><thead><tr><th></th><th>First</th><th>Then</th></tr></thead><tbody><tr><th>Person 1</th><td style="padding:.5rem .6rem">Alone, with the sheet</td><td style="padding:.5rem .6rem">Interviewed by person 2</td></tr><tr><th>Person 2</th><td style="padding:.5rem .6rem">Interviewed by person 1</td><td style="padding:.5rem .6rem">Alone, with the sheet</td></tr></tbody></table>',
+    '<ul><li>There is no time limit.</li><li>On paper, each of you needs two copies of “The sheet” and “Right after”, and one copy of “For the interviewer” and “One week later”. If you type, open this page again for each new copy.</li><li>Answer “Right after” as soon as you finish each one.</li><li>Answer “One week later” after a week, before you look at your sheets again.</li></ul>',
+  ],
+  sheet: 'The sheet',
+  sheetIntro: 'Write what you remember. If you don’t remember something, leave it empty.',
+  q1: 'What keeps happening?',
+  q2: 'Now think of two times.',
+  c1: 'The last time it happened', c2: 'A time it went differently', c2s: 'Even a little. If there wasn’t one, the time it was least bad.',
+  rows: ['When and where was it? Who was there?', 'What happened just before?', 'What did you do or say?', 'What happened after that, the same day?', 'What happened later, in the days or weeks after?'],
+  q3: 'Look at the two times next to each other. What do you notice?',
+  q4: 'Was the second time simply easier? If so, what made it easier?',
+  q5: 'What do you think made the difference? <small>This is a guess. Write more than one if you have them.</small>',
+  q6: 'Is there something you want to try next time? <small>“No” is a fine answer.</small>',
+  iv: 'For the interviewer',
+  ivIntro: '<p>Ask the questions on the sheet, in the same order. You write; the other person talks. Write their words, not yours. When both times are filled in, turn the sheet so they can read it, and ask what they notice.</p><p>You can ask more questions whenever something they say makes you curious. That is the point of the interview.</p>',
+  yes: 'Ask about what they said', yesL: ['“What happened right then?”', '“You said ‘before she’d finished’. Tell me more about that.”', '“What did you do next?”'],
+  no: 'Avoid', noL: ['Suggesting a reason: “Was it because you were tired?”', 'Adding a detail they didn’t mention: “So you were nervous?”', 'Advice, praise or comfort: “That was a good decision.”'],
+  ivSee: '<p><strong>If you see the difference before they do, don’t say it.</strong> Write it below. Compare after they have answered everything.</p>',
+  iq1: 'Questions you asked that are not on the sheet, and what they led to',
+  iq2: 'A difference you saw but didn’t say',
+  after: 'Right after',
+  afterIntro: 'Fill this in after each difficulty. It asks nothing about what happened, so you can share this page without sharing your story.',
+  a0: 'Alone or interviewed? Was it your first or second? How many minutes did it take?',
+  a1: 'Did you notice anything you had never put into words before?',
+  a2: 'Could you think of a time it went differently? Was it easy or hard to find?',
+  a3: 'Where did it feel like filling in a form, if anywhere?',
+  a4: 'Was any question unclear?',
+  a5: 'After your second one only: which gave you more, the sheet or the interview? What made it so?',
+  week: 'One week later',
+  weekIntro: 'Answer before you look at your sheets. Answer for both difficulties.',
+  w1: 'What do you remember noticing? <small>If you’ll share this page, “something” or “nothing” is enough.</small>',
+  w2: 'Did it come to mind in everyday life? When it did, did you do anything differently?',
+  w3: 'Was it worth the time? Would you do it again with another difficulty?',
+  s1: 'Alone', s2: 'Interview',
+},
+tr: {
+  print: 'Yazdır ya da PDF olarak kaydet',
+  note: 'Önce dili seç. Buraya yazabilir ya da sayfaları yazdırıp elle doldurabilirsin. Hiçbir şey kaydedilmez ya da gönderilmez; bu yüzden sayfayı kapatmadan önce yazdır ya da PDF olarak kaydet.',
+  leave: 'Yazdıkların silinecek. Dil değiştirilsin mi?',
+  title: 'İki an',
+  how: [
+    '<p>Bu, iki kişiyle yapılan bir deneme. Tekrar tekrar yaşadığın bir zorluğa, kendi hayatından iki anı karşılaştırarak bakıyorsun: biri her zamanki gibi giden, diğeri farklı giden bir an.</p>',
+    '<h3>Her birinizin ihtiyacı olan şey</h3><p>Tekrar tekrar yaşadığın, birbirinden farklı iki gündelik zorluk. Örneğin: “Sürekli fazladan iş kabul ediyorum” ya da “Telefon görüşmelerini hep erteliyorum”.</p><p>Diğer kişiye rahatça anlatabileceğin, sıradan şeyler seç. Bu deneme kayıp, istismar ya da sağlık kaygısı gibi acı veren yaşantılar ya da kriz dönemleri için değil. İstediğin an bırakabilirsin.</p>',
+    '<h3>Ne yapacaksınız</h3><p>Her biriniz zorluklardan birini <strong>tek başına</strong>, diğerini <strong>görüşme</strong> yaparak ele alıyor. Sıra ikiniz için farklı:</p><table><thead><tr><th></th><th>Önce</th><th>Sonra</th></tr></thead><tbody><tr><th>1. kişi</th><td style="padding:.5rem .6rem">Tek başına, formla</td><td style="padding:.5rem .6rem">2. kişi onunla görüşür</td></tr><tr><th>2. kişi</th><td style="padding:.5rem .6rem">1. kişi onunla görüşür</td><td style="padding:.5rem .6rem">Tek başına, formla</td></tr></tbody></table>',
+    '<ul><li>Süre sınırı yok.</li><li>Kâğıt üzerinde yapacaksanız her birinize “Form” ve “Hemen sonra” sayfalarından ikişer, “Görüşmeyi yapan kişi için” ve “Bir hafta sonra” sayfalarından birer kopya gerekiyor. Bilgisayarda yazacaksanız her yeni kopya için bu sayfayı yeniden açın.</li><li>“Hemen sonra” sayfasını, her birini bitirir bitirmez doldurun.</li><li>“Bir hafta sonra” sayfasını bir hafta geçince, formlarınıza yeniden bakmadan önce doldurun.</li></ul>',
+  ],
+  sheet: 'Form',
+  sheetIntro: 'Hatırladıklarını yaz. Hatırlamadığın bir şey varsa orayı boş bırak.',
+  q1: 'Tekrar tekrar yaşadığın şey ne?',
+  q2: 'Şimdi iki an düşün.',
+  c1: 'Bunu en son yaşadığın an', c2: 'Farklı giden bir an', c2s: 'Biraz farklı olması yeter. Hiç yoksa, en az kötü geçen an.',
+  rows: ['Ne zaman, neredeydin? Yanında kim vardı?', 'Hemen öncesinde ne oldu?', 'Sen ne yaptın ya da ne söyledin?', 'Aynı gün, sonrasında ne oldu?', 'Sonraki günlerde ya da haftalarda ne oldu?'],
+  q3: 'İki ana yan yana bak. Ne fark ediyorsun?',
+  q4: 'İkinci an zaten daha mı kolaydı? Öyleyse onu kolaylaştıran neydi?',
+  q5: 'Sence farkı yaratan neydi? <small>Bu bir tahmin. Aklına birden fazla şey geliyorsa hepsini yaz.</small>',
+  q6: 'Bir dahaki sefere denemek istediğin bir şey var mı? <small>“Hayır” da olur.</small>',
+  iv: 'Görüşmeyi yapan kişi için',
+  ivIntro: '<p>Formdaki soruları aynı sırayla sor. Sen yaz, diğer kişi anlatsın. Kendi sözlerini değil, onun sözlerini yaz. İki an da dolunca formu okuyabileceği şekilde ona çevir ve ne fark ettiğini sor.</p><p>Söylediği bir şeyi merak edersen başka sorular da sorabilirsin. Görüşmenin amacı zaten bu.</p>',
+  yes: 'Söylediği şeyi sor', yesL: ['“Tam o anda ne oldu?”', '“‘Sözünü bitirmeden’ dedin. Bunu biraz daha anlatır mısın?”', '“Sonra ne yaptın?”'],
+  no: 'Bunlardan kaçın', noL: ['Neden önermek: “Yorgun olduğun için mi?”', 'Söylemediği bir ayrıntıyı eklemek: “Yani gergindin?”', 'Öğüt vermek, övmek ya da teselli etmek: “Çok doğru bir karar vermişsin.”'],
+  ivSee: '<p><strong>Farkı ondan önce görürsen söyleme.</strong> Aşağıya yaz. Bütün soruları cevapladıktan sonra karşılaştırın.</p>',
+  iq1: 'Formda olmayan hangi soruları sordun, bu sorulardan ne çıktı?',
+  iq2: 'Gördüğün ama söylemediğin bir fark',
+  after: 'Hemen sonra',
+  afterIntro: 'Bu sayfayı her zorluktan sonra doldur. Burada ne yaşadığın sorulmuyor; yani anlattıklarını paylaşmadan bu sayfayı paylaşabilirsin.',
+  a0: 'Tek başına mı, görüşmeyle mi? Birinci miydi, ikinci mi? Kaç dakika sürdü?',
+  a1: 'Daha önce hiç söze dökmediğin bir şey fark ettin mi?',
+  a2: 'Farklı giden bir an aklına geldi mi? Bulması kolay mıydı, zor muydu?',
+  a3: 'Form dolduruyormuş gibi hissettiğin bir yer oldu mu? Neresiydi?',
+  a4: 'Anlaşılmayan bir soru var mıydı?',
+  a5: 'Yalnızca ikincisinden sonra: Hangisi sana daha çok şey kattı, form mu görüşme mi? Neden?',
+  week: 'Bir hafta sonra',
+  weekIntro: 'Formlarına bakmadan önce cevapla. İki zorluk için de cevapla.',
+  w1: 'Ne fark ettiğini hatırlıyorsun? <small>Bu sayfayı paylaşacaksan “bir şey” ya da “hiçbir şey” demen yeterli.</small>',
+  w2: 'Gündelik hayatta aklına geldi mi? Geldiğinde farklı bir şey yaptın mı?',
+  w3: 'Harcadığın zamana değdi mi? Başka bir zorluk için yine yapar mıydın?',
+  s1: 'Tek başına', s2: 'Görüşme',
+} };
+
+const plain = h => h.replace(/<[^>]+>/g, '').replace(/"/g, '&quot;');
+const box = (label, one) => `<div class="in${one ? ' one' : ''}" contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="${plain(label)}"></div>`;
+const ask = (label, one) => `<p class="q">${label}</p>${box(label, one)}`;
+const list = a => `<ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
+const grid = (cols, rows) => `<table><thead><tr><th></th>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><th>${r}</th>${cols.map(c => `<td>${box(plain(r) + ' ' + plain(c))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+
+function show(lang) {
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  document.title = t.title;
+  document.getElementById('print').textContent = t.print;
+  document.getElementById('note').textContent = t.note;
+  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+  document.getElementById('main').innerHTML = `
+    <section><h1>${t.title}</h1>${t.how.join('')}</section>
+    <section><h2>${t.sheet}</h2><p>${t.sheetIntro}</p>${ask(t.q1, true)}<p class="q">${t.q2}</p>
+      ${grid([t.c1, `${t.c2} <small>${t.c2s}</small>`], t.rows)}
+      ${ask(t.q3)}${ask(t.q4)}${ask(t.q5)}${ask(t.q6, true)}</section>
+    <section><h2>${t.iv}</h2>${t.ivIntro}<h3>${t.yes}</h3>${list(t.yesL)}<h3>${t.no}</h3>${list(t.noL)}${t.ivSee}${ask(t.iq1)}${ask(t.iq2)}</section>
+    <section><h2>${t.after}</h2><p>${t.afterIntro}</p>${ask(t.a0, true)}${[t.a1, t.a2, t.a3, t.a4, t.a5].map(x => ask(x)).join('')}</section>
+    <section><h2>${t.week}</h2><p>${t.weekIntro}</p>${grid([t.s1, t.s2], [t.w1, t.w2, t.w3])}</section>`;
+}
+const typed = () => [...document.querySelectorAll('.in')].some(e => e.textContent.trim());
+document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => {
+  if (b.dataset.lang === document.documentElement.lang) return;
+  if (!typed() || confirm(T[document.documentElement.lang].leave)) show(b.dataset.lang);
+}));
+document.getElementById('print').addEventListener('click', () => print());
+addEventListener('beforeunload', e => { if (typed()) e.preventDefault(); });
+show('en');
+</script>
+</body>
+</html>

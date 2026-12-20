@@ -10,6 +10,7 @@ import { AREAS } from '../areas';
 import { ActionBridge } from '../experiences/action-bridge/action-bridge';
 import { CsCameraAngle } from '../experiences/cognitive-shifts/cs-camera-angle';
 import { CsNotEnough } from '../experiences/cognitive-shifts/cs-not-enough';
+import { CsNotEnoughEnd } from '../experiences/cognitive-shifts/cs-not-enough-end';
 import { CsOtherReadings } from '../experiences/cognitive-shifts/cs-other-readings';
 import { CsStore } from '../experiences/cognitive-shifts/cs-store';
 import { CsWhyItHappened } from '../experiences/cognitive-shifts/cs-why-it-happened';
@@ -24,7 +25,7 @@ import { PageExit } from '../shared/page-exit';
 import { ScienceSection } from '../shared/science-section';
 import { STEP_NAMES, StepId, isLevelAMode } from './conditions';
 import { CHOOSE_SINK, STORAGE_TEXT } from './result-sink';
-import { SessionDraft, addStep, addStop, newDraft, toUpsert } from './session-record';
+import { SessionDraft, addStep, addStop, dropLastStep, newDraft, toUpsert } from './session-record';
 import { StepOutcome } from './step-outcome';
 
 type SaveState = 'idle' | 'saving' | 'error';
@@ -36,6 +37,7 @@ type SaveState = 'idle' | 'saving' | 'error';
     ActionBridge,
     CsCameraAngle,
     CsNotEnough,
+    CsNotEnoughEnd,
     CsOtherReadings,
     CsWhyItHappened,
     GoalRestatement,
@@ -74,14 +76,19 @@ type SaveState = 'idle' | 'saving' | 'error';
         <a [routerLink]="homeLink()">Back</a>
       </div>
     } @else {
-      <!-- CS3's steps use more of a large window, so its picture can sit beside the exercise (cs-not-enough.ts). -->
-      <div class="steps" [class.wide]="wideSteps()">
+      <div class="steps">
       <h1>{{ info()?.label }}</h1>
       @if (finished(); as end) {
         <section aria-labelledby="done-heading">
           <h2 id="done-heading" tabindex="-1" #focusTarget>
             {{ end.status === 'completed' ? 'Exercise complete' : 'Exercise stopped' }}
           </h2>
+          @if (end.status === 'completed' && setup()?.condition === 'cs_not_enough_to_go_on') {
+            <!-- Outside the save states below, so a failed save never hides the person's note. -->
+            @defer (on immediate) {
+              <app-cs-not-enough-end />
+            }
+          }
           @if (saveState() === 'error') {
             <p role="alert">{{ text().failed }}</p>
             <button type="button" (click)="save(end.status, end.at)">Try again</button>
@@ -152,7 +159,7 @@ type SaveState = 'idle' | 'saving' | 'error';
               }
               @case ('cs3') {
                 @defer (on immediate) {
-                  <app-cs-not-enough [stage]="s" (completed)="onCompleted($event)" />
+                  <app-cs-not-enough [stage]="s" (completed)="onCompleted($event)" (back)="back()" />
                 }
               }
               @case ('cam') {
@@ -222,12 +229,9 @@ type SaveState = 'idle' | 'saving' | 'error';
     .keep h3 { font-size: 1rem; margin: 0 0 0.25rem; }
     .kept { white-space: pre-line; }
     .keep-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+    /* The exercise's title sits close under the top bar: only the page's own padding is above it. */
+    h1 { margin-top: 0; }
     h2 { font-size: 1.15rem; }
-    /* From 1400px, CS3's steps widen beyond the 60rem column, centred, as the Lab's CS3 page does: the
-       picture then has the ~960px it needs beside the exercise. Narrower windows keep the column. */
-    @media (min-width: 1400px) {
-      .steps.wide { margin-inline: calc((100% - min(1460px, 100vw - 3rem)) / 2); }
-    }
   `,
 })
 export class SessionPage {
@@ -266,8 +270,6 @@ export class SessionPage {
     const prefix = step?.slice(0, 4);
     return prefix === 'cs1_' || prefix === 'cs2_' || prefix === 'cs3_' ? prefix.slice(0, 3) : null;
   });
-  /** CS3's steps take the wide area on large windows; its finish page and every other exercise don't. */
-  protected readonly wideSteps = computed(() => this.csGroup() === 'cs3' && !this.finished());
   protected readonly mciiStage = computed(() => {
     const step = this.step();
     return isMciiStage(step) ? step : null;
@@ -347,6 +349,16 @@ export class SessionPage {
       this.index.update((i) => i + 1);
       void this.save('in_progress', null);
     }
+    this.focusSoon();
+  }
+
+  /** Back to the step before, to choose again. The exercise keeps its answers; the step's record is made again. */
+  protected back(): void {
+    const draft = this.draft();
+    if (!draft || this.index() === 0) return;
+    this.draft.set(dropLastStep(draft));
+    this.index.update((i) => i - 1);
+    this.stepStartedAt = new Date().toISOString();
     this.focusSoon();
   }
 

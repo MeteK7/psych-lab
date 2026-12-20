@@ -13,7 +13,7 @@ describe('the application’s scenes', () => {
   it('import only the engine’s entry point, the content, Angular and themselves: no Lab code, no exercise', async () => {
     const files = (await listSources(FOLDER)).filter((p) => p.endsWith('.ts') && !p.endsWith('.spec.ts'));
     expect(files.length).toBeGreaterThan(5);
-    const allowed = (spec: string) => spec.startsWith('./') || spec === '../meaning' || spec === '../in-place' || spec === '../objects' || /^(\.\.\/)+shared\/visual$/.test(spec) || /^(\.\.\/)+content$/.test(spec) || spec === '@angular/core';
+    const allowed = (spec: string) => spec.startsWith('./') || spec === '../meaning' || spec === '../in-place' || spec === '../objects' || /^(\.\.\/)+shared\/visual$/.test(spec) || /^(\.\.\/)+content(\/cs-not-enough-v5)?$/.test(spec) || spec === '@angular/core';
     const bad: string[] = [];
     for (const path of files) {
       const code = await readSource(path);
