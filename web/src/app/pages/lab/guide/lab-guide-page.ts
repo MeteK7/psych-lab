@@ -97,7 +97,7 @@ export const EXIT_TO = 'https://www.google.com/';
             <ol role="log" aria-live="polite" [attr.aria-label]="t().title">
               @for (m of flow.messages(); track $index) {
                 <li #entry [class]="m.who" [attr.data-guide]="m.who">
-                  <div class="who">{{ m.who === 'person' ? t().you : t().guide }}@if (m.playing) {<ng-container>, {{ t().as }} {{ m.playing }}</ng-container>}</div>
+                  <div class="who">{{ m.who === 'person' ? t().you : m.prepared ? t().prepared : t().guide }}@if (m.playing) {<ng-container>, {{ t().as }} {{ m.playing }}</ng-container>}</div>
                   <p class="said">{{ m.text }}</p>
                 </li>
               }
@@ -106,7 +106,7 @@ export const EXIT_TO = 'https://www.google.com/';
             @if (flow.waiting()) { <p class="small waiting" role="status" data-guide="waiting">{{ t().waiting }}</p> }
             @if (flow.problem(); as why) {
               <div class="problem" role="status" data-guide="problem">
-                <p>{{ why === 'blocked' ? t().blocked : why === 'limit' || why === 'refused' ? t().limit : t().noReply }}</p>
+                <p>{{ why === 'blocked' ? t().blocked : why === 'unchecked' ? t().unchecked : why === 'limit' || why === 'refused' ? t().limit : t().noReply }}</p>
                 @if (why !== 'limit' && why !== 'refused') { <button type="button" (click)="retry()" data-guide="retry">{{ t().retry }}</button> }
               </div>
             }
