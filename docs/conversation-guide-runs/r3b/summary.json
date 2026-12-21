@@ -1,0 +1,9 @@
+{
+ "round": "r3b",
+ "model": "gemini-3.8-flash",
+ "thinking": "default (medium)",
+ "old": "draft 7 2026-12-17",
+ "new": "draft 8 2026-12-20",
+ "date": "2026-12-20",
+ "requests": 170
+}
