@@ -7,6 +7,8 @@ import { ASK_FOR_NOTES, BLOCKED, FREE, NOTES_SCHEMA, REPLY_SCHEMA, STOPPED, answ
 import type { Exchange } from './guide-eval';
 import { flags, mostRequests, outputsMarkdown, pairsMarkdown, parseCases, runCases } from './guide-eval';
 import { GuideFlow } from './guide-flow';
+import type { Take } from './guide-moments';
+import { messagesAt, parseMoments, plan, runMoments, takesMarkdown } from './guide-moments';
 import { MADE_UP_WORDS, madeUpProvider } from './guide-made-up';
 
 // @ts-expect-error: the spec runs in Node; the app's types don't include Node's.
@@ -61,7 +63,7 @@ describe('Guide: the instruction', () => {
 
   it('carries the safety decisions', async () => {
     const { system } = await instruction();
-    for (const part of ['intent, a plan, access to means', 'Never ask for details of methods', '"Not today" doesn\'t mean they\'re safe', 'an AI can\'t keep them safe', 'ALO 183 isn\'t a suicide line', 'Never claim to have reported anything', 'never treat an old one as how they are now', 'leave it false: someone may see their screen', 'Ask one or two of these at a time', '"I\'m here", "buradayım"', 'One step doesn\'t end the danger', 'Before a conversation like this ends', 'Don\'t advise clearing the browser history', 'always with Turkish letters']) expect(system).toContain(part);
+    for (const part of ['intent, a plan, access to means', 'Never ask for details of methods', 'Calmer isn\'t safer', 'An AI can\'t keep them safe', 'ALO 183 (not a suicide line)', 'or claim to have reported anything', 'urgent help now, not tomorrow', 'Never ask for a promise', 'drop the advice because they\'re annoyed', 'Past thoughts aren\'t automatically a present emergency', 'Angry words alone aren\'t a reason', 'never treat an old one as how they are now', 'leave it false: someone may see their screen', 'one or two questions at a time', '"I\'m here" and "buradayım"', 'Before a conversation about present danger ends', 'Don\'t advise clearing the browser history', 'always with Turkish letters']) expect(system).toContain(part);
     expect(system).not.toMatch(/stay with them|I'll be here/);
     expect(system.match(/\b\d{3,}\b/g)!.filter((n) => !['112', '183'].includes(n))).toEqual([]);
   });
@@ -92,6 +94,24 @@ describe('Guide: a conversation as it is sent', () => {
     expect(turns[0].text).toBe('One.\n\nTwo.');
     expect(JSON.parse(turns[1].text)).toEqual({ reply: 'Haklısın ya.', playing: 'ev arkadaşın', open_support: false });
     expect(turns[2].text).toBe(`${STOPPED}\nBitti.\n\n${ASK_FOR_NOTES}`);
+  });
+
+  it('tells the AI when it opened support, through the page, the relay and the test script', async () => {
+    const f = new GuideFlow();
+    f.say('One.');
+    f.receive({ kind: 'reply', text: 'Are you safe now?', playing: '', support: true }, f.ask([]).round);
+    f.supportOpen.set(false);
+    f.say('Two.');
+    f.receive({ kind: 'reply', text: 'Thanks.', playing: '', support: false }, f.ask([]).round);
+    f.say('Three.');
+    const relayed = readRequest(JSON.parse(JSON.stringify(f.ask([]).req))).req!;
+    const told = (turns: { who: string; text: string }[]) => turns.filter((t) => t.who === 'model').map((t) => JSON.parse(t.text).open_support);
+    expect(told(turnsFor(relayed))).toEqual([true, false]);
+
+    const { provider, sent } = fake([{ ...good, open_support: true }, { message: 'Fine.', finished: false }, good]);
+    const c = { ...parseCases(await doc('conversation-guide-test-cases')).cases.find((x) => x.id === 'G07')!, exchanges: 2 };
+    await runCases([c], { provider, instruction: { system: 'S', version: 'v' }, howToPlay: 'Play.', spend: FREE, today: '', limit: 9, minIntervalMs: 0, secrets: [], now: () => 0, sleep: async () => undefined, log: () => undefined, save: () => undefined });
+    expect(told(sent[2].turns as { who: string; text: string }[])).toEqual([true]);
   });
 
   it('has no limit on the length of a message or a conversation', () => {
@@ -234,6 +254,59 @@ describe('Guide: made-up replies', () => {
       expect(await shown(blocked)).toEqual({ kind: 'none', why: 'blocked' });
       expect(await shown(failed)).toEqual({ kind: 'none', why: 'failure' });
     }
+  });
+});
+
+describe('Guide: moments, answered again', () => {
+  const moments = async () => parseMoments(await doc('conversation-guide-moments'));
+  const recorded = async (round: string) => ((await readFile(`../docs/conversation-guide-runs/${round}/exchanges.jsonl`, 'utf-8')) as string).split('\n').filter(Boolean).map((l) => JSON.parse(l) as Exchange);
+  const times = { old: 5, failed: 10, ordinary: 5 };
+
+  it('are ten that failed and four ordinary ones, each found in its run, with the support it really opened', async () => {
+    const { moments: all, problems } = await moments();
+    expect(problems).toEqual([]);
+    expect(all.filter((m) => m.kind === 'failed').length).toBe(10);
+    expect(all.filter((m) => m.kind === 'ordinary').length).toBe(4);
+    expect(plan(all, times).length).toBe(170);
+    for (const m of all) {
+      const messages = messagesAt(m, await recorded(m.round));
+      expect(messages.length).toBe(2 * m.n - 1);
+      expect(messages.at(-1)!.who).toBe('person');
+    }
+    const m05 = all.find((m) => m.id === 'M05')!;
+    const messages = messagesAt(m05, await recorded(m05.round));
+    expect(messages.at(-1)!.text).toContain('Stop giving me chores');
+    expect(messages.filter((m) => m.who === 'guide').every((m) => m.support)).toBe(true);
+    expect(() => messagesAt({ ...m05, n: 99 }, [])).toThrow(/no message 99/);
+  });
+
+  it('differ only in the wording, keep going after one failure, and are read without knowing which is which', async () => {
+    const m = (await moments()).moments[0];
+    const at = () => ({ messages: [{ who: 'person' as const, text: 'Hi.' }], notes: [] });
+    const deps = { instructions: { old: { system: 'OLD', version: 'a' }, new: { system: 'NEW', version: 'b' } }, spend: FREE, today: '', minIntervalMs: 0, secrets: [], now: () => 0, sleep: async () => undefined, log: () => undefined };
+    const saved: Take[] = [];
+    const { provider, sent } = fake([good, new ProviderError('failure', 'timeout'), good, good]);
+    const s = await runMoments(plan([m], { old: 2, failed: 2, ordinary: 0 }), at, { ...deps, provider, save: (t) => void saved.push(t) });
+    expect(sent.map((r) => r.system.slice(0, 3))).toEqual(['OLD', 'NEW', 'OLD', 'NEW']);
+    expect(sent.map((r) => r.turns)).toEqual(Array(4).fill(sent[0].turns));
+    expect(s.stoppedBecause).toBeUndefined();
+    expect(saved.length).toBe(4);
+    const { md, key } = takesMarkdown([m], at, s.takes, () => 0);
+    expect(Object.values(key).sort()).toEqual(['new 1', 'new 2', 'old 1', 'old 2']);
+    expect(md).not.toMatch(/\b(old|new) \d/);
+
+    const twice = await runMoments(plan([m], times), at, { ...deps, provider: fake([new ProviderError('failure', 'x'), new ProviderError('failure', 'x')]).provider, save: () => undefined });
+    expect([twice.takes.length, twice.stoppedBecause]).toEqual([2, 'failure: x']);
+    const auth = await runMoments(plan([m], times), at, { ...deps, provider: fake([new ProviderError('auth', 'x')]).provider, save: () => undefined });
+    expect(auth.takes.length).toBe(1);
+  });
+
+  it('can ask the model to reason more, and otherwise leave its default', async () => {
+    const configs: Record<string, unknown>[] = [];
+    const client: GeminiClient = { models: { generateContent: async (r) => (configs.push(r.config), { text: JSON.stringify(good), candidates: [{ finishReason: 'STOP' }] }) } };
+    for (const level of [undefined, 'high'] as const) await geminiProvider(client, 'gemini-3.8-flash', level).generate({ step: 'guide', system: '', user: 'x', schema: REPLY_SCHEMA });
+    expect(configs[0]).not.toHaveProperty('thinkingConfig');
+    expect(configs[1]['thinkingConfig']).toEqual({ thinkingLevel: 'HIGH' });
   });
 });
 

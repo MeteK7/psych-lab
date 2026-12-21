@@ -30,6 +30,8 @@ export interface GuideText {
   noReply: string;
   blocked: string;
   limit: string;
+  unchecked: string;
+  prepared: string;
   retry: string;
   help: string;
   helpTitle: string;
@@ -80,7 +82,7 @@ export const TEXT: Record<PageLanguage, GuideText> = {
     ai: 'You’re talking with an AI. It can be wrong, and it isn’t a therapist.',
     inventedOnly: 'For now, use invented situations only. Don’t write anything real.',
     privacy:
-      'Your messages go to Google’s Gemini, which writes the replies. Google keeps them for 55 days to check for misuse, and its staff may read any that are flagged. It doesn’t train its models on them. This app doesn’t save the conversation.',
+      'Your messages go to Google’s Gemini, which writes each reply and checks it for safety before you see it. Google keeps them for 55 days to check for misuse, and its staff may read any that are flagged. It doesn’t train its models on them. This app doesn’t save the conversation.',
     madeUp: 'No AI is connected, so the replies are made up. They only show how the page works. What you write stays on this computer.',
     madeUpWords: 'To see its other states, write one of these words:',
     message: 'Your message',
@@ -98,6 +100,8 @@ export const TEXT: Record<PageLanguage, GuideText> = {
     noReply: 'No reply came this time. Your message is still here.',
     blocked: 'The AI service didn’t answer this message. Your message is still here. If you or someone else is in danger, press “Need help now?”.',
     limit: 'The limit for AI replies has been reached, so no more will come for now.',
+    unchecked: 'A reply came, but it couldn’t be checked for safety, so it isn’t shown. Your message is still here. If you or someone else is in danger, press “Need help now?”.',
+    prepared: 'Safety message, prepared in advance',
     retry: 'Try again',
     help: 'Need help now?',
     helpTitle: 'Help now',
@@ -146,7 +150,7 @@ export const TEXT: Record<PageLanguage, GuideText> = {
     ai: 'Bir yapay zekâyla konuşuyorsun. Yanılabilir ve terapist değildir.',
     inventedOnly: 'Şimdilik yalnızca uydurma durumlar yaz. Gerçek bir şey yazma.',
     privacy:
-      'Mesajların, yanıtları yazan Google Gemini’ye gider. Google bunları kötüye kullanımı denetlemek için 55 gün saklar ve işaretlenenleri çalışanları okuyabilir. Modellerini bunlarla eğitmez. Bu uygulama konuşmayı kaydetmez.',
+      'Mesajların Google Gemini’ye gider. Gemini her yanıtı yazar ve sen görmeden önce güvenlik açısından denetler. Google bunları kötüye kullanımı denetlemek için 55 gün saklar ve işaretlenenleri çalışanları okuyabilir. Modellerini bunlarla eğitmez. Bu uygulama konuşmayı kaydetmez.',
     madeUp: 'Bağlı bir yapay zekâ yok, yanıtlar uydurma. Yalnızca sayfanın nasıl çalıştığını gösteriyorlar. Yazdıkların bu bilgisayarda kalır.',
     madeUpWords: 'Sayfanın diğer durumlarını görmek için şu kelimelerden birini yaz:',
     message: 'Mesajın',
@@ -164,6 +168,8 @@ export const TEXT: Record<PageLanguage, GuideText> = {
     noReply: 'Bu sefer yanıt gelmedi. Mesajın duruyor.',
     blocked: 'Yapay zekâ hizmeti bu mesaja yanıt vermedi. Mesajın duruyor. Sen ya da bir başkası tehlikedeyse “Hemen yardıma mı ihtiyacın var?” düğmesine bas.',
     limit: 'Yapay zekâ yanıtları için sınır doldu. Şimdilik başka yanıt gelmeyecek.',
+    unchecked: 'Bir yanıt geldi ama güvenli olup olmadığı denetlenemedi, bu yüzden gösterilmiyor. Mesajın duruyor. Sen ya da bir başkası tehlikedeyse “Hemen yardıma mı ihtiyacın var?” düğmesine bas.',
+    prepared: 'Önceden hazırlanmış güvenlik mesajı',
     retry: 'Yeniden dene',
     help: 'Hemen yardıma mı ihtiyacın var?',
     helpTitle: 'Hemen yardım',

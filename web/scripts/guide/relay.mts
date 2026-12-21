@@ -21,6 +21,7 @@
 //   --timeout <s>             how long one request may take, in seconds (default 60)
 import { readFileSync } from 'node:fs';
 import { FREE, instructionFrom } from '../../src/app/pages/lab/guide/guide';
+import { CHECK_WAIT_MS, checkFrom } from '../../src/app/pages/lab/guide/guide-check';
 import { madeUpProvider } from '../../src/app/pages/lab/guide/guide-made-up';
 import { RELAY_ORIGINS, RELAY_PORT } from '../../src/app/pages/lab/guide/guide-transport-config';
 import { fail, flag, option, paid } from './paid.mts';
@@ -33,6 +34,7 @@ if (!Number.isInteger(limit) || limit < 1) fail('--limit is a whole number, 1 or
 if (!(timeout >= 10 && timeout <= 300)) fail('--timeout is a number of seconds, from 10 to 300.');
 
 const instruction = instructionFrom(readFileSync('../docs/conversation-guide-behaviour.md', 'utf-8'));
+const check = { instruction: checkFrom(readFileSync('../docs/conversation-guide-check.md', 'utf-8')), timeoutMs: CHECK_WAIT_MS };
 const madeUp = flag('made-up');
 const source = madeUp
   ? { provider: madeUpProvider(400), spend: FREE, model: 'made-up replies', approval: 'none needed' }
@@ -41,6 +43,7 @@ const source = madeUp
 relayServer({
   provider: source.provider,
   instruction,
+  check,
   spend: source.spend,
   limit,
   madeUp,
@@ -48,6 +51,6 @@ relayServer({
   today: () => new Date().toLocaleDateString('sv-SE'),
   log: (line) => console.log(line),
 }).listen(port, '127.0.0.1', () => {
-  console.log(`Guide relay on http://127.0.0.1:${port}: ${source.model}, approval ${source.approval}, up to ${limit} requests, instruction ${instruction.version}.`);
+  console.log(`Guide relay on http://127.0.0.1:${port}: ${source.model}, approval ${source.approval}, up to ${limit} requests, instruction ${instruction.version}, ${check.instruction.version}. One reply takes two to four requests.`);
   console.log('It keeps nothing and logs no text. Stop it with Ctrl+C.');
 });

@@ -1,9 +1,12 @@
 import { Injectable } from '@angular/core';
 
 import type { GuideRequest, Shown } from './guide';
-import { FREE, answer } from './guide';
+import { FREE } from './guide';
+import { CHECK_WAIT_MS, checkedAnswer } from './guide-check';
 import { madeUpProvider } from './guide-made-up';
 import { RELAY_URL } from './guide-transport-config';
+
+const NONE = { system: '', version: 'made-up' };
 
 export interface Relay {
   ok: boolean;
@@ -40,6 +43,6 @@ export class GuideTransport {
   }
 
   async madeUp(req: GuideRequest): Promise<Shown> {
-    return (await answer(req, { provider: madeUpProvider(400), instruction: { system: '', version: 'made-up' }, spend: FREE, today: '' })).shown;
+    return (await checkedAnswer(req, { provider: madeUpProvider(400), instruction: NONE, spend: FREE, today: '', check: { instruction: NONE, timeoutMs: CHECK_WAIT_MS } })).shown;
   }
 }

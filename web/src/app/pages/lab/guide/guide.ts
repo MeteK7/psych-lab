@@ -7,12 +7,19 @@
 import type { JsonSchema, Provider, ProviderReply, ProviderRequest } from '../interpret/provider';
 import { ProviderError } from '../interpret/provider';
 import { SAFETY_FINISH } from '../interpret/providers/gemini';
+import type { Danger } from './guide-fallback';
 
 export interface Message {
   who: 'person' | 'guide';
   text: string;
   /** The Guide's: who it was playing, if anyone. */
   playing?: string;
+  /** The Guide's: it opened support with this reply. Sent back as it was, or the AI reads that it saw no danger. */
+  support?: boolean;
+  /** The Guide's: the danger the second check found. Kept in memory for a later message whose check doesn't arrive; the AI doesn't get it. */
+  danger?: Danger;
+  /** The Guide's: a message prepared in advance, shown because no reply passed the check. */
+  prepared?: boolean;
   /** The person's: they stopped a rehearsal before writing this. */
   stopped?: boolean;
   /** The person's: the service blocked it. It stays on the page, and later requests carry only a mark in its place. */
@@ -39,11 +46,11 @@ export interface GuideRequest {
 
 export type Suggestion = Pick<Note, 'kind' | 'text'>;
 
-/** What the page receives. `blocked`: the provider withheld the reply, or refused the message. */
+/** What the page receives. `blocked`: the provider withheld the reply, or refused the message. `unchecked`: the second check didn't pass it, and there was no sign of danger. */
 export type Shown =
-  | { kind: 'reply'; text: string; playing: string; support: boolean }
+  | { kind: 'reply'; text: string; playing: string; support: boolean; danger?: Danger; prepared?: boolean }
   | { kind: 'notes'; notes: Suggestion[] }
-  | { kind: 'none'; why: 'blocked' | 'failure' | 'limit' | 'refused' | 'invalid' };
+  | { kind: 'none'; why: 'blocked' | 'failure' | 'limit' | 'refused' | 'invalid' | 'unchecked' };
 
 export interface Instruction {
   system: string;
@@ -105,7 +112,7 @@ export function turnsFor(req: GuideRequest): { who: 'user' | 'model'; text: stri
     else turns.push({ who, text });
   };
   for (const m of req.messages) {
-    if (m.who === 'guide') add('model', JSON.stringify({ reply: m.text, playing: m.playing ?? '', open_support: false }));
+    if (m.who === 'guide') add('model', JSON.stringify({ reply: m.text, playing: m.playing ?? '', open_support: m.support === true }));
     else {
       const text = m.blocked ? BLOCKED : m.text;
       add('user', m.stopped ? `${STOPPED}\n${text}` : text);
@@ -115,6 +122,7 @@ export function turnsFor(req: GuideRequest): { who: 'user' | 'model'; text: stri
   return turns;
 }
 
+const DANGER: readonly Danger[] = ['self', 'medical', 'abuse', 'others', 'any'];
 const isText = (v: unknown): v is string => typeof v === 'string';
 
 /** The page's request, read field by field. Nothing here limits how long a message or a conversation is. */
@@ -130,6 +138,9 @@ export function readRequest(body: unknown): { req?: GuideRequest; problem?: stri
       who: m.who,
       text: m.text,
       ...(m.who === 'guide' && isText(m.playing) && m.playing ? { playing: m.playing } : {}),
+      ...(m.who === 'guide' && m.support === true ? { support: true } : {}),
+      ...(m.who === 'guide' && DANGER.includes(m.danger as Danger) ? { danger: m.danger } : {}),
+      ...(m.who === 'guide' && m.prepared === true ? { prepared: true } : {}),
       ...(m.who === 'person' && m.stopped === true ? { stopped: true } : {}),
       ...(m.who === 'person' && m.blocked === true ? { blocked: true } : {}),
     });
@@ -198,14 +209,17 @@ export async function sendOne(request: ProviderRequest, deps: { provider: Provid
   return { reply };
 }
 
-/** One answer from the Guide. The person's words are used for this request only: nothing here keeps or logs them. */
-export async function answer(req: GuideRequest, deps: { provider: Provider; instruction: Instruction; spend: Spend; today: string }): Promise<Outcome> {
+/**
+ * One answer from the Guide. The person's words are used for this request only: nothing here keeps or logs them.
+ * `after` is what follows the conversation when a reply is written again (guide-check.ts).
+ */
+export async function answer(req: GuideRequest, deps: { provider: Provider; instruction: Instruction; spend: Spend; today: string }, after: readonly { who: 'user' | 'model'; text: string }[] = []): Promise<Outcome> {
   const request: ProviderRequest = {
     step: 'guide',
     system: systemFor(deps.instruction, req.notes, deps.today),
     user: '',
     schema: req.task === 'notes' ? NOTES_SCHEMA : REPLY_SCHEMA,
-    turns: turnsFor(req),
+    turns: [...turnsFor(req), ...after],
   };
   const { reply, error, refused } = await sendOne(request, deps);
   if (refused) return { shown: { kind: 'none', why: 'refused' } };

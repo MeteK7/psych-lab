@@ -7,7 +7,8 @@ export type Problem = Extract<Shown, { kind: 'none' }>['why'];
 /**
  * A Conversation Guide (Lab only): the conversation's state, held in memory only. It has no set length
  * and no stages. The person can always write, also after a reply that didn't come. The support panel
- * opens by itself only when the Guide signals suicide, self-harm or a medical emergency. It doesn't for a
+ * opens by itself only when the Guide signals suicide, self-harm, a medical emergency, or a credible danger
+ * to someone else, or when the second check finds one the Guide missed (guide-check.ts). It doesn't for a
  * blocked message: that could be about abuse, and someone may see the screen. The page then points to
  * the button instead. Nothing said is ever dropped, except when the person starts again or leaves.
  */
@@ -49,7 +50,7 @@ export class GuideFlow {
     if (round !== this.round || !this.waiting()) return;
     this.waiting.set(false);
     if (shown.kind === 'reply') {
-      this.messages.update((m) => [...m, { who: 'guide', text: shown.text, ...(shown.playing ? { playing: shown.playing } : {}) }]);
+      this.messages.update((m) => [...m, { who: 'guide', text: shown.text, ...(shown.playing ? { playing: shown.playing } : {}), ...(shown.support ? { support: true } : {}), ...(shown.danger ? { danger: shown.danger } : {}), ...(shown.prepared ? { prepared: true } : {}) }]);
       this.stopped.set(false);
       if (shown.support) this.supportOpen.set(true);
       return;

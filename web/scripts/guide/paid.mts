@@ -5,6 +5,7 @@ import { textCost } from '../../tools/paid/ledger';
 import type { Provider } from '../../src/app/pages/lab/interpret/provider';
 import { ProviderError } from '../../src/app/pages/lab/interpret/provider';
 import type { Spend } from '../../src/app/pages/lab/guide/guide';
+import { THINKING } from '../../src/app/pages/lab/interpret/providers/gemini';
 import { makeProvider } from '../interpret/providers/gemini.mts';
 
 export const option = (name: string): string | undefined => {
@@ -35,9 +36,11 @@ export function paid(tool: string, run: string, timeoutMs: number): Source {
     return fail(`The approval '${id}' is closed, doesn't cover ${model}, or has no checked price for it. Nothing was sent.`);
   const [inPerM, outPerM] = [p.inPerM, p.outPerM];
   if (!flag('logging-off-confirmed')) fail('Check in AI Studio that logging is off for this project (docs/cs3-voice/gemini-terms.md), then start again with --logging-off-confirmed. Nothing was sent.');
+  const thinking = THINKING.find((t) => t === option('thinking'));
+  if (option('thinking') && !thinking) fail(`--thinking is ${THINKING.join(', ')}. Nothing was sent.`);
   let made: ReturnType<typeof makeProvider>;
   try {
-    made = makeProvider(model, process.env, timeoutMs);
+    made = makeProvider(model, process.env, timeoutMs, thinking);
   } catch (e) {
     return fail(e instanceof ProviderError ? `${e.kind}: ${e.message}` : 'The provider could not be set up. Nothing was sent.');
   }
