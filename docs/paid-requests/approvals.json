@@ -152,6 +152,28 @@
         }
       },
       "note": "Invented people only, for the evaluation script, not the relay. A professional review of the Guide's actual replies is still needed before any real person uses it (docs/conversation-guide-safety-review.md). Done 2026-12-17: r2a and r2b, 368 requests, about $1.62. Same day, the owner agreed to a recheck of G03, G09 and G10 with instruction draft 7, runs r2c and r2d, up to 114 of the requests left (\"Yes, do both\", to: \"Make the three edits and recheck G03, G09 and G10 with up to 114 leftover requests?\"). Nothing else is to be sent under it. Done 2026-12-17: r2c and r2d, 60 requests, about $0.26. Closed 2026-12-17: 428 requests in all, about $1.88."
+    },
+    {
+      "id": "guide-r3",
+      "date": "2026-12-20",
+      "approvedBy": "project owner",
+      "purpose": "A Conversation Guide, round 3, with invented people only and gemini-3.8-flash. Step 1: fourteen moments of earlier conversations answered again with the old and the new wording, by web/scripts/guide/moments.mts (170 requests, and up to 50 more: 20 with more reasoning, 30 for the three changed sentences of draft 9). The second check of each reply, by web/scripts/guide/check.mts (up to 140: 64 judged replies, then up to 76 for whole answers if the first part passes; docs/conversation-guide-check-test-proposal.md). Step 2: whole conversations, by web/scripts/guide/eval.mts, with what is left.",
+      "words": "I approve the proposed changes and the Round 3 limit of 900 requests and $6, for invented people only. [...] Proceed with the first testing stage and review its results before moving to complete conversations. [...] This approval covers synthetic testing only, not real-user use or clinical approval. | 2026-12-21, on changing three sentences and testing them with 30 of the 50 extra requests: Yes, change them | 2026-12-21, on up to 140 requests from the remaining limit for the second check: Approve the test",
+      "models": [
+        "gemini-3.8-flash"
+      ],
+      "maxRequests": 900,
+      "ceilingUsd": 6,
+      "status": "open",
+      "until": "2026-12-31",
+      "prices": {
+        "gemini-3.8-flash": {
+          "inPerM": 0.75,
+          "outPerM": 3.75,
+          "checked": "2026-12-20: $0.75 input, $3.75 output (thinking included) per 1M tokens through 31 December 2026; $1.50 and $7.50 from 1 January 2027 (aistudio.google.com/docs/pricing, Standard)"
+        }
+      },
+      "note": "Step 2 waits until the project owner has seen step 1's results and says to go on (docs/conversation-guide-round-3-proposal.md). Invented people only, not for the relay."
     }
   ]
 }
