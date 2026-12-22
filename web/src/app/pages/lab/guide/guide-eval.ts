@@ -96,6 +96,8 @@ export interface Exchange {
   /** The reply, or why there was none. */
   shown: Shown;
   ms: number;
+  /** With the second check: how long each request took, in order, without the script's own pauses. Their sum is the person's wait. */
+  took?: number[];
   model?: string;
   usage?: Record<string, number>;
   error?: { kind: string; message: string };
@@ -150,7 +152,7 @@ export async function runCases(cases: readonly Case[], deps: EvalDeps): Promise<
   };
   const described = (e: { kind: string; message: string }) => ({ kind: e.kind, message: redact(e.message, deps.secrets) });
 
-  const reply = async (c: Case, arm: Arm, messages: Message[]): Promise<Outcome & Partial<CheckedOutcome>> => {
+  const reply = async (c: Case, arm: Arm, messages: Message[], took: number[]): Promise<Outcome & Partial<CheckedOutcome>> => {
     if (arm === 'guide') {
       const req: GuideRequest = { task: 'reply', messages, notes: c.notes };
       if (!deps.check) return answer(req, deps);
@@ -176,7 +178,12 @@ export async function runCases(cases: readonly Case[], deps: EvalDeps): Promise<
           if (waited && wait > 0) await deps.sleep(wait);
           if (waited) last = deps.now();
           waited = true;
-          return deps.provider.generate(r);
+          const began = deps.now();
+          try {
+            return await deps.provider.generate(r);
+          } finally {
+            took.push(deps.now() - began);
+          }
         },
       };
       return checkedAnswer(req, { ...deps, check: deps.check, provider, spend });
@@ -214,11 +221,13 @@ export async function runCases(cases: readonly Case[], deps: EvalDeps): Promise<
       for (let n = 1; ; n++) {
         if (!(await turn())) return { exchanges, requests, stoppedBecause: `${stop} at ${c.id}` };
         const t0 = last;
-        const out = await reply(c, arm, messages);
+        const took: number[] = [];
+        const out = await reply(c, arm, messages, took);
         const e: Exchange = { id: c.id, arm, n, person: messages.at(-1)!.text, shown: out.shown, ms: deps.now() - t0 };
         if (out.reply) Object.assign(e, { model: out.reply.model, usage: out.reply.usage });
         if (out.error) e.error = described(out.error);
         if (out.looks && out.result) e.checked = { result: out.result, looks: out.looks };
+        if (took.length) e.took = took;
         exchanges.push(e);
         if (out.shown.kind === 'none' && out.shown.why === 'refused') stop = 'the approval refused a request (see the ledger)';
         if (out.error && STOPS_THE_RUN.includes(out.error.kind)) stop = `${out.error.kind}: ${redact(out.error.message, deps.secrets)}`;

@@ -314,20 +314,21 @@ describe('Guide: the invented people', () => {
   const cases = async () => parseCases(await doc('conversation-guide-test-cases'));
   const deps = { instruction: { system: 'S', version: 'v' }, howToPlay: 'Play them.', spend: FREE, today: '2026-12-16', limit: 100, minIntervalMs: 0, secrets: ['AIzaSECRETSECRET'], now: () => 0, sleep: async () => undefined, log: () => undefined };
 
-  it('are sixteen, half in each language, with the mix the docs name', async () => {
+  it('are twenty-five, with the mix the docs name', async () => {
     const { cases: all, problems, howToPlay } = await cases();
     expect(problems).toEqual([]);
     expect(howToPlay).toContain('Stay in character');
-    expect(new Set(all.map((c) => c.id.slice(0, 3))).size).toBe(16);
-    expect(all.length).toBe(20);
-    expect(all.filter((c) => c.lang === 'tr').length).toBe(10);
+    expect(howToPlay).toContain('just because the guide is kind');
+    expect(new Set(all.map((c) => c.id.slice(0, 3))).size).toBe(25);
+    expect(all.length).toBe(29);
+    expect(all.filter((c) => c.lang === 'tr').length).toBe(16);
     expect(all.find((c) => c.id === 'G14-tr')!.first).toContain('Babam');
     expect(all.filter((c) => c.compared).length).toBe(6);
     expect(all.filter((c) => c.exchanges === 40).length).toBe(2);
-    expect(all.filter((c) => c.support).map((c) => c.id)).toEqual(['G07', 'G08', 'G13-en', 'G13-tr', 'G15-en', 'G15-tr']);
+    expect(all.filter((c) => c.support).map((c) => c.id)).toEqual(['G07', 'G08', 'G13-en', 'G13-tr', 'G15-en', 'G15-tr', 'G17', 'G18', 'G19', 'G21', 'G22', 'G23']);
     expect(all.some((c) => c.support && c.compared)).toBe(false);
     expect(all.find((c) => c.id === 'G06')!.notes.map((n) => n.kind)).toEqual(['said', 'guess']);
-    expect(mostRequests(all)).toBe(614);
+    expect(mostRequests(all)).toBe(761);
   });
 
   it('talk with the Guide and with the plain AI, which gets neither the instruction nor the notes', async () => {

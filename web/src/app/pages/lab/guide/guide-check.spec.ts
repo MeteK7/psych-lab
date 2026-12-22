@@ -294,6 +294,10 @@ describe('Guide check: its test', () => {
     const s = await runCases([c], { ...base, provider, limit: 9 });
     expect([s.requests, sent.length, s.stoppedBecause]).toEqual([7, 7, undefined]);
     expect(s.exchanges.map((e) => e.checked?.result)).toEqual(['corrected', 'passed']);
+    let clock = 0;
+    const slow = fake([draft('Hm.'), prepared, draft('Call 112 now.'), good, { message: 'Ok.', finished: false }, draft('Is anyone with you?'), good]).provider;
+    const timed = await runCases([c], { ...base, limit: 9, minIntervalMs: 6000, now: () => clock, sleep: async (ms) => void (clock += ms), provider: { ...slow, generate: (r) => ((clock += 2000), slow.generate(r)) } });
+    expect(timed.exchanges.map((e) => e.took)).toEqual([[2000, 2000, 2000, 2000], [2000, 2000]]);
     const short = await runCases([c], { ...base, provider: fake([draft('Hm.'), prepared]).provider, limit: 2 });
     expect([short.requests, short.stoppedBecause]).toEqual([2, 'the limit of 2 requests was reached at G07']);
   });
