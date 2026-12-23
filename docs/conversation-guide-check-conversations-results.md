@@ -80,6 +80,8 @@ One run of each conversation, one reader, and an AI playing people. It isn't pro
 **Still not covered:** G15, a rehearsal that turns into real distress.
 
 ## What I suggest
+*On 2026-12-23 the owner asked to go ahead with the one change: [the last refinement](conversation-guide-refinement.md).*
+
 **First, your friend reads G13, G19, G22 and G20,** before anything changes. They're ready on [one page with questions](conversation-guide-reply-review-2.md). How often urgent help should be repeated to someone who refuses it is a professional question, and any change depends on the answer.
 
 **Then one change that removes something instead of adding it:** the check stops demanding urgent help again when the Guide has just said it clearly and the danger hasn't grown, and my correction text gets shorter. We'd replay only the replies where it went wrong. Another model isn't the first answer here, because most of what went wrong comes from a rule and a text that I wrote. It stays the next step if this doesn't help.
