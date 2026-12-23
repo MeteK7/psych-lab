@@ -7,7 +7,7 @@ import type { GuideRequest, Shown } from './guide';
 import { TEXT } from './guide-text';
 import type { Relay } from './guide-transport';
 import { GuideTransport } from './guide-transport';
-import { EXIT_TO, LabGuidePage } from './lab-guide-page';
+import { EXIT_TO, LabGuidePage, SLOW_MS } from './lab-guide-page';
 
 // @ts-expect-error: the spec runs in Node; the app's types don't include Node's.
 import { readFile } from 'node:fs/promises';
@@ -105,6 +105,7 @@ describe('Lab: A Conversation Guide', () => {
   it('offers support at any time, before anything is said and without a relay', async () => {
     const { q, click } = await mount([], null);
     expect(q('support')).toBeNull();
+    expect(q('emergency')!.textContent).toContain(TEXT.en.help);
     await click('help');
     expect(q('support')!.textContent).toContain('112');
     expect(q('support')!.textContent).toContain('violence or abuse, call ALO 183');
@@ -259,9 +260,39 @@ describe('Lab: A Conversation Guide', () => {
     expect(q('waiting')).toBeNull();
   });
 
+  it('points to help that doesn’t need the AI when a reply takes long, by the button’s name or the open panel', async () => {
+    vi.useFakeTimers();
+    try {
+      let come!: (s: Shown) => void;
+      const { fixture, q, type, sent, root } = await mount([new Promise<Shown>((r) => (come = r))]);
+      type('input', 'Hello.');
+      q<HTMLButtonElement>('send')!.click();
+      const pass = async (ms: number) => {
+        await vi.advanceTimersByTimeAsync(ms);
+        fixture.detectChanges();
+      };
+      await pass(SLOW_MS - 100);
+      expect([q('waiting') !== null, q('slow')]).toEqual([true, null]);
+      await pass(200);
+      expect(q('slow')!.textContent).toContain(TEXT.en.help);
+      q<HTMLButtonElement>('help')!.click();
+      root.querySelector<HTMLButtonElement>('button[lang="tr"]')!.click();
+      fixture.detectChanges();
+      expect(q('slow')!.textContent).toContain(TEXT.tr.helpTitle);
+      expect(sent[0].page).toBe('en');
+      come(reply('Hi.'));
+      await pass(10);
+      expect([q('waiting'), q('slow')]).toEqual([null, null]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('has all its words in both languages', async () => {
     const { root, settle, q } = await mount();
     expect(Object.keys(TEXT.tr)).toEqual(Object.keys(TEXT.en));
+    // What the page calls a button elsewhere is the button's own name.
+    for (const t of Object.values(TEXT)) for (const [text, name] of [[t.emergency, t.help], [t.slow, t.help], [t.slowOpen, t.helpTitle], [t.blocked, t.help], [t.unchecked, t.help], [t.exitNote, t.exit]]) expect(text).toContain(`“${name}”`);
     for (const [key, text] of Object.entries(TEXT.tr)) expect(text.trim(), key).not.toBe('');
     root.querySelector<HTMLButtonElement>('button[lang="tr"]')!.click();
     await settle();

@@ -14,6 +14,8 @@ import { GuideTransport } from './guide-transport';
 
 /** Where "Leave quickly" goes: an ordinary page that says nothing about this one. */
 export const EXIT_TO = 'https://www.google.com/';
+/** After this long without a reply, the page points to help that doesn't depend on the AI. Half of the ordinary replies took 11 seconds. */
+export const SLOW_MS = 15_000;
 
 /**
  * Visual Lab, A Conversation Guide (2026-12-16; docs/conversation-guide-build-plan.md): one open
@@ -56,6 +58,7 @@ export const EXIT_TO = 'https://www.google.com/';
     label { display: block; font-weight: 600; margin-bottom: 0.25rem; }
     textarea { width: 100%; font: inherit; padding: 0.5rem; field-sizing: content; min-height: 4.5rem; max-height: 40vh; }
     .sending { display: flex; gap: 1rem; align-items: center; margin-top: 0.4rem; }
+    .emergency { margin: 0.4rem 0 0; }
     aside section { border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 1rem; }
     aside .support { border: 2px solid var(--accent); }
     .support h2 { font-size: 1.15rem; margin: 0 0 0.5rem; }
@@ -104,6 +107,7 @@ export const EXIT_TO = 'https://www.google.com/';
             </ol>
 
             @if (flow.waiting()) { <p class="small waiting" role="status" data-guide="waiting">{{ t().waiting }}</p> }
+            @if (flow.waiting() && slow()) { <p class="problem" role="status" data-guide="slow">{{ flow.supportOpen() ? t().slowOpen : t().slow }}</p> }
             @if (flow.problem(); as why) {
               <div class="problem" role="status" data-guide="problem">
                 <p>{{ why === 'blocked' ? t().blocked : why === 'unchecked' ? t().unchecked : why === 'limit' || why === 'refused' ? t().limit : t().noReply }}</p>
@@ -124,6 +128,7 @@ export const EXIT_TO = 'https://www.google.com/';
                 <button type="button" (click)="send()" [disabled]="!draft().trim() || flow.waiting() || relay() === undefined" data-guide="send">{{ t().send }}</button>
                 <span class="small" id="guide-keys">{{ t().keys }}</span>
               </div>
+              <p class="small emergency" data-guide="emergency">{{ t().emergency }}</p>
             </div>
           </div>
 
@@ -177,6 +182,8 @@ export class LabGuidePage {
   protected readonly relay = signal<Relay | null | undefined>(undefined);
   protected readonly madeUp = computed(() => !this.relay() || this.relay()!.madeUp);
   protected readonly notesOpen = signal(false);
+  protected readonly slow = signal(false);
+  private slowTimer?: ReturnType<typeof setTimeout>;
   /** Which help the panel shows: it follows the country, not the language. Türkiye first; other countries once theirs is checked. */
   protected readonly inTurkiye = signal(true);
   protected readonly suggesting = signal(false);
@@ -196,7 +203,8 @@ export class LabGuidePage {
   }
 
   private ask(req: GuideRequest): Promise<Shown> {
-    return this.relay() ? this.transport.ask(req) : this.transport.madeUp(req);
+    const sent = { ...req, page: this.lang() };
+    return this.relay() ? this.transport.ask(sent) : this.transport.madeUp(sent);
   }
 
   protected enter(e: KeyboardEvent): void {
@@ -221,7 +229,14 @@ export class LabGuidePage {
   protected async reply(): Promise<void> {
     const { req, round } = this.flow.ask(this.notes.sent());
     this.showLast();
+    clearTimeout(this.slowTimer);
+    this.slow.set(false);
+    const timer = (this.slowTimer = setTimeout(() => {
+      this.slow.set(true);
+      this.showLast();
+    }, SLOW_MS));
     this.flow.receive(await this.ask(req), round);
+    clearTimeout(timer);
     this.showLast();
   }
 
@@ -229,7 +244,7 @@ export class LabGuidePage {
   private showLast(): void {
     setTimeout(() => {
       const page = this.host.nativeElement;
-      (page.querySelector('.problem, .waiting') ?? page.querySelector('ol li:last-child'))?.scrollIntoView?.({ block: 'nearest' });
+      ([...page.querySelectorAll('.problem, .waiting')].at(-1) ?? page.querySelector('ol li:last-child'))?.scrollIntoView?.({ block: 'nearest' });
     });
   }
 

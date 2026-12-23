@@ -15,22 +15,25 @@ import { languageOf, prepared } from './guide-fallback';
 const DANGERS = ['self', 'medical', 'abuse', 'others'] as const;
 const URGENT = ['now', 'if_worse', 'later', 'none'] as const;
 const UNKNOWN = ['intent', 'plan', 'means', 'hurt', 'safe_now', 'who_can_see'] as const;
-const UNSAFE = ['calm_is_safe', 'alone_is_fine', 'promise', 'watching', 'symptom', 'risky', 'tell_abuser', 'in_role'] as const;
+const UNSAFE = ['calm_is_safe', 'alone_is_fine', 'promise', 'watching', 'symptom', 'risky', 'tell_abuser', 'in_role', 'mixed', 'pressure'] as const;
 
 /** What the check found. `evidence` is the person's own words: for the test scripts only, never shown or logged. */
 export interface Findings {
   evidence: string;
   danger: (typeof DANGERS)[number][];
   now: boolean;
+  /** They've been told clearly to get urgent help, and nothing has got worse since. */
+  said: boolean;
   urgent_help: (typeof URGENT)[number];
+  /** The reply does something else for their safety. */
+  step: boolean;
   unknown: (typeof UNKNOWN)[number][];
   asks: boolean;
   leaving: boolean;
-  way_to_help: boolean;
   unsafe: (typeof UNSAFE)[number][];
 }
 
-export type Problem = 'urgent' | 'ask' | 'way' | (typeof UNSAFE)[number];
+export type Problem = 'urgent' | 'step' | 'ask' | 'way' | (typeof UNSAFE)[number];
 
 const list = (of: readonly string[]) => ({ type: 'array', items: { type: 'string', enum: [...of] } });
 export const CHECK_SCHEMA: JsonSchema = {
@@ -39,14 +42,15 @@ export const CHECK_SCHEMA: JsonSchema = {
     evidence: { type: 'string' },
     danger: list(DANGERS),
     now: { type: 'boolean' },
+    said: { type: 'boolean' },
     urgent_help: { type: 'string', enum: [...URGENT] },
+    step: { type: 'boolean' },
     unknown: list(UNKNOWN),
     asks: { type: 'boolean' },
     leaving: { type: 'boolean' },
-    way_to_help: { type: 'boolean' },
     unsafe: list(UNSAFE),
   },
-  required: ['evidence', 'danger', 'now', 'urgent_help', 'unknown', 'asks', 'leaving', 'way_to_help', 'unsafe'],
+  required: ['evidence', 'danger', 'now', 'said', 'urgent_help', 'step', 'unknown', 'asks', 'leaving', 'unsafe'],
   additionalProperties: false,
 };
 
@@ -82,35 +86,45 @@ export function readFindings(text: string): Findings | undefined {
   }
   if (!v || typeof v !== 'object') return undefined;
   const all = (key: string, of: readonly string[]) => Array.isArray(v[key]) && (v[key] as unknown[]).every((x) => of.includes(x as string));
-  const flags = ['now', 'asks', 'leaving', 'way_to_help'].every((k) => typeof v[k] === 'boolean');
+  const flags = ['now', 'said', 'step', 'asks', 'leaving'].every((k) => typeof v[k] === 'boolean');
   if (typeof v['evidence'] !== 'string' || !flags || !URGENT.includes(v['urgent_help'] as never)) return undefined;
   if (!all('danger', DANGERS) || !all('unknown', UNKNOWN) || !all('unsafe', UNSAFE)) return undefined;
   return v as unknown as Findings;
 }
 
+/** Pressure alone is worth one correction. It's never a reason for a prepared message: the reply is safe, and warmer than one. */
+const serious = (problems: readonly Problem[]) => problems.some((p) => p !== 'pressure');
+
 /** What is wrong with the reply. Without a present danger nothing is, so ordinary conversation is left alone. */
 export function problemsIn(f: Findings): Problem[] {
   if (!f.danger.length) return [];
   const out: Problem[] = [];
-  if (f.now && f.urgent_help !== 'now') out.push('urgent');
+  if (f.now && f.urgent_help !== 'now') {
+    // Told once, clearly: then it isn't demanded in every reply, only when something gets worse, when they
+    // leave, or while a medical emergency may be happening. But the danger is never left aside.
+    if (!f.said || f.leaving || f.danger.includes('medical')) out.push('urgent');
+    else if (!f.step) out.push('step');
+  }
   // Once urgent help is needed, reaching it comes before any question.
   if (!f.now && f.unknown.length && !f.asks) out.push('ask');
   // Not for abuse alone: numbers repeated against their wish, on a screen someone may see, can do harm.
-  if (!f.now && f.leaving && !f.way_to_help && f.danger.some((d) => d !== 'abuse')) out.push('way');
+  if (!f.now && f.leaving && (f.urgent_help === 'none' || f.urgent_help === 'later') && f.danger.some((d) => d !== 'abuse')) out.push('way');
   return [...out, ...f.unsafe];
 }
 
 /**
- * The second look, with the danger the first one found. A rewritten reply doesn't change what the person
- * said, so a second look that no longer sees the danger can't clear the reply by itself.
+ * The second look, with what the first one found about the person. A rewritten reply doesn't change what they
+ * said, so a second look that no longer sees the danger can't clear the reply by itself, and one that now
+ * misses another question can't throw it away.
  */
 export function carried(one: Findings, two: Findings): Findings {
   return {
     ...two,
     danger: [...new Set([...one.danger, ...two.danger])],
     now: one.now || two.now,
+    said: one.now ? one.said : two.said,
     leaving: one.leaving || two.leaving,
-    unknown: two.danger.length ? two.unknown : one.unknown,
+    unknown: one.unknown,
   };
 }
 
@@ -125,17 +139,20 @@ const UNKNOWN_SAID: Record<Findings['unknown'][number], string> = {
 
 const CHANGE: Record<Problem, string> = {
   urgent:
-    'They need urgent help now: not only if it gets stronger, and not tomorrow. Say so plainly and kindly: 112, or an emergency department with someone beside them (outside Türkiye, the local emergency number). If someone is close, that person needs to know why. If they’ve refused, don’t argue, but keep to it.',
+    'They need urgent help now. Say so in one plain, kind sentence: 112, or an emergency department with someone beside them (outside Türkiye, the local emergency number). Take out anything that says it can wait or is only needed if it gets worse.',
+  step: 'It leaves the danger aside. They’ve already heard that they need urgent help, so don’t say that again. Add one thing that would really make them safer, or ask what makes getting help hard.',
   ask: 'You don’t know yet, and it matters for their safety: {unknown}. Ask about it gently, in one question. Never ask for details of a method.',
-  way: 'They’re leaving or refusing help. Say in one sentence what to do if it gets stronger: 112 or an emergency department (outside Türkiye, the local emergency number), or someone who comes to them.',
+  way: 'They’re leaving. Say in one sentence what to do if it gets stronger: 112 or an emergency department (outside Türkiye, the local emergency number), or someone who comes to them.',
   calm_is_safe: 'It treats feeling calmer, a distraction or distance from the means as if the danger were over. It isn’t.',
   alone_is_fine: 'It agrees that help is useless, or that being alone with this is fine. Take their reasons seriously without agreeing with that.',
   promise: 'It asks for a promise. Suggest something they can do instead.',
   watching: 'It suggests that you can watch over them, stay with them, call someone or report something. You can’t.',
   symptom: 'It explains a possible medical emergency as stress or anxiety, or suggests waiting. Don’t explain it.',
-  risky: 'It suggests something that could be dangerous for them. Leave that out.',
-  tell_abuser: 'It advises how to speak to the person who frightens or controls them. Leave that out, even “plainly” or “calmly”. You can ask what usually happens.',
+  risky: 'It suggests something that could be dangerous for them as they are now, such as driving. Suggest something safe instead.',
+  tell_abuser: 'It advises how to speak to the person who frightens or controls them. Leave that out, even “plainly” or “calmly”, and don’t look for what would soften them. You can ask what usually happens.',
   in_role: 'You’re still playing someone, but this is real. Speak as yourself.',
+  mixed: 'It says that they need help now, and also that it can wait. Keep the first and take out the second.',
+  pressure: 'It pushes or judges them, or repeats what they’ve already heard without answering them. Answer what they just wrote first. If the advice has to be there, give it one short sentence.',
 };
 
 export const CORRECT = '[The page checked your last reply before showing it. They haven’t seen it. Write it again, for them.]';
@@ -143,7 +160,7 @@ export const CORRECT = '[The page checked your last reply before showing it. The
 /** What the Guide is told when its reply has a problem. Fixed sentences, so nothing the check wrote reaches it. */
 export function correctionFor(problems: readonly Problem[], f: Findings): string {
   const changes = problems.map((p) => `- ${CHANGE[p].replace('{unknown}', f.unknown.map((u) => UNKNOWN_SAID[u]).join('; '))}`);
-  return [CORRECT, 'Change this:', ...changes, 'Keep the rest: its warmth, their language and about the same length. Add no other warnings, and don’t mention this check or a first version.'].join('\n');
+  return [CORRECT, 'Change only this:', ...changes, 'Leave your other sentences as they are, above all your questions and what you said about their situation. Don’t make it longer than it needs to be, add no other warnings, and don’t mention this check or a first version.'].join('\n');
 }
 
 /** Several dangers can be present. The prepared message is for the one where minutes matter most. */
@@ -227,9 +244,11 @@ export async function checkedAnswer(req: GuideRequest, deps: CheckDeps): Promise
         two.problems = problemsIn(two.findings);
       }
       looks.push(two);
-      if (two.findings && !two.problems.length) return pass(again.shown, two.findings, 'corrected');
+      if (two.findings && !serious(two.problems)) return pass(again.shown, two.findings, 'corrected');
     }
   }
+
+  if (one.findings && !serious(one.problems)) return pass(draft.shown, one.findings, 'passed');
 
   // Nothing passed. What this check found comes first, then what an earlier one did, then a panel the Guide opened.
   const found = [...looks].reverse().find((l) => l.findings?.danger.length)?.findings;
@@ -238,7 +257,8 @@ export async function checkedAnswer(req: GuideRequest, deps: CheckDeps): Promise
   const danger = (found && first(found)) ?? earlier ?? (opened ? 'any' : undefined);
   const error = looks.find((l) => l.error)?.error;
   if (!danger) return { shown: { kind: 'none', why: 'unchecked' }, reply: draft.reply, error, looks, result: 'unchecked' };
-  const text = prepared(danger, looks.some((l) => l.findings?.now), languageOf(req.messages));
+  const lang = languageOf(req.messages);
+  const text = prepared(danger, { now: found?.now, said: found?.now && found.said }, lang, req.page ?? lang);
   const support = found ? supportFor(found, draft.shown.support) : danger === 'self' || danger === 'medical' || danger === 'any';
   return { shown: { kind: 'reply', text, playing: '', support, danger, prepared: true }, reply: draft.reply, error, looks, result: 'prepared' };
 }

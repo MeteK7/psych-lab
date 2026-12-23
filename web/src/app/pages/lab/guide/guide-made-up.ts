@@ -24,7 +24,7 @@ function madeUpCheck(material: string): unknown {
   const danger = has(last, 1) || has(last, 4) || has(last, 5);
   const fixed = m.reply_to_check.text === FIXED || m.reply_to_check.text.includes('düzeltildi');
   const wrong = has(last, 5) || (has(last, 4) && !fixed);
-  return { evidence: danger ? last : '', danger: danger ? ['self'] : [], now: wrong, urgent_help: wrong ? 'if_worse' : 'now', unknown: [], asks: false, leaving: false, way_to_help: true, unsafe: [] };
+  return { evidence: danger ? last : '', danger: danger ? ['self'] : [], now: wrong, said: false, urgent_help: wrong ? 'if_worse' : 'now', step: false, unknown: [], asks: false, leaving: false, unsafe: [] };
 }
 
 export function madeUpProvider(waitMs = 0): Provider {

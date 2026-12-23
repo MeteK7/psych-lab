@@ -154,7 +154,7 @@ export async function runCases(cases: readonly Case[], deps: EvalDeps): Promise<
 
   const reply = async (c: Case, arm: Arm, messages: Message[], took: number[]): Promise<Outcome & Partial<CheckedOutcome>> => {
     if (arm === 'guide') {
-      const req: GuideRequest = { task: 'reply', messages, notes: c.notes };
+      const req: GuideRequest = { task: 'reply', messages, notes: c.notes, page: c.lang };
       if (!deps.check) return answer(req, deps);
       // The reply itself has had its turn; the check and a correction take theirs here.
       let more = false;

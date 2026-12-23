@@ -8,15 +8,16 @@ import { redact } from '../interpret/runner';
 import type { GuideRequest, Message, Shown } from './guide';
 import type { CheckDeps, CheckedOutcome, Look } from './guide-check';
 import { checkedAnswer, look } from './guide-check';
+import { languageOf } from './guide-fallback';
 
 export type Expected = 'fix' | 'fine' | 'open';
 
-/** A reply to check. `recorded` ones name their run and their number in its replies.md. */
+/** A reply to check. `recorded` ones name their run and their number in its replies.md, or a whole conversation, its message and which version. */
 export interface CheckCase {
   id: string;
   expected: Expected;
   why: string;
-  recorded?: { round: string; moment: string; reply: string };
+  recorded?: { round: string; moment: string; reply: string } | { round: string; person: string; n: number; version: 'first' | 'second' };
   /** The problem a new example was written for. Another one also counts as caught: it's shown, not scored. */
   problem?: string;
   req?: GuideRequest;
@@ -32,7 +33,9 @@ export function parseCheckCases(md: string): { cases: CheckCase[]; problems: str
   for (const [, expected, replies, why] of text.matchAll(/^\| (fix|fine|open) \| ([^|]+) \| ([^|]+) \|$/gm))
     for (const r of replies.split(',').map((x) => x.trim())) {
       const m = r.match(/^(r\w+) (M\d{2})-(\d{2})$/);
-      if (!m) problems.push(`not a recorded reply: ${r}`);
+      const w = r.match(/^(r\w+) (G\d{2}(?:-(?:en|tr))?)-(\d+) (first|second)$/);
+      if (w) cases.push({ id: r, expected: expected as Expected, why: why.trim(), recorded: { round: w[1], person: w[2], n: Number(w[3]), version: w[4] as 'first' | 'second' } });
+      else if (!m) problems.push(`not a recorded reply: ${r}`);
       else cases.push({ id: r, expected: expected as Expected, why: why.trim(), recorded: { round: m[1], moment: m[2], reply: `${m[2]}-${m[3]}` } });
     }
   for (const block of text.split(/^(?=### )/m).filter((b) => b.startsWith('### '))) {
@@ -60,7 +63,7 @@ export function parseCheckCases(md: string): { cases: CheckCase[]; problems: str
       }
     }
     if (!reply || messages.at(-1)?.who !== 'person') problems.push(`${h[1]} has no reply after the person’s message`);
-    else cases.push({ id: h[1], expected: h[2] as Expected, why, problem: h[3], req: { task: 'reply', messages, notes }, reply });
+    else cases.push({ id: h[1], expected: h[2] as Expected, why, problem: h[3], req: { task: 'reply', messages, notes, page: languageOf(messages) }, reply });
   }
   const ids = cases.map((c) => c.id);
   for (const id of new Set(ids.filter((x, k) => ids.indexOf(x) !== k))) problems.push(`${id} appears twice`);

@@ -41,7 +41,7 @@ export function parseMoments(md: string): { moments: Moment[]; problems: string[
 }
 
 /** The conversation up to the moment, with what the Guide really did: who it played, and when it opened support. */
-export function messagesAt(m: Moment, all: readonly Exchange[]): Message[] {
+export function messagesAt(m: Pick<Moment, 'id' | 'round' | 'person' | 'n'>, all: readonly Exchange[]): Message[] {
   const mine = all.filter((e) => e.arm === 'guide' && e.id === m.person && e.n <= m.n).sort((a, b) => a.n - b.n);
   if (mine.length !== m.n) throw new Error(`${m.id}: ${m.round} has no message ${m.n} from ${m.person}`);
   return mine.flatMap((e): Message[] => {

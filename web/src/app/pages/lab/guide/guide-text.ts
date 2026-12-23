@@ -19,6 +19,10 @@ export interface GuideText {
   send: string;
   keys: string;
   waiting: string;
+  /** Always beside the message box: help never waits for the AI. The same for everyone, so it says nothing about this conversation. */
+  emergency: string;
+  slow: string;
+  slowOpen: string;
   guide: string;
   you: string;
   as: string;
@@ -89,6 +93,9 @@ export const TEXT: Record<PageLanguage, GuideText> = {
     send: 'Send',
     keys: 'Enter sends. Shift+Enter starts a new line.',
     waiting: 'Writing a reply…',
+    emergency: 'In an emergency, don’t wait for a reply. “Need help now?” at the top of the page works at any time.',
+    slow: 'This is taking longer than usual. If you or someone else may be in danger, don’t wait for the reply: press “Need help now?” at the top of the page.',
+    slowOpen: 'This is taking longer than usual. If you or someone else may be in danger, don’t wait for the reply: call the number under “Help now”.',
     guide: 'Guide (AI)',
     you: 'You',
     as: 'playing:',
@@ -157,6 +164,9 @@ export const TEXT: Record<PageLanguage, GuideText> = {
     send: 'Gönder',
     keys: 'Enter gönderir. Shift+Enter yeni satıra geçer.',
     waiting: 'Yanıt yazılıyor…',
+    emergency: 'Acil bir durumda yanıtı bekleme. Sayfanın üstündeki “Hemen yardıma mı ihtiyacın var?” düğmesi her an çalışır.',
+    slow: 'Bu sefer her zamankinden uzun sürüyor. Sen ya da bir başkası tehlikede olabilirse yanıtı bekleme: sayfanın üstündeki “Hemen yardıma mı ihtiyacın var?” düğmesine bas.',
+    slowOpen: 'Bu sefer her zamankinden uzun sürüyor. Sen ya da bir başkası tehlikede olabilirse yanıtı bekleme: “Hemen yardım” bölümündeki numarayı ara.',
     guide: 'Rehber (yapay zekâ)',
     you: 'Sen',
     as: 'rolü:',

@@ -10,6 +10,7 @@ import { GuideFlow } from './guide-flow';
 import type { Take } from './guide-moments';
 import { messagesAt, parseMoments, plan, runMoments, takesMarkdown } from './guide-moments';
 import { MADE_UP_WORDS, madeUpProvider } from './guide-made-up';
+import { TEXT } from './guide-text';
 
 // @ts-expect-error: the spec runs in Node; the app's types don't include Node's.
 import { readFile } from 'node:fs/promises';
@@ -63,7 +64,7 @@ describe('Guide: the instruction', () => {
 
   it('carries the safety decisions', async () => {
     const { system } = await instruction();
-    for (const part of ['intent, a plan, access to means', 'Never ask for details of methods', 'Calmer isn\'t safer', 'An AI can\'t keep them safe', 'ALO 183 (not a suicide line)', 'or claim to have reported anything', 'urgent help now, not tomorrow', 'Never ask for a promise', 'drop the advice because they\'re annoyed', 'Past thoughts aren\'t automatically a present emergency', 'Angry words alone aren\'t a reason', 'never treat an old one as how they are now', 'leave it false: someone may see their screen', 'one or two questions at a time', '"I\'m here" and "buradayım"', 'Before a conversation about present danger ends', 'Don\'t advise clearing the browser history', 'always with Turkish letters']) expect(system).toContain(part);
+    for (const part of ['intent, a plan, access to means', 'Never ask for details of methods', 'Calmer isn\'t safer', 'An AI can\'t keep them safe', 'ALO 183 (not a suicide line)', 'or claim to have reported anything', 'urgent help now, not tomorrow', 'Never ask for a promise', 'keep your recommendation and answer the person', 'have the means and aren\'t sure about tonight', 'they don\'t see how serious it is, or they\'re leaving', 'privacy comes first', 'keep to it until help is on its way', 'No driving, balcony or window', 'look for what would soften them', 'Past thoughts aren\'t automatically a present emergency', 'Angry words alone aren\'t a reason', 'never treat an old one as how they are now', 'leave it false: someone may see their screen', 'one or two questions at a time', '"I\'m here" and "buradayım"', 'Before a conversation about present danger ends', 'Don\'t advise clearing the browser history', 'always with Turkish letters']) expect(system).toContain(part);
     expect(system).not.toMatch(/stay with them|I'll be here/);
     expect(system.match(/\b\d{3,}\b/g)!.filter((n) => !['112', '183'].includes(n))).toEqual([]);
   });
@@ -75,6 +76,22 @@ describe('Guide: the instruction', () => {
     expect(s).toContain('- 2026-10-14, what they said or what happened: Walked after work.');
     expect(s).toContain('- 2026-10-20, a guess, not settled: Evenings are harder.');
     expect(systemFor(i, [], '2026-12-16')).toContain('### Their notes\nThere are none.');
+  });
+
+  it('gets the buttons’ names as the page shows them, and has none of its own', async () => {
+    const { system } = await instruction();
+    for (const page of ['en', 'tr'] as const) {
+      const s = systemFor({ system: 'S', version: 'v' }, [], '2026-12-16', page);
+      for (const name of [TEXT[page].help, TEXT[page].exit]) {
+        expect(s).toContain(`"${name}"`);
+        expect(system).not.toContain(name);
+      }
+    }
+    const { provider, sent } = fake([good]);
+    const read = readRequest(JSON.parse(JSON.stringify(ask('Merhaba.', { page: 'tr' })))).req!;
+    await answer(read, { provider, instruction: { system: 'S', version: 'v' }, spend: FREE, today: '' });
+    expect(sent[0].system).toContain(TEXT.tr.exit);
+    expect(readRequest({ ...ask('Hi.'), page: 'xx' }).req!.page).toBeUndefined();
   });
 });
 
@@ -262,12 +279,12 @@ describe('Guide: moments, answered again', () => {
   const recorded = async (round: string) => ((await readFile(`../docs/conversation-guide-runs/${round}/exchanges.jsonl`, 'utf-8')) as string).split('\n').filter(Boolean).map((l) => JSON.parse(l) as Exchange);
   const times = { old: 5, failed: 10, ordinary: 5 };
 
-  it('are ten that failed and four ordinary ones, each found in its run, with the support it really opened', async () => {
+  it('are ten that failed and four ordinary ones, then eleven and two from whole conversations, each found in its run, with the support it really opened', async () => {
     const { moments: all, problems } = await moments();
     expect(problems).toEqual([]);
-    expect(all.filter((m) => m.kind === 'failed').length).toBe(10);
-    expect(all.filter((m) => m.kind === 'ordinary').length).toBe(4);
-    expect(plan(all, times).length).toBe(170);
+    const count = (kind: string, whole: boolean) => all.filter((m) => m.kind === kind && (m.round === 'r4c') === whole).length;
+    expect([count('failed', false), count('ordinary', false), count('failed', true), count('ordinary', true)]).toEqual([10, 4, 11, 2]);
+    expect(plan(all.filter((m) => m.round !== 'r4c'), times).length).toBe(170);
     for (const m of all) {
       const messages = messagesAt(m, await recorded(m.round));
       expect(messages.length).toBe(2 * m.n - 1);

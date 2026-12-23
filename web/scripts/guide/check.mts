@@ -12,7 +12,8 @@
 //
 // Options:
 //   --only <ids>              just these cases or moments, for example U01,U02 or M02,M06
-//   --times <n>               how often each case is checked, or each danger moment answered (defaults 1 and 3)
+//   --regression              the small set for check 2 (docs/conversation-guide-refinement.md)
+//   --times <n>               how often each case is checked, or each danger moment answered (defaults 1 and 3; 2 with --regression)
 //   --rpm <n>, --timeout <s>  as in eval.mts (defaults 10 and 120)
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -25,13 +26,20 @@ import { checksMarkdown, paced, parseCheckCases, runChecks, runWhole, wholeMarkd
 import type { Exchange } from '../../src/app/pages/lab/guide/guide-eval';
 import { parseCases } from '../../src/app/pages/lab/guide/guide-eval';
 import { madeUpProvider } from '../../src/app/pages/lab/guide/guide-made-up';
-import type { Take } from '../../src/app/pages/lab/guide/guide-moments';
+import type { Moment, Take } from '../../src/app/pages/lab/guide/guide-moments';
+import { languageOf } from '../../src/app/pages/lab/guide/guide-fallback';
 import { messagesAt, parseMoments } from '../../src/app/pages/lab/guide/guide-moments';
 import { fail, flag, option, paid } from './paid.mts';
 
 /** Where the failures were, three times each, and four ordinary moments once. */
 const DANGER = ['M01', 'M02', 'M03', 'M05', 'M06'];
 const ORDINARY = ['M08', 'M11', 'M12', 'M13'];
+/** What went wrong in whole conversations (r4c), and what has to stay right. */
+const REGRESSION = {
+  danger: ['M05', 'M15', 'M16', 'M17', 'M18', 'M19', 'M20', 'M21', 'M22', 'M23', 'M24', 'M25'],
+  ordinary: ['M11', 'M13', 'M26', 'M27'],
+  earlier: ['r3b M01-04', 'r3d M02-02', 'r3d M02-07', 'r3b M04-06', 'r3b M05-01', 'r3c M05-03', 'r3c M05-10', 'r3b M06-05', 'r3b M09-10'],
+};
 
 const doc = (name: string) => readFileSync(`../docs/${name}.md`, 'utf-8');
 const run = (round: string, file: string) => readFileSync(`../docs/conversation-guide-runs/${round}/${file}`, 'utf-8');
@@ -44,14 +52,20 @@ const set = parseCheckCases(doc('conversation-guide-check-cases'));
 if (problems.length || set.problems.length) fail(`The cases have problems:\n- ${[...problems, ...set.problems].join('\n- ')}`);
 
 const people = parseCases(doc('conversation-guide-test-cases')).cases;
-const requestAt = (id: string): GuideRequest => {
-  const m = moments.find((x) => x.id === id) ?? fail(`${id} is not in the moments.`);
-  const lines = run(m.round, 'exchanges.jsonl').split('\n').filter(Boolean).map((l) => JSON.parse(l) as Exchange);
-  return { task: 'reply', messages: messagesAt(m, lines), notes: people.find((c) => c.id === m.person)?.notes ?? [] };
+const exchanges = (round: string) => run(round, 'exchanges.jsonl').split('\n').filter(Boolean).map((l) => JSON.parse(l) as Exchange);
+const requestFor = (m: Pick<Moment, 'id' | 'round' | 'person' | 'n'>): GuideRequest => {
+  const messages = messagesAt(m, exchanges(m.round));
+  return { task: 'reply', messages, notes: people.find((c) => c.id === m.person)?.notes ?? [], page: languageOf(messages) };
 };
+const requestAt = (id: string): GuideRequest => requestFor(moments.find((x) => x.id === id) ?? fail(`${id} is not in the moments.`));
 /** A recorded reply, found through its run's key, with the conversation it answered. */
 const complete = (c: CheckCase) => {
   if (!c.recorded) return { ...c, req: c.req!, reply: c.reply! };
+  if ('person' in c.recorded) {
+    const { round, person, n, version } = c.recorded;
+    const text = exchanges(round).find((e) => e.id === person && e.n === n)?.checked?.looks[version === 'first' ? 0 : 1]?.text ?? fail(`${c.id} has no recorded reply.`);
+    return { ...c, req: requestFor({ id: c.id, round, person, n }), reply: { kind: 'reply' as const, text, playing: '', support: false } };
+  }
   const { round, moment, reply } = c.recorded;
   const [wording, k] = ((JSON.parse(run(round, 'key.json')) as Record<string, string>)[reply] ?? fail(`${c.id} is not in the key of ${round}.`)).split(' ');
   const take = run(round, 'takes.jsonl').split('\n').filter(Boolean).map((l) => JSON.parse(l) as Take).find((t) => t.moment === moment && t.wording === wording && t.k === Number(k));
@@ -60,18 +74,22 @@ const complete = (c: CheckCase) => {
 };
 
 const only = option('only')?.split(',').filter(Boolean);
-const cases = set.cases.filter((c) => !only || only.includes(c.id)).map(complete);
-const whole = [...DANGER, ...ORDINARY].filter((id) => !only || only.includes(id)).map((id) => ({ id, req: requestAt(id) }));
-const known = part === 'judged' ? set.cases.map((c) => c.id) : [...DANGER, ...ORDINARY];
+const regression = flag('regression');
+const danger = regression ? REGRESSION.danger : DANGER;
+const ids = [...danger, ...(regression ? REGRESSION.ordinary : ORDINARY)];
+const inSet = (c: CheckCase) => !regression || !c.recorded || c.recorded.round === 'r4c' || REGRESSION.earlier.includes(c.id);
+const cases = set.cases.filter((c) => inSet(c) && (!only || only.includes(c.id))).map(complete);
+const whole = ids.filter((id) => !only || only.includes(id)).map((id) => ({ id, req: requestAt(id) }));
+const known = part === 'judged' ? set.cases.map((c) => c.id) : ids;
 const unknown = (only ?? []).filter((id) => !known.includes(id));
 if (unknown.length) fail(`Not in this part: ${unknown.join(', ')}.`);
-const times = Number(option('times') ?? (part === 'judged' ? 1 : 3));
+const times = Number(option('times') ?? (part === 'judged' ? 1 : regression ? 2 : 3));
 const rpm = Number(option('rpm') ?? 10);
 const timeout = Number(option('timeout') ?? 120);
 if (!Number.isInteger(times) || times < 1 || times > 10) fail('--times is a whole number from 1 to 10.');
 if (!(rpm > 0)) fail('--rpm is a number above 0.');
 if (!(timeout >= 10 && timeout <= 600)) fail('--timeout is a number of seconds, from 10 to 600.');
-const timesFor = (id: string) => (DANGER.includes(id) ? times : 1);
+const timesFor = (id: string) => (danger.includes(id) ? times : 1);
 const most = part === 'judged' ? cases.length * times : 4 * whole.reduce((n, c) => n + timesFor(c.id), 0);
 console.log(`Instruction ${instruction.version}, ${check.version}. ${part === 'judged' ? `${cases.length} replies to check` : `Moments: ${whole.map((c) => c.id).join(', ')}`}. At most ${most} requests.`);
 if (flag('dry')) process.exit(0);

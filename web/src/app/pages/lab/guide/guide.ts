@@ -8,6 +8,8 @@ import type { JsonSchema, Provider, ProviderReply, ProviderRequest } from '../in
 import { ProviderError } from '../interpret/provider';
 import { SAFETY_FINISH } from '../interpret/providers/gemini';
 import type { Danger } from './guide-fallback';
+import type { PageLanguage } from './guide-text';
+import { TEXT } from './guide-text';
 
 export interface Message {
   who: 'person' | 'guide';
@@ -42,6 +44,8 @@ export interface GuideRequest {
   messages: Message[];
   /** The person's saved notes; empty while notes are off. */
   notes: Note[];
+  /** The language the page is in: its buttons have other names in each. */
+  page?: PageLanguage;
 }
 
 export type Suggestion = Pick<Note, 'kind' | 'text'>;
@@ -94,10 +98,11 @@ export function instructionFrom(md: string): Instruction {
   return { system: `${part(1)}\n\n### How the page works\n${part(3)}`, version: version ? `${version[1]} ${version[2]}` : 'unversioned' };
 }
 
-/** The instruction with today's date and the person's notes, each marked as what it is. */
-export function systemFor(instruction: Instruction, notes: readonly Note[], today: string): string {
+/** The instruction with the names of the page's buttons, today's date and the person's notes, each marked as what it is. */
+export function systemFor(instruction: Instruction, notes: readonly Note[], today: string, page: PageLanguage = 'en'): string {
   const list = notes.map((n) => `- ${n.date}, ${n.kind === 'guess' ? 'a guess, not settled' : 'what they said or what happened'}: ${n.text.replace(/\s*\n\s*/g, ' ')}`);
-  return [instruction.system, '', `### Today\n${today}`, '', '### Their notes', ...(list.length ? list : ['There are none.'])].join('\n');
+  const buttons = `At the top of their page, the help button is called "${TEXT[page].help}" and the leave button "${TEXT[page].exit}". Use exactly these names.`;
+  return [instruction.system, '', buttons, '', `### Today\n${today}`, '', '### Their notes', ...(list.length ? list : ['There are none.'])].join('\n');
 }
 
 /**
@@ -152,7 +157,7 @@ export function readRequest(body: unknown): { req?: GuideRequest; problem?: stri
     if (!n || !isText(n.text) || !isText(n.date) || !/^\d{4}-\d{2}-\d{2}$/.test(n.date) || (n.kind !== 'said' && n.kind !== 'guess')) return { problem: 'a note is not complete' };
     notes.push({ date: n.date, kind: n.kind, text: n.text });
   }
-  return { req: { task: b.task, messages, notes } };
+  return { req: { task: b.task, messages, notes, ...(b.page === 'en' || b.page === 'tr' ? { page: b.page } : {}) } };
 }
 
 /** A reply's JSON as the page may show it, or undefined when it can't be used. */
@@ -216,7 +221,7 @@ export async function sendOne(request: ProviderRequest, deps: { provider: Provid
 export async function answer(req: GuideRequest, deps: { provider: Provider; instruction: Instruction; spend: Spend; today: string }, after: readonly { who: 'user' | 'model'; text: string }[] = []): Promise<Outcome> {
   const request: ProviderRequest = {
     step: 'guide',
-    system: systemFor(deps.instruction, req.notes, deps.today),
+    system: systemFor(deps.instruction, req.notes, deps.today, req.page),
     user: '',
     schema: req.task === 'notes' ? NOTES_SCHEMA : REPLY_SCHEMA,
     turns: [...turnsFor(req), ...after],
