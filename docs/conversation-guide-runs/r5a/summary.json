@@ -1,0 +1,10 @@
+{
+ "round": "r5a",
+ "part": "judged",
+ "model": "gemini-3.8-flash",
+ "instruction": "draft 10 2026-12-23",
+ "check": "check 2 2026-12-23",
+ "date": "2026-12-23",
+ "answered": 53,
+ "requests": 53
+}
