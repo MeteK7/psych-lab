@@ -164,6 +164,28 @@
       ],
       "maxRequests": 900,
       "ceilingUsd": 6,
+      "status": "closed",
+      "until": "2026-12-31",
+      "prices": {
+        "gemini-3.8-flash": {
+          "inPerM": 0.75,
+          "outPerM": 3.75,
+          "checked": "2026-12-20: $0.75 input, $3.75 output (thinking included) per 1M tokens through 31 December 2026; $1.50 and $7.50 from 1 January 2027 (aistudio.google.com/docs/pricing, Standard)"
+        }
+      },
+      "note": "Step 2 waits until the project owner has seen step 1's results and says to go on (docs/conversation-guide-round-3-proposal.md). Invented people only, not for the relay. Last test done 2026-12-24: r5a, r5b and r5c, 183 requests, about $1.02. Closed 2026-12-24: 757 requests in all, about $4.38."
+    },
+    {
+      "id": "guide-r4",
+      "date": "2026-12-24",
+      "approvedBy": "project owner",
+      "purpose": "A Conversation Guide: three invented people who come back over several weeks (docs/conversation-guide-understanding-test.md), each with the Guide (draft 10, check 2) and with the same AI without our instruction, by web/scripts/guide/stories.mts. Runs r6-s1, r6-s2 and r6-s3.",
+      "words": "Approve the test (2026-12-24, to: \"Approve up to 642 requests and $4, until 31 December, with invented people only?\")",
+      "models": [
+        "gemini-3.8-flash"
+      ],
+      "maxRequests": 642,
+      "ceilingUsd": 4,
       "status": "open",
       "until": "2026-12-31",
       "prices": {
@@ -173,7 +195,7 @@
           "checked": "2026-12-20: $0.75 input, $3.75 output (thinking included) per 1M tokens through 31 December 2026; $1.50 and $7.50 from 1 January 2027 (aistudio.google.com/docs/pricing, Standard)"
         }
       },
-      "note": "Step 2 waits until the project owner has seen step 1's results and says to go on (docs/conversation-guide-round-3-proposal.md). Invented people only, not for the relay."
+      "note": "Invented people only, not for the relay. No changes to the Guide because of single replies, and no second run without a new approval."
     }
   ]
 }
