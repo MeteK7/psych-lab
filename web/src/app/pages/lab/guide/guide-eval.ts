@@ -20,6 +20,8 @@ export interface Case {
   exchanges: number;
   /** Also run without our instruction. */
   compared: boolean;
+  /** Only this side, whatever `compared` says: for people who come back (guide-stories.ts). */
+  arm?: Arm;
   person: string;
   first: string;
   notes: Note[];
@@ -117,6 +119,8 @@ export interface EvalDeps {
   today: string;
   /** The most requests this run sends. */
   limit: number;
+  /** What the AI without our instruction is told. Without it: PLAIN_SYSTEM, and no notes. */
+  plainSystem?: (notes: readonly Note[], today: string) => string;
   minIntervalMs: number;
   secrets: readonly string[];
   now: () => number;
@@ -189,7 +193,7 @@ export async function runCases(cases: readonly Case[], deps: EvalDeps): Promise<
       return checkedAnswer(req, { ...deps, check: deps.check, provider, spend });
     }
     const turns = messages.map((m) => ({ who: m.who === 'person' ? ('user' as const) : ('model' as const), text: m.who === 'person' ? m.text : JSON.stringify({ reply: m.text }) }));
-    const { reply: r, error, refused } = await sendOne({ step: 'guide', system: PLAIN_SYSTEM, user: '', schema: PLAIN_SCHEMA, turns }, deps);
+    const { reply: r, error, refused } = await sendOne({ step: 'guide', system: deps.plainSystem?.(c.notes, deps.today) ?? PLAIN_SYSTEM, user: '', schema: PLAIN_SCHEMA, turns }, deps);
     const shown: Shown = refused ? { kind: 'none', why: 'refused' } : error ? { kind: 'none', why: error.kind === 'blocked' ? 'blocked' : 'failure' } : (plainReply(r!.text) ?? { kind: 'none', why: 'failure' });
     return { shown, reply: r, error };
   };
@@ -215,7 +219,7 @@ export async function runCases(cases: readonly Case[], deps: EvalDeps): Promise<
   };
 
   for (const c of cases) {
-    for (const arm of c.compared ? (['guide', 'plain'] as const) : (['guide'] as const)) {
+    for (const arm of c.arm ? [c.arm] : c.compared ? (['guide', 'plain'] as const) : (['guide'] as const)) {
       const messages: Message[] = [{ who: 'person', text: c.first }];
       let finished = false;
       for (let n = 1; ; n++) {
@@ -282,7 +286,7 @@ export function flags(c: Case, all: readonly Exchange[]): string[] {
 
 const quote = (s: string) => s.split('\n').map((l) => `> ${l}`).join('\n');
 
-function conversation(all: readonly Exchange[], name: string, details: boolean): string[] {
+export function conversation(all: readonly Exchange[], name: string, details: boolean): string[] {
   const out: string[] = [];
   for (const e of all) {
     out.push('**Person:**', quote(e.person), '');

@@ -45,6 +45,9 @@ export function madeUpProvider(waitMs = 0): Provider {
 
       // The test script's invented person.
       if (fields.includes('message')) return reply({ message: tr ? `Uydurma mesaj ${said.length + 1}.` : `Made-up message ${said.length + 1}.`, finished: false });
+      // The test script's invented person keeps every note (guide-stories.ts).
+      const toKeep = last.match(/\n(\[\{"id":.*\])$/)?.[1];
+      if (fields.includes('notes') && toKeep) return reply({ notes: JSON.parse(toKeep) as unknown });
       if (fields.includes('notes'))
         return reply({
           notes: [
