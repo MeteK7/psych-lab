@@ -1,0 +1,7 @@
+{
+ "round": "r6-s3",
+ "model": "gemini-3.8-flash",
+ "instruction": "draft 10 2026-12-23 with check 2 2026-12-23",
+ "date": "2026-12-24",
+ "requests": 117
+}
