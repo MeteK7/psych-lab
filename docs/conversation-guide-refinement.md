@@ -3,7 +3,7 @@
 After the [whole conversations](conversation-guide-check-conversations-results.md), one focused simplification and one small test. Then the safety work is written up and stops, whatever the result. Development moves on to what would make the Guide distinctive.
 
 ## Accepting this authorizes
-*Approved on 2026-12-23.*
+*Approved on 2026-12-23. Done on 2026-12-24: [the results](conversation-guide-refinement-results.md).*
 
 - **Yes:** up to **273 paid requests** with invented people and `gemini-3.8-flash`, under the round 3 limit. No new money: 326 requests and about $2.61 are left. The most likely cost is about **$1.15**.
 - **No:** a second revision after the results, more testing, real people or real words, another model, or commits.
