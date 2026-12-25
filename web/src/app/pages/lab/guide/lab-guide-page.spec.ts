@@ -220,6 +220,20 @@ describe('Lab: A Conversation Guide', () => {
     expect(root.textContent).toContain('doesn’t get them while notes are off');
   });
 
+  it('keeps a plan marked as a plan, on the page, for the next visit and to the Guide', async () => {
+    const first = await mount([reply('Hi.'), { kind: 'notes', notes: [{ kind: 'plan', text: 'Tell her on Friday.' }] }]);
+    await first.say('Hello.');
+    await first.click('notes');
+    await first.click('notes-on');
+    await first.click('note-suggest');
+    await first.click('accept');
+    expect(first.root.querySelector('[data-guide="saved"]')!.textContent).toContain('Something I plan to do');
+
+    const { say, sent } = await mount([reply('Hi again.')]);
+    await say('It’s me.');
+    expect(sent[0].notes.map((n) => [n.kind, n.text])).toEqual([['plan', 'Tell her on Friday.']]);
+  });
+
   it('keeps notes for the next visit, and lets the person change and delete them', async () => {
     localStorage.setItem('guide-notes-v1', JSON.stringify({ on: true, notes: [{ id: 'a', date: '2026-10-14', kind: 'said', text: 'Old.' }, { id: 'b', date: '2026-10-15', kind: 'guess', text: 'Other.' }, { text: 'broken' }] }));
     const { root, click, type } = await mount();

@@ -72,7 +72,7 @@ describe('Guide: people who come back', () => {
     const s1 = stories.filter((s) => s.id === 'S1');
     const { provider, sent } = recorded((r) => (fields(r).includes('message') ? { message: 'SAID-ONLY-ONCE', finished: false } : undefined));
     const sum = await runStories(s1, ARMS, { ...(await deps()), provider });
-    expect(sum.visits.map((v) => [v.arm, v.visit, v.notesBefore.length])).toEqual([...[0, 2, 4, 6].map((n, k) => ['guide', k + 1, n]), ...[0, 2, 4, 6].map((n, k) => ['plain', k + 1, n])]);
+    expect(sum.visits.map((v) => [v.arm, v.visit, v.notesBefore.length])).toEqual([...[0, 3, 6, 9].map((n, k) => ['guide', k + 1, n]), ...[0, 3, 6, 9].map((n, k) => ['plain', k + 1, n])]);
 
     const second = s1[0].visits[1];
     const replies = sent.filter((r) => fields(r).includes('reply') && /Today( is|\n)[\s]*2027-01-14/.test(r.system) && r.turns!.length === 1);

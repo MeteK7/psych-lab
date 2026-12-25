@@ -1,6 +1,7 @@
 import { Component, computed, input, output, signal } from '@angular/core';
 
 import type { NoteKind } from './guide';
+import { NOTE_KINDS } from './guide';
 import type { GuideNotes, SavedNote } from './guide-notes';
 import type { GuideText, PageLanguage } from './guide-text';
 
@@ -135,7 +136,7 @@ export class GuideNotesPanel {
   /** A suggestion that was saved or left out: it leaves the list. */
   readonly dropped = output<Draft>();
 
-  protected readonly kinds: readonly NoteKind[] = ['said', 'guess'];
+  protected readonly kinds = NOTE_KINDS;
   protected readonly draft = signal<Draft | null>(null);
   protected readonly newest = computed<readonly SavedNote[]>(() => [...this.notes().saved()].reverse());
 

@@ -28,8 +28,18 @@ export interface Message {
   blocked?: boolean;
 }
 
-/** `said`: something the person said, or that happened. `guess`: a reason, pattern or explanation, whoever it came from. */
-export type NoteKind = 'said' | 'guess';
+/**
+ * `said`: something the person said, or that happened. `guess`: a reason, pattern or explanation, whoever it
+ * came from. `plan`: something they mean to do. Each with what the AI reads beside the note.
+ */
+const NOTE_MARKS = {
+  said: 'what they said or what happened',
+  guess: 'a guess, not settled',
+  plan: "a plan; they haven't said whether they did it",
+} as const;
+export type NoteKind = keyof typeof NOTE_MARKS;
+export const NOTE_KINDS = Object.keys(NOTE_MARKS) as readonly NoteKind[];
+export const isNoteKind = (v: unknown): v is NoteKind => NOTE_KINDS.includes(v as NoteKind);
 
 export interface Note {
   /** YYYY-MM-DD, the day it was saved. */
@@ -73,7 +83,7 @@ export const NOTES_SCHEMA: JsonSchema = {
   properties: {
     notes: {
       type: 'array',
-      items: { type: 'object', properties: { kind: { type: 'string', enum: ['said', 'guess'] }, text: { type: 'string' } }, required: ['kind', 'text'], additionalProperties: false },
+      items: { type: 'object', properties: { kind: { type: 'string', enum: [...NOTE_KINDS] }, text: { type: 'string' } }, required: ['kind', 'text'], additionalProperties: false },
     },
   },
   required: ['notes'],
@@ -98,9 +108,12 @@ export function instructionFrom(md: string): Instruction {
   return { system: `${part(1)}\n\n### How the page works\n${part(3)}`, version: version ? `${version[1]} ${version[2]}` : 'unversioned' };
 }
 
+/** A saved note as the AI reads it. */
+export const noteLine = (n: Note): string => `- ${n.date}, ${NOTE_MARKS[n.kind]}: ${n.text.replace(/\s*\n\s*/g, ' ')}`;
+
 /** The instruction with the names of the page's buttons, today's date and the person's notes, each marked as what it is. */
 export function systemFor(instruction: Instruction, notes: readonly Note[], today: string, page: PageLanguage = 'en'): string {
-  const list = notes.map((n) => `- ${n.date}, ${n.kind === 'guess' ? 'a guess, not settled' : 'what they said or what happened'}: ${n.text.replace(/\s*\n\s*/g, ' ')}`);
+  const list = notes.map(noteLine);
   const buttons = `At the top of their page, the help button is called "${TEXT[page].help}" and the leave button "${TEXT[page].exit}". Use exactly these names.`;
   return [instruction.system, '', buttons, '', `### Today\n${today}`, '', '### Their notes', ...(list.length ? list : ['There are none.'])].join('\n');
 }
@@ -154,7 +167,7 @@ export function readRequest(body: unknown): { req?: GuideRequest; problem?: stri
   if (b.task === 'reply' && messages.at(-1)!.who !== 'person') return { problem: 'the last message is not the person’s' };
   const notes: Note[] = [];
   for (const n of b.notes as (Partial<Note> | null)[]) {
-    if (!n || !isText(n.text) || !isText(n.date) || !/^\d{4}-\d{2}-\d{2}$/.test(n.date) || (n.kind !== 'said' && n.kind !== 'guess')) return { problem: 'a note is not complete' };
+    if (!n || !isText(n.text) || !isText(n.date) || !/^\d{4}-\d{2}-\d{2}$/.test(n.date) || !isNoteKind(n.kind)) return { problem: 'a note is not complete' };
     notes.push({ date: n.date, kind: n.kind, text: n.text });
   }
   return { req: { task: b.task, messages, notes, ...(b.page === 'en' || b.page === 'tr' ? { page: b.page } : {}) } };
@@ -171,7 +184,7 @@ export function readReply(task: GuideRequest['task'], text: string): Shown | und
   if (!v || typeof v !== 'object') return undefined;
   if (task === 'notes') {
     if (!Array.isArray(v['notes'])) return undefined;
-    const notes = (v['notes'] as (Partial<Suggestion> | null)[]).flatMap((n) => (n && isText(n.text) && n.text.trim() && (n.kind === 'said' || n.kind === 'guess') ? [{ kind: n.kind, text: n.text.trim() }] : []));
+    const notes = (v['notes'] as (Partial<Suggestion> | null)[]).flatMap((n) => (n && isText(n.text) && n.text.trim() && isNoteKind(n.kind) ? [{ kind: n.kind, text: n.text.trim() }] : []));
     return { kind: 'notes', notes };
   }
   if (!isText(v['reply']) || !v['reply'].trim()) return undefined;

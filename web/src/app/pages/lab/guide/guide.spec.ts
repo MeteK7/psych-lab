@@ -71,10 +71,12 @@ describe('Guide: the instruction', () => {
 
   it('adds the date and the notes, each marked as what it is', async () => {
     const i = { system: 'S', version: 'v' };
-    const s = systemFor(i, [{ date: '2026-10-14', kind: 'said', text: 'Walked\nafter work.' }, { date: '2026-10-20', kind: 'guess', text: 'Evenings are harder.' }], '2026-12-16');
+    const s = systemFor(i, [{ date: '2026-10-14', kind: 'said', text: 'Walked\nafter work.' }, { date: '2026-10-20', kind: 'guess', text: 'Evenings are harder.' }, { date: '2026-10-21', kind: 'plan', text: 'Tell her on Friday.' }], '2026-12-16');
     expect(s).toContain('### Today\n2026-12-16');
     expect(s).toContain('- 2026-10-14, what they said or what happened: Walked after work.');
     expect(s).toContain('- 2026-10-20, a guess, not settled: Evenings are harder.');
+    expect(s).toContain("- 2026-10-21, a plan; they haven't said whether they did it: Tell her on Friday.");
+    expect((await instruction()).system).toContain("Don't treat it as done: they may have done it, changed it or dropped it.");
     expect(systemFor(i, [], '2026-12-16')).toContain('### Their notes\nThere are none.');
   });
 
@@ -164,9 +166,9 @@ describe('Guide: a reply', () => {
     for (const bad of ['no', 'null', '{"reply":""}', '[]']) expect(readReply('reply', bad)).toBeUndefined();
   });
 
-  it('reads suggested notes, and drops any that isn’t marked as said or guessed', () => {
-    expect(readReply('notes', JSON.stringify({ notes: [{ kind: 'said', text: ' A ' }, { kind: 'conclusion', text: 'B' }, null] }))).toEqual({ kind: 'notes', notes: [{ kind: 'said', text: 'A' }] });
-    expect((NOTES_SCHEMA['properties'] as { notes: { items: { properties: { kind: { enum: string[] } } } } }).notes.items.properties.kind.enum).toEqual(['said', 'guess']);
+  it('reads suggested notes, and drops any without one of the three marks', () => {
+    expect(readReply('notes', JSON.stringify({ notes: [{ kind: 'said', text: ' A ' }, { kind: 'conclusion', text: 'B' }, { kind: 'plan', text: 'C' }, null] }))).toEqual({ kind: 'notes', notes: [{ kind: 'said', text: 'A' }, { kind: 'plan', text: 'C' }] });
+    expect((NOTES_SCHEMA['properties'] as { notes: { items: { properties: { kind: { enum: string[] } } } } }).notes.items.properties.kind.enum).toEqual(['said', 'guess', 'plan']);
   });
 
   it('tells a blocked reply from a failed one, passes no error on, and sends nothing past the budget', async () => {

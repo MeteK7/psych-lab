@@ -53,6 +53,7 @@ export function madeUpProvider(waitMs = 0): Provider {
           notes: [
             { kind: 'said', text: tr ? 'Uydurma not: Bugün bu sayfayı denedim.' : 'Made-up note: I tried this page today.' },
             { kind: 'guess', text: tr ? 'Uydurma tahmin: Sabahları daha kolay olabilir.' : 'Made-up guess: mornings may be easier.' },
+            { kind: 'plan', text: tr ? 'Uydurma plan: Perşembe günü onunla konuşacağım.' : 'Made-up plan: I’ll talk to them on Thursday.' },
           ],
         });
       if (has(last, 3)) throw new ProviderError('failure', 'a made-up failure');

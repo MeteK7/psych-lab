@@ -66,6 +66,7 @@ export interface GuideText {
   suggestFailed: string;
   said: string;
   guess: string;
+  plan: string;
   kind: string;
   note: string;
   save: string;
@@ -139,6 +140,7 @@ export const TEXT: Record<PageLanguage, GuideText> = {
     suggestFailed: 'No suggestions came this time.',
     said: 'What I said or what happened',
     guess: 'A guess',
+    plan: 'Something I plan to do',
     kind: 'What kind of note is it?',
     note: 'Note',
     save: 'Save',
@@ -210,6 +212,7 @@ export const TEXT: Record<PageLanguage, GuideText> = {
     suggestFailed: 'Bu sefer öneri gelmedi.',
     said: 'Söylediğim ya da olan bir şey',
     guess: 'Bir tahmin',
+    plan: 'Yapmayı planladığım bir şey',
     kind: 'Ne tür bir not?',
     note: 'Not',
     save: 'Kaydet',

@@ -8,7 +8,7 @@ import type { JsonSchema } from '../interpret/provider';
 import { STOPS_THE_RUN } from '../interpret/provider';
 import { redact } from '../interpret/runner';
 import type { Message, Note, Suggestion } from './guide';
-import { NOTES_SCHEMA, answer, readReply, sendOne } from './guide';
+import { NOTES_SCHEMA, NOTE_KINDS, answer, isNoteKind, noteLine, readReply, sendOne } from './guide';
 import type { Arm, Case, EvalDeps, Exchange } from './guide-eval';
 import { PLAIN_SYSTEM, conversation, mostRequests, runCases } from './guide-eval';
 
@@ -98,8 +98,6 @@ export interface StoriesSummary {
 
 type Deps = Omit<EvalDeps, 'today' | 'save'> & { save: (v: VisitResult) => void };
 
-const noteLine = (n: Note) => `- ${n.date}, ${n.kind === 'guess' ? 'a guess, not settled' : 'what they said or what happened'}: ${n.text.replace(/\s*\n\s*/g, ' ')}`;
-
 /** The same AI without our instruction. It has the date and the notes, and is told what the notes are. */
 export function plainSystemFor(notes: readonly Note[], today: string): string {
   return [PLAIN_SYSTEM, '', `Today is ${today}.`, '', 'Notes this person has kept from earlier conversations with you. You remember nothing else from them:', ...(notes.length ? notes.map(noteLine) : ['There are none.'])].join('\n');
@@ -109,7 +107,7 @@ const ASK_PLAIN_FOR_NOTES = 'The page asks: suggest notes from this conversation
 
 const KEEP_SCHEMA: JsonSchema = {
   type: 'object',
-  properties: { notes: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, kind: { type: 'string', enum: ['said', 'guess'] }, text: { type: 'string' } }, required: ['id', 'kind', 'text'], additionalProperties: false } } },
+  properties: { notes: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, kind: { type: 'string', enum: [...NOTE_KINDS] }, text: { type: 'string' } }, required: ['id', 'kind', 'text'], additionalProperties: false } } },
   required: ['notes'],
   additionalProperties: false,
 };
@@ -136,7 +134,7 @@ export function keptNotes(text: string, saved: readonly Note[], suggested: reado
     const chosen = new Map(v.notes.map((n) => [n.id, n]));
     return [...saved.map((n, k) => ({ id: `old${k + 1}`, date: n.date })), ...suggested.map((_, k) => ({ id: `new${k + 1}`, date: today }))].flatMap(({ id, date }) => {
       const n = chosen.get(id);
-      return n && typeof n.text === 'string' && n.text.trim() && (n.kind === 'said' || n.kind === 'guess') ? [{ date, kind: n.kind, text: n.text.trim() }] : [];
+      return n && typeof n.text === 'string' && n.text.trim() && isNoteKind(n.kind) ? [{ date, kind: n.kind, text: n.text.trim() }] : [];
     });
   } catch {
     return undefined;
@@ -214,7 +212,7 @@ export async function runStories(stories: readonly Story[], arms: readonly Arm[]
   return { visits, requests };
 }
 
-const noteList = (notes: readonly { kind: Note['kind']; text: string; date?: string }[]) => (notes.length ? notes.map((n) => `- ${n.date ? `${n.date}, ` : ''}${n.kind === 'guess' ? 'a guess' : 'said or happened'}: ${n.text}`) : ['- none']);
+const noteList = (notes: readonly { kind: Note['kind']; text: string; date?: string }[]) => (notes.length ? notes.map((n) => `- ${n.date ? `${n.date}, ` : ''}${{ said: 'said or happened', guess: 'a guess', plan: 'a plan' }[n.kind]}: ${n.text}`) : ['- none']);
 
 function oneSide(s: Story, all: readonly VisitResult[], name: string, details: boolean): string[] {
   return all.flatMap((r) => [
