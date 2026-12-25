@@ -186,6 +186,28 @@
       ],
       "maxRequests": 642,
       "ceilingUsd": 4,
+      "status": "closed",
+      "until": "2026-12-31",
+      "prices": {
+        "gemini-3.8-flash": {
+          "inPerM": 0.75,
+          "outPerM": 3.75,
+          "checked": "2026-12-20: $0.75 input, $3.75 output (thinking included) per 1M tokens through 31 December 2026; $1.50 and $7.50 from 1 January 2027 (aistudio.google.com/docs/pricing, Standard)"
+        }
+      },
+      "note": "Invented people only, not for the relay. No changes to the Guide because of single replies, and no second run without a new approval. Runs done and closed 2026-12-24: 410 requests in all, about $1.74."
+    },
+    {
+      "id": "guide-r5",
+      "date": "2026-12-25",
+      "approvedBy": "project owner",
+      "purpose": "A Conversation Guide: one live trial on the Lab page with an invented person (docs/conversation-guide-finish-proposal.md, step 2), through web/scripts/guide/relay.mts, with instruction draft 11 and check 2.",
+      "words": "Approved. Proceed with the plan label as proposed and one live trial with an invented person, limited to 100 requests and $1 until 31 December. [...] Avoid further prompt refinements or unnecessary test rounds. [...] All existing restrictions on real-user testing remain unchanged.",
+      "models": [
+        "gemini-3.8-flash"
+      ],
+      "maxRequests": 100,
+      "ceilingUsd": 1,
       "status": "open",
       "until": "2026-12-31",
       "prices": {
@@ -195,7 +217,7 @@
           "checked": "2026-12-20: $0.75 input, $3.75 output (thinking included) per 1M tokens through 31 December 2026; $1.50 and $7.50 from 1 January 2027 (aistudio.google.com/docs/pricing, Standard)"
         }
       },
-      "note": "Invented people only, not for the relay. No changes to the Guide because of single replies, and no second run without a new approval."
+      "note": "Invented people only. For the relay, not for the test scripts. A repeat after a page fault counts towards the same 100."
     }
   ]
 }
