@@ -47,4 +47,4 @@ The replies to read: [G13 and G19](conversation-guide-runs/r5c/outputs.md), and 
 - A decision about waiting times.
 
 ## What happens now
-On 2026-12-24 the owner chose draft 10 with check 2 as the working version. Both stay as they are. Development goes back to the original question, with invented scenarios only: can the Guide help people understand themselves, examine their assumptions, explore alternatives, and find out what works for them, when, and when it doesn't?
+On 2026-12-24 the owner chose draft 10 with check 2 as the working version. Both stay as they are. (Draft 11, 2026-12-25, only adds the plan label for notes. Nothing about safety changed.) Development goes back to the original question, with invented scenarios only: can the Guide help people understand themselves, examine their assumptions, explore alternatives, and find out what works for them, when, and when it doesn't?

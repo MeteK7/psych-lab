@@ -1,6 +1,6 @@
 # A Conversation Guide: finishing the prototype (approved 2026-12-25)
 
-Two steps, then we freeze it. **Step 1 is built. Step 2, the trial, hasn't been run yet.**
+Two steps, then we freeze it. **Both are done, and the approval is closed (2026-12-26).** The result: [the finished prototype](conversation-guide-finished.md). The return on a later day wasn't tested.
 
 ## Accepting this authorizes
 - **Yes:** the "plan" label below, with its exact texts, and one live trial on the page with an invented person: at most **100 paid requests and $1**, until 31 December, with `gemini-3.8-flash`, under a new approval, `guide-r5`.
