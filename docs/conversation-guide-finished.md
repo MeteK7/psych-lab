@@ -9,6 +9,7 @@ At `/lab/guide`, in English and Turkish:
 - **Notes, if you want them.** They're off at first, and only you save them. Each is marked as something said or that happened, a guess, or a plan.
 - **Help and a way to leave quickly,** which work without the AI.
 - **A second check** of every reply before you see it.
+- **The way to the exercises and back,** added on 2026-12-27 without changing the conversation: [From the Guide to an exercise and back](conversation-guide-exercises.md).
 
 It runs with instruction draft 11 ([behaviour](conversation-guide-behaviour.md)) and [check 2](conversation-guide-check.md), on `gemini-3.8-flash`.
 

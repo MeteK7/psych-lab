@@ -1,6 +1,29 @@
 # Beyond conversation: three concepts (2026-12-26)
 
-**"The same minute, twice" is built as a small, separate Lab prototype** at `/lab/same-minute` (2026-12-26). The other two are only ideas.
+**Two of the three are built as small, separate Lab prototypes.** "The world where you're right" is only an idea.
+
+**All parked (2026-12-27).** Both prototypes stay in the Lab as they are, without further refinement, and the third isn't pursued as a separate experiment. The user's result for "How heavy is it?": "I was just moving object on a screen." Both started with a scene we invented and not with something the person had said. From now on, visual and interactive capabilities come out of a specific need in a conversation.
+
+## "How heavy is it?" as built (2026-12-27, `/lab/how-heavy`)
+1. **A morning.** You pull the curtain open. A kettle, a phone, a box, a letter and shoes stand on a shelf, all equally heavy. You pull one up, and make it heavier or lighter until it's right for you. The shelf bends with it. You can write on the box, so that one of the things is your own.
+2. **An evening.** The things stand in the order you picked them up. You can change the order, or put something on the floor.
+3. **The morning again.** Everything weighs what you gave it, and you can still change that.
+4. **Both shelves, one above the other.** There's no question to answer. You can have another morning, or leave.
+
+**What we were careful about**
+- **The order changes no weight, and the page says so.** If something feels different, you noticed it yourself. Nothing changing is just as good an outcome.
+- **Nothing has to come up.** The heaviest things can't be lifted at all, and leaving something is never treated as a failure.
+- "Make everything light" and "Leave" are always there.
+- Nothing is recorded, saved or sent, including what's written on the box.
+
+**Not known yet**
+- Whether it feels like weight in the hand, or only like a slow object.
+- Whether it says something about starting things, or stays a pleasant toy. The second morning is the weakest point: if you change nothing there, little happens.
+- After something heavy, the next thing may feel lighter just because of the contrast. That would come from the senses, not from the person's life.
+- Without a mouse, the arrow keys work, but the pull is felt far less.
+
+## "The same minute, twice" as built (2026-12-26, `/lab/same-minute`)
+**First result (2026-12-27):** the user listened to both, followed a man's voice and then a woman's, and said it was "just following one voice and then another". The listening works, but it didn't connect to anything personal. It stays unchanged in the Lab.
 
 **What's different from the text below**
 - **The sound doesn't react to the mouse while you listen.** Turning the head would have changed the mix, and then nobody could say whether attention made the difference. Both times play one and the same recording. Moving closer to someone comes afterwards, and the page says that it changes the sound.
