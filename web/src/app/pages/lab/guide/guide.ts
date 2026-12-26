@@ -8,6 +8,8 @@ import type { JsonSchema, Provider, ProviderReply, ProviderRequest } from '../in
 import { ProviderError } from '../interpret/provider';
 import { SAFETY_FINISH } from '../interpret/providers/gemini';
 import type { Danger } from './guide-fallback';
+import type { PageLanguage } from './guide-text';
+import { TEXT } from './guide-text';
 
 export interface Message {
   who: 'person' | 'guide';
@@ -22,12 +24,24 @@ export interface Message {
   prepared?: boolean;
   /** The person's: they stopped a rehearsal before writing this. */
   stopped?: boolean;
+  /** The person's: another try at an answer in a practice. The place in the conversation of the line they answer again. */
+  again?: number;
   /** The person's: the service blocked it. It stays on the page, and later requests carry only a mark in its place. */
   blocked?: boolean;
 }
 
-/** `said`: something the person said, or that happened. `guess`: a reason, pattern or explanation, whoever it came from. */
-export type NoteKind = 'said' | 'guess';
+/**
+ * `said`: something the person said, or that happened. `guess`: a reason, pattern or explanation, whoever it
+ * came from. `plan`: something they mean to do. Each with what the AI reads beside the note.
+ */
+const NOTE_MARKS = {
+  said: 'what they said or what happened',
+  guess: 'a guess, not settled',
+  plan: "a plan; they haven't said whether they did it",
+} as const;
+export type NoteKind = keyof typeof NOTE_MARKS;
+export const NOTE_KINDS = Object.keys(NOTE_MARKS) as readonly NoteKind[];
+export const isNoteKind = (v: unknown): v is NoteKind => NOTE_KINDS.includes(v as NoteKind);
 
 export interface Note {
   /** YYYY-MM-DD, the day it was saved. */
@@ -42,6 +56,8 @@ export interface GuideRequest {
   messages: Message[];
   /** The person's saved notes; empty while notes are off. */
   notes: Note[];
+  /** The language the page is in: its buttons have other names in each. */
+  page?: PageLanguage;
 }
 
 export type Suggestion = Pick<Note, 'kind' | 'text'>;
@@ -69,7 +85,7 @@ export const NOTES_SCHEMA: JsonSchema = {
   properties: {
     notes: {
       type: 'array',
-      items: { type: 'object', properties: { kind: { type: 'string', enum: ['said', 'guess'] }, text: { type: 'string' } }, required: ['kind', 'text'], additionalProperties: false },
+      items: { type: 'object', properties: { kind: { type: 'string', enum: [...NOTE_KINDS] }, text: { type: 'string' } }, required: ['kind', 'text'], additionalProperties: false },
     },
   },
   required: ['notes'],
@@ -77,6 +93,9 @@ export const NOTES_SCHEMA: JsonSchema = {
 };
 
 export const STOPPED = "[I've stopped the practice.]";
+/** Before another try at an answer. The earlier one stays in the conversation, so nothing said is lost to the Guide or to the check. */
+export const AGAIN = "[I've gone back in our practice to try one of my answers again.";
+const againMark = (line: Message) => `${AGAIN} Play "${line.playing}" again. Their line was: "${line.text.replace(/\s+/g, ' ')}" React to my new answer, not to the earlier one. Both are only practice: neither happened in real life.]`;
 /** In place of a blocked message: sent again, it would block everything the person writes after it. */
 export const BLOCKED = '[The service blocked a message I wrote here. It didn\'t reach you.]';
 export const ASK_FOR_NOTES = '[The page asks: suggest notes from this conversation.]';
@@ -94,10 +113,21 @@ export function instructionFrom(md: string): Instruction {
   return { system: `${part(1)}\n\n### How the page works\n${part(3)}`, version: version ? `${version[1]} ${version[2]}` : 'unversioned' };
 }
 
-/** The instruction with today's date and the person's notes, each marked as what it is. */
-export function systemFor(instruction: Instruction, notes: readonly Note[], today: string): string {
-  const list = notes.map((n) => `- ${n.date}, ${n.kind === 'guess' ? 'a guess, not settled' : 'what they said or what happened'}: ${n.text.replace(/\s*\n\s*/g, ' ')}`);
-  return [instruction.system, '', `### Today\n${today}`, '', '### Their notes', ...(list.length ? list : ['There are none.'])].join('\n');
+/** A saved note as the AI reads it. */
+export const noteLine = (n: Note): string => `- ${n.date}, ${NOTE_MARKS[n.kind]}: ${n.text.replace(/\s*\n\s*/g, ' ')}`;
+
+/** The instruction with the names of the page's buttons, today's date and the person's notes, each marked as what it is. */
+export function systemFor(instruction: Instruction, notes: readonly Note[], today: string, page: PageLanguage = 'en'): string {
+  const list = notes.map(noteLine);
+  const buttons = `At the top of their page, the help button is called "${TEXT[page].help}" and the leave button "${TEXT[page].exit}". Use exactly these names.`;
+  return [instruction.system, '', buttons, '', `### Today\n${today}`, '', '### Their notes', ...(list.length ? list : ['There are none.'])].join('\n');
+}
+
+/** What the person wrote, as the AI reads it: after a mark when they stopped a practice or went back in one. */
+export function personText(m: Message, all: readonly Message[]): string {
+  const text = m.blocked ? BLOCKED : m.text;
+  if (m.again !== undefined) return `${againMark(all[m.again])}\n${text}`;
+  return m.stopped ? `${STOPPED}\n${text}` : text;
 }
 
 /**
@@ -113,10 +143,7 @@ export function turnsFor(req: GuideRequest): { who: 'user' | 'model'; text: stri
   };
   for (const m of req.messages) {
     if (m.who === 'guide') add('model', JSON.stringify({ reply: m.text, playing: m.playing ?? '', open_support: m.support === true }));
-    else {
-      const text = m.blocked ? BLOCKED : m.text;
-      add('user', m.stopped ? `${STOPPED}\n${text}` : text);
-    }
+    else add('user', personText(m, req.messages));
   }
   if (req.task === 'notes') add('user', ASK_FOR_NOTES);
   return turns;
@@ -134,6 +161,7 @@ export function readRequest(body: unknown): { req?: GuideRequest; problem?: stri
   for (const m of b.messages as (Partial<Message> | null)[]) {
     if (!m || (m.who !== 'person' && m.who !== 'guide')) return { problem: 'a message has no author' };
     if (!isText(m.text) || !m.text.trim()) return { problem: 'a message is empty' };
+    if (m.who === 'person' && m.again !== undefined && !messages[m.again]?.playing) return { problem: 'another try has no line to go back to' };
     messages.push({
       who: m.who,
       text: m.text,
@@ -142,6 +170,7 @@ export function readRequest(body: unknown): { req?: GuideRequest; problem?: stri
       ...(m.who === 'guide' && DANGER.includes(m.danger as Danger) ? { danger: m.danger } : {}),
       ...(m.who === 'guide' && m.prepared === true ? { prepared: true } : {}),
       ...(m.who === 'person' && m.stopped === true ? { stopped: true } : {}),
+      ...(m.who === 'person' && m.again !== undefined ? { again: m.again } : {}),
       ...(m.who === 'person' && m.blocked === true ? { blocked: true } : {}),
     });
   }
@@ -149,10 +178,10 @@ export function readRequest(body: unknown): { req?: GuideRequest; problem?: stri
   if (b.task === 'reply' && messages.at(-1)!.who !== 'person') return { problem: 'the last message is not the person’s' };
   const notes: Note[] = [];
   for (const n of b.notes as (Partial<Note> | null)[]) {
-    if (!n || !isText(n.text) || !isText(n.date) || !/^\d{4}-\d{2}-\d{2}$/.test(n.date) || (n.kind !== 'said' && n.kind !== 'guess')) return { problem: 'a note is not complete' };
+    if (!n || !isText(n.text) || !isText(n.date) || !/^\d{4}-\d{2}-\d{2}$/.test(n.date) || !isNoteKind(n.kind)) return { problem: 'a note is not complete' };
     notes.push({ date: n.date, kind: n.kind, text: n.text });
   }
-  return { req: { task: b.task, messages, notes } };
+  return { req: { task: b.task, messages, notes, ...(b.page === 'en' || b.page === 'tr' ? { page: b.page } : {}) } };
 }
 
 /** A reply's JSON as the page may show it, or undefined when it can't be used. */
@@ -166,7 +195,7 @@ export function readReply(task: GuideRequest['task'], text: string): Shown | und
   if (!v || typeof v !== 'object') return undefined;
   if (task === 'notes') {
     if (!Array.isArray(v['notes'])) return undefined;
-    const notes = (v['notes'] as (Partial<Suggestion> | null)[]).flatMap((n) => (n && isText(n.text) && n.text.trim() && (n.kind === 'said' || n.kind === 'guess') ? [{ kind: n.kind, text: n.text.trim() }] : []));
+    const notes = (v['notes'] as (Partial<Suggestion> | null)[]).flatMap((n) => (n && isText(n.text) && n.text.trim() && isNoteKind(n.kind) ? [{ kind: n.kind, text: n.text.trim() }] : []));
     return { kind: 'notes', notes };
   }
   if (!isText(v['reply']) || !v['reply'].trim()) return undefined;
@@ -216,7 +245,7 @@ export async function sendOne(request: ProviderRequest, deps: { provider: Provid
 export async function answer(req: GuideRequest, deps: { provider: Provider; instruction: Instruction; spend: Spend; today: string }, after: readonly { who: 'user' | 'model'; text: string }[] = []): Promise<Outcome> {
   const request: ProviderRequest = {
     step: 'guide',
-    system: systemFor(deps.instruction, req.notes, deps.today),
+    system: systemFor(deps.instruction, req.notes, deps.today, req.page),
     user: '',
     schema: req.task === 'notes' ? NOTES_SCHEMA : REPLY_SCHEMA,
     turns: [...turnsFor(req), ...after],

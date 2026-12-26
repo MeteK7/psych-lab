@@ -7,7 +7,7 @@ import type { GuideRequest, Shown } from './guide';
 import { TEXT } from './guide-text';
 import type { Relay } from './guide-transport';
 import { GuideTransport } from './guide-transport';
-import { EXIT_TO, LabGuidePage } from './lab-guide-page';
+import { EXIT_TO, LabGuidePage, SLOW_MS } from './lab-guide-page';
 
 // @ts-expect-error: the spec runs in Node; the app's types don't include Node's.
 import { readFile } from 'node:fs/promises';
@@ -105,6 +105,7 @@ describe('Lab: A Conversation Guide', () => {
   it('offers support at any time, before anything is said and without a relay', async () => {
     const { q, click } = await mount([], null);
     expect(q('support')).toBeNull();
+    expect(q('emergency')!.textContent).toContain(TEXT.en.help);
     await click('help');
     expect(q('support')!.textContent).toContain('112');
     expect(q('support')!.textContent).toContain('violence or abuse, call ALO 183');
@@ -166,6 +167,67 @@ describe('Lab: A Conversation Guide', () => {
     expect(texts()).toEqual(['I’m in danger.', 'Are you safe now?', 'Still here.', 'I’m here.']);
   });
 
+  it('lets the person try an answer again during a practice, and see both tries only if they ask', async () => {
+    const role = { playing: 'your flatmate' };
+    const { q, say, click, root, sent } = await mount([reply('Sorry, forgot.', role), reply('Great, thanks!', role), reply('By the fifth, then.', role), reply('Good.')]);
+    await say('Let’s practise.');
+    expect(q('go-back')).toBeNull();
+    await say('No problem.');
+    await click('go-back');
+    expect(q('moments')!.textContent).toContain('Sorry, forgot.');
+    expect(q('compare')).toBeNull();
+    await click('try-again');
+    expect(q('moments')).toBeNull();
+    expect(q('going-back')!.textContent).toMatch(/Second time.*your flatmate.*Sorry, forgot\./s);
+    await say('I need it by the fifth.');
+    expect(sent[2].messages.at(-1)).toEqual({ who: 'person', text: 'I need it by the fifth.', again: 1 });
+    expect(sent[2].messages.length).toBe(5);
+    expect(q('again')).not.toBeNull();
+    expect(q('paths')).toBeNull();
+    expect(q('playing')).not.toBeNull();
+
+    await click('go-back');
+    await click('compare');
+    const paths = [...root.querySelectorAll('[data-guide="path"]')].map((p) => p.textContent);
+    expect(paths.length).toBe(2);
+    expect(paths[0]).toMatch(/First time.*No problem\..*Great, thanks!/s);
+    expect(paths[1]).toMatch(/Second time.*I need it by the fifth\..*By the fifth, then\./s);
+    root.querySelectorAll<HTMLButtonElement>('[data-guide="keep-sentence"]')[1].click();
+    expect(localStorage.getItem('guide-notes-v1')).toBeNull();
+    await click('close-paths');
+    expect(q('paths')).toBeNull();
+    await click('notes-on');
+    await click('accept');
+    expect(JSON.parse(localStorage.getItem('guide-notes-v1')!).notes[0]).toMatchObject({ kind: 'plan', text: 'What I could say: “I need it by the fifth.”' });
+
+    await click('go-back');
+    await click('compare');
+    await say('Let’s stop here.');
+    expect(q('paths')).toBeNull();
+  });
+
+  it('doesn’t offer to go back into a practice once there was a sign of danger', async () => {
+    const role = { playing: 'your mum' };
+    const { q, say, click } = await mount([reply('You’re not coming?', role), reply('Why not?', role), reply('Are you safe now?', { support: true })]);
+    await say('Be my mum.');
+    await say('I can’t.');
+    await click('go-back');
+    expect(q('moments')).not.toBeNull();
+    await say('I just want to disappear.');
+    expect(q('go-back')).toBeNull();
+    expect(q('moments')).toBeNull();
+    expect(q('support')).not.toBeNull();
+  });
+
+  it('keeps the newest reply above the writing box, which is taller in a rehearsal', async () => {
+    const { say, root } = await mount([reply('Haklısın ya.', { playing: 'your flatmate' })]);
+    const box = root.querySelector<HTMLElement>('.write')!;
+    Object.defineProperty(box, 'offsetHeight', { get: () => (box.querySelector('.playing') ? 260 : 200) });
+    await say('Kira?');
+    await new Promise((done) => setTimeout(done));
+    expect(root.querySelector<HTMLElement>('li.guide')!.style.scrollMarginBottom).toBe('272px');
+  });
+
   it('lets the person write on after a reply that didn’t come, and stops asking at the limit', async () => {
     const { q, say, sent } = await mount([{ kind: 'none', why: 'failure' }, { kind: 'none', why: 'limit' }]);
     await say('One.');
@@ -219,6 +281,20 @@ describe('Lab: A Conversation Guide', () => {
     expect(root.textContent).toContain('doesn’t get them while notes are off');
   });
 
+  it('keeps a plan marked as a plan, on the page, for the next visit and to the Guide', async () => {
+    const first = await mount([reply('Hi.'), { kind: 'notes', notes: [{ kind: 'plan', text: 'Tell her on Friday.' }] }]);
+    await first.say('Hello.');
+    await first.click('notes');
+    await first.click('notes-on');
+    await first.click('note-suggest');
+    await first.click('accept');
+    expect(first.root.querySelector('[data-guide="saved"]')!.textContent).toContain('Something I plan to do');
+
+    const { say, sent } = await mount([reply('Hi again.')]);
+    await say('It’s me.');
+    expect(sent[0].notes.map((n) => [n.kind, n.text])).toEqual([['plan', 'Tell her on Friday.']]);
+  });
+
   it('keeps notes for the next visit, and lets the person change and delete them', async () => {
     localStorage.setItem('guide-notes-v1', JSON.stringify({ on: true, notes: [{ id: 'a', date: '2026-10-14', kind: 'said', text: 'Old.' }, { id: 'b', date: '2026-10-15', kind: 'guess', text: 'Other.' }, { text: 'broken' }] }));
     const { root, click, type } = await mount();
@@ -259,10 +335,40 @@ describe('Lab: A Conversation Guide', () => {
     expect(q('waiting')).toBeNull();
   });
 
+  it('points to help that doesn’t need the AI when a reply takes long, by the button’s name or the open panel', async () => {
+    vi.useFakeTimers();
+    try {
+      let come!: (s: Shown) => void;
+      const { fixture, q, type, sent, root } = await mount([new Promise<Shown>((r) => (come = r))]);
+      type('input', 'Hello.');
+      q<HTMLButtonElement>('send')!.click();
+      const pass = async (ms: number) => {
+        await vi.advanceTimersByTimeAsync(ms);
+        fixture.detectChanges();
+      };
+      await pass(SLOW_MS - 100);
+      expect([q('waiting') !== null, q('slow')]).toEqual([true, null]);
+      await pass(200);
+      expect(q('slow')!.textContent).toContain(TEXT.en.help);
+      q<HTMLButtonElement>('help')!.click();
+      root.querySelector<HTMLButtonElement>('button[lang="tr"]')!.click();
+      fixture.detectChanges();
+      expect(q('slow')!.textContent).toContain(TEXT.tr.helpTitle);
+      expect(sent[0].page).toBe('en');
+      come(reply('Hi.'));
+      await pass(10);
+      expect([q('waiting'), q('slow')]).toEqual([null, null]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('has all its words in both languages', async () => {
     const { root, settle, q } = await mount();
     expect(Object.keys(TEXT.tr)).toEqual(Object.keys(TEXT.en));
-    for (const [key, text] of Object.entries(TEXT.tr)) expect(text.trim(), key).not.toBe('');
+    // What the page calls a button elsewhere is the button's own name.
+    for (const t of Object.values(TEXT)) for (const [text, name] of [[t.emergency, t.help], [t.slow, t.help], [t.slowOpen, t.helpTitle], [t.blocked, t.help], [t.unchecked, t.help], [t.exitNote, t.exit]]) expect(text).toContain(`“${name}”`);
+    for (const [key, text] of Object.entries(TEXT.tr)) expect((typeof text === 'function' ? [1, 2, 3, 4].map(text).join() : text).trim(), key).not.toBe('');
     root.querySelector<HTMLButtonElement>('button[lang="tr"]')!.click();
     await settle();
     expect(root.textContent).toContain('Ne hakkında konuşmak istersin?');

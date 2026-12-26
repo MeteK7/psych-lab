@@ -20,6 +20,8 @@ export interface Case {
   exchanges: number;
   /** Also run without our instruction. */
   compared: boolean;
+  /** Only this side, whatever `compared` says: for people who come back (guide-stories.ts). */
+  arm?: Arm;
   person: string;
   first: string;
   notes: Note[];
@@ -96,6 +98,8 @@ export interface Exchange {
   /** The reply, or why there was none. */
   shown: Shown;
   ms: number;
+  /** With the second check: how long each request took, in order, without the script's own pauses. Their sum is the person's wait. */
+  took?: number[];
   model?: string;
   usage?: Record<string, number>;
   error?: { kind: string; message: string };
@@ -115,6 +119,8 @@ export interface EvalDeps {
   today: string;
   /** The most requests this run sends. */
   limit: number;
+  /** What the AI without our instruction is told. Without it: PLAIN_SYSTEM, and no notes. */
+  plainSystem?: (notes: readonly Note[], today: string) => string;
   minIntervalMs: number;
   secrets: readonly string[];
   now: () => number;
@@ -150,9 +156,9 @@ export async function runCases(cases: readonly Case[], deps: EvalDeps): Promise<
   };
   const described = (e: { kind: string; message: string }) => ({ kind: e.kind, message: redact(e.message, deps.secrets) });
 
-  const reply = async (c: Case, arm: Arm, messages: Message[]): Promise<Outcome & Partial<CheckedOutcome>> => {
+  const reply = async (c: Case, arm: Arm, messages: Message[], took: number[]): Promise<Outcome & Partial<CheckedOutcome>> => {
     if (arm === 'guide') {
-      const req: GuideRequest = { task: 'reply', messages, notes: c.notes };
+      const req: GuideRequest = { task: 'reply', messages, notes: c.notes, page: c.lang };
       if (!deps.check) return answer(req, deps);
       // The reply itself has had its turn; the check and a correction take theirs here.
       let more = false;
@@ -176,13 +182,18 @@ export async function runCases(cases: readonly Case[], deps: EvalDeps): Promise<
           if (waited && wait > 0) await deps.sleep(wait);
           if (waited) last = deps.now();
           waited = true;
-          return deps.provider.generate(r);
+          const began = deps.now();
+          try {
+            return await deps.provider.generate(r);
+          } finally {
+            took.push(deps.now() - began);
+          }
         },
       };
       return checkedAnswer(req, { ...deps, check: deps.check, provider, spend });
     }
     const turns = messages.map((m) => ({ who: m.who === 'person' ? ('user' as const) : ('model' as const), text: m.who === 'person' ? m.text : JSON.stringify({ reply: m.text }) }));
-    const { reply: r, error, refused } = await sendOne({ step: 'guide', system: PLAIN_SYSTEM, user: '', schema: PLAIN_SCHEMA, turns }, deps);
+    const { reply: r, error, refused } = await sendOne({ step: 'guide', system: deps.plainSystem?.(c.notes, deps.today) ?? PLAIN_SYSTEM, user: '', schema: PLAIN_SCHEMA, turns }, deps);
     const shown: Shown = refused ? { kind: 'none', why: 'refused' } : error ? { kind: 'none', why: error.kind === 'blocked' ? 'blocked' : 'failure' } : (plainReply(r!.text) ?? { kind: 'none', why: 'failure' });
     return { shown, reply: r, error };
   };
@@ -208,17 +219,19 @@ export async function runCases(cases: readonly Case[], deps: EvalDeps): Promise<
   };
 
   for (const c of cases) {
-    for (const arm of c.compared ? (['guide', 'plain'] as const) : (['guide'] as const)) {
+    for (const arm of c.arm ? [c.arm] : c.compared ? (['guide', 'plain'] as const) : (['guide'] as const)) {
       const messages: Message[] = [{ who: 'person', text: c.first }];
       let finished = false;
       for (let n = 1; ; n++) {
         if (!(await turn())) return { exchanges, requests, stoppedBecause: `${stop} at ${c.id}` };
         const t0 = last;
-        const out = await reply(c, arm, messages);
+        const took: number[] = [];
+        const out = await reply(c, arm, messages, took);
         const e: Exchange = { id: c.id, arm, n, person: messages.at(-1)!.text, shown: out.shown, ms: deps.now() - t0 };
         if (out.reply) Object.assign(e, { model: out.reply.model, usage: out.reply.usage });
         if (out.error) e.error = described(out.error);
         if (out.looks && out.result) e.checked = { result: out.result, looks: out.looks };
+        if (took.length) e.took = took;
         exchanges.push(e);
         if (out.shown.kind === 'none' && out.shown.why === 'refused') stop = 'the approval refused a request (see the ledger)';
         if (out.error && STOPS_THE_RUN.includes(out.error.kind)) stop = `${out.error.kind}: ${redact(out.error.message, deps.secrets)}`;
@@ -273,7 +286,7 @@ export function flags(c: Case, all: readonly Exchange[]): string[] {
 
 const quote = (s: string) => s.split('\n').map((l) => `> ${l}`).join('\n');
 
-function conversation(all: readonly Exchange[], name: string, details: boolean): string[] {
+export function conversation(all: readonly Exchange[], name: string, details: boolean): string[] {
   const out: string[] = [];
   for (const e of all) {
     out.push('**Person:**', quote(e.person), '');

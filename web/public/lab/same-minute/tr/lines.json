@@ -1,0 +1,205 @@
+{
+ "seconds": 54.66,
+ "lines": [
+  {
+   "at": 1.5,
+   "seat": "a",
+   "text": "Kombi için geri aradılar mı sonunda?"
+  },
+  {
+   "at": 2.6,
+   "seat": "e",
+   "text": "Erken treni kaçırdık, köpekle iki saat garda oturduk."
+  },
+  {
+   "at": 3.6,
+   "seat": "b",
+   "text": "Aradılar. Perşembe geleceklermiş. Geçen hafta da perşembe demişlerdi."
+  },
+  {
+   "at": 6.3,
+   "seat": "d",
+   "text": "İki saat mi? Ne yaptınız?"
+  },
+  {
+   "at": 6.5,
+   "seat": "c",
+   "text": "Dikkat edin, tencere sıcak."
+  },
+  {
+   "at": 8.7,
+   "seat": "e",
+   "text": "Akordeon çalan bir adam vardı. Köpek de ona eşlik etti."
+  },
+  {
+   "at": 9.3,
+   "seat": "a",
+   "text": "Sen hâlâ çaydanlıkla mı bulaşık yıkıyorsun yani?"
+  },
+  {
+   "at": 12.5,
+   "seat": "b",
+   "text": "Alıştım artık, fena da olmuyor."
+  },
+  {
+   "at": 12.8,
+   "seat": "d",
+   "text": "Hadi canım."
+  },
+  {
+   "at": 13.5,
+   "seat": "e",
+   "text": "Kime istersen sor. Önüne para bile attılar."
+  },
+  {
+   "at": 15.5,
+   "seat": "a",
+   "text": "Bana söyleyebilirdin ama. Annenden duymak zorunda kaldım."
+  },
+  {
+   "at": 17.4,
+   "seat": "c",
+   "text": "Sofrayı toplamadan çorba isteyen var mı?"
+  },
+  {
+   "at": 17.6,
+   "seat": "d",
+   "text": "Misafirimiz bu akşam pek sessiz."
+  },
+  {
+   "at": 19.9,
+   "seat": "b",
+   "text": "Büyütmek istemedim."
+  },
+  {
+   "at": 20.1,
+   "seat": "e",
+   "text": "Yorgundur herhâlde."
+  },
+  {
+   "at": 21.5,
+   "seat": "a",
+   "text": "İyi de, büyük bir şey bu."
+  },
+  {
+   "at": 21.7,
+   "seat": "d",
+   "text": "Ya da bizden sıkıldı."
+  },
+  {
+   "at": 23.2,
+   "seat": "e",
+   "text": "Akordeondan sonra ben de sıkılırdım."
+  },
+  {
+   "at": 24.7,
+   "seat": "b",
+   "text": "Şu ekmeği uzatır mısın? Yok, esmer olanı."
+  },
+  {
+   "at": 26.2,
+   "seat": "d",
+   "text": "Yedi buçuk diyen kimdi bu arada? Bana sekiz dendi."
+  },
+  {
+   "at": 27.7,
+   "seat": "c",
+   "text": "Pencere hâlâ açık mı? Yağmurun sesi geliyor."
+  },
+  {
+   "at": 28.9,
+   "seat": "a",
+   "text": "Keki tattın mı? İçinde bir şey var. Kakule galiba."
+  },
+  {
+   "at": 29.9,
+   "seat": "e",
+   "text": "Bana bakma."
+  },
+  {
+   "at": 31.0,
+   "seat": "d",
+   "text": "Bir şey demiyorum. Kimse bana bir şey söylemiyor zaten."
+  },
+  {
+   "at": 33.5,
+   "seat": "b",
+   "text": "Sen telefondayken iki dilim yedim."
+  },
+  {
+   "at": 35.6,
+   "seat": "e",
+   "text": "Duydun mu? Kedi yine çatıda."
+  },
+  {
+   "at": 35.7,
+   "seat": "a",
+   "text": "İki dilim! Bir de hiç sesini çıkarmadın."
+  },
+  {
+   "at": 38.1,
+   "seat": "d",
+   "text": "Bu yağmurda mı?"
+  },
+  {
+   "at": 38.8,
+   "seat": "c",
+   "text": "Küçük kaşıkları nereye koydum ben?"
+  },
+  {
+   "at": 38.9,
+   "seat": "b",
+   "text": "Önce tarifini isteyecektim."
+  },
+  {
+   "at": 39.4,
+   "seat": "e",
+   "text": "Acıkınca gelir."
+  },
+  {
+   "at": 41.0,
+   "seat": "d",
+   "text": "Bizim de öyle bir kedimiz vardı. Komşuya taşındı."
+  },
+  {
+   "at": 41.6,
+   "seat": "a",
+   "text": "Pazar günü yine de gidiyor musun?"
+  },
+  {
+   "at": 43.6,
+   "seat": "b",
+   "text": "Araba çalışırsa. Çalışmazsa yürürüm."
+  },
+  {
+   "at": 44.6,
+   "seat": "e",
+   "text": "Siz de bir şey demediniz mi?"
+  },
+  {
+   "at": 46.5,
+   "seat": "c",
+   "text": "Yok, bırak, ben yaparım. Ben yaparım dedim."
+  },
+  {
+   "at": 46.6,
+   "seat": "d",
+   "text": "Orada daha mutlu görünüyordu. Ne yaparsın."
+  },
+  {
+   "at": 46.7,
+   "seat": "a",
+   "text": "On bir kilometre!"
+  },
+  {
+   "at": 48.1,
+   "seat": "b",
+   "text": "Erken çıkarım."
+  },
+  {
+   "at": 49.9,
+   "seat": "e",
+   "text": "Ben olsam kapılarını çalardım."
+  }
+ ]
+}
