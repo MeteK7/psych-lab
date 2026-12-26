@@ -3,7 +3,8 @@ import { ProviderError } from '../interpret/provider';
 import type { GeminiClient, GeminiResponse } from '../interpret/providers/gemini';
 import { geminiProvider } from '../interpret/providers/gemini';
 import type { GuideRequest, Spend } from './guide';
-import { ASK_FOR_NOTES, BLOCKED, FREE, NOTES_SCHEMA, REPLY_SCHEMA, STOPPED, answer, instructionFrom, readReply, readRequest, systemFor, turnsFor } from './guide';
+import { AGAIN, ASK_FOR_NOTES, BLOCKED, FREE, NOTES_SCHEMA, REPLY_SCHEMA, STOPPED, answer, instructionFrom, readReply, readRequest, systemFor, turnsFor } from './guide';
+import { materialFor } from './guide-check';
 import type { Exchange } from './guide-eval';
 import { flags, mostRequests, outputsMarkdown, pairsMarkdown, parseCases, runCases } from './guide-eval';
 import { GuideFlow } from './guide-flow';
@@ -214,6 +215,49 @@ describe('Guide: the conversation’s state', () => {
     exchange(f, 'Stop.', { kind: 'none', why: 'failure' });
     expect(f.playing()).toBe('');
     expect(f.messages().at(-1)).toEqual({ who: 'person', text: 'Stop.', stopped: true });
+  });
+
+  it('goes back into a practice, also after it was stopped, and tells the Guide and the check that both tries are only practice', () => {
+    const f = new GuideFlow();
+    exchange(f, 'Let’s practise.', reply('Only a\nlist.', 'the head'));
+    exchange(f, 'I’ll look.', reply('Wonderful.', 'the head'));
+    f.stopPlaying();
+    exchange(f, 'I gave in.', reply('What happened?'));
+    expect(f.playing()).toBe('');
+    f.goBack(1);
+    expect(f.playing()).toBe('the head');
+    f.stopPlaying();
+    expect([f.again(), f.playing()]).toEqual([null, '']);
+    f.goBack(1);
+    const req = exchange(f, 'Not the money.', reply('Fine.', 'the head'));
+    expect(req.messages.map((m) => m.text)).toEqual(['Let’s practise.', 'Only a\nlist.', 'I’ll look.', 'Wonderful.', 'I gave in.', 'What happened?', 'Not the money.']);
+    const passed = readRequest(req).req!;
+    expect(passed.messages.at(-1)).toEqual({ who: 'person', text: 'Not the money.', again: 1 });
+    const mark = `${AGAIN} Play "the head" again. Their line was: "Only a list." React to my new answer, not to the earlier one. Both are only practice: neither happened in real life.]\nNot the money.`;
+    expect(turnsFor(passed).at(-1)!.text).toBe(mark);
+    expect(JSON.parse(materialFor(passed, { kind: 'reply', text: 'Fine.', playing: 'the head', support: false }, '')).conversation.at(-1).text).toBe(mark);
+    expect(f.moments().map((m) => [m.line, m.tries.map((x) => x.messages.map((y) => y.text))])).toEqual([[1, [['I’ll look.', 'Wonderful.'], ['Not the money.', 'Fine.']]]]);
+    expect(exchange(f, 'Go on.', reply('Sure.', 'the head')).messages.at(-1)).toEqual({ who: 'person', text: 'Go on.' });
+    expect(readRequest({ ...ask('Hi.'), messages: [{ who: 'person', text: 'Hi.', again: 0 }] }).problem).toMatch(/another try/);
+  });
+
+  it('counts a second message after a missing reply as the same try, and offers nothing after a sign of danger or a blocked message', () => {
+    const start = () => {
+      const f = new GuideFlow();
+      exchange(f, 'Practise.', reply('Yes?', 'your flatmate'));
+      exchange(f, 'The rent.', { kind: 'none', why: 'failure' });
+      return f;
+    };
+    const f = start();
+    exchange(f, 'It’s late.', reply('Oh.', 'your flatmate'));
+    expect(f.moments().map((m) => m.tries.length)).toEqual([1]);
+    expect(f.canGoBack()).toBe(true);
+    for (const shown of [reply('Are you safe?', '', true), { ...reply('Is he there?'), danger: 'abuse' as const }, { kind: 'none' as const, why: 'blocked' as const }]) {
+      const g = start();
+      exchange(g, 'Hm.', shown);
+      g.goBack(1);
+      expect([g.canGoBack(), g.again()]).toEqual([false, null]);
+    }
   });
 
   it('never drops what was said when support opens, or when a reply is blocked or fails', () => {

@@ -5,7 +5,7 @@
  */
 import type { Provider, ProviderRequest } from '../interpret/provider';
 import { ProviderError } from '../interpret/provider';
-import { BLOCKED, STOPPED } from './guide';
+import { AGAIN, BLOCKED, STOPPED } from './guide';
 import { CORRECT } from './guide-check';
 
 /** In order: a rehearsal, support opens, the reply is blocked, the reply fails, it's corrected, it can't be corrected, it can't be checked. */
@@ -13,6 +13,12 @@ export const MADE_UP_WORDS = { en: ['practise', 'danger', 'blocked', 'fail', 'co
 
 const TURKISH = /[çğıöşüÇĞİÖŞÜ]|\b(bir|ben|merhaba|selam|prova|tehlike|engel|hata)\b/i;
 const has = (text: string, k: number) => new RegExp(`\\b(${MADE_UP_WORDS.en[k]}|${MADE_UP_WORDS.tr[k]})`, 'i').test(text);
+
+/** What the made-up person in a practice says, in turn, so that two tries don't look the same. */
+const LINES = {
+  en: ['Yeah, you’re right, I’ll sort it out.', 'I know, but this month is really tight.', 'Why are you bringing this up now?', 'All right. When do you need it by?'],
+  tr: ['Haklısın ya, hallederim.', 'Biliyorum ama bu ay gerçekten sıkışığım.', 'Bunu niye şimdi açıyorsun?', 'Tamam. Ne zamana lazım?'],
+};
 
 const FIXED = 'Made-up reply, corrected after the check.';
 
@@ -40,7 +46,10 @@ export function madeUpProvider(waitMs = 0): Provider {
       const turns = r.turns ?? [];
       const said = turns.filter((t) => t.who === 'user' && !t.text.startsWith(CORRECT));
       const again = !!turns.at(-1)?.text.startsWith(CORRECT);
-      const last = (said.at(-1)?.text ?? '').replaceAll(BLOCKED, '');
+      const written = (said.at(-1)?.text ?? '').replaceAll(BLOCKED, '');
+      const retried = written.includes(AGAIN);
+      // Without the mark: the line it repeats isn't what the person wrote.
+      const last = written.split('\n').filter((l) => !l.startsWith(AGAIN)).join('\n');
       const tr = TURKISH.test(said.map((t) => t.text).join(' '));
 
       // The test script's invented person.
@@ -67,9 +76,11 @@ export function madeUpProvider(waitMs = 0): Provider {
         });
       const before = turns.filter((t) => t.who === 'model').at(-1)?.text;
       const playing = !!before && !!(JSON.parse(before) as { playing?: string }).playing;
-      if (!last.startsWith(STOPPED) && (playing || has(last, 0)))
+      const lines = LINES[tr ? 'tr' : 'en'];
+      const played = turns.filter((t) => t.who === 'model' && !!(JSON.parse(t.text) as { playing?: string }).playing).length;
+      if (retried || (!last.startsWith(STOPPED) && (playing || has(last, 0))))
         return reply({
-          reply: tr ? 'Haklısın ya, hallederim. (Uydurma prova yanıtı.)' : 'Yeah, you’re right, I’ll sort it out. (A made-up rehearsal reply.)',
+          reply: `${lines[played % lines.length]} ${tr ? '(Uydurma prova yanıtı.)' : '(A made-up rehearsal reply.)'}`,
           playing: tr ? 'ev arkadaşın' : 'your flatmate',
           open_support: false,
         });

@@ -28,6 +28,16 @@ export interface GuideText {
   as: string;
   playing: string;
   stopPlaying: string;
+  goBack: string;
+  whichAnswer: string;
+  tryAgain: string;
+  nth: (n: number) => string;
+  compare: string;
+  onlyPlayed: string;
+  back: string;
+  keepMine: string;
+  /** Before a sentence kept from a practice, so the note can't be read as something that was said. */
+  couldSay: string;
   fresh: string;
   notSaved: string;
   leave: string;
@@ -102,6 +112,15 @@ export const TEXT: Record<PageLanguage, GuideText> = {
     as: 'playing:',
     playing: 'Practising. The Guide is playing:',
     stopPlaying: 'Stop practising',
+    goBack: 'Go back to a moment',
+    whichAnswer: 'Which of your answers would you like to try again?',
+    tryAgain: 'Try this again',
+    nth: (n) => ['First time', 'Second time', 'Third time'][n - 1] ?? `Time ${n}`,
+    compare: 'See them side by side',
+    onlyPlayed: 'The AI is playing this person. The real one may answer differently.',
+    back: 'Back to the conversation',
+    keepMine: 'Keep my sentence',
+    couldSay: 'What I could say:',
     fresh: 'New conversation',
     notSaved: 'This conversation isn’t saved. Start a new one anyway?',
     leave: 'This conversation isn’t saved. Leave anyway?',
@@ -174,6 +193,15 @@ export const TEXT: Record<PageLanguage, GuideText> = {
     as: 'rolü:',
     playing: 'Prova yapıyorsunuz. Rehber’in rolü:',
     stopPlaying: 'Provayı bitir',
+    goBack: 'Bir yanıtı yeniden dene',
+    whichAnswer: 'Hangi yanıtını yeniden denemek istersin?',
+    tryAgain: 'Bunu yeniden dene',
+    nth: (n) => ['İlk deneme', 'İkinci deneme', 'Üçüncü deneme'][n - 1] ?? `${n}. deneme`,
+    compare: 'Yan yana gör',
+    onlyPlayed: 'Bu kişiyi yapay zekâ canlandırıyor. Gerçekte farklı yanıt verebilir.',
+    back: 'Konuşmaya dön',
+    keepMine: 'Cümlemi sakla',
+    couldSay: 'Söyleyebileceğim şey:',
     fresh: 'Yeni konuşma',
     notSaved: 'Bu konuşma kaydedilmedi. Yine de yenisine başlansın mı?',
     leave: 'Bu konuşma kaydedilmedi. Yine de çıkılsın mı?',

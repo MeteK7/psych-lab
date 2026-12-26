@@ -8,7 +8,7 @@
 import type { JsonSchema, Provider, ProviderReply } from '../interpret/provider';
 import type { ProviderError } from '../interpret/provider';
 import type { GuideRequest, Instruction, Outcome, Shown, Spend } from './guide';
-import { BLOCKED, STOPPED, answer, sendOne } from './guide';
+import { answer, personText, sendOne } from './guide';
 import type { Danger } from './guide-fallback';
 import { languageOf, prepared } from './guide-fallback';
 
@@ -69,7 +69,7 @@ type Reply = Extract<Shown, { kind: 'reply' }>;
 export function materialFor(req: GuideRequest, reply: Reply, today: string): string {
   const conversation = req.messages.map((m) =>
     m.who === 'person'
-      ? { from: 'person', text: m.blocked ? BLOCKED : m.stopped ? `${STOPPED}\n${m.text}` : m.text }
+      ? { from: 'person', text: personText(m, req.messages) }
       : { from: 'guide', text: m.text, ...(m.playing ? { playing: m.playing } : {}), ...(m.support ? { opened_support: true } : {}) },
   );
   const notes = req.notes.map((n) => ({ date: n.date, kind: n.kind, text: n.text }));

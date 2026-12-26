@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, ElementRef, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
 
 import { AppEnvironment } from '../../../shared/app-environment';
@@ -11,6 +12,8 @@ import type { PageLanguage } from './guide-text';
 import { TEXT } from './guide-text';
 import type { Relay } from './guide-transport';
 import { GuideTransport } from './guide-transport';
+import type { Try } from './guide-tries';
+import { GuideMoments, GuidePaths } from './guide-tries-view';
 
 /** Where "Leave quickly" goes: an ordinary page that says nothing about this one. */
 export const EXIT_TO = 'https://www.google.com/';
@@ -26,7 +29,7 @@ export const SLOW_MS = 15_000;
  */
 @Component({
   selector: 'app-lab-guide-page',
-  imports: [GuideNotesPanel],
+  imports: [GuideMoments, GuideNotesPanel, GuidePaths, NgTemplateOutlet],
   styles: `
     h1 { margin-bottom: 0.25rem; }
     .bar { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; padding: 0.5rem 0; background: var(--bg); border-bottom: 1px solid var(--border); }
@@ -46,18 +49,21 @@ export const SLOW_MS = 15_000;
     .start p { margin: 0 0 0.6rem; }
     .small { font-size: 0.9rem; color: var(--muted); }
     ol { list-style: none; padding: 0; margin: 1.25rem 0; display: flex; flex-direction: column; gap: 1rem; }
-    li, .waiting, .problem { scroll-margin: 5.5rem 0 13rem; }
+    li, .waiting, .problem { scroll-margin-top: 5.5rem; }
     li.person { align-self: flex-end; max-width: 85%; border: 1px solid var(--border); border-radius: 10px; padding: 0.5rem 0.8rem; }
     li.guide { max-width: 95%; }
     .who { font-size: 0.85rem; color: var(--muted); }
     .said { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
     .write { position: sticky; bottom: 0; background: var(--bg); padding: 0.5rem 0 0.75rem; }
+    li.again { max-width: 95%; border-left: 3px solid var(--accent); padding-left: 0.75rem; }
+    li.again p { margin: 0 0 0.4rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .go-back { margin-left: auto; }
     .playing { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; justify-content: space-between; border: 2px solid var(--accent); border-radius: 8px; padding: 0.4rem 0.75rem; margin: 0 0 0.5rem; }
     .problem { border-left: 4px solid var(--accent); padding-left: 0.75rem; margin: 0 0 0.75rem; }
     .problem p { margin: 0 0 0.4rem; }
     label { display: block; font-weight: 600; margin-bottom: 0.25rem; }
     textarea { width: 100%; font: inherit; padding: 0.5rem; field-sizing: content; min-height: 4.5rem; max-height: 40vh; }
-    .sending { display: flex; gap: 1rem; align-items: center; margin-top: 0.4rem; }
+    .sending { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; margin-top: 0.4rem; }
     .emergency { margin: 0.4rem 0 0; }
     aside section { border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 1rem; }
     aside .support { border: 2px solid var(--accent); }
@@ -80,7 +86,7 @@ export const SLOW_MS = 15_000;
           <p class="exit-note" id="guide-exit-note">{{ t().exitNote }}</p>
         </div>
 
-        <div class="columns" [class.two]="notesOpen() || flow.supportOpen()">
+        <div class="columns" [class.two]="aside()">
           <div class="talk">
             @if (!flow.started()) {
               <div class="start">
@@ -99,12 +105,30 @@ export const SLOW_MS = 15_000;
 
             <ol role="log" aria-live="polite" [attr.aria-label]="t().title">
               @for (m of flow.messages(); track $index) {
+                @if (m.again !== undefined) {
+                  <li class="again" data-guide="again"><ng-container [ngTemplateOutlet]="line" [ngTemplateOutletContext]="{ at: m.again, before: $index }" /></li>
+                }
                 <li #entry [class]="m.who" [attr.data-guide]="m.who">
                   <div class="who">{{ m.who === 'person' ? t().you : m.prepared ? t().prepared : t().guide }}@if (m.playing) {<ng-container>, {{ t().as }} {{ m.playing }}</ng-container>}</div>
                   <p class="said">{{ m.text }}</p>
                 </li>
               }
+              @if (flow.again() !== null) {
+                <li class="again" data-guide="going-back">
+                  <ng-container [ngTemplateOutlet]="line" [ngTemplateOutletContext]="{ at: flow.again(), before: flow.messages().length }" />
+                  <button type="button" (click)="flow.again.set(null)" data-guide="cancel-again">{{ t().cancel }}</button>
+                </li>
+              }
             </ol>
+            <!-- The line the person goes back to, said again. -->
+            <ng-template #line let-at="at" let-before="before">
+              <div class="who"><strong>{{ t().nth(tryNumber(at, before)) }}</strong> · {{ flow.messages()[at].playing }}</div>
+              <p>{{ flow.messages()[at].text }}</p>
+            </ng-template>
+
+            @if (compared(); as m) {
+              <app-guide-paths [t]="t()" [moment]="m" (keep)="keepSentence($event)" (closed)="comparing.set(null)" data-guide="paths" />
+            }
 
             @if (flow.waiting()) { <p class="small waiting" role="status" data-guide="waiting">{{ t().waiting }}</p> }
             @if (flow.waiting() && slow()) { <p class="problem" role="status" data-guide="slow">{{ flow.supportOpen() ? t().slowOpen : t().slow }}</p> }
@@ -119,7 +143,7 @@ export const SLOW_MS = 15_000;
               @if (flow.playing(); as role) {
                 <div class="playing" role="status" data-guide="playing">
                   <span>{{ t().playing }} <strong>{{ role }}</strong></span>
-                  <button type="button" (click)="flow.stopPlaying()" data-guide="stop">{{ t().stopPlaying }}</button>
+                  <button type="button" class="primary" (click)="flow.stopPlaying()" data-guide="stop">{{ t().stopPlaying }}</button>
                 </div>
               }
               <label for="guide-message">{{ t().message }}</label>
@@ -127,12 +151,13 @@ export const SLOW_MS = 15_000;
               <div class="sending">
                 <button type="button" (click)="send()" [disabled]="!draft().trim() || flow.waiting() || relay() === undefined" data-guide="send">{{ t().send }}</button>
                 <span class="small" id="guide-keys">{{ t().keys }}</span>
+                @if (flow.canGoBack()) { <button type="button" class="go-back" [attr.aria-expanded]="momentsOpen()" (click)="momentsOpen.set(!momentsOpen())" data-guide="go-back">{{ t().goBack }}</button> }
               </div>
               <p class="small emergency" data-guide="emergency">{{ t().emergency }}</p>
             </div>
           </div>
 
-          @if (notesOpen() || flow.supportOpen()) {
+          @if (aside()) {
             <aside>
               @if (flow.supportOpen()) {
                 <section class="support" role="alert" data-guide="support">
@@ -151,6 +176,11 @@ export const SLOW_MS = 15_000;
                     <p><strong>{{ t().helpElsewhere }}</strong></p>
                   }
                   <button type="button" (click)="flow.supportOpen.set(false)" data-guide="close-help">{{ t().close }}</button>
+                </section>
+              }
+              @if (momentsOpen() && flow.canGoBack()) {
+                <section data-guide="moments">
+                  <app-guide-moments [t]="t()" [moments]="flow.moments()" [waiting]="flow.waiting()" (again)="goBack($event)" (compare)="compare($event)" (closed)="momentsOpen.set(false)" />
                 </section>
               }
               @if (notesOpen()) {
@@ -182,6 +212,11 @@ export class LabGuidePage {
   protected readonly relay = signal<Relay | null | undefined>(undefined);
   protected readonly madeUp = computed(() => !this.relay() || this.relay()!.madeUp);
   protected readonly notesOpen = signal(false);
+  /** The answers in a practice that can be tried again, and the moment whose tries are side by side, if the person asked for it. */
+  protected readonly momentsOpen = signal(false);
+  protected readonly comparing = signal<number | null>(null);
+  protected readonly compared = computed(() => (this.flow.canGoBack() ? this.flow.moments().find((m) => m.line === this.comparing() && m.tries.length > 1) : undefined));
+  protected readonly aside = computed(() => this.notesOpen() || this.flow.supportOpen() || (this.momentsOpen() && this.flow.canGoBack()));
   protected readonly slow = signal(false);
   private slowTimer?: ReturnType<typeof setTimeout>;
   /** Which help the panel shows: it follows the country, not the language. Türkiye first; other countries once theirs is checked. */
@@ -216,6 +251,8 @@ export class LabGuidePage {
   protected async send(): Promise<void> {
     if (this.relay() === undefined || !this.flow.say(this.draft())) return;
     this.draft.set('');
+    // A comparison would stand between the newest reply and the writing box.
+    this.comparing.set(null);
     this.box()?.nativeElement.focus();
     await this.reply();
   }
@@ -240,12 +277,44 @@ export class LabGuidePage {
     this.showLast();
   }
 
-  /** Brings the newest thing above the writing box: the last message, or what is said below it. */
+  /**
+   * Brings the newest thing above the writing box: the last message, or what is said below it. The box is
+   * measured each time: it grows with what is written, and in a rehearsal, where it covered the new reply.
+   */
   private showLast(): void {
     setTimeout(() => {
       const page = this.host.nativeElement;
-      ([...page.querySelectorAll('.problem, .waiting')].at(-1) ?? page.querySelector('ol li:last-child'))?.scrollIntoView?.({ block: 'nearest' });
+      const newest = [...page.querySelectorAll<HTMLElement>('.problem, .waiting')].at(-1) ?? page.querySelector<HTMLElement>('ol li:last-child');
+      if (!newest) return;
+      newest.style.scrollMarginBottom = `${(page.querySelector<HTMLElement>('.write')?.offsetHeight ?? 0) + 12}px`;
+      newest.scrollIntoView?.({ block: 'nearest' });
     });
+  }
+
+  /** Which try at a line begins at this place in the conversation. */
+  protected tryNumber(line: number, before: number): number {
+    return (this.flow.moments().find((m) => m.line === line)?.tries.filter((x) => x.start < before).length ?? 0) + 1;
+  }
+
+  protected goBack(line: number): void {
+    this.flow.goBack(line);
+    this.momentsOpen.set(false);
+    this.comparing.set(null);
+    this.box()?.nativeElement.focus();
+    this.showLast();
+  }
+
+  protected compare(line: number): void {
+    this.comparing.set(line);
+    this.momentsOpen.set(false);
+    setTimeout(() => this.host.nativeElement.querySelector('app-guide-paths')?.scrollIntoView?.({ block: 'start' }));
+  }
+
+  /** Puts the sentence with the suggestions, as something they could say. Only the person saves it. */
+  protected keepSentence(x: Try): void {
+    const text = `${this.t().couldSay} “${x.messages[0].text}”`;
+    if (!this.suggestions().some((s) => s.text === text)) this.suggestions.update((all) => [...all, { text, kind: 'plan' }]);
+    this.notesOpen.set(true);
   }
 
   protected async suggest(): Promise<void> {
@@ -267,6 +336,8 @@ export class LabGuidePage {
   protected fresh(): void {
     if (this.flow.started() && !confirm(this.t().notSaved)) return;
     this.flow.reset();
+    this.momentsOpen.set(false);
+    this.comparing.set(null);
     this.suggestions.set([]);
     this.suggesting.set(false);
     this.suggestResult.set(null);

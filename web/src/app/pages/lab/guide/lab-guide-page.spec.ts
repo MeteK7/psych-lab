@@ -167,6 +167,67 @@ describe('Lab: A Conversation Guide', () => {
     expect(texts()).toEqual(['I’m in danger.', 'Are you safe now?', 'Still here.', 'I’m here.']);
   });
 
+  it('lets the person try an answer again during a practice, and see both tries only if they ask', async () => {
+    const role = { playing: 'your flatmate' };
+    const { q, say, click, root, sent } = await mount([reply('Sorry, forgot.', role), reply('Great, thanks!', role), reply('By the fifth, then.', role), reply('Good.')]);
+    await say('Let’s practise.');
+    expect(q('go-back')).toBeNull();
+    await say('No problem.');
+    await click('go-back');
+    expect(q('moments')!.textContent).toContain('Sorry, forgot.');
+    expect(q('compare')).toBeNull();
+    await click('try-again');
+    expect(q('moments')).toBeNull();
+    expect(q('going-back')!.textContent).toMatch(/Second time.*your flatmate.*Sorry, forgot\./s);
+    await say('I need it by the fifth.');
+    expect(sent[2].messages.at(-1)).toEqual({ who: 'person', text: 'I need it by the fifth.', again: 1 });
+    expect(sent[2].messages.length).toBe(5);
+    expect(q('again')).not.toBeNull();
+    expect(q('paths')).toBeNull();
+    expect(q('playing')).not.toBeNull();
+
+    await click('go-back');
+    await click('compare');
+    const paths = [...root.querySelectorAll('[data-guide="path"]')].map((p) => p.textContent);
+    expect(paths.length).toBe(2);
+    expect(paths[0]).toMatch(/First time.*No problem\..*Great, thanks!/s);
+    expect(paths[1]).toMatch(/Second time.*I need it by the fifth\..*By the fifth, then\./s);
+    root.querySelectorAll<HTMLButtonElement>('[data-guide="keep-sentence"]')[1].click();
+    expect(localStorage.getItem('guide-notes-v1')).toBeNull();
+    await click('close-paths');
+    expect(q('paths')).toBeNull();
+    await click('notes-on');
+    await click('accept');
+    expect(JSON.parse(localStorage.getItem('guide-notes-v1')!).notes[0]).toMatchObject({ kind: 'plan', text: 'What I could say: “I need it by the fifth.”' });
+
+    await click('go-back');
+    await click('compare');
+    await say('Let’s stop here.');
+    expect(q('paths')).toBeNull();
+  });
+
+  it('doesn’t offer to go back into a practice once there was a sign of danger', async () => {
+    const role = { playing: 'your mum' };
+    const { q, say, click } = await mount([reply('You’re not coming?', role), reply('Why not?', role), reply('Are you safe now?', { support: true })]);
+    await say('Be my mum.');
+    await say('I can’t.');
+    await click('go-back');
+    expect(q('moments')).not.toBeNull();
+    await say('I just want to disappear.');
+    expect(q('go-back')).toBeNull();
+    expect(q('moments')).toBeNull();
+    expect(q('support')).not.toBeNull();
+  });
+
+  it('keeps the newest reply above the writing box, which is taller in a rehearsal', async () => {
+    const { say, root } = await mount([reply('Haklısın ya.', { playing: 'your flatmate' })]);
+    const box = root.querySelector<HTMLElement>('.write')!;
+    Object.defineProperty(box, 'offsetHeight', { get: () => (box.querySelector('.playing') ? 260 : 200) });
+    await say('Kira?');
+    await new Promise((done) => setTimeout(done));
+    expect(root.querySelector<HTMLElement>('li.guide')!.style.scrollMarginBottom).toBe('272px');
+  });
+
   it('lets the person write on after a reply that didn’t come, and stops asking at the limit', async () => {
     const { q, say, sent } = await mount([{ kind: 'none', why: 'failure' }, { kind: 'none', why: 'limit' }]);
     await say('One.');
@@ -307,7 +368,7 @@ describe('Lab: A Conversation Guide', () => {
     expect(Object.keys(TEXT.tr)).toEqual(Object.keys(TEXT.en));
     // What the page calls a button elsewhere is the button's own name.
     for (const t of Object.values(TEXT)) for (const [text, name] of [[t.emergency, t.help], [t.slow, t.help], [t.slowOpen, t.helpTitle], [t.blocked, t.help], [t.unchecked, t.help], [t.exitNote, t.exit]]) expect(text).toContain(`“${name}”`);
-    for (const [key, text] of Object.entries(TEXT.tr)) expect(text.trim(), key).not.toBe('');
+    for (const [key, text] of Object.entries(TEXT.tr)) expect((typeof text === 'function' ? [1, 2, 3, 4].map(text).join() : text).trim(), key).not.toBe('');
     root.querySelector<HTMLButtonElement>('button[lang="tr"]')!.click();
     await settle();
     expect(root.textContent).toContain('Ne hakkında konuşmak istersin?');

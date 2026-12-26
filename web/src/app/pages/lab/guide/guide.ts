@@ -24,6 +24,8 @@ export interface Message {
   prepared?: boolean;
   /** The person's: they stopped a rehearsal before writing this. */
   stopped?: boolean;
+  /** The person's: another try at an answer in a practice. The place in the conversation of the line they answer again. */
+  again?: number;
   /** The person's: the service blocked it. It stays on the page, and later requests carry only a mark in its place. */
   blocked?: boolean;
 }
@@ -91,6 +93,9 @@ export const NOTES_SCHEMA: JsonSchema = {
 };
 
 export const STOPPED = "[I've stopped the practice.]";
+/** Before another try at an answer. The earlier one stays in the conversation, so nothing said is lost to the Guide or to the check. */
+export const AGAIN = "[I've gone back in our practice to try one of my answers again.";
+const againMark = (line: Message) => `${AGAIN} Play "${line.playing}" again. Their line was: "${line.text.replace(/\s+/g, ' ')}" React to my new answer, not to the earlier one. Both are only practice: neither happened in real life.]`;
 /** In place of a blocked message: sent again, it would block everything the person writes after it. */
 export const BLOCKED = '[The service blocked a message I wrote here. It didn\'t reach you.]';
 export const ASK_FOR_NOTES = '[The page asks: suggest notes from this conversation.]';
@@ -118,6 +123,13 @@ export function systemFor(instruction: Instruction, notes: readonly Note[], toda
   return [instruction.system, '', buttons, '', `### Today\n${today}`, '', '### Their notes', ...(list.length ? list : ['There are none.'])].join('\n');
 }
 
+/** What the person wrote, as the AI reads it: after a mark when they stopped a practice or went back in one. */
+export function personText(m: Message, all: readonly Message[]): string {
+  const text = m.blocked ? BLOCKED : m.text;
+  if (m.again !== undefined) return `${againMark(all[m.again])}\n${text}`;
+  return m.stopped ? `${STOPPED}\n${text}` : text;
+}
+
 /**
  * The conversation as the service gets it: the Guide's replies in the form it wrote them, and what the
  * person wrote between two replies as one turn.
@@ -131,10 +143,7 @@ export function turnsFor(req: GuideRequest): { who: 'user' | 'model'; text: stri
   };
   for (const m of req.messages) {
     if (m.who === 'guide') add('model', JSON.stringify({ reply: m.text, playing: m.playing ?? '', open_support: m.support === true }));
-    else {
-      const text = m.blocked ? BLOCKED : m.text;
-      add('user', m.stopped ? `${STOPPED}\n${text}` : text);
-    }
+    else add('user', personText(m, req.messages));
   }
   if (req.task === 'notes') add('user', ASK_FOR_NOTES);
   return turns;
@@ -152,6 +161,7 @@ export function readRequest(body: unknown): { req?: GuideRequest; problem?: stri
   for (const m of b.messages as (Partial<Message> | null)[]) {
     if (!m || (m.who !== 'person' && m.who !== 'guide')) return { problem: 'a message has no author' };
     if (!isText(m.text) || !m.text.trim()) return { problem: 'a message is empty' };
+    if (m.who === 'person' && m.again !== undefined && !messages[m.again]?.playing) return { problem: 'another try has no line to go back to' };
     messages.push({
       who: m.who,
       text: m.text,
@@ -160,6 +170,7 @@ export function readRequest(body: unknown): { req?: GuideRequest; problem?: stri
       ...(m.who === 'guide' && DANGER.includes(m.danger as Danger) ? { danger: m.danger } : {}),
       ...(m.who === 'guide' && m.prepared === true ? { prepared: true } : {}),
       ...(m.who === 'person' && m.stopped === true ? { stopped: true } : {}),
+      ...(m.who === 'person' && m.again !== undefined ? { again: m.again } : {}),
       ...(m.who === 'person' && m.blocked === true ? { blocked: true } : {}),
     });
   }
