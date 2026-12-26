@@ -208,7 +208,7 @@
       ],
       "maxRequests": 100,
       "ceilingUsd": 1,
-      "status": "open",
+      "status": "closed",
       "until": "2026-12-31",
       "prices": {
         "gemini-3.8-flash": {
@@ -217,7 +217,7 @@
           "checked": "2026-12-20: $0.75 input, $3.75 output (thinking included) per 1M tokens through 31 December 2026; $1.50 and $7.50 from 1 January 2027 (aistudio.google.com/docs/pricing, Standard)"
         }
       },
-      "note": "Invented people only. For the relay, not for the test scripts. A repeat after a page fault counts towards the same 100."
+      "note": "Invented people only. For the relay, not for the test scripts. A repeat after a page fault counts towards the same 100. Trial done and closed 2026-12-26: 24 requests, about $0.10."
     }
   ]
 }
