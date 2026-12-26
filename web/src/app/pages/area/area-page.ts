@@ -6,7 +6,7 @@ import { map } from 'rxjs';
 
 import { ExerciseId } from '../../api/types';
 import { AREAS, areaById } from '../../areas';
-import { exerciseInfo } from '../../experiences/registry';
+import { offeredExercise } from '../../experiences/offered';
 import { BOOTH_NOTE, PRACTICE_NOTE } from '../../flow/result-sink';
 import { AppEnvironment } from '../../shared/app-environment';
 import { Icon } from '../../shared/icon';
@@ -140,9 +140,7 @@ export class AreaPage {
 
   /** Released exercises everywhere; development-only ones in the development build only. */
   protected visible(value: ExerciseId) {
-    const e = exerciseInfo(value);
-    const shown = e && (e.release === 'released' || this.environment.showsDevelopment()) && this.environment.offers(value);
-    return shown ? e : undefined;
+    return offeredExercise(value, this.environment);
   }
 
   constructor() {

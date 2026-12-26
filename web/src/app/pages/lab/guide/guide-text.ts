@@ -87,6 +87,20 @@ export interface GuideText {
   removeAll: string;
   removeAllAsk: string;
   notKept: string;
+  exercises: string;
+  exercisesIntro: string;
+  /** Said when the exercises are in another language than the page. */
+  exercisesLanguage: string;
+  minutes: (n: number) => string;
+  openExercise: string;
+  /** Above an exercise opened from here. */
+  stillOpen: string;
+  /** After an exercise, beside the person's own words from it. */
+  bring: string;
+  onlyIfSent: string;
+  fromExercise: (name: string) => string;
+  /** Under the writing box, while it holds those words. */
+  brought: string;
 }
 
 export const TEXT: Record<PageLanguage, GuideText> = {
@@ -170,6 +184,16 @@ export const TEXT: Record<PageLanguage, GuideText> = {
     removeAll: 'Delete all notes',
     removeAllAsk: 'Delete all your notes? This can’t be undone.',
     notKept: 'This browser couldn’t save the change, so it’s lost when you leave the page.',
+    exercises: 'Exercises',
+    exercisesIntro: 'If you’d like to try something yourself. Your conversation stays open, and the Guide doesn’t see what you do in an exercise.',
+    exercisesLanguage: '',
+    minutes: (n) => `About ${n} minutes`,
+    openExercise: 'Open',
+    stillOpen: 'Your conversation is still open.',
+    bring: 'Put it in my message',
+    onlyIfSent: 'The Guide sees it only if you send it.',
+    fromExercise: (name) => `From “${name}”:`,
+    brought: 'This came from your exercise. You can change or delete it. The Guide sees it only if you send it.',
   },
   tr: {
     title: 'Konuşma Rehberi',
@@ -251,5 +275,15 @@ export const TEXT: Record<PageLanguage, GuideText> = {
     removeAll: 'Bütün notları sil',
     removeAllAsk: 'Bütün notların silinsin mi? Bu geri alınamaz.',
     notKept: 'Tarayıcı bu değişikliği kaydedemedi. Sayfadan çıkınca kaybolur.',
+    exercises: 'Alıştırmalar',
+    exercisesIntro: 'Kendin bir şey denemek istersen buradan açabilirsin. Konuşman açık kalır, Rehber de alıştırmada yaptıklarını görmez.',
+    exercisesLanguage: 'Alıştırmalar şimdilik yalnızca İngilizce.',
+    minutes: (n) => `Yaklaşık ${n} dakika`,
+    openExercise: 'Aç',
+    stillOpen: 'Konuşman hâlâ açık.',
+    bring: 'Mesajıma ekle',
+    onlyIfSent: 'Rehber bunu ancak gönderirsen görür.',
+    fromExercise: (name) => `“${name}” alıştırmasından:`,
+    brought: 'Bu, alıştırmandan geldi. Değiştirebilir ya da silebilirsin. Rehber bunu ancak gönderirsen görür.',
   },
 };

@@ -35,7 +35,7 @@ describe('Lab: A Conversation Guide', () => {
     };
     TestBed.configureTestingModule({
       imports: [LabGuidePage],
-      providers: [provideHttpClient(), provideHttpClientTesting(), { provide: AppEnvironment, useValue: { showsDevelopment: () => true } }, { provide: GuideTransport, useValue: transport }],
+      providers: [provideHttpClient(), provideHttpClientTesting(), { provide: AppEnvironment, useValue: { showsDevelopment: () => true, offers: () => true } }, { provide: GuideTransport, useValue: transport }],
     });
     const fixture = TestBed.createComponent(LabGuidePage);
     const root = fixture.nativeElement as HTMLElement;

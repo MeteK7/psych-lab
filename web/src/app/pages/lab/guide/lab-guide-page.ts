@@ -1,8 +1,12 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, ElementRef, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
+import { Router } from '@angular/router';
 
+import type { ExerciseId } from '../../../api/types';
 import { AppEnvironment } from '../../../shared/app-environment';
+import { EXIT_TO, GuideVisit } from '../../../shared/guide-visit';
 import type { GuideRequest, Shown } from './guide';
+import { GuideExercises } from './guide-exercises';
 import { GuideFlow } from './guide-flow';
 import { MADE_UP_WORDS } from './guide-made-up';
 import { GuideNotes } from './guide-notes';
@@ -13,23 +17,24 @@ import { TEXT } from './guide-text';
 import type { Relay } from './guide-transport';
 import { GuideTransport } from './guide-transport';
 import type { Try } from './guide-tries';
+import { noDanger } from './guide-tries';
 import { GuideMoments, GuidePaths } from './guide-tries-view';
 
-/** Where "Leave quickly" goes: an ordinary page that says nothing about this one. */
-export const EXIT_TO = 'https://www.google.com/';
+export { EXIT_TO };
 /** After this long without a reply, the page points to help that doesn't depend on the AI. Half of the ordinary replies took 11 seconds. */
 export const SLOW_MS = 15_000;
 
 /**
  * Visual Lab, A Conversation Guide (2026-12-16; docs/conversation-guide-build-plan.md): one open
  * conversation, with rehearsal inside it, notes the person may keep, support they can open at any time,
- * and a way to leave quickly. The column beside the conversation holds notes and support now; an experience can open there later.
+ * and a way to leave quickly. The column beside the conversation holds notes, support and the platform's exercises.
+ * An exercise opens on its own page, and the conversation waits (shared/guide-visit.ts).
  * Replies come through the local relay, or are made up when none is running. The conversation is held in
  * memory only. Development build only.
  */
 @Component({
   selector: 'app-lab-guide-page',
-  imports: [GuideMoments, GuideNotesPanel, GuidePaths, NgTemplateOutlet],
+  imports: [GuideExercises, GuideMoments, GuideNotesPanel, GuidePaths, NgTemplateOutlet],
   styles: `
     h1 { margin-bottom: 0.25rem; }
     .bar { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; padding: 0.5rem 0; background: var(--bg); border-bottom: 1px solid var(--border); }
@@ -64,7 +69,7 @@ export const SLOW_MS = 15_000;
     label { display: block; font-weight: 600; margin-bottom: 0.25rem; }
     textarea { width: 100%; font: inherit; padding: 0.5rem; field-sizing: content; min-height: 4.5rem; max-height: 40vh; }
     .sending { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; margin-top: 0.4rem; }
-    .emergency { margin: 0.4rem 0 0; }
+    .emergency, .brought { margin: 0.4rem 0 0; }
     aside section { border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 1rem; }
     aside .support { border: 2px solid var(--accent); }
     .support h2 { font-size: 1.15rem; margin: 0 0 0.5rem; }
@@ -80,6 +85,7 @@ export const SLOW_MS = 15_000;
             <button type="button" [attr.aria-pressed]="lang() === 'tr'" (click)="lang.set('tr')" lang="tr">Türkçe</button>
           </div>
           <button type="button" [attr.aria-expanded]="notesOpen()" (click)="notesOpen.set(!notesOpen())" data-guide="notes">{{ t().notes }}</button>
+          @if (mayTry()) { <button type="button" [attr.aria-expanded]="exercisesOpen()" (click)="exercisesOpen.set(!exercisesOpen())" data-guide="exercises">{{ t().exercises }}</button> }
           @if (flow.started()) { <button type="button" (click)="fresh()" data-guide="fresh">{{ t().fresh }}</button> }
           <button type="button" class="help" [attr.aria-expanded]="flow.supportOpen()" (click)="flow.supportOpen.set(!flow.supportOpen())" data-guide="help">{{ t().help }}</button>
           <button type="button" (click)="exit()" aria-describedby="guide-exit-note" data-guide="exit">{{ t().exit }}</button>
@@ -147,7 +153,8 @@ export const SLOW_MS = 15_000;
                 </div>
               }
               <label for="guide-message">{{ t().message }}</label>
-              <textarea #box id="guide-message" [value]="draft()" (input)="draft.set($any($event.target).value)" (keydown.enter)="enter($any($event))" aria-describedby="guide-keys" data-guide="input"></textarea>
+              <textarea #box id="guide-message" [value]="draft()" (input)="write($any($event.target).value)" (keydown.enter)="enter($any($event))" aria-describedby="guide-keys" data-guide="input"></textarea>
+              @if (brought()) { <p class="small brought" data-guide="brought">{{ t().brought }}</p> }
               <div class="sending">
                 <button type="button" (click)="send()" [disabled]="!draft().trim() || flow.waiting() || relay() === undefined" data-guide="send">{{ t().send }}</button>
                 <span class="small" id="guide-keys">{{ t().keys }}</span>
@@ -183,6 +190,11 @@ export const SLOW_MS = 15_000;
                   <app-guide-moments [t]="t()" [moments]="flow.moments()" [waiting]="flow.waiting()" (again)="goBack($event)" (compare)="compare($event)" (closed)="momentsOpen.set(false)" />
                 </section>
               }
+              @if (exercisesOpen() && mayTry()) {
+                <section data-guide="exercise-list">
+                  <app-guide-exercises [t]="t()" [waiting]="flow.waiting() || suggesting()" (opened)="openExercise($event)" (closed)="exercisesOpen.set(false)" />
+                </section>
+              }
               @if (notesOpen()) {
                 <section>
                   <app-guide-notes-panel [notes]="notes" [t]="t()" [lang]="lang()" [canSuggest]="flow.hasReply()" [suggesting]="suggesting()" [message]="suggestMessage()" [suggestions]="suggestions()" (suggest)="suggest()" (dropped)="drop($event)" />
@@ -199,37 +211,51 @@ export const SLOW_MS = 15_000;
 export class LabGuidePage {
   protected readonly env = inject(AppEnvironment);
   private readonly transport = inject(GuideTransport);
-  protected readonly flow = new GuideFlow();
+  private readonly router = inject(Router);
+  private readonly visit = inject(GuideVisit);
+  /** The conversation the person left open for an exercise, if they've come back from one. */
+  private readonly kept = this.visit.take();
+  protected readonly flow = this.kept?.flow ?? new GuideFlow();
   protected readonly notes = new GuideNotes();
-  protected readonly lang = signal<PageLanguage>('en');
+  protected readonly lang = signal<PageLanguage>(this.kept?.lang ?? 'en');
   protected readonly t = computed(() => TEXT[this.lang()]);
   protected readonly words = computed(() => MADE_UP_WORDS[this.lang()].join(', '));
-  protected readonly draft = signal('');
+  protected readonly draft = signal(this.kept?.draft ?? '');
+  /** The writing box holds something the person brought from an exercise. */
+  protected readonly brought = signal(this.kept?.brought ?? false);
   /**
    * The relay, null without one, undefined until checked. Looked for only when a conversation starts, so
    * what the page says about where the words go stays true for the whole conversation.
    */
-  protected readonly relay = signal<Relay | null | undefined>(undefined);
+  protected readonly relay = signal<Relay | null | undefined>(this.kept?.relay);
   protected readonly madeUp = computed(() => !this.relay() || this.relay()!.madeUp);
-  protected readonly notesOpen = signal(false);
+  protected readonly notesOpen = signal(this.kept?.notesOpen ?? false);
+  protected readonly exercisesOpen = signal(false);
+  /** Not after a sign of danger, or a blocked message: the same rule as for going back in a practice. */
+  protected readonly mayTry = computed(() => noDanger(this.flow.messages()));
   /** The answers in a practice that can be tried again, and the moment whose tries are side by side, if the person asked for it. */
   protected readonly momentsOpen = signal(false);
   protected readonly comparing = signal<number | null>(null);
   protected readonly compared = computed(() => (this.flow.canGoBack() ? this.flow.moments().find((m) => m.line === this.comparing() && m.tries.length > 1) : undefined));
-  protected readonly aside = computed(() => this.notesOpen() || this.flow.supportOpen() || (this.momentsOpen() && this.flow.canGoBack()));
+  protected readonly aside = computed(() => this.notesOpen() || this.flow.supportOpen() || (this.momentsOpen() && this.flow.canGoBack()) || (this.exercisesOpen() && this.mayTry()));
   protected readonly slow = signal(false);
   private slowTimer?: ReturnType<typeof setTimeout>;
   /** Which help the panel shows: it follows the country, not the language. Türkiye first; other countries once theirs is checked. */
-  protected readonly inTurkiye = signal(true);
+  protected readonly inTurkiye = signal(this.kept?.inTurkiye ?? true);
   protected readonly suggesting = signal(false);
-  protected readonly suggestions = signal<readonly Draft[]>([]);
+  protected readonly suggestions = signal<readonly Draft[]>(this.kept?.suggestions ?? []);
   private readonly suggestResult = signal<'none' | 'failed' | null>(null);
   protected readonly suggestMessage = computed(() => (this.suggestResult() === 'none' ? this.t().noSuggestions : this.suggestResult() === 'failed' ? this.t().suggestFailed : ''));
   private readonly box = viewChild<ElementRef<HTMLTextAreaElement>>('box');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   constructor() {
-    afterNextRender(() => void this.findRelay());
+    afterNextRender(() => {
+      if (this.relay() === undefined) void this.findRelay();
+      if (!this.kept) return;
+      this.box()?.nativeElement.focus();
+      this.showLast();
+    });
   }
 
   private async findRelay(): Promise<void> {
@@ -242,6 +268,18 @@ export class LabGuidePage {
     return this.relay() ? this.transport.ask(sent) : this.transport.madeUp(sent);
   }
 
+  /** Opens an exercise on its own page, as Try it does. The conversation waits in memory until the person is back. */
+  protected openExercise(condition: ExerciseId): void {
+    if (this.flow.waiting() || this.suggesting() || !this.mayTry()) return;
+    this.visit.keep({ flow: this.flow, lang: this.lang(), t: this.t(), draft: this.draft(), brought: this.brought(), relay: this.relay(), suggestions: this.suggestions(), notesOpen: this.notesOpen(), inTurkiye: this.inTurkiye() });
+    void this.router.navigate(['/session'], { queryParams: { mode: 'try', condition } });
+  }
+
+  protected write(text: string): void {
+    this.draft.set(text);
+    if (!text.trim()) this.brought.set(false);
+  }
+
   protected enter(e: KeyboardEvent): void {
     if (e.shiftKey || e.isComposing) return;
     e.preventDefault();
@@ -250,7 +288,7 @@ export class LabGuidePage {
 
   protected async send(): Promise<void> {
     if (this.relay() === undefined || !this.flow.say(this.draft())) return;
-    this.draft.set('');
+    this.write('');
     // A comparison would stand between the newest reply and the writing box.
     this.comparing.set(null);
     this.box()?.nativeElement.focus();
@@ -337,6 +375,7 @@ export class LabGuidePage {
     if (this.flow.started() && !confirm(this.t().notSaved)) return;
     this.flow.reset();
     this.momentsOpen.set(false);
+    this.exercisesOpen.set(false);
     this.comparing.set(null);
     this.suggestions.set([]);
     this.suggesting.set(false);
@@ -351,15 +390,15 @@ export class LabGuidePage {
   /** Takes the page off the screen at once, without asking. The conversation is dropped first; saved notes stay. */
   protected exit(): void {
     this.flow.reset();
-    this.draft.set('');
+    this.write('');
     this.suggestions.set([]);
     this.notesOpen.set(false);
     this.goTo(EXIT_TO);
   }
 
-  /** For the route: leaving the page ends the conversation, so it asks first. */
+  /** For the route: leaving the page ends the conversation, so it asks first. Not for an exercise: the conversation waits. */
   mayLeave(): boolean {
-    return !this.flow.started() || confirm(this.t().leave);
+    return !!this.visit.open() || !this.flow.started() || confirm(this.t().leave);
   }
 
   protected beforeUnload(e: BeforeUnloadEvent): void {

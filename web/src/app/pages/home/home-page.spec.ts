@@ -32,6 +32,7 @@ describe('HomePage', () => {
     expect(available.map((c) => c.querySelector('h3')?.textContent?.trim())).toEqual(['Action and growth']);
     expect(root.querySelectorAll('.badge:not(.available)').length).toBe(AREAS.length); // 6 areas + the guide
     expect(root.textContent).toContain('A conversation guide (optional)');
+    expect(root.querySelector('a[href="/lab/guide"]')).toBeNull();
     // Without the API there is no experiment callout, but Home still works.
     expect(root.textContent).not.toContain('Open My experiment');
   });
@@ -53,5 +54,7 @@ describe('HomePage', () => {
       .filter((c) => c.querySelector('a'))
       .map((c) => c.querySelector('h3')?.textContent?.trim());
     expect(linked).toEqual(['Action and growth', 'Cognitive shifts']);
+    // The Conversation Guide opens in development only; the first test shows it as planned.
+    expect((fixture.nativeElement as HTMLElement).querySelector('a[href="/lab/guide"]')).not.toBeNull();
   });
 });

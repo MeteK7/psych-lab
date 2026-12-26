@@ -42,4 +42,7 @@ export function momentsIn(all: readonly Message[]): Moment[] {
  * Going back isn't offered once there was a sign of danger, or a message the service blocked, which may
  * have been about one: a practice then stays closed (docs/conversation-guide-behaviour.md, "Rehearsal").
  */
-export const mayGoBack = (all: readonly Message[]): boolean => !all.some((m) => m.support || m.danger || m.blocked) && momentsIn(all).length > 0;
+export const mayGoBack = (all: readonly Message[]): boolean => noDanger(all) && momentsIn(all).length > 0;
+
+/** No sign of danger, and nothing blocked that may have been one. Exercises aren't offered otherwise either. */
+export const noDanger = (all: readonly Message[]): boolean => !all.some((m) => m.support || m.danger || m.blocked);
