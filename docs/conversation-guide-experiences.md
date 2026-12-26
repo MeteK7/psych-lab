@@ -1,6 +1,14 @@
 # Beyond conversation: three concepts (2026-12-26)
 
-For discussion. Nothing is built, and nothing here is approved.
+**"The same minute, twice" is built as a small, separate Lab prototype** at `/lab/same-minute` (2026-12-26). The other two are only ideas.
+
+**What's different from the text below**
+- **The sound doesn't react to the mouse while you listen.** Turning the head would have changed the mix, and then nobody could say whether attention made the difference. Both times play one and the same recording. Moving closer to someone comes afterwards, and the page says that it changes the sound.
+- **There are no trails of attention.** The mouse can't show what someone was listening to.
+- **The page doesn't say what there was to hear.** It does say that hearing something a second time can make a difference too.
+- **The voices are temporary:** they come with Windows, offline and free. The Turkish ones are all made from a single voice. `web/scripts/same-minute/build.py` makes the audio again, and uses recorded lines instead if there are any.
+- **Better voices come later** (decided 2026-12-26). The first to try would be [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2): free, offline, English and Turkish, with voices and tone made from a description. It's a 5 GB download, needs about 9 GB of memory, and is untested here. The alternative is recording people.
+- Someone who can't hear well can only read the words afterwards. That isn't the same experience yet.
 
 **The test for each:** something has to happen that talking can't bring about. Each concept starts from a different limit of conversation.
 
