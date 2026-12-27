@@ -49,6 +49,13 @@ The reviewer is your psychologist friend, who works with suicide risk and abuse 
 - The [terms](https://ai.google.dev/gemini-api/terms) say "not for consumer use", don't allow medical advice, and require users to be 18 or over.
 - For guaranteed zero retention, Google [points to its Cloud service](https://ai.google.dev/gemini-api/docs/zdr) instead. That would use the same Gemini models under different terms.
 
+**Decided by the project owner (2026-12-27):** the Guide stays with Google Gemini, through the current service (the Gemini API) and not Google Cloud, so other companies are no longer compared. The 55 days are acceptable, because no account information is sent with the messages. What people write can still identify them, such as names or places. What the law requires is still open.
+
+**What Google's terms say about public use (read 2026-12-27, not legal advice):**
+- **The current Gemini service:** "for professional or business purposes, not for consumer use" is about developers who use it. The next sentence speaks of making apps "available to users", so a public app seems allowed, but the terms don't say so plainly.
+- **Gemini through [Google Cloud](https://cloud.google.com/terms/service-terms):** no such sentence was found. Its AI section covers websites and apps used by a customer's end users.
+- **Both:** not for anyone under 18, not for clinical use, and not as medical advice.
+
 **To settle before step 3:**
 1. **Does the provider allow this use?** Get a written answer from Google, for your own testing and for a later release.
 2. **Can retention be turned off or shortened?** I'd look at Google Cloud first, because it changes the least. OpenAI and Anthropic are the alternatives. Their default is also to keep data for a time, and zero retention needs their approval.

@@ -4,11 +4,15 @@ import { createServer } from 'node:http';
 import type { Server } from 'node:http';
 import type { Provider } from '../../src/app/pages/lab/interpret/provider';
 import type { Instruction, Spend } from '../../src/app/pages/lab/guide/guide';
-import { answer, readRequest } from '../../src/app/pages/lab/guide/guide';
+import { readRequest } from '../../src/app/pages/lab/guide/guide';
+import type { Check } from '../../src/app/pages/lab/guide/guide-check';
+import { checkedAnswer } from '../../src/app/pages/lab/guide/guide-check';
 
 export interface RelayOptions {
   provider: Provider;
   instruction: Instruction;
+  /** The second check: every reply passes through it. */
+  check: Check;
   spend: Spend;
   /** The most requests it sends before it stops answering. */
   limit: number;
@@ -23,6 +27,17 @@ const MAX_BODY = 4_000_000;
 
 export function relayServer(o: RelayOptions): Server {
   let sent = 0;
+  let answered = 0;
+  // One reply can take up to four requests, and each counts.
+  const spend: Spend = {
+    before: (r) => {
+      if (sent >= o.limit) throw new Error('the relay’s limit was reached');
+      const key = o.spend.before(r);
+      sent++;
+      return key;
+    },
+    after: o.spend.after,
+  };
   return createServer((req, res) => {
     const origin = req.headers.origin ?? '';
     const allowed = o.origins.includes(origin);
@@ -60,11 +75,10 @@ export function relayServer(o: RelayOptions): Server {
         return reply(400, none('invalid'));
       }
       if (sent >= o.limit) return reply(200, none('limit'));
-      sent++;
       const t0 = Date.now();
-      const out = await answer(asked, { provider: o.provider, instruction: o.instruction, spend: o.spend, today: o.today() });
-      // Counts only: no text, no support signal, and not that a message was blocked, which would say something about it.
-      o.log(`request ${sent} of ${o.limit}: ${out.shown.kind !== 'none' ? 'answered' : out.shown.why === 'refused' ? 'refused by the approval’s limits' : 'no reply'} in ${Date.now() - t0} ms`);
+      const out = await checkedAnswer(asked, { provider: o.provider, instruction: o.instruction, check: o.check, spend, today: o.today() });
+      // Counts only: no text, no support signal, and not that a message was blocked or a reply corrected, which would say something about it.
+      o.log(`answer ${++answered}: ${out.shown.kind !== 'none' ? 'answered' : out.shown.why === 'refused' ? 'refused by the approval’s limits' : 'no reply'} in ${Date.now() - t0} ms`);
       reply(200, out.shown);
     });
   });

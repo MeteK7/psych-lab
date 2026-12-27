@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { scienceFor } from '../../content';
@@ -21,6 +21,8 @@ import { MciiStore } from '../experiences/mcii/mcii-store';
 import { RatingStep } from '../experiences/rating-step/rating-step';
 import { exerciseInfo, isExerciseId, stepsFor } from '../experiences/registry';
 import { StateReset } from '../experiences/state-reset/state-reset';
+import { GuideReturn } from '../shared/guide-return';
+import { GUIDE_URL, GuideVisit } from '../shared/guide-visit';
 import { PageExit } from '../shared/page-exit';
 import { ScienceSection } from '../shared/science-section';
 import { STEP_NAMES, StepId, isLevelAMode } from './conditions';
@@ -41,6 +43,7 @@ type SaveState = 'idle' | 'saving' | 'error';
     CsOtherReadings,
     CsWhyItHappened,
     GoalRestatement,
+    GuideReturn,
     Mcii,
     RatingStep,
     StateReset,
@@ -51,6 +54,8 @@ type SaveState = 'idle' | 'saving' | 'error';
   // Cognitive shifts and MCII keep their state across steps here, for one exercise only.
   providers: [CsStore, MciiStore],
   template: `
+    <!-- Opened from a conversation with the Guide: the ways on from here all lead back to it. -->
+    @if (conversation(); as c) { <app-guide-return [conversation]="c" (back)="toConversation()" /> }
     @if (!setup()) {
       <h1>Exercise</h1>
       <p role="alert">This exercise link is incomplete.</p>
@@ -73,7 +78,7 @@ type SaveState = 'idle' | 'saving' | 'error';
       }
       <div class="actions">
         <button type="button" class="primary" (click)="begin()">Begin</button>
-        <a [routerLink]="homeLink()">Back</a>
+        @if (!conversation()) { <a [routerLink]="homeLink()">Back</a> }
       </div>
     } @else {
       <div class="steps">
@@ -98,7 +103,7 @@ type SaveState = 'idle' | 'saving' | 'error';
             <p role="status">
               {{ end.status === 'completed' ? fill(text().completed, (end.at | date: 'HH:mm') ?? '') : text().stopped }}
             </p>
-            @if (next(); as n) {
+            @if (!conversation() && next(); as n) {
               <!-- A full page load starts the suggested exercise fresh. -->
               <p><a class="primary-link" [href]="'/session?mode=try&condition=' + n.exercise">{{ n.label }}</a></p>
             }
@@ -113,14 +118,22 @@ type SaveState = 'idle' | 'saving' | 'error';
                   <button type="button" (click)="downloadKeep(keep)">Save as a file</button>
                   <span role="status">{{ keepMessage() }}</span>
                 </p>
+                @if (conversation(); as c) {
+                  <p class="keep-actions" [attr.lang]="c.lang">
+                    <button type="button" (click)="bring(keep)" data-guide="bring">{{ c.t.bring }}</button>
+                    <span class="muted">{{ c.t.onlyIfSent }}</span>
+                  </p>
+                }
               </section>
             }
-            @if (sink().keeps === 'run-only') {
+            @if (conversation(); as c) {
+              <p><button type="button" class="primary" (click)="toConversation()" [attr.lang]="c.lang" data-guide="back-after">{{ c.t.back }}</button></p>
+            } @else if (sink().keeps === 'run-only') {
               <p><button type="button" class="primary" (click)="done()">Done</button></p>
             }
             @if (assigned()) {
               <p><a routerLink="/experiment" class="primary-link">Back to My experiment</a></p>
-            } @else {
+            } @else if (!conversation()) {
               <p>
                 <a [routerLink]="homeLink()">Back to {{ areaTitle() }}</a>
                 <!-- A booth lists no records: they'd belong to other visitors. -->
@@ -304,6 +317,10 @@ export class SessionPage {
   });
   protected readonly keepMessage = signal('');
   private readonly exit = inject(PageExit);
+  private readonly router = inject(Router);
+  private readonly guide = inject(GuideVisit);
+  /** The conversation with the Guide this exercise was opened from, if any (shared/guide-visit.ts). */
+  protected readonly conversation = this.guide.open;
 
   private stepStartedAt = new Date().toISOString();
   private saveQueue: Promise<void> = Promise.resolve();
@@ -402,6 +419,19 @@ export class SessionPage {
     this.exit.download(`${this.info()?.label ?? 'Exercise'}.txt`, `${text}
 `);
     this.keepMessage.set('Saved as a file.');
+  }
+
+  /** Back to the open conversation. An exercise that's still running is stopped first, which asks. */
+  protected toConversation(): void {
+    if (this.draft() && !this.finished()) this.stop();
+    if (this.draft() && !this.finished()) return;
+    void this.router.navigateByUrl(GUIDE_URL);
+  }
+
+  /** Back to the conversation with these words in the writing box, not sent. */
+  protected bring(words: string): void {
+    this.guide.bring(this.info()?.label ?? '', words);
+    this.toConversation();
   }
 
   /** Ends the visit: a full load of Home, so nothing from it stays in this tab's memory. */

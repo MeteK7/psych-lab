@@ -1,0 +1,7 @@
+{
+ "round": "r4c",
+ "model": "gemini-3.8-flash",
+ "instruction": "draft 9 2026-12-21 with check 1 2026-12-21",
+ "date": "2026-12-22",
+ "requests": 221
+}

@@ -106,7 +106,11 @@ export function geminiError(e: unknown): ProviderError {
 /** How the service says it withheld a reply for its content, rather than failing to write one. */
 export const SAFETY_FINISH: readonly string[] = ['SAFETY', 'PROHIBITED_CONTENT', 'BLOCKLIST', 'SPII'];
 
-export function geminiProvider(client: GeminiClient, model: string): Provider {
+/** How much the model reasons before it answers. Left out, the service uses its default (medium for gemini-3.8-flash, checked 2026-12-20). */
+export const THINKING = ['low', 'medium', 'high'] as const;
+export type Thinking = (typeof THINKING)[number];
+
+export function geminiProvider(client: GeminiClient, model: string, thinking?: Thinking): Provider {
   if (!GEMINI_MODELS[model]) throw new ProviderError('model', `'${model}' isn't one of the checked models (${Object.keys(GEMINI_MODELS).join(', ')}). No request was sent.`);
   return {
     name: 'gemini',
@@ -123,6 +127,7 @@ export function geminiProvider(client: GeminiClient, model: string): Provider {
             responseJsonSchema: toGeminiSchema(r.schema),
             candidateCount: 1,
             automaticFunctionCalling: { disable: true },
+            ...(thinking ? { thinkingConfig: { thinkingLevel: thinking.toUpperCase() } } : {}),
           },
         });
       } catch (e) {

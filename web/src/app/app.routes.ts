@@ -8,6 +8,7 @@ import { HomePage } from './pages/home/home-page';
 import { RecordsPage } from './pages/records/records-page';
 import type { LabGuidePage } from './pages/lab/guide/lab-guide-page';
 import { exerciseAvailable, inBooth, notInBooth } from './shared/access';
+import { leavingExercise } from './shared/guide-visit';
 
 export const routes: Routes = [
   { path: '', component: HomePage, title: 'Home' },
@@ -21,6 +22,8 @@ export const routes: Routes = [
     component: SessionPage,
     title: 'Exercise',
     canActivate: [exerciseAvailable],
+    // Only asks when a conversation with the Guide is open behind the exercise.
+    canDeactivate: [leavingExercise],
     resolve: { booth: inBooth },
   },
   {
@@ -79,6 +82,20 @@ export const routes: Routes = [
     canActivate: [notInBooth],
     canDeactivate: [(page: LabGuidePage) => page.mayLeave()],
     data: { footer: 'On this page, when the AI is connected, what you write is sent to Google’s Gemini so it can reply. Google keeps it for 55 days to check for misuse, and doesn’t use it to train its models. This app doesn’t keep the conversation; notes you save stay in this browser.' },
+  },
+  // The same minute, twice (2026-12-26): one minute at a dinner table, heard twice. Lab only, development build only (the page checks).
+  {
+    path: 'lab/same-minute',
+    loadComponent: () => import('./pages/lab/same-minute/lab-same-minute-page').then((m) => m.LabSameMinutePage),
+    title: 'The same minute, twice',
+    canActivate: [notInBooth],
+  },
+  // How heavy is it? (2026-12-27): a morning whose things weigh what the person gives them, met twice. Lab only, development build only (the page checks).
+  {
+    path: 'lab/how-heavy',
+    loadComponent: () => import('./pages/lab/how-heavy/lab-how-heavy-page').then((m) => m.LabHowHeavyPage),
+    title: 'How heavy is it?',
+    canActivate: [notInBooth],
   },
   // CS3 v6 (2026-12-15): two earlier versions, v5 and v6 (English and Turkish). The app has v7. Lab only, development build only (the page checks).
   {

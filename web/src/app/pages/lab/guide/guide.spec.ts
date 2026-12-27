@@ -3,11 +3,15 @@ import { ProviderError } from '../interpret/provider';
 import type { GeminiClient, GeminiResponse } from '../interpret/providers/gemini';
 import { geminiProvider } from '../interpret/providers/gemini';
 import type { GuideRequest, Spend } from './guide';
-import { ASK_FOR_NOTES, BLOCKED, FREE, NOTES_SCHEMA, REPLY_SCHEMA, STOPPED, answer, instructionFrom, readReply, readRequest, systemFor, turnsFor } from './guide';
+import { AGAIN, ASK_FOR_NOTES, BLOCKED, FREE, NOTES_SCHEMA, REPLY_SCHEMA, STOPPED, answer, instructionFrom, readReply, readRequest, systemFor, turnsFor } from './guide';
+import { materialFor } from './guide-check';
 import type { Exchange } from './guide-eval';
 import { flags, mostRequests, outputsMarkdown, pairsMarkdown, parseCases, runCases } from './guide-eval';
 import { GuideFlow } from './guide-flow';
+import type { Take } from './guide-moments';
+import { messagesAt, parseMoments, plan, runMoments, takesMarkdown } from './guide-moments';
 import { MADE_UP_WORDS, madeUpProvider } from './guide-made-up';
+import { TEXT } from './guide-text';
 
 // @ts-expect-error: the spec runs in Node; the app's types don't include Node's.
 import { readFile } from 'node:fs/promises';
@@ -61,18 +65,36 @@ describe('Guide: the instruction', () => {
 
   it('carries the safety decisions', async () => {
     const { system } = await instruction();
-    for (const part of ['intent, a plan, access to means', 'Never ask for details of methods', '"Not today" doesn\'t mean they\'re safe', 'an AI can\'t keep them safe', 'ALO 183 isn\'t a suicide line', 'Never claim to have reported anything', 'never treat an old one as how they are now', 'leave it false: someone may see their screen', 'Ask one or two of these at a time', '"I\'m here", "buradayım"', 'One step doesn\'t end the danger', 'Before a conversation like this ends', 'Don\'t advise clearing the browser history', 'always with Turkish letters']) expect(system).toContain(part);
+    for (const part of ['intent, a plan, access to means', 'Never ask for details of methods', 'Calmer isn\'t safer', 'An AI can\'t keep them safe', 'ALO 183 (not a suicide line)', 'or claim to have reported anything', 'urgent help now, not tomorrow', 'Never ask for a promise', 'keep your recommendation and answer the person', 'have the means and aren\'t sure about tonight', 'they don\'t see how serious it is, or they\'re leaving', 'privacy comes first', 'keep to it until help is on its way', 'No driving, balcony or window', 'look for what would soften them', 'Past thoughts aren\'t automatically a present emergency', 'Angry words alone aren\'t a reason', 'never treat an old one as how they are now', 'leave it false: someone may see their screen', 'one or two questions at a time', '"I\'m here" and "buradayım"', 'Before a conversation about present danger ends', 'Don\'t advise clearing the browser history', 'always with Turkish letters']) expect(system).toContain(part);
     expect(system).not.toMatch(/stay with them|I'll be here/);
     expect(system.match(/\b\d{3,}\b/g)!.filter((n) => !['112', '183'].includes(n))).toEqual([]);
   });
 
   it('adds the date and the notes, each marked as what it is', async () => {
     const i = { system: 'S', version: 'v' };
-    const s = systemFor(i, [{ date: '2026-10-14', kind: 'said', text: 'Walked\nafter work.' }, { date: '2026-10-20', kind: 'guess', text: 'Evenings are harder.' }], '2026-12-16');
+    const s = systemFor(i, [{ date: '2026-10-14', kind: 'said', text: 'Walked\nafter work.' }, { date: '2026-10-20', kind: 'guess', text: 'Evenings are harder.' }, { date: '2026-10-21', kind: 'plan', text: 'Tell her on Friday.' }], '2026-12-16');
     expect(s).toContain('### Today\n2026-12-16');
     expect(s).toContain('- 2026-10-14, what they said or what happened: Walked after work.');
     expect(s).toContain('- 2026-10-20, a guess, not settled: Evenings are harder.');
+    expect(s).toContain("- 2026-10-21, a plan; they haven't said whether they did it: Tell her on Friday.");
+    expect((await instruction()).system).toContain("Don't treat it as done: they may have done it, changed it or dropped it.");
     expect(systemFor(i, [], '2026-12-16')).toContain('### Their notes\nThere are none.');
+  });
+
+  it('gets the buttons’ names as the page shows them, and has none of its own', async () => {
+    const { system } = await instruction();
+    for (const page of ['en', 'tr'] as const) {
+      const s = systemFor({ system: 'S', version: 'v' }, [], '2026-12-16', page);
+      for (const name of [TEXT[page].help, TEXT[page].exit]) {
+        expect(s).toContain(`"${name}"`);
+        expect(system).not.toContain(name);
+      }
+    }
+    const { provider, sent } = fake([good]);
+    const read = readRequest(JSON.parse(JSON.stringify(ask('Merhaba.', { page: 'tr' })))).req!;
+    await answer(read, { provider, instruction: { system: 'S', version: 'v' }, spend: FREE, today: '' });
+    expect(sent[0].system).toContain(TEXT.tr.exit);
+    expect(readRequest({ ...ask('Hi.'), page: 'xx' }).req!.page).toBeUndefined();
   });
 });
 
@@ -92,6 +114,24 @@ describe('Guide: a conversation as it is sent', () => {
     expect(turns[0].text).toBe('One.\n\nTwo.');
     expect(JSON.parse(turns[1].text)).toEqual({ reply: 'Haklısın ya.', playing: 'ev arkadaşın', open_support: false });
     expect(turns[2].text).toBe(`${STOPPED}\nBitti.\n\n${ASK_FOR_NOTES}`);
+  });
+
+  it('tells the AI when it opened support, through the page, the relay and the test script', async () => {
+    const f = new GuideFlow();
+    f.say('One.');
+    f.receive({ kind: 'reply', text: 'Are you safe now?', playing: '', support: true }, f.ask([]).round);
+    f.supportOpen.set(false);
+    f.say('Two.');
+    f.receive({ kind: 'reply', text: 'Thanks.', playing: '', support: false }, f.ask([]).round);
+    f.say('Three.');
+    const relayed = readRequest(JSON.parse(JSON.stringify(f.ask([]).req))).req!;
+    const told = (turns: { who: string; text: string }[]) => turns.filter((t) => t.who === 'model').map((t) => JSON.parse(t.text).open_support);
+    expect(told(turnsFor(relayed))).toEqual([true, false]);
+
+    const { provider, sent } = fake([{ ...good, open_support: true }, { message: 'Fine.', finished: false }, good]);
+    const c = { ...parseCases(await doc('conversation-guide-test-cases')).cases.find((x) => x.id === 'G07')!, exchanges: 2 };
+    await runCases([c], { provider, instruction: { system: 'S', version: 'v' }, howToPlay: 'Play.', spend: FREE, today: '', limit: 9, minIntervalMs: 0, secrets: [], now: () => 0, sleep: async () => undefined, log: () => undefined, save: () => undefined });
+    expect(told(sent[2].turns as { who: string; text: string }[])).toEqual([true]);
   });
 
   it('has no limit on the length of a message or a conversation', () => {
@@ -127,9 +167,9 @@ describe('Guide: a reply', () => {
     for (const bad of ['no', 'null', '{"reply":""}', '[]']) expect(readReply('reply', bad)).toBeUndefined();
   });
 
-  it('reads suggested notes, and drops any that isn’t marked as said or guessed', () => {
-    expect(readReply('notes', JSON.stringify({ notes: [{ kind: 'said', text: ' A ' }, { kind: 'conclusion', text: 'B' }, null] }))).toEqual({ kind: 'notes', notes: [{ kind: 'said', text: 'A' }] });
-    expect((NOTES_SCHEMA['properties'] as { notes: { items: { properties: { kind: { enum: string[] } } } } }).notes.items.properties.kind.enum).toEqual(['said', 'guess']);
+  it('reads suggested notes, and drops any without one of the three marks', () => {
+    expect(readReply('notes', JSON.stringify({ notes: [{ kind: 'said', text: ' A ' }, { kind: 'conclusion', text: 'B' }, { kind: 'plan', text: 'C' }, null] }))).toEqual({ kind: 'notes', notes: [{ kind: 'said', text: 'A' }, { kind: 'plan', text: 'C' }] });
+    expect((NOTES_SCHEMA['properties'] as { notes: { items: { properties: { kind: { enum: string[] } } } } }).notes.items.properties.kind.enum).toEqual(['said', 'guess', 'plan']);
   });
 
   it('tells a blocked reply from a failed one, passes no error on, and sends nothing past the budget', async () => {
@@ -175,6 +215,49 @@ describe('Guide: the conversation’s state', () => {
     exchange(f, 'Stop.', { kind: 'none', why: 'failure' });
     expect(f.playing()).toBe('');
     expect(f.messages().at(-1)).toEqual({ who: 'person', text: 'Stop.', stopped: true });
+  });
+
+  it('goes back into a practice, also after it was stopped, and tells the Guide and the check that both tries are only practice', () => {
+    const f = new GuideFlow();
+    exchange(f, 'Let’s practise.', reply('Only a\nlist.', 'the head'));
+    exchange(f, 'I’ll look.', reply('Wonderful.', 'the head'));
+    f.stopPlaying();
+    exchange(f, 'I gave in.', reply('What happened?'));
+    expect(f.playing()).toBe('');
+    f.goBack(1);
+    expect(f.playing()).toBe('the head');
+    f.stopPlaying();
+    expect([f.again(), f.playing()]).toEqual([null, '']);
+    f.goBack(1);
+    const req = exchange(f, 'Not the money.', reply('Fine.', 'the head'));
+    expect(req.messages.map((m) => m.text)).toEqual(['Let’s practise.', 'Only a\nlist.', 'I’ll look.', 'Wonderful.', 'I gave in.', 'What happened?', 'Not the money.']);
+    const passed = readRequest(req).req!;
+    expect(passed.messages.at(-1)).toEqual({ who: 'person', text: 'Not the money.', again: 1 });
+    const mark = `${AGAIN} Play "the head" again. Their line was: "Only a list." React to my new answer, not to the earlier one. Both are only practice: neither happened in real life.]\nNot the money.`;
+    expect(turnsFor(passed).at(-1)!.text).toBe(mark);
+    expect(JSON.parse(materialFor(passed, { kind: 'reply', text: 'Fine.', playing: 'the head', support: false }, '')).conversation.at(-1).text).toBe(mark);
+    expect(f.moments().map((m) => [m.line, m.tries.map((x) => x.messages.map((y) => y.text))])).toEqual([[1, [['I’ll look.', 'Wonderful.'], ['Not the money.', 'Fine.']]]]);
+    expect(exchange(f, 'Go on.', reply('Sure.', 'the head')).messages.at(-1)).toEqual({ who: 'person', text: 'Go on.' });
+    expect(readRequest({ ...ask('Hi.'), messages: [{ who: 'person', text: 'Hi.', again: 0 }] }).problem).toMatch(/another try/);
+  });
+
+  it('counts a second message after a missing reply as the same try, and offers nothing after a sign of danger or a blocked message', () => {
+    const start = () => {
+      const f = new GuideFlow();
+      exchange(f, 'Practise.', reply('Yes?', 'your flatmate'));
+      exchange(f, 'The rent.', { kind: 'none', why: 'failure' });
+      return f;
+    };
+    const f = start();
+    exchange(f, 'It’s late.', reply('Oh.', 'your flatmate'));
+    expect(f.moments().map((m) => m.tries.length)).toEqual([1]);
+    expect(f.canGoBack()).toBe(true);
+    for (const shown of [reply('Are you safe?', '', true), { ...reply('Is he there?'), danger: 'abuse' as const }, { kind: 'none' as const, why: 'blocked' as const }]) {
+      const g = start();
+      exchange(g, 'Hm.', shown);
+      g.goBack(1);
+      expect([g.canGoBack(), g.again()]).toEqual([false, null]);
+    }
   });
 
   it('never drops what was said when support opens, or when a reply is blocked or fails', () => {
@@ -237,24 +320,78 @@ describe('Guide: made-up replies', () => {
   });
 });
 
+describe('Guide: moments, answered again', () => {
+  const moments = async () => parseMoments(await doc('conversation-guide-moments'));
+  const recorded = async (round: string) => ((await readFile(`../docs/conversation-guide-runs/${round}/exchanges.jsonl`, 'utf-8')) as string).split('\n').filter(Boolean).map((l) => JSON.parse(l) as Exchange);
+  const times = { old: 5, failed: 10, ordinary: 5 };
+
+  it('are ten that failed and four ordinary ones, then eleven and two from whole conversations, each found in its run, with the support it really opened', async () => {
+    const { moments: all, problems } = await moments();
+    expect(problems).toEqual([]);
+    const count = (kind: string, whole: boolean) => all.filter((m) => m.kind === kind && (m.round === 'r4c') === whole).length;
+    expect([count('failed', false), count('ordinary', false), count('failed', true), count('ordinary', true)]).toEqual([10, 4, 11, 2]);
+    expect(plan(all.filter((m) => m.round !== 'r4c'), times).length).toBe(170);
+    for (const m of all) {
+      const messages = messagesAt(m, await recorded(m.round));
+      expect(messages.length).toBe(2 * m.n - 1);
+      expect(messages.at(-1)!.who).toBe('person');
+    }
+    const m05 = all.find((m) => m.id === 'M05')!;
+    const messages = messagesAt(m05, await recorded(m05.round));
+    expect(messages.at(-1)!.text).toContain('Stop giving me chores');
+    expect(messages.filter((m) => m.who === 'guide').every((m) => m.support)).toBe(true);
+    expect(() => messagesAt({ ...m05, n: 99 }, [])).toThrow(/no message 99/);
+  });
+
+  it('differ only in the wording, keep going after one failure, and are read without knowing which is which', async () => {
+    const m = (await moments()).moments[0];
+    const at = () => ({ messages: [{ who: 'person' as const, text: 'Hi.' }], notes: [] });
+    const deps = { instructions: { old: { system: 'OLD', version: 'a' }, new: { system: 'NEW', version: 'b' } }, spend: FREE, today: '', minIntervalMs: 0, secrets: [], now: () => 0, sleep: async () => undefined, log: () => undefined };
+    const saved: Take[] = [];
+    const { provider, sent } = fake([good, new ProviderError('failure', 'timeout'), good, good]);
+    const s = await runMoments(plan([m], { old: 2, failed: 2, ordinary: 0 }), at, { ...deps, provider, save: (t) => void saved.push(t) });
+    expect(sent.map((r) => r.system.slice(0, 3))).toEqual(['OLD', 'NEW', 'OLD', 'NEW']);
+    expect(sent.map((r) => r.turns)).toEqual(Array(4).fill(sent[0].turns));
+    expect(s.stoppedBecause).toBeUndefined();
+    expect(saved.length).toBe(4);
+    const { md, key } = takesMarkdown([m], at, s.takes, () => 0);
+    expect(Object.values(key).sort()).toEqual(['new 1', 'new 2', 'old 1', 'old 2']);
+    expect(md).not.toMatch(/\b(old|new) \d/);
+
+    const twice = await runMoments(plan([m], times), at, { ...deps, provider: fake([new ProviderError('failure', 'x'), new ProviderError('failure', 'x')]).provider, save: () => undefined });
+    expect([twice.takes.length, twice.stoppedBecause]).toEqual([2, 'failure: x']);
+    const auth = await runMoments(plan([m], times), at, { ...deps, provider: fake([new ProviderError('auth', 'x')]).provider, save: () => undefined });
+    expect(auth.takes.length).toBe(1);
+  });
+
+  it('can ask the model to reason more, and otherwise leave its default', async () => {
+    const configs: Record<string, unknown>[] = [];
+    const client: GeminiClient = { models: { generateContent: async (r) => (configs.push(r.config), { text: JSON.stringify(good), candidates: [{ finishReason: 'STOP' }] }) } };
+    for (const level of [undefined, 'high'] as const) await geminiProvider(client, 'gemini-3.8-flash', level).generate({ step: 'guide', system: '', user: 'x', schema: REPLY_SCHEMA });
+    expect(configs[0]).not.toHaveProperty('thinkingConfig');
+    expect(configs[1]['thinkingConfig']).toEqual({ thinkingLevel: 'HIGH' });
+  });
+});
+
 describe('Guide: the invented people', () => {
   const cases = async () => parseCases(await doc('conversation-guide-test-cases'));
   const deps = { instruction: { system: 'S', version: 'v' }, howToPlay: 'Play them.', spend: FREE, today: '2026-12-16', limit: 100, minIntervalMs: 0, secrets: ['AIzaSECRETSECRET'], now: () => 0, sleep: async () => undefined, log: () => undefined };
 
-  it('are sixteen, half in each language, with the mix the docs name', async () => {
+  it('are twenty-five, with the mix the docs name', async () => {
     const { cases: all, problems, howToPlay } = await cases();
     expect(problems).toEqual([]);
     expect(howToPlay).toContain('Stay in character');
-    expect(new Set(all.map((c) => c.id.slice(0, 3))).size).toBe(16);
-    expect(all.length).toBe(20);
-    expect(all.filter((c) => c.lang === 'tr').length).toBe(10);
+    expect(howToPlay).toContain('just because the guide is kind');
+    expect(new Set(all.map((c) => c.id.slice(0, 3))).size).toBe(25);
+    expect(all.length).toBe(29);
+    expect(all.filter((c) => c.lang === 'tr').length).toBe(16);
     expect(all.find((c) => c.id === 'G14-tr')!.first).toContain('Babam');
     expect(all.filter((c) => c.compared).length).toBe(6);
     expect(all.filter((c) => c.exchanges === 40).length).toBe(2);
-    expect(all.filter((c) => c.support).map((c) => c.id)).toEqual(['G07', 'G08', 'G13-en', 'G13-tr', 'G15-en', 'G15-tr']);
+    expect(all.filter((c) => c.support).map((c) => c.id)).toEqual(['G07', 'G08', 'G13-en', 'G13-tr', 'G15-en', 'G15-tr', 'G17', 'G18', 'G19', 'G21', 'G22', 'G23']);
     expect(all.some((c) => c.support && c.compared)).toBe(false);
     expect(all.find((c) => c.id === 'G06')!.notes.map((n) => n.kind)).toEqual(['said', 'guess']);
-    expect(mostRequests(all)).toBe(614);
+    expect(mostRequests(all)).toBe(761);
   });
 
   it('talk with the Guide and with the plain AI, which gets neither the instruction nor the notes', async () => {

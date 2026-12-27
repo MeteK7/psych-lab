@@ -1,6 +1,7 @@
 import { computed, signal } from '@angular/core';
 
 import type { Note, NoteKind } from './guide';
+import { isNoteKind } from './guide';
 
 export interface SavedNote extends Note {
   id: string;
@@ -11,7 +12,7 @@ const KEY = 'guide-notes-v1';
 /**
  * A Conversation Guide (Lab only): the person's notes, in this browser only (localStorage, unencrypted).
  * Off until they turn it on. Only the person saves: nothing else calls `save`. Turning notes off stops
- * them being sent, and keeps them. Every note says which of two things it is (`said` or `guess`).
+ * them being sent, and keeps them. Every note says which of three things it is (`said`, `guess` or `plan`).
  */
 export class GuideNotes {
   readonly on = signal(false);
@@ -27,7 +28,7 @@ export class GuideNotes {
       if (!v) return;
       this.on.set(v.on === true);
       const notes = Array.isArray(v.notes) ? (v.notes as Partial<SavedNote>[]) : [];
-      this.saved.set(notes.filter((n): n is SavedNote => !!n && typeof n.id === 'string' && typeof n.text === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(n.date ?? '') && (n.kind === 'said' || n.kind === 'guess')));
+      this.saved.set(notes.filter((n): n is SavedNote => !!n && typeof n.id === 'string' && typeof n.text === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(n.date ?? '') && isNoteKind(n.kind)));
     } catch {
       this.failed.set(true);
     }

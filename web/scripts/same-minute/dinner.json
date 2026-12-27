@@ -1,0 +1,99 @@
+{
+  "about": "One minute at a dinner table, for the Lab prototype 'The same minute, twice'. Both sides of the table hold warm, irritated, funny and unclear remarks, so no way of listening is the right one. A line starts 'gap' seconds after the line before it in its conversation ends.",
+  "en": {
+    "left": { "from": 1.5, "lines": [
+      ["a", 0, "So, did they ever call you back about the boiler?"],
+      ["b", 0.3, "They did. Thursday, they said. It was Thursday last week, too."],
+      ["a", 0.3, "And you're still washing up with the kettle."],
+      ["b", 0.4, "I've got quite good at it, actually."],
+      ["a", 0.8, "You could have told me, you know. I had to hear it from your mother."],
+      ["b", 0.7, "I didn't want to make a thing of it."],
+      ["a", 0.5, "Well. It is a thing."],
+      ["b", 1.6, "Can you pass me the bread? No, the dark one."],
+      ["a", 0.9, "Have you tried the cake yet? There's something in it. Cardamom, maybe."],
+      ["b", 0.4, "I had two pieces while you were on the phone."],
+      ["a", 0.4, "Two! And you didn't say a word."],
+      ["b", 0.4, "I was going to ask for the recipe first."],
+      ["a", 1.2, "Are you still going on Sunday?"],
+      ["b", 0.4, "If the car starts. If it doesn't, I'll walk."],
+      ["a", 0.3, "It's eleven kilometres!"],
+      ["b", 0.4, "I'll leave early."]
+    ] },
+    "right": { "from": 2.6, "lines": [
+      ["e", 0, "We missed the early train, so we sat in the station for two hours, with the dog."],
+      ["d", 0.3, "Two hours! What did you do?"],
+      ["e", 0.3, "There was a man with an accordion. The dog sang along."],
+      ["d", 0.3, "He did not."],
+      ["e", 0.2, "Ask anyone. People gave him coins."],
+      ["d", 1.0, "Our guest is very quiet tonight."],
+      ["e", 0.5, "Just tired, I expect."],
+      ["d", 0.4, "Or bored with us."],
+      ["e", 0.4, "I would be, after the accordion."],
+      ["d", 1.0, "Who said half past seven, by the way? I was told eight."],
+      ["e", 0.3, "Don't look at me."],
+      ["d", 0.4, "I'm only saying. Nobody tells me anything."],
+      ["e", 1.1, "Did you hear that? The cat's on the roof again."],
+      ["d", 0.3, "In this rain?"],
+      ["e", 0.4, "She'll come in when she's hungry."],
+      ["d", 0.8, "We had a cat like that. She moved in with the neighbours."],
+      ["e", 0.4, "And you let her?"],
+      ["d", 0.5, "She looked happier there. What can you do?"],
+      ["e", 0.4, "I would have knocked on their door."]
+    ] },
+    "across": { "from": 6.5, "lines": [
+      ["c", 0, "Careful, the dish is hot."],
+      ["c", 9, "Does anyone want more soup before I clear this away?"],
+      ["c", 8, "Is that window still open? I can hear the rain."],
+      ["c", 8, "Now, where did I put the small spoons?"],
+      ["c", 6, "No, leave it. I'll do it. I said I'll do it."]
+    ] }
+  },
+  "tr": {
+    "left": { "from": 1.5, "lines": [
+      ["a", 0, "Kombi için geri aradılar mı sonunda?"],
+      ["b", 0.3, "Aradılar. Perşembe geleceklermiş. Geçen hafta da perşembe demişlerdi."],
+      ["a", 0.3, "Sen hâlâ çaydanlıkla mı bulaşık yıkıyorsun yani?"],
+      ["b", 0.4, "Alıştım artık, fena da olmuyor."],
+      ["a", 0.8, "Bana söyleyebilirdin ama. Annenden duymak zorunda kaldım."],
+      ["b", 0.7, "Büyütmek istemedim."],
+      ["a", 0.5, "İyi de, büyük bir şey bu."],
+      ["b", 1.6, "Şu ekmeği uzatır mısın? Yok, esmer olanı."],
+      ["a", 0.9, "Keki tattın mı? İçinde bir şey var. Kakule galiba."],
+      ["b", 0.4, "Sen telefondayken iki dilim yedim."],
+      ["a", 0.4, "İki dilim! Bir de hiç sesini çıkarmadın."],
+      ["b", 0.4, "Önce tarifini isteyecektim."],
+      ["a", 1.2, "Pazar günü yine de gidiyor musun?"],
+      ["b", 0.4, "Araba çalışırsa. Çalışmazsa yürürüm."],
+      ["a", 0.3, "On bir kilometre!"],
+      ["b", 0.4, "Erken çıkarım."]
+    ] },
+    "right": { "from": 2.6, "lines": [
+      ["e", 0, "Erken treni kaçırdık, köpekle iki saat garda oturduk."],
+      ["d", 0.3, "İki saat mi? Ne yaptınız?"],
+      ["e", 0.3, "Akordeon çalan bir adam vardı. Köpek de ona eşlik etti."],
+      ["d", 0.3, "Hadi canım."],
+      ["e", 0.2, "Kime istersen sor. Önüne para bile attılar."],
+      ["d", 1.0, "Misafirimiz bu akşam pek sessiz."],
+      ["e", 0.5, "Yorgundur herhâlde."],
+      ["d", 0.4, "Ya da bizden sıkıldı."],
+      ["e", 0.4, "Akordeondan sonra ben de sıkılırdım."],
+      ["d", 1.0, "Yedi buçuk diyen kimdi bu arada? Bana sekiz dendi."],
+      ["e", 0.3, "Bana bakma."],
+      ["d", 0.4, "Bir şey demiyorum. Kimse bana bir şey söylemiyor zaten."],
+      ["e", 1.1, "Duydun mu? Kedi yine çatıda."],
+      ["d", 0.3, "Bu yağmurda mı?"],
+      ["e", 0.4, "Acıkınca gelir."],
+      ["d", 0.8, "Bizim de öyle bir kedimiz vardı. Komşuya taşındı."],
+      ["e", 0.4, "Siz de bir şey demediniz mi?"],
+      ["d", 0.5, "Orada daha mutlu görünüyordu. Ne yaparsın."],
+      ["e", 0.4, "Ben olsam kapılarını çalardım."]
+    ] },
+    "across": { "from": 6.5, "lines": [
+      ["c", 0, "Dikkat edin, tencere sıcak."],
+      ["c", 9, "Sofrayı toplamadan çorba isteyen var mı?"],
+      ["c", 8, "Pencere hâlâ açık mı? Yağmurun sesi geliyor."],
+      ["c", 8, "Küçük kaşıkları nereye koydum ben?"],
+      ["c", 6, "Yok, bırak, ben yaparım. Ben yaparım dedim."]
+    ] }
+  }
+}

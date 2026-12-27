@@ -1,0 +1,159 @@
+import { signal } from '@angular/core';
+
+import type { Message } from './guide';
+import { languageOf } from './guide-fallback';
+import type { PageLanguage } from './guide-text';
+import type { Recording, VoiceDevice } from './guide-voice-device';
+
+export type VoiceTrouble = 'refused' | 'noMic' | 'nothing' | 'failed';
+
+/** A reply in sentences, so the first can be heard while the next is being made. */
+export const sentencesOf = (text: string): string[] => text.split(/(?<=[.?!…]["”’)]*)\s+|\n+/).map((s) => s.trim()).filter((s) => /[\p{L}\p{N}]/u.test(s));
+
+const ENGLISH = /\b(the|you|your|and|to|is|it|that|of|in|a|i|what|for|with)\b/gi;
+const TURKISH = /[çğıöşüâ]|(?<!\p{L})(bir|ve|bu|ne|de|da|mi|sen|ben|o|ama|var|yok|daha)(?!\p{L})/giu;
+
+/** Which voice reads a reply: the reply's own language, which may not be the page's. */
+export function languageOfReply(text: string, before: readonly Message[]): PageLanguage {
+  const [en, tr] = [ENGLISH, TURKISH].map((r) => text.match(r)?.length ?? 0);
+  return en === tr ? languageOf(before) : en > tr ? 'en' : 'tr';
+}
+
+/** Only the Guide's own checked replies are read aloud. Prepared safety messages aren't, until a professional has approved them. */
+export const mayListen = (m: Message): boolean => m.who === 'guide' && !m.prepared;
+
+/**
+ * A Conversation Guide (Lab only, 2026-12-27; docs/conversation-guide-voice.md): speaking a message and
+ * listening to a reply. It works on text the page already has, before a message is sent and after a reply
+ * was checked, so the Guide, its instruction and its check don't know about it. What was heard is only
+ * handed to the page: sending it stays with the person.
+ */
+export class GuideVoice {
+  /** The voice program answers. Undefined until checked. */
+  readonly ready = signal<boolean | undefined>(undefined);
+  readonly stage = signal<'idle' | 'asking' | 'listening' | 'writing'>('idle');
+  readonly seconds = signal(0);
+  readonly trouble = signal<VoiceTrouble | null>(null);
+  /** The reply being read aloud, by its place in the conversation, and whether its sound is still being made. */
+  readonly reading = signal<number | null>(null);
+  readonly preparing = signal(false);
+
+  private turn?: AbortController;
+  private recording?: Recording;
+  private lang: PageLanguage = 'en';
+  private clock?: ReturnType<typeof setInterval>;
+  private sound?: AbortController;
+  private readonly device: VoiceDevice;
+
+  constructor(device: VoiceDevice) {
+    this.device = device;
+  }
+
+  async look(): Promise<void> {
+    this.ready.set(await this.device.ready());
+  }
+
+  async speak(lang: PageLanguage): Promise<void> {
+    if (this.stage() !== 'idle') return;
+    // The microphone would hear the reply too.
+    this.hush();
+    this.trouble.set(null);
+    this.lang = lang;
+    const turn = (this.turn = new AbortController());
+    this.stage.set('asking');
+    try {
+      const recording = await this.device.record();
+      if (turn.signal.aborted) return recording.cancel();
+      this.recording = recording;
+      this.seconds.set(0);
+      this.clock = setInterval(() => this.seconds.update((s) => s + 1), 1000);
+      this.stage.set('listening');
+    } catch (e) {
+      if (turn.signal.aborted) return;
+      this.trouble.set((e as Error)?.name === 'NotFoundError' ? 'noMic' : 'refused');
+      this.stage.set('idle');
+    }
+  }
+
+  /** Ends the recording and gives what was heard, or '' when there was nothing or it was cancelled. */
+  async finish(): Promise<string> {
+    const { recording, turn } = this;
+    if (this.stage() !== 'listening' || !recording || !turn) return '';
+    clearInterval(this.clock);
+    this.recording = undefined;
+    this.stage.set('writing');
+    try {
+      const text = await this.device.hear(await recording.stop(), this.lang, turn.signal);
+      if (turn.signal.aborted) return '';
+      if (!text) this.trouble.set('nothing');
+      this.stage.set('idle');
+      return text;
+    } catch {
+      if (!turn.signal.aborted) {
+        this.stage.set('idle');
+        this.failed();
+      }
+      return '';
+    }
+  }
+
+  /** Stops speaking, and throws the recording away. */
+  cancel(): void {
+    this.turn?.abort();
+    this.recording?.cancel();
+    this.recording = undefined;
+    clearInterval(this.clock);
+    this.stage.set('idle');
+  }
+
+  async read(at: number, text: string, lang: PageLanguage): Promise<void> {
+    this.hush();
+    if (this.stage() === 'asking' || this.stage() === 'listening') return;
+    this.trouble.set(null);
+    const sound = (this.sound = new AbortController());
+    const all = sentencesOf(text);
+    const make = (k: number) => {
+      const made = k < all.length ? this.device.say(all[k], lang, sound.signal) : undefined;
+      // Awaited later: a failure before then isn't an unhandled one.
+      made?.catch(() => undefined);
+      return made;
+    };
+    this.reading.set(at);
+    this.preparing.set(true);
+    try {
+      let next = make(0);
+      for (let k = 1; next; k++) {
+        const now = await next;
+        if (sound.signal.aborted) return;
+        next = make(k);
+        this.preparing.set(false);
+        await this.device.play(now, sound.signal);
+        if (sound.signal.aborted) return;
+      }
+    } catch {
+      if (!sound.signal.aborted) this.failed();
+    } finally {
+      if (this.sound === sound) this.hush();
+    }
+  }
+
+  /** Stops reading aloud. */
+  hush(): void {
+    this.sound?.abort();
+    this.sound = undefined;
+    this.reading.set(null);
+    this.preparing.set(false);
+  }
+
+  /** Microphone and sound both off, at once. */
+  stop(): void {
+    this.cancel();
+    this.hush();
+    this.trouble.set(null);
+  }
+
+  private failed(): void {
+    this.trouble.set('failed');
+    void this.look();
+  }
+}

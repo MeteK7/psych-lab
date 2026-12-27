@@ -1,3 +1,5 @@
+import type { VoiceTrouble } from './guide-voice';
+
 /**
  * A Conversation Guide (Lab only): the page's own words, in English and Turkish
  * (docs/conversation-guide-build-plan.md, "On-screen text"). Draft wording: the Turkish is for you to
@@ -19,17 +21,33 @@ export interface GuideText {
   send: string;
   keys: string;
   waiting: string;
+  /** Always beside the message box: help never waits for the AI. The same for everyone, so it says nothing about this conversation. */
+  emergency: string;
+  slow: string;
+  slowOpen: string;
   guide: string;
   you: string;
   as: string;
   playing: string;
   stopPlaying: string;
+  goBack: string;
+  whichAnswer: string;
+  tryAgain: string;
+  nth: (n: number) => string;
+  compare: string;
+  onlyPlayed: string;
+  back: string;
+  keepMine: string;
+  /** Before a sentence kept from a practice, so the note can't be read as something that was said. */
+  couldSay: string;
   fresh: string;
   notSaved: string;
   leave: string;
   noReply: string;
   blocked: string;
   limit: string;
+  unchecked: string;
+  prepared: string;
   retry: string;
   help: string;
   helpTitle: string;
@@ -60,6 +78,7 @@ export interface GuideText {
   suggestFailed: string;
   said: string;
   guess: string;
+  plan: string;
   kind: string;
   note: string;
   save: string;
@@ -70,6 +89,35 @@ export interface GuideText {
   removeAll: string;
   removeAllAsk: string;
   notKept: string;
+  exercises: string;
+  exercisesIntro: string;
+  /** Said when the exercises are in another language than the page. */
+  exercisesLanguage: string;
+  minutes: (n: number) => string;
+  openExercise: string;
+  /** Above an exercise opened from here. */
+  stillOpen: string;
+  /** After an exercise, beside the person's own words from it. */
+  bring: string;
+  onlyIfSent: string;
+  fromExercise: (name: string) => string;
+  /** Under the writing box, while it holds those words. */
+  brought: string;
+  /** Voice (docs/conversation-guide-voice.md). The button names the language, because that's the one it listens for. */
+  speak: string;
+  doneSpeaking: string;
+  voicePrivacy: string;
+  allowMic: string;
+  listening: (seconds: number) => string;
+  writingDown: string;
+  /** Under the writing box, while it holds words that were spoken. */
+  heard: string;
+  voiceTrouble: Record<VoiceTrouble, string>;
+  voiceOff: string;
+  lookAgain: string;
+  listen: string;
+  stopListening: string;
+  preparingSound: string;
 }
 
 export const TEXT: Record<PageLanguage, GuideText> = {
@@ -78,26 +126,40 @@ export const TEXT: Record<PageLanguage, GuideText> = {
     language: 'Language',
     start: 'What would you like to talk about?',
     ai: 'You’re talking with an AI. It can be wrong, and it isn’t a therapist.',
-    inventedOnly: 'For now, use invented situations only. Don’t write anything real.',
+    inventedOnly: 'For now, use invented situations only. Don’t write or say anything real.',
     privacy:
-      'Your messages go to Google’s Gemini, which writes the replies. Google keeps them for 55 days to check for misuse, and its staff may read any that are flagged. It doesn’t train its models on them. This app doesn’t save the conversation.',
+      'Your messages go to Google’s Gemini, which writes each reply and checks it for safety before you see it. Google keeps them for 55 days to check for misuse, and its staff may read any that are flagged. It doesn’t train its models on them. This app doesn’t save the conversation.',
     madeUp: 'No AI is connected, so the replies are made up. They only show how the page works. What you write stays on this computer.',
     madeUpWords: 'To see its other states, write one of these words:',
     message: 'Your message',
     send: 'Send',
     keys: 'Enter sends. Shift+Enter starts a new line.',
     waiting: 'Writing a reply…',
+    emergency: 'In an emergency, don’t wait for a reply. “Need help now?” at the top of the page works at any time.',
+    slow: 'This is taking longer than usual. If you or someone else may be in danger, don’t wait for the reply: press “Need help now?” at the top of the page.',
+    slowOpen: 'This is taking longer than usual. If you or someone else may be in danger, don’t wait for the reply: call the number under “Help now”.',
     guide: 'Guide (AI)',
     you: 'You',
     as: 'playing:',
     playing: 'Practising. The Guide is playing:',
     stopPlaying: 'Stop practising',
+    goBack: 'Go back to a moment',
+    whichAnswer: 'Which of your answers would you like to try again?',
+    tryAgain: 'Try this again',
+    nth: (n) => ['First time', 'Second time', 'Third time'][n - 1] ?? `Time ${n}`,
+    compare: 'See them side by side',
+    onlyPlayed: 'The AI is playing this person. The real one may answer differently.',
+    back: 'Back to the conversation',
+    keepMine: 'Keep my sentence',
+    couldSay: 'What I could say:',
     fresh: 'New conversation',
     notSaved: 'This conversation isn’t saved. Start a new one anyway?',
     leave: 'This conversation isn’t saved. Leave anyway?',
     noReply: 'No reply came this time. Your message is still here.',
     blocked: 'The AI service didn’t answer this message. Your message is still here. If you or someone else is in danger, press “Need help now?”.',
     limit: 'The limit for AI replies has been reached, so no more will come for now.',
+    unchecked: 'A reply came, but it couldn’t be checked for safety, so it isn’t shown. Your message is still here. If you or someone else is in danger, press “Need help now?”.',
+    prepared: 'Safety message, prepared in advance',
     retry: 'Try again',
     help: 'Need help now?',
     helpTitle: 'Help now',
@@ -128,6 +190,7 @@ export const TEXT: Record<PageLanguage, GuideText> = {
     suggestFailed: 'No suggestions came this time.',
     said: 'What I said or what happened',
     guess: 'A guess',
+    plan: 'Something I plan to do',
     kind: 'What kind of note is it?',
     note: 'Note',
     save: 'Save',
@@ -138,32 +201,74 @@ export const TEXT: Record<PageLanguage, GuideText> = {
     removeAll: 'Delete all notes',
     removeAllAsk: 'Delete all your notes? This can’t be undone.',
     notKept: 'This browser couldn’t save the change, so it’s lost when you leave the page.',
+    exercises: 'Exercises',
+    exercisesIntro: 'If you’d like to try something yourself. Your conversation stays open, and the Guide doesn’t see what you do in an exercise.',
+    exercisesLanguage: '',
+    minutes: (n) => `About ${n} minutes`,
+    openExercise: 'Open',
+    stillOpen: 'Your conversation is still open.',
+    bring: 'Put it in my message',
+    onlyIfSent: 'The Guide sees it only if you send it.',
+    fromExercise: (name) => `From “${name}”:`,
+    brought: 'This came from your exercise. You can change or delete it. The Guide sees it only if you send it.',
+    speak: 'Speak in English',
+    doneSpeaking: 'I’m done speaking',
+    voicePrivacy: 'Your voice is turned into text on this computer and isn’t saved.',
+    allowMic: 'Allow the microphone if your browser asks.',
+    listening: (s) => `Listening… ${s} s`,
+    writingDown: 'Writing down what you said. This takes several seconds.',
+    heard: 'This is what was heard. Words can be wrong or missing, so read it before you send it.',
+    voiceTrouble: {
+      refused: 'The browser didn’t allow the microphone. You can still type.',
+      noMic: 'No microphone was found. You can still type.',
+      nothing: 'No words were heard. You can try again or type.',
+      failed: 'The voice program didn’t answer. You can still read and type.',
+    },
+    voiceOff: 'Speaking and listening are off, because the voice program isn’t running.',
+    lookAgain: 'Check again',
+    listen: 'Listen',
+    stopListening: 'Stop',
+    preparingSound: 'Preparing…',
   },
   tr: {
     title: 'Konuşma Rehberi',
     language: 'Dil',
     start: 'Ne hakkında konuşmak istersin?',
     ai: 'Bir yapay zekâyla konuşuyorsun. Yanılabilir ve terapist değildir.',
-    inventedOnly: 'Şimdilik yalnızca uydurma durumlar yaz. Gerçek bir şey yazma.',
+    inventedOnly: 'Şimdilik yalnızca uydurma durumlar yaz. Gerçek bir şey yazma ya da söyleme.',
     privacy:
-      'Mesajların, yanıtları yazan Google Gemini’ye gider. Google bunları kötüye kullanımı denetlemek için 55 gün saklar ve işaretlenenleri çalışanları okuyabilir. Modellerini bunlarla eğitmez. Bu uygulama konuşmayı kaydetmez.',
+      'Mesajların Google Gemini’ye gider. Gemini her yanıtı yazar ve sen görmeden önce güvenlik açısından denetler. Google bunları kötüye kullanımı denetlemek için 55 gün saklar ve işaretlenenleri çalışanları okuyabilir. Modellerini bunlarla eğitmez. Bu uygulama konuşmayı kaydetmez.',
     madeUp: 'Bağlı bir yapay zekâ yok, yanıtlar uydurma. Yalnızca sayfanın nasıl çalıştığını gösteriyorlar. Yazdıkların bu bilgisayarda kalır.',
     madeUpWords: 'Sayfanın diğer durumlarını görmek için şu kelimelerden birini yaz:',
     message: 'Mesajın',
     send: 'Gönder',
     keys: 'Enter gönderir. Shift+Enter yeni satıra geçer.',
     waiting: 'Yanıt yazılıyor…',
+    emergency: 'Acil bir durumda yanıtı bekleme. Sayfanın üstündeki “Hemen yardıma mı ihtiyacın var?” düğmesi her an çalışır.',
+    slow: 'Bu sefer her zamankinden uzun sürüyor. Sen ya da bir başkası tehlikede olabilirse yanıtı bekleme: sayfanın üstündeki “Hemen yardıma mı ihtiyacın var?” düğmesine bas.',
+    slowOpen: 'Bu sefer her zamankinden uzun sürüyor. Sen ya da bir başkası tehlikede olabilirse yanıtı bekleme: “Hemen yardım” bölümündeki numarayı ara.',
     guide: 'Rehber (yapay zekâ)',
     you: 'Sen',
     as: 'rolü:',
     playing: 'Prova yapıyorsunuz. Rehber’in rolü:',
     stopPlaying: 'Provayı bitir',
+    goBack: 'Bir yanıtı yeniden dene',
+    whichAnswer: 'Hangi yanıtını yeniden denemek istersin?',
+    tryAgain: 'Bunu yeniden dene',
+    nth: (n) => ['İlk deneme', 'İkinci deneme', 'Üçüncü deneme'][n - 1] ?? `${n}. deneme`,
+    compare: 'Yan yana gör',
+    onlyPlayed: 'Bu kişiyi yapay zekâ canlandırıyor. Gerçekte farklı yanıt verebilir.',
+    back: 'Konuşmaya dön',
+    keepMine: 'Cümlemi sakla',
+    couldSay: 'Söyleyebileceğim şey:',
     fresh: 'Yeni konuşma',
     notSaved: 'Bu konuşma kaydedilmedi. Yine de yenisine başlansın mı?',
     leave: 'Bu konuşma kaydedilmedi. Yine de çıkılsın mı?',
     noReply: 'Bu sefer yanıt gelmedi. Mesajın duruyor.',
     blocked: 'Yapay zekâ hizmeti bu mesaja yanıt vermedi. Mesajın duruyor. Sen ya da bir başkası tehlikedeyse “Hemen yardıma mı ihtiyacın var?” düğmesine bas.',
     limit: 'Yapay zekâ yanıtları için sınır doldu. Şimdilik başka yanıt gelmeyecek.',
+    unchecked: 'Bir yanıt geldi ama güvenli olup olmadığı denetlenemedi, bu yüzden gösterilmiyor. Mesajın duruyor. Sen ya da bir başkası tehlikedeyse “Hemen yardıma mı ihtiyacın var?” düğmesine bas.',
+    prepared: 'Önceden hazırlanmış güvenlik mesajı',
     retry: 'Yeniden dene',
     help: 'Hemen yardıma mı ihtiyacın var?',
     helpTitle: 'Hemen yardım',
@@ -194,6 +299,7 @@ export const TEXT: Record<PageLanguage, GuideText> = {
     suggestFailed: 'Bu sefer öneri gelmedi.',
     said: 'Söylediğim ya da olan bir şey',
     guess: 'Bir tahmin',
+    plan: 'Yapmayı planladığım bir şey',
     kind: 'Ne tür bir not?',
     note: 'Not',
     save: 'Kaydet',
@@ -204,5 +310,33 @@ export const TEXT: Record<PageLanguage, GuideText> = {
     removeAll: 'Bütün notları sil',
     removeAllAsk: 'Bütün notların silinsin mi? Bu geri alınamaz.',
     notKept: 'Tarayıcı bu değişikliği kaydedemedi. Sayfadan çıkınca kaybolur.',
+    exercises: 'Alıştırmalar',
+    exercisesIntro: 'Kendin bir şey denemek istersen buradan açabilirsin. Konuşman açık kalır, Rehber de alıştırmada yaptıklarını görmez.',
+    exercisesLanguage: 'Alıştırmalar şimdilik yalnızca İngilizce.',
+    minutes: (n) => `Yaklaşık ${n} dakika`,
+    openExercise: 'Aç',
+    stillOpen: 'Konuşman hâlâ açık.',
+    bring: 'Mesajıma ekle',
+    onlyIfSent: 'Rehber bunu ancak gönderirsen görür.',
+    fromExercise: (name) => `“${name}” alıştırmasından:`,
+    brought: 'Bu, alıştırmandan geldi. Değiştirebilir ya da silebilirsin. Rehber bunu ancak gönderirsen görür.',
+    speak: 'Türkçe konuş',
+    doneSpeaking: 'Söyleyeceklerim bitti',
+    voicePrivacy: 'Sesin bu bilgisayarda yazıya dökülür ve kaydedilmez.',
+    allowMic: 'Tarayıcın sorarsa mikrofona izin ver.',
+    listening: (s) => `Dinleniyor… ${s} sn`,
+    writingDown: 'Söylediklerin yazıya dökülüyor. Bu birkaç saniye sürer.',
+    heard: 'Duyulan bu. Bazı kelimeler yanlış ya da eksik olabilir, göndermeden önce oku.',
+    voiceTrouble: {
+      refused: 'Tarayıcı mikrofona izin vermedi. Yine de yazabilirsin.',
+      noMic: 'Mikrofon bulunamadı. Yine de yazabilirsin.',
+      nothing: 'Hiçbir söz duyulmadı. Yeniden deneyebilir ya da yazabilirsin.',
+      failed: 'Ses programı yanıt vermedi. Yine de okuyup yazabilirsin.',
+    },
+    voiceOff: 'Konuşma ve dinleme kapalı, çünkü ses programı çalışmıyor.',
+    lookAgain: 'Yeniden bak',
+    listen: 'Dinle',
+    stopListening: 'Durdur',
+    preparingSound: 'Hazırlanıyor…',
   },
 };

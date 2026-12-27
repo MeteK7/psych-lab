@@ -5,6 +5,7 @@ import { ApiService } from '../../api/api.service';
 import { N1Today } from '../../api/types';
 import { AREAS, Area, PLANNED_GUIDE, isOpen } from '../../areas';
 import { AppEnvironment } from '../../shared/app-environment';
+import { GUIDE_URL } from '../../shared/guide-visit';
 import { experimentTodayLine } from '../experiment/experiment-texts';
 
 /** The platform as a space of areas; the first feature is one topic inside one area. */
@@ -52,10 +53,15 @@ import { experimentTodayLine } from '../experiment/experiment-texts';
       }
     </ul>
 
-    <section class="card planned" aria-labelledby="guide-heading">
+    <section class="card" [class.planned]="!guideOpen()" aria-labelledby="guide-heading">
       <h2 id="guide-heading">{{ guide.title }}</h2>
       <p>{{ guide.text }}</p>
-      <span class="badge">Planned</span>
+      @if (guideOpen()) {
+        <p class="muted">Development build only, with invented situations.</p>
+        <a [routerLink]="guideUrl" class="button-link">Open</a>
+      } @else {
+        <span class="badge">Planned</span>
+      }
     </section>
 
     <p class="muted small">Planned areas are directions, not promises. Research may reshape them.</p>
@@ -88,6 +94,9 @@ export class HomePage {
   }
   protected readonly anyOffered = computed(() => this.areas.some((a) => this.open(a)));
   protected readonly guide = PLANNED_GUIDE;
+  protected readonly guideUrl = GUIDE_URL;
+  /** The Guide isn't cleared for real people (docs/conversation-guide-finished.md): planned everywhere but in development. */
+  protected readonly guideOpen = computed(() => this.environment.showsDevelopment() && !this.environment.booth());
   protected readonly today = signal<N1Today | null>(null);
   protected readonly todayLine = computed(() => {
     const t = this.today();

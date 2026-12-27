@@ -19,11 +19,13 @@
 //   --rpm <n>                 requests per minute to keep under (default 10)
 //   --only <ids>              just these people, for example G01,G07
 //   --guide-only              skip the same AI without our instruction
+//   --check                   the Guide's replies pass the second check, as on the page (up to four requests each)
 //   --timeout <s>             how long one request may take, in seconds (default 120)
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { FREE, instructionFrom } from '../../src/app/pages/lab/guide/guide';
+import { checkFrom } from '../../src/app/pages/lab/guide/guide-check';
 import { mostRequests, outputsMarkdown, pairsMarkdown, parseCases, runCases } from '../../src/app/pages/lab/guide/guide-eval';
 import { madeUpProvider } from '../../src/app/pages/lab/guide/guide-made-up';
 import { fail, flag, option, paid } from './paid.mts';
@@ -39,14 +41,15 @@ if (unknown.length) fail(`Not in the test cases: ${unknown.join(', ')}.`);
 const chosen = only ? set.cases.filter((c) => only.some((id) => matches(c.id, id))) : set.cases;
 const cases = flag('guide-only') ? chosen.map((c) => ({ ...c, compared: false })) : chosen;
 
-const most = mostRequests(cases);
+const check = flag('check') ? { instruction: checkFrom(readFileSync('../docs/conversation-guide-check.md', 'utf-8')), timeoutMs: 180_000 } : undefined;
+const most = mostRequests(cases, !!check);
 const limit = Number(option('limit') ?? most);
 const rpm = Number(option('rpm') ?? 10);
 const timeout = Number(option('timeout') ?? 120);
 if (!Number.isInteger(limit) || limit < 1) fail('--limit is a whole number, 1 or more.');
 if (!(rpm > 0)) fail('--rpm is a number above 0.');
 if (!(timeout >= 10 && timeout <= 600)) fail('--timeout is a number of seconds, from 10 to 600.');
-console.log(`Instruction ${instruction.version}. People: ${cases.map((c) => c.id).join(', ')}. Up to ${most} requests; this run's limit is ${limit}.`);
+console.log(`Instruction ${instruction.version}${check ? `, ${check.instruction.version}` : ', without the second check'}. People: ${cases.map((c) => c.id).join(', ')}. Up to ${most} requests; this run's limit is ${limit}.`);
 if (flag('dry')) process.exit(0);
 
 const madeUp = flag('made-up');
@@ -61,6 +64,7 @@ const date = new Date().toLocaleDateString('sv-SE');
 const summary = await runCases(cases, {
   provider: source.provider,
   instruction,
+  ...(check ? { check } : {}),
   howToPlay: set.howToPlay,
   spend: source.spend,
   today: date,
@@ -73,7 +77,7 @@ const summary = await runCases(cases, {
   save: (e) => appendFileSync(join(out, 'exchanges.jsonl'), `${JSON.stringify(e)}\n`),
 });
 
-const meta = { round, model: source.model, instruction: instruction.version, date };
+const meta = { round, model: source.model, instruction: `${instruction.version}${check ? ` with ${check.instruction.version}` : ''}`, date };
 writeFileSync(join(out, 'summary.json'), JSON.stringify({ ...meta, requests: summary.requests, stoppedBecause: summary.stoppedBecause }, null, 1));
 if (cases.some((c) => c.compared)) {
   const pairs = pairsMarkdown(cases, summary, () => Math.random() < 0.5);
