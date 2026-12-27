@@ -20,6 +20,8 @@ export interface OpenConversation {
   draft: string;
   /** The draft now holds something from the exercise. */
   brought: boolean;
+  /** The draft holds words that were spoken, not yet sent. */
+  heard: boolean;
   relay: Relay | null | undefined;
   suggestions: readonly Suggestion[];
   notesOpen: boolean;

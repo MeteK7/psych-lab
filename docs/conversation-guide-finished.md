@@ -10,6 +10,7 @@ At `/lab/guide`, in English and Turkish:
 - **Help and a way to leave quickly,** which work without the AI.
 - **A second check** of every reply before you see it.
 - **The way to the exercises and back,** added on 2026-12-27 without changing the conversation: [From the Guide to an exercise and back](conversation-guide-exercises.md).
+- **Voice, if you want it,** added on 2026-12-27 without changing the conversation: speak a message, and listen to a checked reply. Speech stays on the computer: [local voice](conversation-guide-voice.md).
 
 It runs with instruction draft 11 ([behaviour](conversation-guide-behaviour.md)) and [check 2](conversation-guide-check.md), on `gemini-3.8-flash`.
 
@@ -49,8 +50,8 @@ It runs with instruction draft 11 ([behaviour](conversation-guide-behaviour.md))
 - **What comes on top stays open:** visual, interactive and experiential capabilities. They're built beside the conversation and don't rewrite it.
 
 ## Still required before any real person
-Unchanged, from the [safety page](conversation-guide-safety-summary.md#before-any-real-person):
+From the [safety page](conversation-guide-safety-summary.md#before-any-real-person):
 - an independent professional review of the Guide's replies, and approval of the prepared messages
 - a verified suicide line for Türkiye
-- a decision about the AI provider and privacy
+- what the law requires for privacy. The AI provider is decided: the current Gemini service stays (2026-12-27)
 - a decision about waiting times

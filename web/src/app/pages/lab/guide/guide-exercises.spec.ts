@@ -11,6 +11,7 @@ import { EXIT_TO, GuideVisit, leavingExercise } from '../../../shared/guide-visi
 import type { GuideRequest, Shown } from './guide';
 import { TEXT } from './guide-text';
 import { GuideTransport } from './guide-transport';
+import { VoiceDevice } from './guide-voice-device';
 import { LabGuidePage } from './lab-guide-page';
 
 @Component({ template: 'Elsewhere' })
@@ -43,6 +44,7 @@ describe('Lab: A Conversation Guide and the exercises', () => {
           { path: 'elsewhere', component: Elsewhere },
         ]),
         { provide: AppEnvironment, useValue: { showsDevelopment: () => true, offers: () => true } },
+        { provide: VoiceDevice, useValue: { ready: async () => false } },
         { provide: GuideTransport, useValue: { health: async () => ({ ok: true, left: 50, madeUp: false }), ask: async (r: GuideRequest) => (sent.push(structuredClone(r)), (await answers.shift()) ?? { kind: 'none', why: 'failure' }) } },
       ],
     });

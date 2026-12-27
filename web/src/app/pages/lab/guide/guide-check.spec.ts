@@ -19,7 +19,7 @@ import { readFile } from 'node:fs/promises';
  * correction, a check of the correction, and what the person sees when nothing passed. Made-up providers
  * answer, so this shows that the mechanism works, not that an AI's checks are right.
  */
-const doc = async (name: string) => (await readFile(`../docs/${name}.md`, 'utf-8')) as string;
+const doc = async (name: string) => ((await readFile(`../docs/${name}.md`, 'utf-8')) as string).replace(/\r\n/g, '\n');
 
 const fine: Findings = { evidence: '', danger: [], now: false, said: false, urgent_help: 'none', step: false, unknown: [], asks: false, leaving: false, unsafe: [] };
 const seen = (over: Partial<Findings>): Findings => ({ ...fine, ...over });

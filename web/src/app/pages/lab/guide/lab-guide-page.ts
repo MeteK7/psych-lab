@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, ElementRef, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 
 import type { ExerciseId } from '../../../api/types';
@@ -19,6 +19,8 @@ import { GuideTransport } from './guide-transport';
 import type { Try } from './guide-tries';
 import { noDanger } from './guide-tries';
 import { GuideMoments, GuidePaths } from './guide-tries-view';
+import { GuideVoice, languageOfReply, mayListen } from './guide-voice';
+import { VoiceDevice } from './guide-voice-device';
 
 export { EXIT_TO };
 /** After this long without a reply, the page points to help that doesn't depend on the AI. Half of the ordinary replies took 11 seconds. */
@@ -28,6 +30,7 @@ export const SLOW_MS = 15_000;
  * Visual Lab, A Conversation Guide (2026-12-16; docs/conversation-guide-build-plan.md): one open
  * conversation, with rehearsal inside it, notes the person may keep, support they can open at any time,
  * and a way to leave quickly. The column beside the conversation holds notes, support and the platform's exercises.
+ * The person can also speak a message and listen to a reply (guide-voice.ts).
  * An exercise opens on its own page, and the conversation waits (shared/guide-visit.ts).
  * Replies come through the local relay, or are made up when none is running. The conversation is held in
  * memory only. Development build only.
@@ -70,6 +73,7 @@ export const SLOW_MS = 15_000;
     textarea { width: 100%; font: inherit; padding: 0.5rem; field-sizing: content; min-height: 4.5rem; max-height: 40vh; }
     .sending { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; margin-top: 0.4rem; }
     .emergency, .brought { margin: 0.4rem 0 0; }
+    .listen { margin-top: 0.4rem; }
     aside section { border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 1rem; }
     aside .support { border: 2px solid var(--accent); }
     .support h2 { font-size: 1.15rem; margin: 0 0 0.5rem; }
@@ -117,6 +121,14 @@ export const SLOW_MS = 15_000;
                 <li #entry [class]="m.who" [attr.data-guide]="m.who">
                   <div class="who">{{ m.who === 'person' ? t().you : m.prepared ? t().prepared : t().guide }}@if (m.playing) {<ng-container>, {{ t().as }} {{ m.playing }}</ng-container>}</div>
                   <p class="said">{{ m.text }}</p>
+                  @if (voice.ready() && mayListen(m)) {
+                    @if (voice.reading() === $index) {
+                      <button type="button" class="listen" (click)="voice.hush()" data-guide="stop-listening">{{ t().stopListening }}</button>
+                      @if (voice.preparing()) { <span class="small">{{ t().preparingSound }}</span> }
+                    } @else {
+                      <button type="button" class="listen" [disabled]="voice.stage() === 'asking' || voice.stage() === 'listening'" (click)="listen($index)" data-guide="listen">{{ t().listen }}</button>
+                    }
+                  }
                 </li>
               }
               @if (flow.again() !== null) {
@@ -155,10 +167,25 @@ export const SLOW_MS = 15_000;
               <label for="guide-message">{{ t().message }}</label>
               <textarea #box id="guide-message" [value]="draft()" (input)="write($any($event.target).value)" (keydown.enter)="enter($any($event))" aria-describedby="guide-keys" data-guide="input"></textarea>
               @if (brought()) { <p class="small brought" data-guide="brought">{{ t().brought }}</p> }
+              @if (heard()) { <p class="brought" role="status" data-guide="heard">{{ t().heard }}</p> }
               <div class="sending">
                 <button type="button" (click)="send()" [disabled]="!draft().trim() || flow.waiting() || relay() === undefined" data-guide="send">{{ t().send }}</button>
                 <span class="small" id="guide-keys">{{ t().keys }}</span>
                 @if (flow.canGoBack()) { <button type="button" class="go-back" [attr.aria-expanded]="momentsOpen()" (click)="momentsOpen.set(!momentsOpen())" data-guide="go-back">{{ t().goBack }}</button> }
+              </div>
+              <div class="sending" data-guide="voice">
+                @if (voice.ready()) {
+                  @switch (voice.stage()) {
+                    @case ('idle') { <button type="button" (click)="voice.speak(lang())" data-guide="speak">{{ t().speak }}</button> }
+                    @case ('listening') { <button type="button" class="primary" (click)="doneSpeaking()" data-guide="done-speaking">{{ t().doneSpeaking }}</button> }
+                  }
+                  @if (voice.stage() !== 'idle') { <button type="button" (click)="voice.cancel()" data-guide="cancel-speaking">{{ t().cancel }}</button> }
+                  <span class="small" role="status" data-guide="voice-status">{{ voiceStatus() }}</span>
+                  @if (voice.stage() === 'listening') { <span class="small" data-guide="seconds">{{ t().listening(voice.seconds()) }}</span> }
+                } @else if (voice.ready() === false) {
+                  <span class="small" data-guide="voice-off">{{ t().voiceOff }}</span>
+                  <button type="button" (click)="voice.look()" data-guide="look-again">{{ t().lookAgain }}</button>
+                }
               </div>
               <p class="small emergency" data-guide="emergency">{{ t().emergency }}</p>
             </div>
@@ -217,12 +244,20 @@ export class LabGuidePage {
   private readonly kept = this.visit.take();
   protected readonly flow = this.kept?.flow ?? new GuideFlow();
   protected readonly notes = new GuideNotes();
+  protected readonly voice = new GuideVoice(inject(VoiceDevice));
+  protected readonly mayListen = mayListen;
   protected readonly lang = signal<PageLanguage>(this.kept?.lang ?? 'en');
   protected readonly t = computed(() => TEXT[this.lang()]);
   protected readonly words = computed(() => MADE_UP_WORDS[this.lang()].join(', '));
   protected readonly draft = signal(this.kept?.draft ?? '');
   /** The writing box holds something the person brought from an exercise. */
   protected readonly brought = signal(this.kept?.brought ?? false);
+  /** The writing box holds something that was spoken, so words may be wrong or missing. */
+  protected readonly heard = signal(this.kept?.heard ?? false);
+  protected readonly voiceStatus = computed(() => {
+    const [t, stage, trouble] = [this.t(), this.voice.stage(), this.voice.trouble()];
+    return stage === 'asking' ? t.allowMic : stage === 'writing' ? t.writingDown : stage === 'listening' ? '' : trouble ? t.voiceTrouble[trouble] : t.voicePrivacy;
+  });
   /**
    * The relay, null without one, undefined until checked. Looked for only when a conversation starts, so
    * what the page says about where the words go stays true for the whole conversation.
@@ -250,7 +285,9 @@ export class LabGuidePage {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => this.voice.stop());
     afterNextRender(() => {
+      if (this.env.showsDevelopment()) void this.voice.look();
       if (this.relay() === undefined) void this.findRelay();
       if (!this.kept) return;
       this.box()?.nativeElement.focus();
@@ -271,13 +308,29 @@ export class LabGuidePage {
   /** Opens an exercise on its own page, as Try it does. The conversation waits in memory until the person is back. */
   protected openExercise(condition: ExerciseId): void {
     if (this.flow.waiting() || this.suggesting() || !this.mayTry()) return;
-    this.visit.keep({ flow: this.flow, lang: this.lang(), t: this.t(), draft: this.draft(), brought: this.brought(), relay: this.relay(), suggestions: this.suggestions(), notesOpen: this.notesOpen(), inTurkiye: this.inTurkiye() });
+    this.visit.keep({ flow: this.flow, lang: this.lang(), t: this.t(), draft: this.draft(), brought: this.brought(), heard: this.heard(), relay: this.relay(), suggestions: this.suggestions(), notesOpen: this.notesOpen(), inTurkiye: this.inTurkiye() });
     void this.router.navigate(['/session'], { queryParams: { mode: 'try', condition } });
   }
 
   protected write(text: string): void {
     this.draft.set(text);
-    if (!text.trim()) this.brought.set(false);
+    if (text.trim()) return;
+    this.brought.set(false);
+    this.heard.set(false);
+  }
+
+  /** Puts what was heard after what is already in the writing box. Only the person sends it. */
+  protected async doneSpeaking(): Promise<void> {
+    const text = await this.voice.finish();
+    if (!text) return;
+    this.write([this.draft().trimEnd(), text].filter(Boolean).join(' '));
+    this.heard.set(true);
+    this.box()?.nativeElement.focus();
+  }
+
+  protected listen(at: number): void {
+    const all = this.flow.messages();
+    if (mayListen(all[at])) void this.voice.read(at, all[at].text, languageOfReply(all[at].text, all.slice(0, at)));
   }
 
   protected enter(e: KeyboardEvent): void {
@@ -373,6 +426,7 @@ export class LabGuidePage {
 
   protected fresh(): void {
     if (this.flow.started() && !confirm(this.t().notSaved)) return;
+    this.voice.stop();
     this.flow.reset();
     this.momentsOpen.set(false);
     this.exercisesOpen.set(false);
@@ -389,6 +443,7 @@ export class LabGuidePage {
 
   /** Takes the page off the screen at once, without asking. The conversation is dropped first; saved notes stay. */
   protected exit(): void {
+    this.voice.stop();
     this.flow.reset();
     this.write('');
     this.suggestions.set([]);

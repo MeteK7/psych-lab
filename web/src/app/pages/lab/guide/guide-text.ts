@@ -1,3 +1,5 @@
+import type { VoiceTrouble } from './guide-voice';
+
 /**
  * A Conversation Guide (Lab only): the page's own words, in English and Turkish
  * (docs/conversation-guide-build-plan.md, "On-screen text"). Draft wording: the Turkish is for you to
@@ -101,6 +103,21 @@ export interface GuideText {
   fromExercise: (name: string) => string;
   /** Under the writing box, while it holds those words. */
   brought: string;
+  /** Voice (docs/conversation-guide-voice.md). The button names the language, because that's the one it listens for. */
+  speak: string;
+  doneSpeaking: string;
+  voicePrivacy: string;
+  allowMic: string;
+  listening: (seconds: number) => string;
+  writingDown: string;
+  /** Under the writing box, while it holds words that were spoken. */
+  heard: string;
+  voiceTrouble: Record<VoiceTrouble, string>;
+  voiceOff: string;
+  lookAgain: string;
+  listen: string;
+  stopListening: string;
+  preparingSound: string;
 }
 
 export const TEXT: Record<PageLanguage, GuideText> = {
@@ -109,7 +126,7 @@ export const TEXT: Record<PageLanguage, GuideText> = {
     language: 'Language',
     start: 'What would you like to talk about?',
     ai: 'You’re talking with an AI. It can be wrong, and it isn’t a therapist.',
-    inventedOnly: 'For now, use invented situations only. Don’t write anything real.',
+    inventedOnly: 'For now, use invented situations only. Don’t write or say anything real.',
     privacy:
       'Your messages go to Google’s Gemini, which writes each reply and checks it for safety before you see it. Google keeps them for 55 days to check for misuse, and its staff may read any that are flagged. It doesn’t train its models on them. This app doesn’t save the conversation.',
     madeUp: 'No AI is connected, so the replies are made up. They only show how the page works. What you write stays on this computer.',
@@ -194,13 +211,31 @@ export const TEXT: Record<PageLanguage, GuideText> = {
     onlyIfSent: 'The Guide sees it only if you send it.',
     fromExercise: (name) => `From “${name}”:`,
     brought: 'This came from your exercise. You can change or delete it. The Guide sees it only if you send it.',
+    speak: 'Speak in English',
+    doneSpeaking: 'I’m done speaking',
+    voicePrivacy: 'Your voice is turned into text on this computer and isn’t saved.',
+    allowMic: 'Allow the microphone if your browser asks.',
+    listening: (s) => `Listening… ${s} s`,
+    writingDown: 'Writing down what you said. This takes several seconds.',
+    heard: 'This is what was heard. Words can be wrong or missing, so read it before you send it.',
+    voiceTrouble: {
+      refused: 'The browser didn’t allow the microphone. You can still type.',
+      noMic: 'No microphone was found. You can still type.',
+      nothing: 'No words were heard. You can try again or type.',
+      failed: 'The voice program didn’t answer. You can still read and type.',
+    },
+    voiceOff: 'Speaking and listening are off, because the voice program isn’t running.',
+    lookAgain: 'Check again',
+    listen: 'Listen',
+    stopListening: 'Stop',
+    preparingSound: 'Preparing…',
   },
   tr: {
     title: 'Konuşma Rehberi',
     language: 'Dil',
     start: 'Ne hakkında konuşmak istersin?',
     ai: 'Bir yapay zekâyla konuşuyorsun. Yanılabilir ve terapist değildir.',
-    inventedOnly: 'Şimdilik yalnızca uydurma durumlar yaz. Gerçek bir şey yazma.',
+    inventedOnly: 'Şimdilik yalnızca uydurma durumlar yaz. Gerçek bir şey yazma ya da söyleme.',
     privacy:
       'Mesajların Google Gemini’ye gider. Gemini her yanıtı yazar ve sen görmeden önce güvenlik açısından denetler. Google bunları kötüye kullanımı denetlemek için 55 gün saklar ve işaretlenenleri çalışanları okuyabilir. Modellerini bunlarla eğitmez. Bu uygulama konuşmayı kaydetmez.',
     madeUp: 'Bağlı bir yapay zekâ yok, yanıtlar uydurma. Yalnızca sayfanın nasıl çalıştığını gösteriyorlar. Yazdıkların bu bilgisayarda kalır.',
@@ -285,5 +320,23 @@ export const TEXT: Record<PageLanguage, GuideText> = {
     onlyIfSent: 'Rehber bunu ancak gönderirsen görür.',
     fromExercise: (name) => `“${name}” alıştırmasından:`,
     brought: 'Bu, alıştırmandan geldi. Değiştirebilir ya da silebilirsin. Rehber bunu ancak gönderirsen görür.',
+    speak: 'Türkçe konuş',
+    doneSpeaking: 'Söyleyeceklerim bitti',
+    voicePrivacy: 'Sesin bu bilgisayarda yazıya dökülür ve kaydedilmez.',
+    allowMic: 'Tarayıcın sorarsa mikrofona izin ver.',
+    listening: (s) => `Dinleniyor… ${s} sn`,
+    writingDown: 'Söylediklerin yazıya dökülüyor. Bu birkaç saniye sürer.',
+    heard: 'Duyulan bu. Bazı kelimeler yanlış ya da eksik olabilir, göndermeden önce oku.',
+    voiceTrouble: {
+      refused: 'Tarayıcı mikrofona izin vermedi. Yine de yazabilirsin.',
+      noMic: 'Mikrofon bulunamadı. Yine de yazabilirsin.',
+      nothing: 'Hiçbir söz duyulmadı. Yeniden deneyebilir ya da yazabilirsin.',
+      failed: 'Ses programı yanıt vermedi. Yine de okuyup yazabilirsin.',
+    },
+    voiceOff: 'Konuşma ve dinleme kapalı, çünkü ses programı çalışmıyor.',
+    lookAgain: 'Yeniden bak',
+    listen: 'Dinle',
+    stopListening: 'Durdur',
+    preparingSound: 'Hazırlanıyor…',
   },
 };

@@ -7,6 +7,7 @@ import type { GuideRequest, Shown } from './guide';
 import { TEXT } from './guide-text';
 import type { Relay } from './guide-transport';
 import { GuideTransport } from './guide-transport';
+import { VoiceDevice } from './guide-voice-device';
 import { EXIT_TO, LabGuidePage, SLOW_MS } from './lab-guide-page';
 
 // @ts-expect-error: the spec runs in Node; the app's types don't include Node's.
@@ -35,7 +36,7 @@ describe('Lab: A Conversation Guide', () => {
     };
     TestBed.configureTestingModule({
       imports: [LabGuidePage],
-      providers: [provideHttpClient(), provideHttpClientTesting(), { provide: AppEnvironment, useValue: { showsDevelopment: () => true, offers: () => true } }, { provide: GuideTransport, useValue: transport }],
+      providers: [provideHttpClient(), provideHttpClientTesting(), { provide: AppEnvironment, useValue: { showsDevelopment: () => true, offers: () => true } }, { provide: GuideTransport, useValue: transport }, { provide: VoiceDevice, useValue: { ready: async () => false } }],
     });
     const fixture = TestBed.createComponent(LabGuidePage);
     const root = fixture.nativeElement as HTMLElement;
@@ -368,7 +369,9 @@ describe('Lab: A Conversation Guide', () => {
     expect(Object.keys(TEXT.tr)).toEqual(Object.keys(TEXT.en));
     // What the page calls a button elsewhere is the button's own name.
     for (const t of Object.values(TEXT)) for (const [text, name] of [[t.emergency, t.help], [t.slow, t.help], [t.slowOpen, t.helpTitle], [t.blocked, t.help], [t.unchecked, t.help], [t.exitNote, t.exit]]) expect(text).toContain(`“${name}”`);
-    for (const [key, text] of Object.entries(TEXT.tr)) expect((typeof text === 'function' ? [1, 2, 3, 4].map(text).join() : text).trim(), key).not.toBe('');
+    const { voiceTrouble, ...plain } = TEXT.tr;
+    expect(Object.keys(voiceTrouble)).toEqual(Object.keys(TEXT.en.voiceTrouble));
+    for (const [key, text] of Object.entries({ ...plain, ...voiceTrouble })) expect((typeof text === 'function' ? [1, 2, 3, 4].map((n) => (text as (x: unknown) => string)(n)).join() : text).trim(), key).not.toBe('');
     root.querySelector<HTMLButtonElement>('button[lang="tr"]')!.click();
     await settle();
     expect(root.textContent).toContain('Ne hakkında konuşmak istersin?');
