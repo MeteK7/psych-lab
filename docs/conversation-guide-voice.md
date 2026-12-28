@@ -79,13 +79,20 @@ EMA Lightning's very first sentence took 40 seconds, and 0.8 seconds in the next
 **Turkish voice since 2026-12-28: Supertonic 3's man 5 (`M5`),** chosen by the user by ear, in place of EMA Lightning's single, light voice.
 
 - **Measured:** about 80 to 100 Hz on short and long sentences (EMA: about 245). Speech is ready 1.3 to 2.7 times faster than it is spoken. With Kokoro, the voice program holds about 0.9 GB, and Whisper about 0.45 GB more.
-- **Settings:** speed 1.0625 (the pace of the clip that was chosen), 8 steps, and always the same reading (seed 5), so a sentence sounds the same each time. The numbers are put into words first, as with EMA.
+- **Settings:** speed 1.28 (1.0625 until the evening of 2026-12-28), 8 steps, and always the same reading (seed 5), so a sentence sounds the same each time. The numbers are put into words first, as with EMA.
 - **Safety messages:** he read all seven, and Whisper heard almost every word. It often lost the ending in "112'yi ara ya da", with EMA too. In other readings "ihtiyacın var" (you need) sounded like "ihtiyacım var" (I need); reading 5 was the only one of five where it didn't. A few other endings were still misheard, so a Turkish speaker should listen to all seven before real people use the Guide.
 - **Files:** `voice/local/models/supertonic`, from `supertone-oss-archive/supertonic-3` on Hugging Face, revision `aafc6e32416a594460b32413efc49d7fe4ce6d46` (the four `onnx` models, `tts.json`, `unicode_indexer.json`, `M5.json`), about 400 MB.
 - **Licence:** the model is free under OpenRAIL-M, commercial use included, with rules: say that the voice is machine-made, no medical advice, no exploiting vulnerable people, and pass the rules on with the model. This belongs to the open legal question. The Python package is MIT.
 - **Its makers have stopped developing it.** The files here keep working. EMA Lightning stays installed, to go back to.
 
 New, better voices can be looked at later, for both languages.
+
+**Pauses between sentences, shortened 2026-12-28:** the user found them too long. The page plays each sentence as its own sound, and two things added up between them: the voices' own silence (about 1 second with man 5, up to 0.65 with Onyx) and waiting for the next sentence (up to 0.8 and 2.4 seconds, with the computer busy and 0.6 GB of memory free). Now the voice program leaves 0.3 seconds between sentences (`close_cut`), and the page has the rest of a reply made while it plays, still one sentence at a time, instead of only the next one. If making a sentence takes longer than saying it, there can still be a wait.
+
+**Faster, chosen by the user by ear 2026-12-28:** man 5 from 1.0625 to 1.28, Onyx from 1.0 to 1.2.
+
+- **English:** Whisper heard all 31 sentences of the safety messages correctly at 1.2, except "this screen" as "the screen".
+- **Turkish:** at 1.28 man 5 swallows endings. Of the seven sentences Whisper misheard most, it got none right at 1.28, and four at 1.17 and at 1.0625. "Tek başına araya girme" (don't step in alone) became "araya gir" (step in), and "ihtiyacın var" became "ihtiyacım var"; neither happened at 1.17. Other readings (seeds 1 and 4) lost endings too, and trimming the silence isn't the cause. The user was told this, was given three of the sentences at both speeds, and kept 1.28. The safety messages aren't read aloud; before they are, these endings need checking again at this speed.
 
 ## What follows
 - **The Guide uses the small model.** The large one is too slow on this computer. It stays on the disk, unused.

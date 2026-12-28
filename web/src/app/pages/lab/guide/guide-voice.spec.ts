@@ -167,13 +167,36 @@ describe('Lab: A Conversation Guide, voice', () => {
     expect(p.q('listen')).not.toBeNull();
   });
 
-  it('reads a reply aloud sentence by sentence, only when asked, making the next while one plays', async () => {
+  it('reads a reply aloud sentence by sentence, only when asked, making the rest while one plays', async () => {
     const p = await mount([reply('That is one. That is number two!')]);
     await p.say('Hello.');
     expect(p.did).toEqual([]);
     await p.click('listen');
-    expect(p.did).toEqual(['make en: That is one.', 'make en: That is number two!', 'play 12', 'play 19']);
+    await p.settle();
+    expect(p.did.filter((d) => d.startsWith('make'))).toEqual(['make en: That is one.', 'make en: That is number two!']);
+    expect(p.did.filter((d) => d.startsWith('play'))).toEqual(['play 12', 'play 19']);
     expect(p.q('listen')).not.toBeNull();
+  });
+
+  it('makes the sentences one at a time and in order, and no more once it is stopped', async () => {
+    const making: { text: string; done: (v: Blob) => void }[] = [];
+    const p = await mount([reply('One. Two. Three. Four.')], {
+      say: (text: string) => new Promise<Blob>((done) => making.push({ text, done })),
+      play: (_: Blob, s: AbortSignal) => new Promise<void>((done) => s.addEventListener('abort', () => done())),
+    });
+    await p.say('Hello.');
+    await p.click('listen');
+    expect(making.map((m) => m.text)).toEqual(['One.']);
+    making[0].done(new Blob());
+    await p.settle();
+    making[1].done(new Blob());
+    await p.settle();
+    // "One." is still playing.
+    expect(making.map((m) => m.text)).toEqual(['One.', 'Two.', 'Three.']);
+    await p.click('stop-listening');
+    making[2].done(new Blob());
+    await p.settle();
+    expect(making.length).toBe(3);
   });
 
   it('never offers to read a prepared safety message or the person’s own words', async () => {
@@ -198,7 +221,6 @@ describe('Lab: A Conversation Guide, voice', () => {
       await p.click(how);
       expect(signal.aborted, how).toBe(true);
       expect(p.q('stop-listening')).toBeNull();
-      expect(p.did.filter((d) => d.startsWith('make')).length).toBe(2);
     }
   });
 

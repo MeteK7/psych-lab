@@ -125,21 +125,23 @@ export class GuideVoice {
     this.trouble.set(null);
     const sound = (this.sound = new AbortController());
     const all = sentencesOf(text);
-    const make = (k: number) => {
-      const made = k < all.length ? this.device.say(all[k], lang, sound.signal) : undefined;
+    // Each is made as soon as the one before is ready, so a slow one later on is less often waited for. One at
+    // a time: when the person stops the reply, at most one is made for nothing.
+    let last: Promise<unknown> = Promise.resolve();
+    const made = all.slice(from).map((s) => {
+      const one = last.then(() => (sound.signal.throwIfAborted(), this.device.say(s, lang, sound.signal)));
       // Awaited later: a failure before then isn't an unhandled one.
-      made?.catch(() => undefined);
-      return made;
-    };
+      one.catch(() => undefined);
+      last = one;
+      return one;
+    });
     this.reading.set(at);
     this.preparing.set(true);
     this.sentence.set(from);
     try {
-      let next = make(from);
-      for (let k = from; next; k++) {
-        const now = await next;
+      for (let k = from; k < all.length; k++) {
+        const now = await made[k - from];
         if (sound.signal.aborted) return 'stopped';
-        next = make(k + 1);
         this.preparing.set(false);
         this.sentence.set(k);
         await this.device.play(now, sound.signal, (level) => this.loud.set(level));
