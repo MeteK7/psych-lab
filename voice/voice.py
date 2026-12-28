@@ -1,9 +1,11 @@
 """The Conversation Guide's voice (docs/conversation-guide-voice.md): speech to text with Whisper's small
-model, Turkish speech with EMA Lightning, English speech with Kokoro.
+model, Turkish speech with Supertonic, English speech with Kokoro, and Silero to tell when someone is
+speaking.
 
 It runs on this computer only and never uses the network: it listens on 127.0.0.1, answers only the
 development server's own page, keeps sound and text in memory only, and logs neither. It knows nothing
-about the Guide: the page sends it a recording and gets text, or sends it a sentence and gets sound.
+about the Guide: the page sends it a recording and gets text, sends it a sentence and gets sound, or
+sends it the last moment of sound and gets how likely it is that someone is speaking.
 
   voice/local/venv/Scripts/python.exe voice/voice.py       (stop it with Ctrl+C)
 """
@@ -17,17 +19,18 @@ import time
 import urllib.request
 import uuid
 import wave
+from collections import OrderedDict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-os.environ['HF_HUB_OFFLINE'] = '1'  # before EMA Lightning is imported: its files are already here
+os.environ['HF_HUB_OFFLINE'] = '1'  # before Supertonic is imported: its files are already here
 
 import numpy as np  # noqa: E402
 
 LOCAL = Path(__file__).resolve().parent / 'local'
 MODELS = LOCAL / 'models'
-PORT = 8141
-WHISPER_PORT = 8142
+PORT = int(os.environ.get('VOICE_PORT', 8141))  # another port is only for trying out a second copy
+WHISPER_PORT = PORT + 1
 PAGES = ('http://localhost:4310', 'http://127.0.0.1:4310')
 HOSTS = (f'127.0.0.1:{PORT}', f'localhost:{PORT}')
 LANGUAGES = ('en', 'tr')
@@ -67,23 +70,41 @@ def hear(wav: bytes, lang: str) -> str:
 
 class Voices:
     def __init__(self) -> None:
-        import ema_lightning.api as ema
         from kokoro_onnx import Kokoro
+        from normalizer_tr import Normalizer
+        from supertonic import TTS
 
-        ema.hf_hub_download = lambda _repo, name, **_: str(MODELS / 'ema' / name)  # the files on this computer
-        self.tr = ema.EMA(device='cpu')
+        self.tr = TTS(model_dir=MODELS / 'supertonic', auto_download=False, intra_op_num_threads=4)
+        self.man5 = self.tr.get_voice_style('M5')
+        self.numbers = Normalizer()
         self.en = Kokoro(str(MODELS / 'kokoro' / 'kokoro-v1.0.onnx'), str(MODELS / 'kokoro' / 'voices-v1.0.bin'))
+        # Kokoro has a style for every length of text, and Santa's for short ones are far higher and lighter. A reply is
+        # spoken sentence by sentence, so every sentence gets the style of a few sentences together and he stays the same.
+        santa = self.en.get_voice_style('am_santa')
+        self.santa = np.repeat(santa[174:175], len(santa), axis=0)
         self.lock = threading.Lock()  # one sentence at a time: two would slow each other down
         self.say('Merhaba.', 'tr')  # the first sentence is the slow one, so nobody has to wait for it
         self.say('Hello.', 'en')
 
+    def turkish(self, text: str) -> str:
+        """The text with its numbers and times in words, without signs Supertonic can't say: it refuses the whole
+        sentence for one of them."""
+        try:
+            text = self.numbers.normalize(text, ambiguity_policy='fallback').normalized_text
+        except Exception:  # better the text as it's written than no voice
+            pass
+        unknown = self.tr.model.text_processor.validate_text(text)[1]
+        return text.translate({ord(c): ' ' for c in unknown})
+
     def say(self, text: str, lang: str) -> bytes:
         with self.lock:
             if lang == 'tr':
-                speech = self.tr.say(text, seed=1)
-                samples, rate = speech.audio, speech.sample_rate
+                # Each number is another reading of the same words. 5 was the clearest of five in the safety messages.
+                np.random.seed(5)
+                sound, _ = self.tr.synthesize(self.turkish(text), self.man5, speed=1.0625, lang='tr')  # the pace that was chosen
+                samples, rate = sound.squeeze(), self.tr.sample_rate
             else:
-                samples, rate = self.en.create(text, voice='af_heart', speed=1.0, lang='en-us')
+                samples, rate = self.en.create(text, voice=self.santa, speed=1.0, lang='en-us')
         out = io.BytesIO()
         with wave.open(out, 'wb') as w:
             w.setnchannels(1)
@@ -93,14 +114,47 @@ class Voices:
         return out.getvalue()
 
 
+class Ears:
+    """Silero: for each 32 ms of sound, how likely it is that someone is speaking. It holds no sound, only
+    Silero's own short memory of each stream."""
+
+    WINDOW = 512
+    STREAMS = 4  # a page has one; the oldest is forgotten
+
+    def __init__(self) -> None:
+        import onnxruntime as ort
+
+        options = ort.SessionOptions()
+        options.intra_op_num_threads = options.inter_op_num_threads = 1
+        self.model = ort.InferenceSession(str(MODELS / 'silero' / 'silero_vad.onnx'), options, providers=['CPUExecutionProvider'])
+        self.streams: OrderedDict[str, tuple[np.ndarray, np.ndarray]] = OrderedDict()
+        self.lock = threading.Lock()
+
+    def speech(self, stream: str, pcm: bytes) -> list[float]:
+        sound = np.frombuffer(pcm, '<i2').astype(np.float32) / 32768
+        with self.lock:
+            state, before = self.streams.pop(stream, (np.zeros((2, 1, 128), np.float32), np.zeros(64, np.float32)))
+            likely = []
+            for window in sound.reshape(-1, self.WINDOW):
+                p, state = self.model.run(None, {'input': np.concatenate([before, window])[None], 'state': state, 'sr': np.array(16_000, np.int64)})
+                before = window[-64:]
+                likely.append(round(float(p[0, 0]), 3))
+            self.streams[stream] = (state, before)
+            while len(self.streams) > self.STREAMS:
+                self.streams.popitem(last=False)
+        return likely
+
+
 class Server(ThreadingHTTPServer):
     allow_reuse_address = False  # on Windows, reusing would let a second copy start unnoticed
     daemon_threads = True
     voices: Voices
+    ears: Ears
 
 
 class Handler(BaseHTTPRequestHandler):
     server: Server
+    protocol_version = 'HTTP/1.1'  # one connection for the many small pieces of a conversation
 
     def log_message(self, *_) -> None:  # nothing is logged
         pass
@@ -112,8 +166,11 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('Content-Type', kind)
             self.send_header('Content-Length', str(len(body)))
             self.send_header('Cache-Control', 'no-store')
+            if status >= 400:  # what was sent may not have been read
+                self.send_header('Connection', 'close')
+                self.close_connection = True
             if origin in PAGES:
-                for k, v in (('Origin', origin), ('Methods', 'GET, POST'), ('Headers', 'Content-Type')):
+                for k, v in (('Origin', origin), ('Methods', 'GET, POST'), ('Headers', 'Content-Type'), ('Max-Age', '600')):
                     self.send_header(f'Access-Control-Allow-{k}', v)
                 self.send_header('Vary', 'Origin')
             self.end_headers()
@@ -136,6 +193,8 @@ class Handler(BaseHTTPRequestHandler):
         if not self.allowed():
             return self.reply(403)
         what, _, lang = self.path.strip('/').partition('/')
+        if what == 'listen':
+            return self.listen(lang)
         size = int(self.headers.get('Content-Length') or 0)
         if what not in ('hear', 'say') or lang not in LANGUAGES or not 0 < size <= MAX_BODY:
             return self.reply(400)
@@ -151,6 +210,12 @@ class Handler(BaseHTTPRequestHandler):
             print(f'{what} failed: {type(e).__name__}', flush=True)
             self.reply(500)
 
+    def listen(self, stream: str) -> None:
+        size = int(self.headers.get('Content-Length') or 0)
+        if not re.fullmatch(r'[\w-]{1,40}', stream) or not 0 < size <= 2_000_000 or size % (Ears.WINDOW * 2):
+            return self.reply(400)
+        self.reply(200, json.dumps({'speech': self.server.ears.speech(stream, self.rfile.read(size))}).encode())
+
 
 def main() -> None:
     try:
@@ -162,6 +227,7 @@ def main() -> None:
     try:
         print('Starting the voice program. This takes up to a minute.', flush=True)
         whisper = start_whisper()
+        server.ears = Ears()
         server.voices = Voices()
         print('Ready. It keeps nothing and logs no text. Stop it with Ctrl+C.', flush=True)
         server.serve_forever()

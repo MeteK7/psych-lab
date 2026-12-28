@@ -7,8 +7,17 @@ import type { Recording, VoiceDevice } from './guide-voice-device';
 
 export type VoiceTrouble = 'refused' | 'noMic' | 'nothing' | 'failed';
 
-/** A reply in sentences, so the first can be heard while the next is being made. */
-export const sentencesOf = (text: string): string[] => text.split(/(?<=[.?!…]["”’)]*)\s+|\n+/).map((s) => s.trim()).filter((s) => /[\p{L}\p{N}]/u.test(s));
+/** A reply in pieces that together are the whole text: a sentence with its number, or what stands between two (-1). */
+export function piecesOf(text: string): { text: string; n: number }[] {
+  let n = 0;
+  return text
+    .split(/((?<=[.?!…]["”’)]*)\s+|\n+)/)
+    .filter(Boolean)
+    .map((s) => ({ text: s, n: /[\p{L}\p{N}]/u.test(s) ? n++ : -1 }));
+}
+
+/** Its sentences, so the first can be heard while the next is being made. */
+export const sentencesOf = (text: string): string[] => piecesOf(text).filter((p) => p.n >= 0).map((p) => p.text.trim());
 
 const ENGLISH = /\b(the|you|your|and|to|is|it|that|of|in|a|i|what|for|with)\b/gi;
 const TURKISH = /[çğıöşüâ]|(?<!\p{L})(bir|ve|bu|ne|de|da|mi|sen|ben|o|ama|var|yok|daha)(?!\p{L})/giu;
@@ -37,6 +46,9 @@ export class GuideVoice {
   /** The reply being read aloud, by its place in the conversation, and whether its sound is still being made. */
   readonly reading = signal<number | null>(null);
   readonly preparing = signal(false);
+  /** The sentence being heard, and how loud the voice is now. */
+  readonly sentence = signal(0);
+  readonly loud = signal(0);
 
   private turn?: AbortController;
   private recording?: Recording;
@@ -106,9 +118,10 @@ export class GuideVoice {
     this.stage.set('idle');
   }
 
-  async read(at: number, text: string, lang: PageLanguage): Promise<void> {
+  /** Reads a reply aloud, from its first sentence or a later one. Says whether it got to the end. */
+  async read(at: number, text: string, lang: PageLanguage, from = 0): Promise<'done' | 'stopped' | 'failed'> {
     this.hush();
-    if (this.stage() === 'asking' || this.stage() === 'listening') return;
+    if (this.stage() === 'asking' || this.stage() === 'listening') return 'stopped';
     this.trouble.set(null);
     const sound = (this.sound = new AbortController());
     const all = sentencesOf(text);
@@ -120,18 +133,23 @@ export class GuideVoice {
     };
     this.reading.set(at);
     this.preparing.set(true);
+    this.sentence.set(from);
     try {
-      let next = make(0);
-      for (let k = 1; next; k++) {
+      let next = make(from);
+      for (let k = from; next; k++) {
         const now = await next;
-        if (sound.signal.aborted) return;
-        next = make(k);
+        if (sound.signal.aborted) return 'stopped';
+        next = make(k + 1);
         this.preparing.set(false);
-        await this.device.play(now, sound.signal);
-        if (sound.signal.aborted) return;
+        this.sentence.set(k);
+        await this.device.play(now, sound.signal, (level) => this.loud.set(level));
+        if (sound.signal.aborted) return 'stopped';
       }
+      return 'done';
     } catch {
-      if (!sound.signal.aborted) this.failed();
+      if (sound.signal.aborted) return 'stopped';
+      this.failed();
+      return 'failed';
     } finally {
       if (this.sound === sound) this.hush();
     }
@@ -143,6 +161,7 @@ export class GuideVoice {
     this.sound = undefined;
     this.reading.set(null);
     this.preparing.set(false);
+    this.loud.set(0);
   }
 
   /** Microphone and sound both off, at once. */

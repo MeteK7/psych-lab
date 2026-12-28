@@ -12,7 +12,7 @@ import { VoiceDevice, wavOf } from './guide-voice-device';
 import { LabGuidePage } from './lab-guide-page';
 
 /**
- * A Conversation Guide, voice (docs/conversation-guide-voice.md): speaking only fills the writing box,
+ * A Conversation Guide, voice while writing (docs/conversation-guide-voice.md): speaking only fills the writing box,
  * only checked replies can be heard, everything still works without voice, and nothing keeps listening or
  * talking after the person stops or leaves. A fake microphone, loudspeaker and voice program are used.
  */
@@ -72,6 +72,7 @@ describe('Lab: A Conversation Guide, voice', () => {
       await click('send');
     };
     await settle();
+    await click('mode-write');
     return { fixture, root, q, settle, click, type, box, say, sent, did };
   }
 
