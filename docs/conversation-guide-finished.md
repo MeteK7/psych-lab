@@ -11,6 +11,7 @@ At `/lab/guide`, in English and Turkish:
 - **A second check** of every reply before you see it.
 - **The way to the exercises and back,** added on 2026-12-27 without changing the conversation: [From the Guide to an exercise and back](conversation-guide-exercises.md).
 - **Voice, if you want it,** added on 2026-12-27 without changing the conversation: speak a message, and listen to a checked reply. Speech stays on the computer: [local voice](conversation-guide-voice.md).
+- **A spoken conversation,** the page's first mode since 2026-12-27: you press once and talk, turn by turn. The conversation and its check are the same: [Talking with the Guide](conversation-guide-talking-proposal.md).
 
 It runs with instruction draft 11 ([behaviour](conversation-guide-behaviour.md)) and [check 2](conversation-guide-check.md), on `gemini-3.8-flash`.
 
