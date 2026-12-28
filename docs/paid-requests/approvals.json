@@ -240,6 +240,28 @@
         }
       },
       "note": "Invented situations only. For the relay, not for the test scripts. A repeat after a page fault counts towards the same 100. Ends on 31 December because the price doubles on 1 January. Trial done and closed 2026-12-28: 10 requests, about $0.03."
+    },
+    {
+      "id": "guide-talk-1",
+      "date": "2026-12-28",
+      "approvedBy": "project owner",
+      "purpose": "A Conversation Guide: the project owner's own conversations on the Lab page, with invented situations, through web/scripts/guide/relay.mts, with instruction draft 11 and check 2. Ongoing use, not a trial.",
+      "words": "Yes (2026-12-28, to: \"Do you approve up to 800 paid Gemini requests and $5 in total, until 31 January 2027, for your own conversations with the Guide using invented situations?\")",
+      "models": [
+        "gemini-3.8-flash"
+      ],
+      "maxRequests": 800,
+      "ceilingUsd": 5,
+      "status": "open",
+      "until": "2027-01-31",
+      "prices": {
+        "gemini-3.8-flash": {
+          "inPerM": 1.5,
+          "outPerM": 7.5,
+          "checked": "2026-12-20: $0.75 input, $3.75 output (thinking included) per 1M tokens through 31 December 2026; $1.50 and $7.50 from 1 January 2027 (aistudio.google.com/docs/pricing, Standard)"
+        }
+      },
+      "note": "Invented situations only. For the relay, not for the test scripts. The 2027 price is used from the start, so requests in December 2026 are counted at twice their real cost and the $5 can't be passed when the price doubles."
     }
   ]
 }
