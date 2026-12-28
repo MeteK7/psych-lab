@@ -78,10 +78,6 @@ class Voices:
         self.man5 = self.tr.get_voice_style('M5')
         self.numbers = Normalizer()
         self.en = Kokoro(str(MODELS / 'kokoro' / 'kokoro-v1.0.onnx'), str(MODELS / 'kokoro' / 'voices-v1.0.bin'))
-        # Kokoro has a style for every length of text, and Santa's for short ones are far higher and lighter. A reply is
-        # spoken sentence by sentence, so every sentence gets the style of a few sentences together and he stays the same.
-        santa = self.en.get_voice_style('am_santa')
-        self.santa = np.repeat(santa[174:175], len(santa), axis=0)
         self.lock = threading.Lock()  # one sentence at a time: two would slow each other down
         self.say('Merhaba.', 'tr')  # the first sentence is the slow one, so nobody has to wait for it
         self.say('Hello.', 'en')
@@ -104,7 +100,8 @@ class Voices:
                 sound, _ = self.tr.synthesize(self.turkish(text), self.man5, speed=1.0625, lang='tr')  # the pace that was chosen
                 samples, rate = sound.squeeze(), self.tr.sample_rate
             else:
-                samples, rate = self.en.create(text, voice=self.santa, speed=1.0, lang='en-us')
+                text = re.sub('Türkiye', 'Turkeeya', text, flags=re.I)  # as it's said: Kokoro says "Türkiye" so that nobody would know it
+                samples, rate = self.en.create(text, voice='am_onyx', speed=1.0, lang='en-us')
         out = io.BytesIO()
         with wave.open(out, 'wb') as w:
             w.setnchannels(1)

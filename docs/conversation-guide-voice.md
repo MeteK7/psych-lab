@@ -74,9 +74,7 @@ So the person always reads and corrects the text before sending it.
 
 EMA Lightning's very first sentence took 40 seconds, and 0.8 seconds in the next run. The cause isn't known. The voice program makes one sentence in each language when it starts, before anyone waits for it.
 
-**English voice since 2026-12-28: Kokoro's `am_santa`,** chosen by the user by ear; the table above was measured with `af_heart`. It makes speech about 1.3 to 1.8 times faster than it is spoken, except for very short sentences.
-
-Kokoro has a style for every length of text, and Santa's change a lot: "I'm here." came out at about 300 Hz, against 146 Hz for the sample that was chosen. The Guide speaks one sentence at a time, so the voice program gives every sentence the style of that longer sample (174). Ten sentences, from "Okay." to 9 seconds long, then stayed between 142 and 167 Hz, and Whisper heard every word.
+**English voice since 2026-12-28: Kokoro's `am_onyx`,** chosen by the user by ear from 285 free English voices, in place of `am_santa`, which was used for part of that day; the table above was measured with `af_heart`. He stays at about 87 to 94 Hz from "I'm here." to a reply of several sentences. If Santa is ever used again: Kokoro has a style for every length of text, and Santa's short ones are far higher (about 300 Hz against 146), so he needs one fixed style (174). Kokoro says "Türkiye" so that nobody would recognise it, and a safety message uses the word, so the voice program gives it "Turkeeya" to say. The text on the page doesn't change.
 
 **Turkish voice since 2026-12-28: Supertonic 3's man 5 (`M5`),** chosen by the user by ear, in place of EMA Lightning's single, light voice.
 
