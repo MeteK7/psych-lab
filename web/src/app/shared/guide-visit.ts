@@ -22,6 +22,8 @@ export interface OpenConversation {
   brought: boolean;
   /** The draft holds words that were spoken, not yet sent. */
   heard: boolean;
+  /** They were talking rather than writing. The microphone is off until they ask for it again. */
+  talk: boolean;
   relay: Relay | null | undefined;
   suggestions: readonly Suggestion[];
   notesOpen: boolean;

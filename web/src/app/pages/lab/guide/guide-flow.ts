@@ -67,18 +67,20 @@ export class GuideFlow {
     return { req: { task: 'reply', messages: [...this.messages()], notes: [...notes] }, round: this.round };
   }
 
-  receive(shown: Shown, round: number): void {
-    if (round !== this.round || !this.waiting()) return;
+  /** False when it came too late to be shown. */
+  receive(shown: Shown, round: number): boolean {
+    if (round !== this.round || !this.waiting()) return false;
     this.waiting.set(false);
     if (shown.kind === 'reply') {
       this.messages.update((m) => [...m, { who: 'guide', text: shown.text, ...(shown.playing ? { playing: shown.playing } : {}), ...(shown.support ? { support: true } : {}), ...(shown.danger ? { danger: shown.danger } : {}), ...(shown.prepared ? { prepared: true } : {}) }]);
       this.stopped.set(false);
       if (shown.support) this.supportOpen.set(true);
-      return;
+      return true;
     }
     const why = shown.kind === 'none' ? shown.why : 'failure';
     this.problem.set(why);
     if (why === 'blocked') this.markLast(true);
+    return true;
   }
 
   /** Trying again sends a blocked message as it was written. */

@@ -74,6 +74,8 @@ export interface GuideText {
   suggest: string;
   suggesting: string;
   suggested: string;
+  /** Above something they want to keep while notes are off. */
+  turnOnToSave: string;
   noSuggestions: string;
   suggestFailed: string;
   said: string;
@@ -118,6 +120,35 @@ export interface GuideText {
   listen: string;
   stopListening: string;
   preparingSound: string;
+  /** A spoken conversation (docs/conversation-guide-talking-proposal.md): the two modes, and what the screen says at each moment. */
+  talk: string;
+  type: string;
+  mode: string;
+  startTalking: string;
+  micStaysOn: string;
+  gettingReady: string;
+  takeYourTime: string;
+  writingWords: string;
+  willBeSent: string;
+  whenReady: string;
+  saidMeanwhile: string;
+  maybeEcho: string;
+  goOnReading: string;
+  discard: string;
+  correct: string;
+  whileEditing: string;
+  toInterrupt: string;
+  toInterruptKey: string;
+  interrupt: string;
+  pause: string;
+  goOn: string;
+  paused: string;
+  quietOff: string;
+  lookOff: string;
+  look: string;
+  unclearWords: string;
+  sendMyself: string;
+  talkFailed: string;
 }
 
 export const TEXT: Record<PageLanguage, GuideText> = {
@@ -130,7 +161,7 @@ export const TEXT: Record<PageLanguage, GuideText> = {
     privacy:
       'Your messages go to Google’s Gemini, which writes each reply and checks it for safety before you see it. Google keeps them for 55 days to check for misuse, and its staff may read any that are flagged. It doesn’t train its models on them. This app doesn’t save the conversation.',
     madeUp: 'No AI is connected, so the replies are made up. They only show how the page works. What you write stays on this computer.',
-    madeUpWords: 'To see its other states, write one of these words:',
+    madeUpWords: 'To see its other states, use one of these words:',
     message: 'Your message',
     send: 'Send',
     keys: 'Enter sends. Shift+Enter starts a new line.',
@@ -186,6 +217,7 @@ export const TEXT: Record<PageLanguage, GuideText> = {
     suggest: 'Suggest notes from this conversation',
     suggesting: 'Looking for notes…',
     suggested: 'Suggestions. Nothing is saved until you save it.',
+    turnOnToSave: 'To save this, turn on notes first:',
     noSuggestions: 'Nothing to suggest from this conversation.',
     suggestFailed: 'No suggestions came this time.',
     said: 'What I said or what happened',
@@ -229,17 +261,45 @@ export const TEXT: Record<PageLanguage, GuideText> = {
     listen: 'Listen',
     stopListening: 'Stop',
     preparingSound: 'Preparing…',
+    talk: 'Talk',
+    type: 'Write',
+    mode: 'How you talk with the Guide',
+    startTalking: 'Start talking',
+    micStaysOn: 'The microphone stays on until you pause it. It may pick up other people nearby, and they may hear the Guide.',
+    gettingReady: 'Getting the voices ready…',
+    takeYourTime: 'Listening. Take your time.',
+    writingWords: 'Writing down your words. You can keep talking.',
+    willBeSent: 'Keep talking to add more. Otherwise, this will be sent in a moment.',
+    whenReady: 'Press Send when you’re ready, or keep talking to add more.',
+    saidMeanwhile: 'You said this while the Guide was replying, so it hasn’t been sent.',
+    maybeEcho: 'Is this what you said? The microphone may have picked up the Guide’s own voice, so it hasn’t been sent.',
+    goOnReading: 'Let the Guide go on',
+    discard: 'Discard',
+    correct: 'Edit',
+    whileEditing: 'The microphone is off while you edit.',
+    toInterrupt: 'To interrupt, just start talking or press the space bar.',
+    toInterruptKey: 'To interrupt, press the space bar. The microphone doesn’t listen while the Guide is speaking.',
+    interrupt: 'Interrupt',
+    pause: 'Pause',
+    goOn: 'Continue',
+    paused: 'Paused. The microphone is off.',
+    quietOff: 'It’s been quiet for a while, so the microphone is off.',
+    lookOff: 'Talking is paused and the microphone is off, so that you can read this.',
+    look: 'Please look at the screen.',
+    unclearWords: 'I couldn’t make that out. Could you say it again?',
+    sendMyself: 'Send only when I press Send',
+    talkFailed: 'The voice program stopped answering, so your last words may be missing. You can go on in writing.',
   },
   tr: {
     title: 'Konuşma Rehberi',
     language: 'Dil',
     start: 'Ne hakkında konuşmak istersin?',
     ai: 'Bir yapay zekâyla konuşuyorsun. Yanılabilir ve terapist değildir.',
-    inventedOnly: 'Şimdilik yalnızca uydurma durumlar yaz. Gerçek bir şey yazma ya da söyleme.',
+    inventedOnly: 'Şimdilik yalnızca uydurma durumlar kullan. Gerçek bir şey yazma ya da söyleme.',
     privacy:
       'Mesajların Google Gemini’ye gider. Gemini her yanıtı yazar ve sen görmeden önce güvenlik açısından denetler. Google bunları kötüye kullanımı denetlemek için 55 gün saklar ve işaretlenenleri çalışanları okuyabilir. Modellerini bunlarla eğitmez. Bu uygulama konuşmayı kaydetmez.',
     madeUp: 'Bağlı bir yapay zekâ yok, yanıtlar uydurma. Yalnızca sayfanın nasıl çalıştığını gösteriyorlar. Yazdıkların bu bilgisayarda kalır.',
-    madeUpWords: 'Sayfanın diğer durumlarını görmek için şu kelimelerden birini yaz:',
+    madeUpWords: 'Sayfanın diğer durumlarını görmek için şu kelimelerden birini kullan:',
     message: 'Mesajın',
     send: 'Gönder',
     keys: 'Enter gönderir. Shift+Enter yeni satıra geçer.',
@@ -295,6 +355,7 @@ export const TEXT: Record<PageLanguage, GuideText> = {
     suggest: 'Bu konuşmadan not öner',
     suggesting: 'Not aranıyor…',
     suggested: 'Öneriler. Sen kaydetmedikçe hiçbiri saklanmaz.',
+    turnOnToSave: 'Bunu kaydetmek için önce notları aç:',
     noSuggestions: 'Bu konuşmadan önerilecek bir not çıkmadı.',
     suggestFailed: 'Bu sefer öneri gelmedi.',
     said: 'Söylediğim ya da olan bir şey',
@@ -324,7 +385,7 @@ export const TEXT: Record<PageLanguage, GuideText> = {
     doneSpeaking: 'Söyleyeceklerim bitti',
     voicePrivacy: 'Sesin bu bilgisayarda yazıya dökülür ve kaydedilmez.',
     allowMic: 'Tarayıcın sorarsa mikrofona izin ver.',
-    listening: (s) => `Dinleniyor… ${s} sn`,
+    listening: (s) => `Dinliyorum… ${s} sn`,
     writingDown: 'Söylediklerin yazıya dökülüyor. Bu birkaç saniye sürer.',
     heard: 'Duyulan bu. Bazı kelimeler yanlış ya da eksik olabilir, göndermeden önce oku.',
     voiceTrouble: {
@@ -338,5 +399,33 @@ export const TEXT: Record<PageLanguage, GuideText> = {
     listen: 'Dinle',
     stopListening: 'Durdur',
     preparingSound: 'Hazırlanıyor…',
+    talk: 'Sesli',
+    type: 'Yazılı',
+    mode: 'Rehber’le nasıl konuşmak istersin?',
+    startTalking: 'Konuşmaya başla',
+    micStaysOn: 'Mikrofon, sen duraklatana kadar açık kalır. Yakınındakilerin sesini de alabilir, onlar da Rehber’i duyabilir.',
+    gettingReady: 'Sesler hazırlanıyor…',
+    takeYourTime: 'Dinliyorum. Acele etmene gerek yok.',
+    writingWords: 'Söylediklerini yazıya döküyorum. Konuşmaya devam edebilirsin.',
+    willBeSent: 'Eklemek istediğin bir şey varsa konuşmaya devam et. Yoksa birazdan gönderilecek.',
+    whenReady: 'Hazır olduğunda Gönder’e bas ya da konuşmaya devam et.',
+    saidMeanwhile: 'Bunu Rehber yanıt verirken söyledin, bu yüzden henüz gönderilmedi.',
+    maybeEcho: 'Bunu sen mi söyledin? Mikrofon Rehber’in kendi sesini almış olabilir, bu yüzden henüz gönderilmedi.',
+    goOnReading: 'Rehber devam etsin',
+    discard: 'Sil',
+    correct: 'Düzelt',
+    whileEditing: 'Sen düzeltirken mikrofon kapalı.',
+    toInterrupt: 'Araya girmek için konuşmaya başla ya da boşluk tuşuna bas.',
+    toInterruptKey: 'Araya girmek için boşluk tuşuna bas. Rehber konuşurken mikrofon seni dinlemez.',
+    interrupt: 'Araya gir',
+    pause: 'Duraklat',
+    goOn: 'Devam et',
+    paused: 'Duraklatıldı. Mikrofon kapalı.',
+    quietOff: 'Bir süredir ses gelmediği için mikrofon kapatıldı.',
+    lookOff: 'Bunu okuyabilmen için sesli konuşma duraklatıldı, mikrofon kapalı.',
+    look: 'Lütfen ekrana bak.',
+    unclearWords: 'Ne dediğini anlayamadım. Tekrar söyler misin?',
+    sendMyself: 'Yalnızca ben Gönder’e basınca gönder',
+    talkFailed: 'Ses programı yanıt vermedi, son söylediklerin eksik kalmış olabilir. Yazarak devam edebilirsin.',
   },
 };

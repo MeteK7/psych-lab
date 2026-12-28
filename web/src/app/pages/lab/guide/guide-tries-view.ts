@@ -63,9 +63,11 @@ export class GuideMoments {
     .said { margin-bottom: 0.7rem; }
     .mine { border: 1px solid var(--border); border-radius: 10px; padding: 0.45rem 0.7rem; margin-left: 1.25rem; }
     .small { font-size: 0.9rem; color: var(--muted); margin: 0.75rem 0; }
+    .back { display: block; margin: 0 0 0.75rem auto; }
   `,
   template: `
     <section [attr.aria-label]="t().compare">
+      <button type="button" class="back" (click)="closed.emit()" data-guide="close-paths">{{ t().back }}</button>
       <div class="line">
         <div class="who">{{ moment().role }}</div>
         <p>{{ moment().text }}</p>
@@ -86,7 +88,6 @@ export class GuideMoments {
         }
       </div>
       <p class="small">{{ t().onlyPlayed }}</p>
-      <button type="button" (click)="closed.emit()" data-guide="close-paths">{{ t().back }}</button>
     </section>
   `,
 })

@@ -197,6 +197,8 @@ describe('Lab: A Conversation Guide', () => {
     expect(localStorage.getItem('guide-notes-v1')).toBeNull();
     await click('close-paths');
     expect(q('paths')).toBeNull();
+    // Notes are off, so the panel shows the sentence and what it takes to save it.
+    expect(q('to-save')!.textContent).toContain('I need it by the fifth.');
     await click('notes-on');
     await click('accept');
     expect(JSON.parse(localStorage.getItem('guide-notes-v1')!).notes[0]).toMatchObject({ kind: 'plan', text: 'What I could say: “I need it by the fifth.”' });
