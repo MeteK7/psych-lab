@@ -8,6 +8,7 @@ import { EXIT_TO, GuideVisit } from '../../../shared/guide-visit';
 import type { GuideRequest, Shown } from './guide';
 import { GuideExercises } from './guide-exercises';
 import { GuideFlow } from './guide-flow';
+import type { Sounding } from './guide-hearing';
 import { MADE_UP_WORDS } from './guide-made-up';
 import { GuideNotes } from './guide-notes';
 import type { Draft } from './guide-notes-panel';
@@ -119,7 +120,7 @@ export const SLOW_MS = 15_000;
   template: `
     @if (!env.showsDevelopment()) { <h1>{{ t().title }}</h1> }
     @if (env.showsDevelopment()) {
-      <app-guide-room [mood]="mood()" [level]="level" [left]="talk.confirming()" [slot]="slot" />
+      <app-guide-room [mood]="mood()" [sound]="sound" [left]="talk.confirming()" [slot]="slot" />
       <div class="room" [attr.lang]="lang()" [class.talking]="talkMode()" [class.writing]="!talkMode()">
         <div class="bar">
           <h1>{{ t().title }}</h1>
@@ -347,8 +348,8 @@ export class LabGuidePage {
         return 'rest';
     }
   });
-  /** How strongly that voice speaks now. The wave asks with every picture, so the page isn't drawn again for each sound. */
-  protected readonly level = (): number => (this.voice.reading() !== null ? this.voice.loud() : this.talk.mic() === 'on' ? this.talk.loud() : 0);
+  /** How that voice sounds now. The wave asks with every picture, so the page isn't drawn again for each sound. */
+  protected readonly sound = (): Sounding | null => (this.voice.reading() !== null ? this.voice.sounding() : this.talk.mic() === 'on' ? this.talk.sounding() : null);
   protected readonly mayListen = mayListen;
   protected readonly piecesOf = piecesOf;
   protected readonly lang = signal<PageLanguage>(this.kept?.lang ?? 'en');

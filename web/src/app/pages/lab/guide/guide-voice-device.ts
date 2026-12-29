@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-import { RATE, WINDOW, decibels, joined } from './guide-ears';
+import { RATE, WINDOW, joined } from './guide-ears';
 import type { PageLanguage } from './guide-text';
 
 /** The voice program on this computer (voice/voice.py). Nothing is ever sent anywhere else to be heard or read aloud. */
@@ -73,10 +73,10 @@ export class VoiceDevice {
   /**
    * Listens until it's stopped: `heard` gets each 32 ms of sound and how likely it is to be speech, in order.
    * `lost` is called once if the microphone or the voice program goes away. The browser is asked to take
-   * out the sound it plays itself, so that the Guide doesn't hear its own voice. `loud` gets each piece's
-   * decibels at once, before the voice program has judged it.
+   * out the sound it plays itself, so that the Guide doesn't hear its own voice. `piece` gets each piece
+   * at once, before the voice program has judged it.
    */
-  async listen(heard: (sound: Float32Array, likely: number) => void, lost: () => void, loud?: (db: number) => void): Promise<{ stop(): void }> {
+  async listen(heard: (sound: Float32Array, likely: number) => void, lost: () => void, piece?: (sound: Float32Array) => void): Promise<{ stop(): void }> {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
     const over = new AbortController();
     let context: AudioContext | undefined;
@@ -115,7 +115,7 @@ export class VoiceDevice {
         }
       };
       ear.port.onmessage = (e: MessageEvent<Float32Array>) => {
-        loud?.(decibels(e.data));
+        piece?.(e.data);
         waiting.push(e.data);
         void judge();
       };
@@ -140,13 +140,19 @@ export class VoiceDevice {
     return (await this.post(`say/${lang}`, 'application/json', JSON.stringify({ text }), signal)).blob();
   }
 
-  /** Plays it to the end, or until it's stopped. `loud` gets the decibels of what is heard now, about thirty times a second. */
-  async play(sound: Blob, signal: AbortSignal, loud?: (db: number) => void): Promise<void> {
-    const wav = loud && new DataView(await sound.arrayBuffer());
+  /** Plays it to the end, or until it's stopped. `piece` gets each 32 ms of it while it's heard. */
+  async play(sound: Blob, signal: AbortSignal, piece?: (sound: Float32Array) => void): Promise<void> {
+    const wav = piece && new DataView(await sound.arrayBuffer());
     const url = URL.createObjectURL(sound);
     const audio = new Audio(url);
     const stop = () => audio.pause();
-    const meter = wav && setInterval(() => audio.paused || loud(decibelsAt(wav, audio.currentTime)), 32);
+    let next = 0;
+    // Only what has been played, as a microphone would hear it. After a hold-up, it goes on from now.
+    const hand = (wav: DataView) => {
+      const now = Math.floor(((audio.currentTime + 0.016) * RATE) / WINDOW);
+      for (next = Math.max(next, now - 4); next < now; next++) piece!(pieceOf(wav, next));
+    };
+    const meter = wav && setInterval(() => audio.paused || hand(wav), 16);
     try {
       await new Promise<void>((done, failed) => {
         audio.onended = () => done();
@@ -180,14 +186,17 @@ async function toWav(recorded: ArrayBuffer): Promise<ArrayBuffer> {
   return wavOf((await offline.startRendering()).getChannelData(0), 16_000);
 }
 
-/** How loud a 16-bit recording is around this moment. */
-function decibelsAt(wav: DataView, seconds: number): number {
-  const rate = wav.getUint32(24, true);
-  const from = Math.floor(seconds * rate);
-  const to = Math.min((wav.byteLength - 44) >> 1, from + Math.floor(rate / 25));
-  const now = new Float32Array(Math.max(0, to - from));
-  for (let i = 0; i < now.length; i++) now[i] = wav.getInt16(44 + (from + i) * 2, true) / 32_768;
-  return decibels(now);
+/** The 32 ms piece with this number from a 16-bit recording, as a microphone would give it. */
+export function pieceOf(wav: DataView, number: number): Float32Array {
+  const step = wav.getUint32(24, true) / RATE;
+  const length = (wav.byteLength - 44) >> 1;
+  return Float32Array.from({ length: WINDOW }, (_, i) => {
+    const from = Math.floor((number * WINDOW + i) * step);
+    const to = Math.max(from + 1, Math.floor((number * WINDOW + i + 1) * step));
+    let sum = 0;
+    for (let k = from; k < Math.min(to, length); k++) sum += wav.getInt16(44 + k * 2, true) / 32_768;
+    return sum / (to - from);
+  });
 }
 
 function pcmOf(samples: Float32Array): ArrayBuffer {

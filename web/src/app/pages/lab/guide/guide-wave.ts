@@ -1,8 +1,12 @@
 /**
- * A Conversation Guide (Lab only): the picture behind the conversation. Three sheer veils carry 32 strands,
- * and 650 particles drift around them. Syllables ripple through the strands, and stronger speech slowly raises
- * and opens the wave, the same for the person's voice and the Guide's. In silence it flows low and slowly.
+ * A Conversation Guide (Lab only): the picture behind the conversation. Three sheer layers of strands, and 650
+ * particles that drift around them. The sound of the voice shapes the layers, the same for the person's and the
+ * Guide's: from left to right the strands answer the deep to the sharp parts of the sound, rise and sink with
+ * them, and open with stronger speech. They glide, and never tighten or tremble. In silence they settle and flow slowly.
  */
+import type { Sounding } from './guide-hearing';
+import { BANDS } from './guide-hearing';
+
 export type Mood = 'start' | 'listening' | 'writing' | 'sending' | 'waiting' | 'speaking' | 'rest';
 
 /** Height, speed, whether it answers a voice (1 or 0), width, light, and whether a light travels along it. */
@@ -30,11 +34,81 @@ export interface Place {
 }
 
 export const PARTICLES = 650;
-/** What the strongest speech adds to the height, speed, width and light. */
-const STRONG = { height: 48, speed: 0.4, width: 40, light: 0.1 };
+/** The strongest speech adds this much light. */
+const STRONG = 0.1;
+/** Three layers of 14 strands with 221 points each, evenly spread. The painter draws its own strands on these surfaces. */
+export const [LAYERS, DEPTH, POINTS] = [3, 14, 221];
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const smooth = (v: number) => v * v * (3 - 2 * v);
+/** Uneven and never repeating, from -1 to 1: how the layers lie by themselves. */
+const hash = (i: number, j: number) => {
+  const v = Math.sin(i * 127.1 + j * 311.7) * 43758.5453;
+  return (v - Math.floor(v)) * 2 - 1;
+};
+const noise = (x: number, y: number) => {
+  const [i, j] = [Math.floor(x), Math.floor(y)];
+  const ease = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
+  const between = (a: number, b: number, t: number) => a + (b - a) * t;
+  const [a, b] = [ease(x - i), ease(y - j)];
+  return between(between(hash(i, j), hash(i + 1, j), a), between(hash(i, j + 1), hash(i + 1, j + 1), a), b);
+};
+/** The layers stay open towards both sides of the screen, and never close to a point. */
+const OPEN = Float32Array.from({ length: POINTS }, (_, i) => 0.62 + 0.38 * Math.sin((Math.PI * i) / (POINTS - 1)));
+
+/** A piece of sound along the layers: the broad shape, a closer one, and how far it opens them. */
+interface Trace {
+  broad: Float32Array;
+  near: Float32Array;
+  open: Float32Array;
+  lift: number;
+}
+const row = () => new Float32Array(POINTS);
+
+/** The bands of a sound as one smooth line along the strands. */
+function lineOf(shape: Float32Array, wide: number): Float32Array {
+  const reach = Math.ceil(wide * 2.6);
+  const soft = shape.map((_, k) => {
+    let [sum, weight] = [0, 0];
+    for (let j = Math.max(0, k - reach); j <= Math.min(BANDS - 1, k + reach); j++) {
+      const w = Math.exp(-((j - k) ** 2) / (2 * wide * wide));
+      sum += shape[j] * w;
+      weight += w;
+    }
+    return sum / weight;
+  });
+  return row().map((_, i) => {
+    const at = clamp((i / (POINTS - 1)) * 1.04 - 0.02) * (BANDS - 1);
+    const j = Math.min(BANDS - 2, Math.floor(at));
+    const t = at - j;
+    const [a, b, c, d] = [soft[Math.max(0, j - 1)], soft[j], soft[j + 1], soft[Math.min(BANDS - 1, j + 2)]];
+    return b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)));
+  });
+}
+function traceOf(sound: Sounding | null): Trace {
+  if (!sound || sound.level <= 0) return { broad: row(), near: row(), open: row(), lift: 0 };
+  const strength = sound.level ** 1.15;
+  const near = lineOf(sound.shape, 2.2);
+  return {
+    broad: lineOf(sound.shape, 3.9).map((v) => v * strength),
+    near: near.map((v) => v * strength),
+    open: near.map((v) => strength * (0.55 + 0.75 * Math.max(0, v + 0.25))),
+    lift: sound.pitch * strength,
+  };
+}
+
+/** Per layer: how far the sound moves it and opens it, how fast its three guides follow, and its share of the sound. */
+const ANSWER = [
+  { move: 297, open: 87, follow: 1.38 },
+  { move: -109, open: 96, follow: 1.71 },
+  { move: 261, open: 75, follow: 2.04 },
+];
+/** A value that glides to where the sound wants it and never swings past. */
+interface Glide {
+  at: Float32Array;
+  speed: Float32Array;
+}
+const glides = (): Glide[] => Array.from({ length: LAYERS * 3 }, () => ({ at: row(), speed: row() }));
 
 interface Particle {
   x: number;
@@ -56,13 +130,24 @@ export class WaveMotion {
   readonly particles: Particle[] = [];
   /** Per particle: place across, place up or down, how visible, 0, and four numbers that never change. */
   readonly points = new Float32Array(PARTICLES * 8);
+  /** Per layer, strand and point: how far from the wave's middle, downwards. */
+  readonly strands = new Float32Array(LAYERS * DEPTH * POINTS);
   time = 0;
-  phase = 0;
-  /** The syllable being said, and how strong the speech is over a second or so. */
-  syllable = 0;
+  /** How strong the speech is over a second or so. */
   speech = 0;
   /** How far from the middle the light reaches: it draws in while there's time to correct. */
   reach = 1.3;
+
+  /** The last pieces of sound, the newest first: deeper strands answer a moment later. */
+  private readonly lately: Trace[] = Array.from({ length: 7 }, () => traceOf(null));
+  private readonly move = glides();
+  private readonly open = glides();
+  private last: Sounding | null = null;
+  private level = 0;
+  private silent = 0;
+  private flow = 0;
+  private pictures = 0;
+  private lying: { middle: Float32Array; width: Float32Array; uneven: Float32Array }[] = [];
 
   constructor(private readonly random: () => number = Math.random) {
     for (let i = 0; i < PARTICLES; i++) {
@@ -78,21 +163,24 @@ export class WaveMotion {
       this.time += 0.05;
       this.drift(0.05, wide);
     }
+    this.lie();
+    this.shape();
   }
 
-  /** `level` is how strongly the voice speaks, from 0 to 1. `left` is how much of the time to correct is left, or null. */
-  step(dt: number, mood: Mood, level: number, left: number | null, place: Place): void {
+  /** `sound` is how the voice sounds now, or null. `left` is how much of the time to correct is left, or null. */
+  step(dt: number, mood: Mood, sound: Sounding | null, left: number | null, place: Place): void {
     this.time += dt;
     const look = LOOKS[mood];
     const ease = 1 - Math.exp(-dt * 1.9);
     for (let i = 0; i < look.length; i++) this.now[i] += (look[i] - this.now[i]) * ease;
 
-    // Both rise faster than they fall, as a voice does.
-    const heard = look[2] * level;
-    const follow = (now: number, rise: number, fall: number) => now + (heard - now) * (1 - Math.exp(-dt * (heard > now ? rise : fall)));
-    this.syllable = follow(this.syllable, 24, 10);
-    this.speech = follow(this.speech, 5, 1.9);
-    this.phase += dt * (this.now[1] + STRONG.speed * this.speech);
+    this.hear(look[2] ? sound : null, dt);
+    this.speech += (this.level - this.speech) * (1 - Math.exp(-dt * (this.level > this.speech ? 7 : 2)));
+    this.flow += (dt * 0.055 * this.now[1]) / LOOKS.listening[1];
+    // How the layers lie changes slowly, so not every picture needs it anew.
+    if (++this.pictures % 4 === 1) this.lie();
+    this.glide(dt);
+    this.shape();
 
     this.reach += ((left === null ? 1.3 : left * 0.75) - this.reach) * (1 - Math.exp(-dt * (left === null ? 2 : 6)));
     this.drift(dt, place);
@@ -101,7 +189,70 @@ export class WaveMotion {
   /** For reduced motion: the wave as it is in this mood, standing still. */
   settle(mood: Mood): void {
     LOOKS[mood].forEach((v, i) => (this.now[i] = v));
-    this.syllable = this.speech = 0;
+    this.speech = this.level = 0;
+    this.lately.fill(traceOf(null));
+    for (const g of [...this.move, ...this.open]) (g.at.fill(0), g.speed.fill(0));
+    this.lie();
+    this.shape();
+  }
+
+  private hear(sound: Sounding | null, dt: number): void {
+    this.silent = sound ? 0 : this.silent + dt;
+    if (sound ? sound === this.last : this.silent < 0.032) return;
+    this.last = sound;
+    this.silent = 0;
+    this.level = sound?.level ?? 0;
+    this.lately.unshift(traceOf(sound));
+    this.lately.pop();
+  }
+
+  /** How the layers lie by themselves: never twice the same, wider and higher in some moods. */
+  private lie(): void {
+    const t = this.flow;
+    const [high, wide] = [this.now[0] / LOOKS.listening[0], this.now[3] / LOOKS.listening[3]];
+    this.lying = Array.from({ length: LAYERS }, (_, b) => ({
+      middle: row().map((_, i) => high * (24 * noise((i / (POINTS - 1)) * 2.3 + b * 0.42, t + b * 0.6) + 10 * noise((i / (POINTS - 1)) * 3.4 + b * 9, t * 1.4 + 30))),
+      width: row().map((_, i) => wide * (13 + 12 * noise((i / (POINTS - 1)) * 2.1 + b * 5, t + 12))),
+      uneven: row().map((_, i) => noise((i / (POINTS - 1)) * 1.9 + b * 13, t * 0.8 + 50)),
+    }));
+  }
+
+  /** Three guides through each layer (lower, middle, upper) hear the sound a moment apart and glide to it. */
+  private glide(dt: number): void {
+    const voice = this.level > 0.05;
+    const towards = ({ at, speed }: Glide, follow: number, goal: (i: number) => number) => {
+      const f = follow * 2 * Math.PI;
+      for (let i = 0; i < POINTS; i++) {
+        speed[i] += dt * f * (f * (goal(i) - at[i]) - 2 * speed[i]);
+        at[i] += dt * speed[i];
+      }
+    };
+    ANSWER.forEach((answer, b) => {
+      for (let g = 0; g < 3; g++) {
+        const { broad, near, open, lift } = this.lately[g * 2 + b];
+        const close = g / 2;
+        towards(this.move[b * 3 + g], voice ? answer.follow - 0.22 * g : 0.62 + 0.08 * g, (i) => -(broad[i] * (1 - close) + near[i] * close) * answer.move - lift * 16);
+        towards(this.open[b * 3 + g], voice ? 1.76 : 0.6, (i) => open[i] * answer.open);
+      }
+    });
+  }
+
+  /** The strands between the guides. Neighbours move almost alike, and their spacing is uneven and always open. */
+  private shape(): void {
+    const own = 1 - 0.78 * clamp(this.speech * 2);
+    for (let b = 0; b < LAYERS; b++) {
+      const { middle, width, uneven } = this.lying[b];
+      const [low, mid, high] = this.move.slice(b * 3).map((g) => g.at);
+      const [w0, w1, w2] = this.open.slice(b * 3).map((g) => g.at);
+      for (let l = 0; l < DEPTH; l++) {
+        const s = (l / (DEPTH - 1)) * 2 - 1;
+        const [a, c, d] = [0.5 * s * (s - 1), 1 - s * s, 0.5 * s * (s + 1)];
+        for (let i = 0; i < POINTS; i++) {
+          const apart = Math.max(10, width[i] + (w0[i] + w1[i] + w2[i]) / 3);
+          this.strands[(b * DEPTH + l) * POINTS + i] = OPEN[i] * (middle[i] * own + low[i] * a + mid[i] * c + high[i] * d + (s + 0.22 * uneven[i] * c) * (b === 1 ? -apart : apart));
+        }
+      }
+    }
   }
 
   /** A particle appears near the wave. From then on, the wave doesn't move it. */
@@ -110,7 +261,7 @@ export class WaveMotion {
     const [height, , , width] = this.now;
     const veil = i % 3;
     p.x = r() * 1.06 - 0.03;
-    p.y = (Math.sin(p.x * 9.6 - this.phase - veil * 0.92 + 0.3) * height * 0.8 + (r() * 2 - 1) * width * 0.6) * 0.8 + (r() + r() + r() - 1.5) * 56;
+    p.y = (Math.sin(p.x * 9.6 - veil * 0.92 + 0.3) * height * 0.8 + (r() * 2 - 1) * width * 0.6) * 0.8 + (r() + r() + r() - 1.5) * 56;
     p.vx = p.vy = p.age = 0;
     p.life = 13 + r() * 15;
     p.heading = r() * 6.283;
@@ -145,37 +296,34 @@ export class WaveMotion {
 
 const WAVE_VERTEX = `precision highp float;
 attribute vec4 a; attribute vec4 r;
-uniform vec2 size; uniform float centre, scale, phase, time, height, width, light, speech, syllable, travelling, reach, pixels, part, middle, column;
+uniform vec2 size; uniform float centre, scale, time, light, speech, travelling, reach, pixels, part, middle, column; uniform sampler2D strands;
 varying vec4 colour; varying float across;
-// The height of strand s of a veil at u, from the left (0) to the right (1).
+// Where strand s (-1 to 1) of a layer is at u, from the left (0) to the right (1), between the points of WaveMotion.
+float point(float i, float row) { return texture2D(strands, vec2((i + .5) / ${POINTS}., (row + .5) / ${LAYERS * DEPTH}.)).x; }
 float strand(float u, float s, float veil) {
-  float f = phase + veil * .5, ends = pow(max(sin(3.14159 * u), 0.), .6), fold = sin(u * 5.4 - f * .4 + veil * 1.4);
-  float wave = sin(u * 9.6 - f + .3 - veil * .42) * (.8 + .2 * sin(u * 3.7 + f * .3)) + sin(u * 4.3 - f * .55 + veil * .9) * .34 + sin(u * 15. - f * 1.3 + veil * 2.) * .07;
-  float twist = u * (5.6 + veil * 1.1) + f * .5 + veil * 1.5 + s * .95;
-  float wide = width * (.4 + .6 * fold * fold);
-  float y = (wave * height * (1. - .13 * veil) + s * wide * cos(twist) + sin(twist * .7 + veil) * wide * .3) * (.34 + .66 * ends);
-  // A syllable ripples through the whole wave at once, in every strand a little differently.
-  y += syllable * ends * (22. * sin(u * 17. + s * 1.9 + veil * 2.) * cos(time * 5.2 + s * 1.4 + veil * 1.7) + 10. * sin(u * 27. - s * 2.4 + veil) * sin(time * 7.1 + s * 2.1 + veil * .8));
-  return y / sqrt(1. + y * y / 15000.);
+  float i = clamp(u, 0., 1.) * ${POINTS - 1}., l = (s * .5 + .5) * ${DEPTH - 1}., a = min(floor(i), ${POINTS - 2}.), b = min(floor(l), ${DEPTH - 2}.), row = veil * ${DEPTH}. + b;
+  float y = mix(mix(point(a, row), point(a + 1., row), i - a), mix(point(a, row + 1.), point(a + 1., row + 1.), i - a), l - b);
+  return y / sqrt(1. + y * y / 13500.);
 }
 void main() {
   float u = a.x, s = a.y, veil = a.z, x = u * 1.08 - .04, y;
   float seen = .14 + .86 / (1. + exp((abs(u - .5) * 2. - reach) * 12.));
   if (travelling > .02) { float k = (u - mod(time * .12 + veil * .06, 1.4) + .2) / .11; seen *= 1. + travelling * 1.3 * exp(-k * k); }
-  float alpha = smoothstep(0., .26, u) * smoothstep(1., .74, u) * (light + ${STRONG.light} * speech) * seen;
+  float alpha = smoothstep(0., .26, u) * smoothstep(1., .74, u) * (light + ${STRONG} * speech) * seen;
   vec3 aqua = vec3(.20, .70, .76), mint = vec3(.42, .92, .72), pale = vec3(.80, 1., .93);
   vec3 tint = mix(aqua, mint, smoothstep(-.9, .9, s + sin(u * 5. + veil * 2.) * .6));
-  if (part < .5) { // a veil: brighter where it folds
+  if (part < .5) { // a layer: brighter where it folds, with soft edges and light that comes and goes along it
     y = strand(u, s, veil);
     float slope = abs(strand(u, s + .04, veil) - strand(u, s - .04, veil)) / .08;
-    across = 0.; colour = vec4(tint, alpha * (.04 + 3.6 / (slope + 24.)) * (1. - s * s * s * s) * (veil < .5 ? 1. : .72));
-  } else if (part < 1.5) { // a strand, or the soft glow around some of them (r.z is 2)
+    float drift = .62 + .38 * sin(u * 4.1 + veil * 2.3 + time * .11) * sin(u * 2.3 - veil * 1.7 - time * .07);
+    across = 0.; colour = vec4(tint, alpha * drift * (.05 + 4.2 / (slope + 30.)) * pow(1. - s * s, 1.35) * (veil < .5 ? 1. : .8));
+  } else if (part < 1.5) { // a strand, fine or blurred, or the soft glow around some of them (r.z is 2)
     y = strand(u, s, veil);
-    float glow = step(1.5, r.z), d = .5 + .5 * sin(u * (3. + r.x * 4.) + r.y * 6.28 + phase * .35);
-    float half_ = mix(mix(3., 10., r.z * r.z) * (.65 + .5 * d), 46., glow);
-    vec2 side = normalize(vec2(-(strand(u + .002, s, veil) - y) / (.00216 * size.x), 1.));
-    x += side.x * a.w * half_ / size.x; y += side.y * a.w * half_;
-    across = a.w; colour = vec4(mix(tint, pale, .15 + .5 * min(r.z, 1.) * (1. - glow)), alpha * mix(mix(.2, 1., d * d) * (.2 + .52 * r.w * r.w) * (veil < .5 ? 1. : .74), .13, glow));
+    float glow = step(1.5, r.z), d = .5 + .5 * sin(u * (2.4 + r.x * 3.4) + r.y * 6.28 + time * (.05 + .09 * r.w)), blurred = step(.62, r.x) * (1. - glow);
+    float half_ = mix(mix(mix(2.6, 6., r.z * r.z), 15., blurred), 54., glow);
+    vec2 side = normalize(vec2(-(strand(u + .0046, s, veil) - strand(u - .0046, s, veil)) / (.00994 * size.x), 1.));
+    x += mix(side.x, 0., glow) * a.w * half_ / size.x; y += mix(side.y, 1., glow) * a.w * half_;
+    across = a.w; colour = vec4(mix(tint, pale, .15 + .5 * min(r.z, 1.) * (1. - glow)), alpha * mix(d * d * (3. - 2. * d) * (.3 + .7 * r.w * r.w) * (1. - .45 * s * s) * (veil < .5 ? 1. : .8) * mix(1., .45, blurred), .17, glow));
   } else { // a particle, placed by WaveMotion
     float near = step(.955, r.z), g = pow(r.x, 2.6), beside = smoothstep(column, column + .13, abs(x - middle));
     y = s;
@@ -226,7 +374,8 @@ const STRANDS: readonly (readonly number[])[] = [
 export function wavePainter(canvas: HTMLCanvasElement): ((motion: WaveMotion, place: Place) => void) | null {
   if (typeof WebGLRenderingContext === 'undefined') return null;
   const gl = canvas.getContext('webgl', { alpha: false, antialias: true });
-  if (!gl) return null;
+  // The strands' places reach the graphics card as a picture of numbers.
+  if (!gl?.getExtension('OES_texture_float') || !gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS)) return null;
 
   const program = (vertex: string, fragment: string) => {
     const p = gl.createProgram()!;
@@ -273,6 +422,10 @@ export function wavePainter(canvas: HTMLCanvasElement): ((motion: WaveMotion, pl
   gl.enableVertexAttribArray(1);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR);
 
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  for (const name of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, name, gl.NEAREST);
+  for (const name of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, name, gl.CLAMP_TO_EDGE);
+
   const paint = (part: { at: WebGLBuffer | null; count: number }, as: number, points?: Float32Array<ArrayBuffer>) => {
     gl.bindBuffer(gl.ARRAY_BUFFER, part.at);
     if (points) gl.bufferSubData(gl.ARRAY_BUFFER, 0, points);
@@ -286,8 +439,8 @@ export function wavePainter(canvas: HTMLCanvasElement): ((motion: WaveMotion, pl
     const [w, h] = [Math.round(place.width * pixels), Math.round(place.height * pixels)];
     if (canvas.width !== w || canvas.height !== h) [canvas.width, canvas.height] = [w, h];
     gl.viewport(0, 0, w, h);
-    const [height, , , width, light, travelling] = motion.now;
-    const { speech, syllable } = motion;
+    const [, , , , light, travelling] = motion.now;
+    const { speech } = motion;
 
     gl.disable(gl.BLEND);
     gl.useProgram(mist.p);
@@ -298,7 +451,8 @@ export function wavePainter(canvas: HTMLCanvasElement): ((motion: WaveMotion, pl
     gl.enable(gl.BLEND);
     gl.useProgram(wave.p);
     gl.uniform2f(wave.where('size'), place.width, place.height);
-    wave.set({ centre: place.y, scale: place.scale, phase: motion.phase, time: motion.time, height: height + STRONG.height * speech, width: width + STRONG.width * speech, light, speech, syllable, travelling, reach: motion.reach, pixels, middle: place.middle, column: place.column });
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, POINTS, LAYERS * DEPTH, 0, gl.LUMINANCE, gl.FLOAT, motion.strands);
+    wave.set({ centre: place.y, scale: place.scale, time: motion.time, light, speech, travelling, reach: motion.reach, pixels, middle: place.middle, column: place.column });
     wave.set({ part: 0 });
     paint(parts.veils, gl.TRIANGLES);
     wave.set({ part: 1 });

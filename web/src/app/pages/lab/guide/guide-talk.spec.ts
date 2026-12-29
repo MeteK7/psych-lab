@@ -38,8 +38,10 @@ describe('Lab: A Conversation Guide, talking', () => {
     const did: string[] = [];
     let mic: ((sound: Float32Array, likely: number) => void) | undefined;
     let lost: (() => void) | undefined;
-    let hears: ((db: number) => void) | undefined;
+    let hears: ((piece: Float32Array) => void) | undefined;
     const playing: { text: string; end: () => void; loud: (db: number) => void }[] = [];
+    /** 32 ms of a tone this loud, in decibels. */
+    const tone = (db: number) => Float32Array.from({ length: WINDOW }, (_, i) => Math.SQRT2 * 10 ** (db / 20) * Math.sin(i * 0.2));
     const device = {
       ready: async () => true,
       listen: async (hear: typeof mic, gone: () => void, loud: typeof hears) => ((mic = hear), (lost = gone), (hears = loud), did.push('mic on'), { stop: () => ((mic = undefined), void did.push('mic off')) }),
@@ -50,10 +52,10 @@ describe('Lab: A Conversation Guide, talking', () => {
         return next;
       },
       say: async (text: string) => Object.assign(new Blob([text]), { words: text }),
-      play: (sound: Blob & { words: string }, signal: AbortSignal, loud: (db: number) => void) =>
+      play: (sound: Blob & { words: string }, signal: AbortSignal, piece: (sound: Float32Array) => void) =>
         new Promise<void>((done) => {
           did.push(`says: ${sound.words}`);
-          playing.push({ text: sound.words, end: done, loud });
+          playing.push({ text: sound.words, end: done, loud: (db) => piece(tone(db)) });
           signal.addEventListener('abort', () => done());
         }),
       ...over,
@@ -104,10 +106,10 @@ describe('Lab: A Conversation Guide, talking', () => {
     /** What the wave is told: whose turn it is, how loud the voice is, and the time to correct. */
     const wave = () => {
       const room = fixture.debugElement.query(By.directive(GuideRoom)).componentInstance as GuideRoom;
-      return [room.mood(), room.level()(), room.left()];
+      return [room.mood(), room.sound()()?.level ?? 0, room.left()];
     };
     await settle();
-    return { wave, fixture, root, q, settle, click, talk, quiet, sound, hint, words, key, said, turn, sent, did, playing, lose: () => lost?.(), hears: (db: number) => hears?.(db) };
+    return { wave, fixture, root, q, settle, click, talk, quiet, sound, hint, words, key, said, turn, sent, did, playing, lose: () => lost?.(), hears: (db: number) => hears?.(tone(db)) };
   }
 
   it('opens for talking, but the microphone goes on only when the person asks', async () => {
@@ -206,7 +208,7 @@ describe('Lab: A Conversation Guide, talking', () => {
     expect(level()).toBeGreaterThan(0.2);
     await p.talk(100);
     p.hears(-25);
-    expect(level()).toBeGreaterThan(0.8);
+    expect(level()).toBeGreaterThan(0.6);
     p.hears(-60);
     expect(level()).toBeLessThan(0.05);
     await p.turn();

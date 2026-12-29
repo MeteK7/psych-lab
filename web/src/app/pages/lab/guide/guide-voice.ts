@@ -1,7 +1,8 @@
 import { signal } from '@angular/core';
 
 import type { Message } from './guide';
-import { Intensity } from './guide-ears';
+import type { Sounding } from './guide-hearing';
+import { Hearing } from './guide-hearing';
 import { languageOf } from './guide-fallback';
 import type { PageLanguage } from './guide-text';
 import type { Recording, VoiceDevice } from './guide-voice-device';
@@ -47,16 +48,16 @@ export class GuideVoice {
   /** The reply being read aloud, by its place in the conversation, and whether its sound is still being made. */
   readonly reading = signal<number | null>(null);
   readonly preparing = signal(false);
-  /** The sentence being heard, and how strongly the voice speaks now, from 0 to 1. */
+  /** The sentence being heard, and how it sounds now, for the wave. */
   readonly sentence = signal(0);
-  readonly loud = signal(0);
+  readonly sounding = signal<Sounding | null>(null);
 
   private turn?: AbortController;
   private recording?: Recording;
   private lang: PageLanguage = 'en';
   private clock?: ReturnType<typeof setInterval>;
   private sound?: AbortController;
-  private readonly intensity = new Intensity();
+  private readonly hearing = new Hearing();
   private readonly device: VoiceDevice;
 
   constructor(device: VoiceDevice) {
@@ -146,10 +147,10 @@ export class GuideVoice {
         if (sound.signal.aborted) return 'stopped';
         this.preparing.set(false);
         this.sentence.set(k);
-        await this.device.play(now, sound.signal, (db) => sound.signal.aborted || this.loud.set(this.intensity.next(db)));
+        await this.device.play(now, sound.signal, (piece) => sound.signal.aborted || this.sounding.set(this.hearing.next(piece)));
         if (sound.signal.aborted) return 'stopped';
         // Nothing is heard until the next sentence starts.
-        this.loud.set(0);
+        this.sounding.set(null);
       }
       return 'done';
     } catch {
@@ -167,7 +168,7 @@ export class GuideVoice {
     this.sound = undefined;
     this.reading.set(null);
     this.preparing.set(false);
-    this.loud.set(0);
+    this.sounding.set(null);
   }
 
   /** Microphone and sound both off, at once. */

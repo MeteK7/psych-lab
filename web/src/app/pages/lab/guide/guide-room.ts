@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, DestroyRef, ElementRef, ViewEncapsulation, afterNextRender, effect, inject, input, viewChild } from '@angular/core';
 
+import type { Sounding } from './guide-hearing';
 import type { Mood, Place } from './guide-wave';
 import { LOOKS, WaveMotion, wavePainter } from './guide-wave';
 
@@ -38,8 +39,8 @@ import { LOOKS, WaveMotion, wavePainter } from './guide-wave';
 })
 export class GuideRoom {
   readonly mood = input.required<Mood>();
-  /** How strongly the voice whose turn it is speaks now, from 0 to 1. Asked for with every picture. */
-  readonly level = input.required<() => number>();
+  /** How the voice whose turn it is sounds now, or null. Asked for with every picture. */
+  readonly sound = input.required<() => Sounding | null>();
   /** The time to correct, in milliseconds, while it runs. */
   readonly left = input<number | null>(null);
   /** The space on the page that the wave flows through. */
@@ -82,7 +83,7 @@ export class GuideRoom {
         } else {
           shown = '';
           const left = this.left();
-          motion.step(dt, mood, this.level()(), left === null ? null : Math.max(0, 1 - (now - since) / left), place);
+          motion.step(dt, mood, this.sound()(), left === null ? null : Math.max(0, 1 - (now - since) / left), place);
         }
         paint?.(motion, place);
       };

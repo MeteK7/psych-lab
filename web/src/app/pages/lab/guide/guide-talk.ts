@@ -1,7 +1,9 @@
 import { computed, signal } from '@angular/core';
 
 import type { Message } from './guide';
-import { Ears, Intensity, PACE, RATE, joined } from './guide-ears';
+import { Ears, PACE, RATE, joined } from './guide-ears';
+import type { Sounding } from './guide-hearing';
+import { Hearing } from './guide-hearing';
 import type { PageLanguage } from './guide-text';
 import type { GuideVoice } from './guide-voice';
 import type { VoiceDevice } from './guide-voice-device';
@@ -65,8 +67,8 @@ export class GuideTalk {
   readonly askFirst = signal(false);
   /** The Guide can be interrupted by talking. Not after its own voice may have been heard. */
   readonly talkOver = signal(true);
-  /** How strongly the person is speaking now, from 0 to 1. */
-  readonly loud = signal(0);
+  /** How the person sounds now, for the wave. */
+  readonly sounding = signal<Sounding | null>(null);
 
   readonly view = computed<View>(() => {
     if (this.mic() === 'asking') return 'asking';
@@ -92,7 +94,7 @@ export class GuideTalk {
   /** Counts what was discarded, so words still on their way to a discarded message don't come back. */
   private message = 0;
   private timer?: ReturnType<typeof setTimeout>;
-  private readonly intensity = new Intensity();
+  private readonly hearing = new Hearing();
   /** A reply that came while the person was talking: read aloud once they've finished. */
   private toRead: number | null = null;
   private cut: { at: number; from: number } | null = null;
@@ -121,7 +123,7 @@ export class GuideTalk {
     const life = this.life;
     this.prepareLook();
     try {
-      const open = await this.device.listen((sound, likely) => this.hear(sound, likely), () => this.suspend('failed'), (db) => !life.signal.aborted && this.sounds(db));
+      const open = await this.device.listen((sound, likely) => this.hear(sound, likely), () => this.suspend('failed'), (piece) => !life.signal.aborted && this.sounds(piece));
       if (life.signal.aborted || this.mic() !== 'asking') return open.stop();
       this.open = open;
       this.ears = new Ears();
@@ -156,7 +158,7 @@ export class GuideTalk {
     this.mic.set('off');
     this.off.set(why);
     this.held.update((h) => h ?? 'kept');
-    this.loud.set(0);
+    this.sounding.set(null);
     if (why === 'look') void this.call();
     if (why === 'failed') void this.voice.look();
     void this.writeDown();
@@ -238,14 +240,14 @@ export class GuideTalk {
   }
 
   /** While the Guide speaks, the microphone may hear the Guide, so only the Guide's own sound counts. */
-  private sounds(db: number): void {
-    this.loud.set(this.voice.reading() === null ? this.intensity.heard(db) : 0);
+  private sounds(piece: Float32Array): void {
+    this.sounding.set(this.voice.reading() === null ? this.hearing.heard(piece) : null);
   }
 
   private hear(sound: Float32Array, likely: number): void {
     if (this.mic() !== 'on') return;
     const reading = this.voice.reading() !== null;
-    this.intensity.judged(likely);
+    this.hearing.judged(likely);
     // Once the Guide may have heard itself, the microphone waits while it speaks. The screen says so.
     if (reading && !this.talkOver()) return;
     if (this.tail) this.tail--;
