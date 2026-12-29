@@ -21,8 +21,10 @@ import { GuideTransport } from './guide-transport';
 import type { Try } from './guide-tries';
 import { noDanger } from './guide-tries';
 import { GuideMoments, GuidePaths } from './guide-tries-view';
+import { GuideRoom } from './guide-room';
 import { GuideVoice, languageOfReply, mayListen, piecesOf } from './guide-voice';
 import { VoiceDevice } from './guide-voice-device';
+import type { Mood } from './guide-wave';
 
 export { EXIT_TO };
 /** After this long without a reply, the page points to help that doesn't depend on the AI. Half of the ordinary replies took 11 seconds. */
@@ -40,79 +42,85 @@ export const SLOW_MS = 15_000;
  */
 @Component({
   selector: 'app-lab-guide-page',
-  imports: [GuideExercises, GuideMoments, GuideNotesPanel, GuidePaths, GuideTalkBar, NgTemplateOutlet],
+  imports: [GuideExercises, GuideMoments, GuideNotesPanel, GuidePaths, GuideRoom, GuideTalkBar, NgTemplateOutlet],
   styles: `
-    h1 { margin: 0 0.75rem 0 0; font-size: 1.2rem; }
-    .bar { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; padding: 0.5rem 0; background: var(--bg); border-bottom: 1px solid var(--border); }
-    .bar .help { margin-left: auto; }
+    /* The conversation fills the window: the words scroll above the wave, and what can be done now stays under it. */
+    .room { display: flex; flex-direction: column; height: max(calc(100dvh - 3.5rem), 38rem); }
+    .bar { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: center; padding: 0.35rem 2.25rem 0; }
+    h1 { margin: 0 0.75rem 0 0; font: 400 1.5rem var(--guide-serif-large); }
+    .bar .help { margin-left: auto; border-color: #a9ecd3a6; }
     .bar .exit-note { flex-basis: 100%; margin: 0; text-align: right; font-size: 0.8rem; color: var(--muted); }
-    .mode { display: flex; }
-    .mode button { padding-inline: 1.1rem; }
-    .mode button:first-child { border-radius: 999px 0 0 999px; }
-    .mode button:last-child { border-radius: 0 999px 999px 0; margin-left: -1px; }
-    .mode button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--bg); text-decoration: none; }
-    .quiet { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.25rem 1rem; margin-top: 0.6rem; font-size: 0.9rem; color: var(--muted); }
-    .quiet button { border-color: transparent; background: none; color: inherit; font-size: inherit; padding: 0.2rem 0.4rem; }
-    .quiet button[aria-pressed='true'], .quiet button[aria-expanded='true'] { color: var(--text); }
-    .quiet button[aria-expanded='true'] { text-decoration: underline; }
-    .quiet label { display: flex; gap: 0.4rem; align-items: center; margin: 0; font-weight: 400; }
-    .where { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0 0 0.75rem; font-size: 0.9rem; }
-    .lang { display: flex; gap: 0.25rem; }
+    .mode { display: flex; padding: 3px; border: 1px solid #a9ecd326; border-radius: 999px; background: #02121173; }
+    .mode button { padding-inline: 1.1rem; border-color: transparent; background: none; box-shadow: none; color: var(--muted); }
+    .mode button[aria-pressed='true'] { background: #a9ecd32e; color: var(--text); font-weight: 400; text-decoration: none; }
     button[aria-pressed='true'] { font-weight: 700; text-decoration: underline; }
-    .columns { display: grid; gap: 1.5rem; align-items: start; }
-    @media (min-width: 52rem) {
-      .columns.two { grid-template-columns: minmax(0, 1fr) 19rem; }
-      aside { position: sticky; top: 5.25rem; max-height: calc(100vh - 6rem); overflow-y: auto; }
-    }
-    @media (max-width: 51.99rem) { aside { order: -1; } }
-    .talk { max-width: 42rem; width: 100%; margin: 0 auto; }
-    .start h2 { font-size: 1.5rem; margin: 2rem 0 0.5rem; }
-    .start p { margin: 0 0 0.6rem; }
+    .columns { flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); padding: 0 2.25rem; }
+    .columns.two { grid-template-columns: minmax(0, 1fr) 21rem; gap: 1.5rem; }
+    .talk { display: flex; flex-direction: column; min-height: 0; width: 100%; max-width: 47.5rem; margin: 0 auto; }
+    .story { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; padding: 0 0.5rem; scrollbar-width: thin; scrollbar-color: #a9ecd34d transparent; mask-image: linear-gradient(transparent, #000 2.5rem); }
+    .story > * { flex: none; }
+    .slot { height: clamp(7rem, 27vh, 15.6rem); }
+    .writing .slot { height: clamp(4rem, 14vh, 7rem); }
+    .start { margin: auto 0; padding-top: 1.5rem; text-align: center; }
+    .start h2 { font: 400 2.6rem/1.2 var(--guide-serif-large); margin: 0 0 1rem; }
+    .start p { margin: 0 auto 0.6rem; max-width: 40rem; }
     .small { font-size: 0.9rem; color: var(--muted); }
-    ol { list-style: none; padding: 0; margin: 1.25rem 0; display: flex; flex-direction: column; gap: 1rem; }
-    li, .waiting, .problem, .words, .said span { scroll-margin-top: 5.5rem; }
-    li.person { align-self: flex-end; max-width: 85%; border: 1px solid var(--border); border-radius: 10px; padding: 0.5rem 0.8rem; }
+    ol { list-style: none; padding: 2.5rem 0 0; margin: auto 0 1rem; display: flex; flex-direction: column; gap: 1.25rem; }
+    ol:empty { padding: 0; margin: 0; }
+    li, .waiting, .problem, .words, .said span { scroll-margin-top: 3rem; }
+    li.person { align-self: flex-end; max-width: 85%; border: 1px solid var(--border); border-radius: 18px; background: var(--glass); padding: 0.5rem 1rem; }
     li.guide { max-width: 95%; }
-    .who { font-size: 0.85rem; color: var(--muted); }
-    .said { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .write { position: sticky; bottom: 0; background: var(--bg); padding: 0.5rem 0 0.75rem; }
-    li.again { max-width: 95%; border-left: 3px solid var(--accent); padding-left: 0.75rem; }
-    li.again p { margin: 0 0 0.4rem; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .playing { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; justify-content: space-between; border: 2px solid var(--accent); border-radius: 8px; padding: 0.4rem 0.75rem; margin: 0 0 0.5rem; }
-    .problem { border-left: 4px solid var(--accent); padding-left: 0.75rem; margin: 0 0 0.75rem; }
+    .who { font-size: 0.85rem; color: #93cbb9; }
+    .said { margin: 0; font-family: var(--guide-serif); font-size: 1.1rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+    li.again { max-width: 95%; border-left: 2px solid var(--accent); padding-left: 0.75rem; }
+    li.again p { margin: 0 0 0.4rem; font-family: var(--guide-serif); white-space: pre-wrap; overflow-wrap: anywhere; }
+    .playing { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; justify-content: space-between; border: 1px solid var(--accent); border-radius: 18px; background: var(--glass); padding: 0.4rem 1rem; text-align: left; }
+    .problem { border-left: 3px solid var(--accent); padding-left: 0.75rem; margin: 0 0 0.75rem; }
     .problem p { margin: 0 0 0.4rem; }
-    label { display: block; font-weight: 600; margin-bottom: 0.25rem; }
-    textarea { width: 100%; font: inherit; padding: 0.5rem; field-sizing: content; min-height: 4.5rem; max-height: 40vh; }
+    label { display: block; font-weight: 500; margin-bottom: 0.25rem; }
+    textarea { width: 100%; font: inherit; padding: 0.6rem 0.9rem; field-sizing: content; min-height: 4.5rem; max-height: 30vh; }
     .sending { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; margin-top: 0.4rem; }
-    .emergency, .brought { margin: 0.4rem 0 0; }
+    .emergency, .brought { margin: 0.5rem 0 0; }
     .listen { margin-top: 0.4rem; }
+    .quiet { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.25rem 0.75rem; padding: 0.35rem 0 0.6rem; font-size: 0.9rem; color: #c3dfd5; }
+    .quiet button { border-color: transparent; background: none; box-shadow: none; color: inherit; font-size: inherit; padding: 0.2rem 0.6rem; }
+    .quiet button[aria-pressed='true'], .quiet button[aria-expanded='true'] { color: var(--text); font-weight: 400; text-decoration: underline 1px var(--accent); text-underline-offset: 0.45em; }
+    .quiet label { display: flex; gap: 0.4rem; align-items: center; margin: 0; font-weight: 400; }
+    .quiet input { accent-color: var(--accent); }
+    .lang { display: flex; gap: 0.25rem; }
+    .where { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0 0 0.75rem; font-size: 0.9rem; }
     /* A spoken conversation: what's being said now is large, and what was said before steps back. */
-    .talking .talk { display: flex; flex-direction: column; min-height: calc(100vh - 12rem); max-width: 46rem; }
-    .talking .start { margin: auto 0; text-align: center; }
-    .talking .start h2 { font-size: 2.1rem; font-weight: 600; margin: 1rem 0; }
-    .talking ol { margin: auto 0 1.25rem; padding-top: 1rem; }
-    .talking.has-words ol { margin-bottom: 1rem; }
-    .talking li.person { align-self: auto; max-width: none; border: 0; padding: 0; }
+    .talking li.person { align-self: auto; max-width: none; border: 0; background: none; padding: 0; }
     .talking li.guide { max-width: none; }
-    .talking li:not(.current) .said { color: var(--muted); }
-    .talking li.again:not(.current) p { color: var(--muted); }
-    .talking .current .said, .talking .again.current p, .words .said, .words textarea { font-size: 1.65rem; line-height: 1.45; }
-    .talking .current .said.long { font-size: 1.3rem; }
+    .talking li:not(.current) .said, .talking li.again:not(.current) p { color: var(--muted); }
+    .talking .current .said, .talking .again.current p, .words .said, .words textarea { font: 400 1.75rem/1.4 var(--guide-serif-large); }
+    .talking .current .said.long { font-size: 1.35rem; }
     .said span { transition: color 0.3s; }
     .talking .aloud .said span:not(.now) { color: var(--muted); }
-    .talking .write { margin-top: auto; text-align: center; }
-    .talking .playing { text-align: left; }
-    .words { margin: 0 0 1.25rem; }
+    .talking .write { text-align: center; }
+    .words { margin: 0 0 1rem; }
     .words .said { overflow-wrap: anywhere; }
-    aside section { border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 1rem; }
+    aside { min-height: 0; overflow-y: auto; padding-top: 0.75rem; }
+    aside section { border: 1px solid var(--border); border-radius: 18px; background: var(--panel); padding: 1rem 1.15rem; margin-bottom: 1rem; }
     aside .support { border: 2px solid var(--accent); }
     .support h2 { font-size: 1.15rem; margin: 0 0 0.5rem; }
     .support p { margin: 0 0 0.6rem; }
+    /* A small or strongly zoomed window: the page scrolls as a whole, and nothing is squeezed. */
+    @media (max-width: 51.99rem), (max-height: 34rem) {
+      .room { height: auto; min-height: calc(100dvh - 3.5rem); }
+      .bar { background: var(--bg); padding: 0.35rem 1rem; }
+      .columns, .columns.two { display: flex; flex-direction: column; padding: 0 1rem; }
+      .talk { flex: 1; }
+      .story { overflow: visible; mask-image: none; }
+      .slot, .writing .slot { height: 5rem; }
+      aside { order: -1; overflow: visible; }
+    }
   `,
   template: `
     @if (!env.showsDevelopment()) { <h1>{{ t().title }}</h1> }
     @if (env.showsDevelopment()) {
-      <div [attr.lang]="lang()" [class.talking]="talkMode()" [class.has-words]="!!draft().trim()">
+      <app-guide-room [mood]="mood()" [level]="level()" [left]="talk.confirming()" [slot]="slot" />
+      <div class="room" [attr.lang]="lang()" [class.talking]="talkMode()" [class.writing]="!talkMode()">
         <div class="bar">
           <h1>{{ t().title }}</h1>
           <div class="mode" role="group" [attr.aria-label]="t().mode">
@@ -126,77 +134,80 @@ export const SLOW_MS = 15_000;
 
         <div class="columns" [class.two]="aside()">
           <div class="talk">
-            @if (!flow.started()) {
-              <div class="start">
-                <h2>{{ t().start }}</h2>
-                <p>{{ t().ai }}</p>
-                <p><strong>{{ t().inventedOnly }}</strong></p>
-                @if (relay() !== undefined) {
-                  @if (madeUp()) {
-                    <p class="small" data-guide="made-up">{{ t().madeUp }} {{ t().madeUpWords }} {{ madeUpWords() }}.</p>
-                  } @else {
-                    <p class="small" data-guide="privacy">{{ t().privacy }}</p>
-                  }
-                }
-              </div>
-            }
-
-            <!-- Not announced as well while it's being read aloud. -->
-            <ol role="log" [attr.aria-live]="talkMode() && talk.mic() === 'on' ? 'off' : 'polite'" [attr.aria-label]="t().title">
-              @for (m of flow.messages(); track $index) {
-                @if (m.again !== undefined) {
-                  <li class="again" data-guide="again"><ng-container [ngTemplateOutlet]="line" [ngTemplateOutletContext]="{ at: m.again, before: $index }" /></li>
-                }
-                <li [class]="m.who" [class.current]="$last && flow.again() === null && !(talkMode() && draft().trim())" [class.aloud]="voice.reading() === $index" [attr.data-guide]="m.who">
-                  <div class="who">{{ m.who === 'person' ? t().you : m.prepared ? t().prepared : t().guide }}@if (m.playing) {<ng-container>, {{ t().as }} {{ m.playing }}</ng-container>}</div>
-                  <p class="said" [class.long]="m.text.length > 420">@for (s of piecesOf(m.text); track $index) {<span [class.now]="s.n === voice.sentence()">{{ s.text }}</span>}</p>
-                  @if (voice.ready() && mayListen(m) && !(talkMode() && (talk.mic() !== 'off' || !$last))) {
-                    @if (voice.reading() === $index) {
-                      <button type="button" class="listen" (click)="voice.hush()" data-guide="stop-listening">{{ t().stopListening }}</button>
-                      @if (voice.preparing()) { <span class="small">{{ t().preparingSound }}</span> }
+            <div class="story">
+              @if (!flow.started()) {
+                <div class="start">
+                  <h2>{{ t().start }}</h2>
+                  <p>{{ t().ai }}</p>
+                  <p><strong>{{ t().inventedOnly }}</strong></p>
+                  @if (relay() !== undefined) {
+                    @if (madeUp()) {
+                      <p class="small" data-guide="made-up">{{ t().madeUp }} {{ t().madeUpWords }} {{ madeUpWords() }}.</p>
                     } @else {
-                      <button type="button" class="listen" [disabled]="voice.stage() === 'asking' || voice.stage() === 'listening'" (click)="listen($index)" data-guide="listen">{{ t().listen }}</button>
+                      <p class="small" data-guide="privacy">{{ t().privacy }}</p>
                     }
                   }
-                </li>
+                </div>
               }
-              @if (flow.again() !== null) {
-                <li class="again" [class.current]="!draft().trim()" data-guide="going-back">
-                  <ng-container [ngTemplateOutlet]="line" [ngTemplateOutletContext]="{ at: flow.again(), before: flow.messages().length }" />
-                  <button type="button" (click)="flow.again.set(null)" data-guide="cancel-again">{{ t().cancel }}</button>
-                </li>
-              }
-            </ol>
-            <!-- The line the person goes back to, said again. -->
-            <ng-template #line let-at="at" let-before="before">
-              <div class="who"><strong>{{ t().nth(tryNumber(at, before)) }}</strong> · {{ flow.messages()[at].playing }}</div>
-              <p>{{ flow.messages()[at].text }}</p>
-            </ng-template>
 
-            @if (talkMode() && (draft().trim() || talk.view() === 'editing')) {
-              <div class="words" data-guide="words">
-                <div class="who">{{ t().you }}</div>
-                @if (talk.view() === 'editing') {
-                  <textarea #words [attr.aria-label]="t().message" [value]="draft()" (input)="write($any($event.target).value)" data-guide="edit-words"></textarea>
-                } @else {
-                  <p class="said" aria-live="polite">{{ draft() }}</p>
+              <!-- Not announced as well while it's being read aloud. -->
+              <ol role="log" [attr.aria-live]="talkMode() && talk.mic() === 'on' ? 'off' : 'polite'" [attr.aria-label]="t().title">
+                @for (m of flow.messages(); track $index) {
+                  @if (m.again !== undefined) {
+                    <li class="again" data-guide="again"><ng-container [ngTemplateOutlet]="line" [ngTemplateOutletContext]="{ at: m.again, before: $index }" /></li>
+                  }
+                  <li [class]="m.who" [class.current]="$last && flow.again() === null && !(talkMode() && draft().trim())" [class.aloud]="voice.reading() === $index" [attr.data-guide]="m.who">
+                    <div class="who">{{ m.who === 'person' ? t().you : m.prepared ? t().prepared : t().guide }}@if (m.playing) {<ng-container>, {{ t().as }} {{ m.playing }}</ng-container>}</div>
+                    <p class="said" [class.long]="m.text.length > 420">@for (s of piecesOf(m.text); track $index) {<span [class.now]="s.n === voice.sentence()">{{ s.text }}</span>}</p>
+                    @if (voice.ready() && mayListen(m) && !(talkMode() && (talk.mic() !== 'off' || !$last))) {
+                      @if (voice.reading() === $index) {
+                        <button type="button" class="listen" (click)="voice.hush()" data-guide="stop-listening">{{ t().stopListening }}</button>
+                        @if (voice.preparing()) { <span class="small">{{ t().preparingSound }}</span> }
+                      } @else {
+                        <button type="button" class="listen" [disabled]="voice.stage() === 'asking' || voice.stage() === 'listening'" (click)="listen($index)" data-guide="listen">{{ t().listen }}</button>
+                      }
+                    }
+                  </li>
                 }
-                @if (brought()) { <p class="small brought" data-guide="brought">{{ t().brought }}</p> }
-              </div>
-            }
+                @if (flow.again() !== null) {
+                  <li class="again" [class.current]="!draft().trim()" data-guide="going-back">
+                    <ng-container [ngTemplateOutlet]="line" [ngTemplateOutletContext]="{ at: flow.again(), before: flow.messages().length }" />
+                    <button type="button" (click)="flow.again.set(null)" data-guide="cancel-again">{{ t().cancel }}</button>
+                  </li>
+                }
+              </ol>
+              <!-- The line the person goes back to, said again. -->
+              <ng-template #line let-at="at" let-before="before">
+                <div class="who"><strong>{{ t().nth(tryNumber(at, before)) }}</strong> · {{ flow.messages()[at].playing }}</div>
+                <p>{{ flow.messages()[at].text }}</p>
+              </ng-template>
 
-            @if (compared(); as m) {
-              <app-guide-paths [t]="t()" [moment]="m" (keep)="keepSentence($event)" (closed)="comparing.set(null)" data-guide="paths" />
-            }
+              @if (talkMode() && (draft().trim() || talk.view() === 'editing')) {
+                <div class="words" data-guide="words">
+                  <div class="who">{{ t().you }}</div>
+                  @if (talk.view() === 'editing') {
+                    <textarea #words [attr.aria-label]="t().message" [value]="draft()" (input)="write($any($event.target).value)" data-guide="edit-words"></textarea>
+                  } @else {
+                    <p class="said" aria-live="polite">{{ draft() }}</p>
+                  }
+                  @if (brought()) { <p class="small brought" data-guide="brought">{{ t().brought }}</p> }
+                </div>
+              }
 
-            @if (flow.waiting() && !(talkMode() && talk.mic() === 'on')) { <p class="small waiting" role="status" data-guide="waiting">{{ t().waiting }}</p> }
-            @if (flow.waiting() && slow()) { <p class="problem" role="status" data-guide="slow">{{ flow.supportOpen() ? t().slowOpen : t().slow }}</p> }
-            @if (flow.problem(); as why) {
-              <div class="problem" role="status" data-guide="problem">
-                <p>{{ why === 'blocked' ? t().blocked : why === 'unchecked' ? t().unchecked : why === 'limit' || why === 'refused' ? t().limit : t().noReply }}</p>
-                @if (why !== 'limit' && why !== 'refused') { <button type="button" (click)="retry()" data-guide="retry">{{ t().retry }}</button> }
-              </div>
-            }
+              @if (compared(); as m) {
+                <app-guide-paths [t]="t()" [moment]="m" (keep)="keepSentence($event)" (closed)="comparing.set(null)" data-guide="paths" />
+              }
+
+              @if (flow.waiting() && !(talkMode() && talk.mic() === 'on')) { <p class="small waiting" role="status" data-guide="waiting">{{ t().waiting }}</p> }
+              @if (flow.waiting() && slow()) { <p class="problem" role="status" data-guide="slow">{{ flow.supportOpen() ? t().slowOpen : t().slow }}</p> }
+              @if (flow.problem(); as why) {
+                <div class="problem" role="status" data-guide="problem">
+                  <p>{{ why === 'blocked' ? t().blocked : why === 'unchecked' ? t().unchecked : why === 'limit' || why === 'refused' ? t().limit : t().noReply }}</p>
+                  @if (why !== 'limit' && why !== 'refused') { <button type="button" (click)="retry()" data-guide="retry">{{ t().retry }}</button> }
+                </div>
+              }
+
+            </div>
 
             <div class="write">
               @if (flow.playing(); as role) {
@@ -205,6 +216,7 @@ export const SLOW_MS = 15_000;
                   <button type="button" class="primary" (click)="flow.stopPlaying()" data-guide="stop">{{ t().stopPlaying }}</button>
                 </div>
               }
+              <div class="slot" #slot></div>
               @if (talkMode()) {
                 <app-guide-talk-bar [talk]="talk" [t]="t()" [ready]="!!voice.ready() && relay() !== undefined" [hasWords]="!!draft().trim()" [waiting]="flow.waiting()" (send)="send()" (edit)="edit()" />
               } @else {
@@ -314,6 +326,29 @@ export class LabGuidePage {
   /** Talking comes first. Without the voice program, the page is for writing. */
   private readonly wantsTalk = signal(this.kept?.talk ?? true);
   protected readonly talkMode = computed(() => this.wantsTalk() && this.voice.ready() !== false);
+  /** What the wave shows: whose turn it is, or that nothing is being heard or said. */
+  protected readonly mood = computed<Mood>(() => {
+    if (this.voice.reading() !== null) return 'speaking';
+    if (this.flow.waiting() && !this.talk.talking()) return 'waiting';
+    if (!this.talkMode()) return 'rest';
+    switch (this.talk.view()) {
+      case 'start':
+      case 'asking':
+        return 'start';
+      case 'listening':
+        return 'listening';
+      case 'writing':
+        return 'writing';
+      case 'confirm':
+        return 'sending';
+      case 'held':
+        return 'waiting';
+      default:
+        return 'rest';
+    }
+  });
+  /** How loud that voice is now: the Guide's own, or the person's. */
+  protected readonly level = computed(() => (this.voice.reading() !== null ? this.voice.loud() : (this.talk.levels().at(-1) ?? 0)));
   protected readonly mayListen = mayListen;
   protected readonly piecesOf = piecesOf;
   protected readonly lang = signal<PageLanguage>(this.kept?.lang ?? 'en');
@@ -520,8 +555,7 @@ export class LabGuidePage {
   }
 
   /**
-   * Brings the newest thing above the writing box: the last message, or what is said below it. The box is
-   * measured each time: it grows with what is written, and in a rehearsal, where it covered the new reply.
+   * Brings the newest thing into view, just above the wave: the last message, or what is said below it.
    */
   private showLast(): void {
     setTimeout(() => {
@@ -531,7 +565,7 @@ export class LabGuidePage {
         [...page.querySelectorAll<HTMLElement>('.problem, .waiting')].at(-1) ??
         page.querySelector<HTMLElement>('ol li:last-child');
       if (!newest) return;
-      newest.style.scrollMarginBottom = `${(page.querySelector<HTMLElement>('.write')?.offsetHeight ?? 0) + 12}px`;
+      newest.style.scrollMarginBottom = '12px';
       newest.scrollIntoView?.({ block: 'nearest' });
     });
   }

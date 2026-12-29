@@ -1,9 +1,11 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 
 import { AppEnvironment } from '../../../shared/app-environment';
 import type { GuideRequest, Shown } from './guide';
+import { GuideRoom } from './guide-room';
 import { Ears, PACE, WINDOW } from './guide-ears';
 import { mayBeEcho, unfinished } from './guide-talk';
 import type { PageLanguage } from './guide-text';
@@ -98,8 +100,13 @@ describe('Lab: A Conversation Guide, talking', () => {
       await quiet(PACE.turn + 100);
       await settle(10_000);
     };
+    /** What the wave is told: whose turn it is, how loud the voice is, and the time to correct. */
+    const wave = () => {
+      const room = fixture.debugElement.query(By.directive(GuideRoom)).componentInstance as GuideRoom;
+      return [room.mood(), room.level(), room.left()];
+    };
     await settle();
-    return { fixture, root, q, settle, click, talk, quiet, sound, hint, words, key, said, turn, sent, did, playing, lose: () => lost?.() };
+    return { wave, fixture, root, q, settle, click, talk, quiet, sound, hint, words, key, said, turn, sent, did, playing, lose: () => lost?.() };
   }
 
   it('opens for talking, but the microphone goes on only when the person asks', async () => {
@@ -167,6 +174,26 @@ describe('Lab: A Conversation Guide, talking', () => {
     expect(large()).toEqual([expect.stringContaining('Sorry, forgot.')]);
   });
 
+  it('shows whose turn it is in the wave, and gives the app its own colours back at the end', async () => {
+    const p = await mount([reply('What helped?')], ['I had a long day.']);
+    expect(p.wave()[0]).toBe('start');
+    expect(document.documentElement.classList.contains('guide-room')).toBe(true);
+    await p.click('start-talking');
+    expect(p.wave()).toEqual(['listening', 0, null]);
+    await p.talk();
+    await p.quiet(PACE.turn + 100);
+    expect(p.wave()[0]).toBe('sending');
+    expect(p.wave()[2]).toBeGreaterThan(0);
+    await p.settle(10_000);
+    expect(p.wave()[0]).toBe('speaking');
+    await p.click('pause');
+    expect(p.wave()).toEqual(['rest', 0, null]);
+    await p.click('mode-write');
+    expect(p.wave()[0]).toBe('rest');
+    p.fixture.destroy();
+    expect(document.documentElement.classList.contains('guide-room')).toBe(false);
+  });
+
   it('goes from turn to turn without another press', async () => {
     const p = await mount([reply('That sounds long. What helped?'), reply('Good.')], ['I had a long day.', 'A walk.']);
     await p.click('start-talking');
@@ -180,8 +207,8 @@ describe('Lab: A Conversation Guide, talking', () => {
     p.playing.at(-1)!.end();
     await p.settle();
     expect(p.hint()).toBe(TEXT.en.takeYourTime);
-    // Nothing of the Guide's voice is left on the line when it's the person's turn.
-    expect(new Set([...p.root.querySelectorAll<HTMLElement>('app-guide-line i')].map((i) => i.style.getPropertyValue('--h'))).size).toBe(1);
+    // Nothing of the Guide's voice is left in the wave when it's the person's turn.
+    expect(p.wave()).toEqual(['listening', 0, null]);
     await p.turn();
     expect(p.said()).toEqual(['I had a long day.', 'A walk.']);
     expect(p.did.filter((d) => d.startsWith('mic'))).toEqual(['mic on']);

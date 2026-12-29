@@ -222,13 +222,17 @@ describe('Lab: A Conversation Guide', () => {
     expect(q('support')).not.toBeNull();
   });
 
-  it('keeps the newest reply above the writing box, which is taller in a rehearsal', async () => {
+  it('brings the newest reply into view in the space above the wave and the writing box, which never cover it', async () => {
     const { say, root } = await mount([reply('Haklısın ya.', { playing: 'your flatmate' })]);
-    const box = root.querySelector<HTMLElement>('.write')!;
-    Object.defineProperty(box, 'offsetHeight', { get: () => (box.querySelector('.playing') ? 260 : 200) });
+    const seen: Element[] = [];
+    Element.prototype.scrollIntoView = function (this: Element) { seen.push(this); };
     await say('Kira?');
     await new Promise((done) => setTimeout(done));
-    expect(root.querySelector<HTMLElement>('li.guide')!.style.scrollMarginBottom).toBe('272px');
+    delete (Element.prototype as Partial<Element>).scrollIntoView;
+    const newest = root.querySelector('li.guide')!;
+    expect(seen.at(-1)).toBe(newest);
+    expect(newest.closest('.story')).not.toBeNull();
+    for (const part of ['.slot', '.playing', '[data-guide="input"]', '[data-guide="help"]']) expect(root.querySelector(part)!.closest('.story')).toBeNull();
   });
 
   it('lets the person write on after a reply that didn’t come, and stops asking at the limit', async () => {

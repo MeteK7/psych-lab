@@ -1,16 +1,14 @@
 import { Component, ElementRef, computed, inject, input, output } from '@angular/core';
 
-import { GuideLine } from './guide-line';
 import type { GuideTalk } from './guide-talk';
 import type { GuideText } from './guide-text';
 
 /**
- * A Conversation Guide (Lab only): what's under the words in a spoken conversation. The line and one
- * sentence say whose turn it is, and only what can be done now has a button. Pausing is always the last one.
+ * A Conversation Guide (Lab only): what's under the wave in a spoken conversation. One sentence
+ * says whose turn it is, as the wave does (guide-room.ts), and only what can be done now has a button. Pausing is always the last one.
  */
 @Component({
   selector: 'app-guide-talk-bar',
-  imports: [GuideLine],
   host: { role: 'group', tabindex: '-1', '[attr.aria-label]': 't().talk' },
   styles: `
     :host { display: block; text-align: center; }
@@ -18,10 +16,9 @@ import type { GuideText } from './guide-text';
     p { margin: 0.25rem auto 0.75rem; max-width: 36rem; min-height: 1.5rem; }
     .note { min-height: 0; margin-bottom: 0; }
     .actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.6rem; min-height: 2.4rem; }
-    .begin { font-size: 1.1rem; padding: 0.6rem 1.6rem; border-radius: 999px; }
+    .begin { font-size: 1.1rem; padding: 0.6rem 2rem; }
   `,
   template: `
-    <app-guide-line [levels]="talk().levels()" [who]="who()" [left]="talk().confirming()" />
     @if (note(); as n) { <p class="note" role="status" data-guide="talk-note">{{ n }}</p> }
     <p role="status" [class.muted]="!talk().unclear()" data-guide="talk-hint">{{ hint() }}</p>
     <div class="actions">
@@ -60,7 +57,6 @@ export class GuideTalkBar {
   readonly edit = output<void>();
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  protected readonly who = computed(() => (this.talk().view() === 'speaking' ? 'guide' : this.talk().mic() === 'on' && !this.waiting() ? 'person' : null));
   /** Words on screen that can be sent, corrected or discarded now. */
   protected readonly decides = computed(() => this.hasWords() && !this.talk().writing() && ['start', 'confirm', 'held', 'waiting', 'off'].includes(this.talk().view()));
   protected readonly note = computed(() => {
