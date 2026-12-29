@@ -1,7 +1,7 @@
 import { computed, signal } from '@angular/core';
 
 import type { Message } from './guide';
-import { Ears, PACE, RATE, joined, loudness } from './guide-ears';
+import { Ears, Intensity, PACE, RATE, joined } from './guide-ears';
 import type { PageLanguage } from './guide-text';
 import type { GuideVoice } from './guide-voice';
 import type { VoiceDevice } from './guide-voice-device';
@@ -26,10 +26,6 @@ export interface TalkPage {
   /** Said when there's something to read. The same for everything, so it tells nobody nearby what it is. */
   look(): string;
 }
-
-/** How many moments of sound the line on the screen shows. */
-export const LEVELS = 56;
-const SILENT: readonly number[] = Array<number>(LEVELS).fill(0);
 
 const words = (text: string): string[] => text.toLocaleLowerCase('tr').match(/[\p{L}\p{N}]+/gu) ?? [];
 const GOES_ON = /(…|\.\.\.|[,:–-])$|(?<!\p{L})(ve|ama|fakat|çünkü|yani|ya da|veya|şey|eğer|and|but|because|so|or|if|the|to|um|uh)[.…]*$/iu;
@@ -69,7 +65,8 @@ export class GuideTalk {
   readonly askFirst = signal(false);
   /** The Guide can be interrupted by talking. Not after its own voice may have been heard. */
   readonly talkOver = signal(true);
-  readonly levels = signal<readonly number[]>(SILENT);
+  /** How strongly the person is speaking now, from 0 to 1. */
+  readonly loud = signal(0);
 
   readonly view = computed<View>(() => {
     if (this.mic() === 'asking') return 'asking';
@@ -95,7 +92,7 @@ export class GuideTalk {
   /** Counts what was discarded, so words still on their way to a discarded message don't come back. */
   private message = 0;
   private timer?: ReturnType<typeof setTimeout>;
-  private loud = 0;
+  private readonly intensity = new Intensity();
   /** A reply that came while the person was talking: read aloud once they've finished. */
   private toRead: number | null = null;
   private cut: { at: number; from: number } | null = null;
@@ -124,7 +121,7 @@ export class GuideTalk {
     const life = this.life;
     this.prepareLook();
     try {
-      const open = await this.device.listen((sound, likely) => this.hear(sound, likely), () => this.suspend('failed'));
+      const open = await this.device.listen((sound, likely) => this.hear(sound, likely), () => this.suspend('failed'), (db) => !life.signal.aborted && this.sounds(db));
       if (life.signal.aborted || this.mic() !== 'asking') return open.stop();
       this.open = open;
       this.ears = new Ears();
@@ -159,7 +156,7 @@ export class GuideTalk {
     this.mic.set('off');
     this.off.set(why);
     this.held.update((h) => h ?? 'kept');
-    this.levels.set(SILENT);
+    this.loud.set(0);
     if (why === 'look') void this.call();
     if (why === 'failed') void this.voice.look();
     void this.writeDown();
@@ -240,10 +237,15 @@ export class GuideTalk {
     if (on) this.stopCounting();
   }
 
+  /** While the Guide speaks, the microphone may hear the Guide, so only the Guide's own sound counts. */
+  private sounds(db: number): void {
+    this.loud.set(this.voice.reading() === null ? this.intensity.heard(db) : 0);
+  }
+
   private hear(sound: Float32Array, likely: number): void {
     if (this.mic() !== 'on') return;
     const reading = this.voice.reading() !== null;
-    if (++this.loud % 3 === 0) this.show(reading ? this.voice.loud() : this.confirming() === null && !this.page.waiting() ? loudness(sound) : 0);
+    this.intensity.judged(likely);
     // Once the Guide may have heard itself, the microphone waits while it speaks. The screen says so.
     if (reading && !this.talkOver()) return;
     if (this.tail) this.tail--;
@@ -345,15 +347,12 @@ export class GuideTalk {
     this.toRead = null;
     this.cut = null;
     this.unclear.set(false);
-    this.levels.set(SILENT);
     const life = this.life;
     const how = await this.page.read(at, from);
     if (life.signal.aborted || this.mic() !== 'on') return;
     if (how === 'failed') return this.suspend('failed');
     this.tail = 10;
     if (how === 'done') this.ears.quiet = 0;
-    // The line changes sides: what's left of the Guide's voice mustn't look like the person's.
-    this.levels.set(SILENT);
     void this.writeDown();
   }
 
@@ -362,10 +361,6 @@ export class GuideTalk {
     const { signal: stopped } = (this.calling = new AbortController());
     const sound = await this.lookSound?.sound;
     if (sound && !stopped.aborted) await this.device.play(sound, stopped).catch(() => undefined);
-  }
-
-  private show(level: number): void {
-    this.levels.update((all) => [...all.slice(1), level]);
   }
 }
 

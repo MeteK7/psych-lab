@@ -38,10 +38,11 @@ describe('Lab: A Conversation Guide, talking', () => {
     const did: string[] = [];
     let mic: ((sound: Float32Array, likely: number) => void) | undefined;
     let lost: (() => void) | undefined;
-    const playing: { text: string; end: () => void }[] = [];
+    let hears: ((db: number) => void) | undefined;
+    const playing: { text: string; end: () => void; loud: (db: number) => void }[] = [];
     const device = {
       ready: async () => true,
-      listen: async (hear: typeof mic, gone: () => void) => ((mic = hear), (lost = gone), did.push('mic on'), { stop: () => ((mic = undefined), void did.push('mic off')) }),
+      listen: async (hear: typeof mic, gone: () => void, loud: typeof hears) => ((mic = hear), (lost = gone), (hears = loud), did.push('mic on'), { stop: () => ((mic = undefined), void did.push('mic off')) }),
       hear: async (_: ArrayBuffer, lang: PageLanguage) => {
         did.push(`hear ${lang}`);
         const next = await (heard.shift() ?? '');
@@ -49,10 +50,10 @@ describe('Lab: A Conversation Guide, talking', () => {
         return next;
       },
       say: async (text: string) => Object.assign(new Blob([text]), { words: text }),
-      play: (sound: Blob & { words: string }, signal: AbortSignal) =>
+      play: (sound: Blob & { words: string }, signal: AbortSignal, loud: (db: number) => void) =>
         new Promise<void>((done) => {
           did.push(`says: ${sound.words}`);
-          playing.push({ text: sound.words, end: done });
+          playing.push({ text: sound.words, end: done, loud });
           signal.addEventListener('abort', () => done());
         }),
       ...over,
@@ -103,10 +104,10 @@ describe('Lab: A Conversation Guide, talking', () => {
     /** What the wave is told: whose turn it is, how loud the voice is, and the time to correct. */
     const wave = () => {
       const room = fixture.debugElement.query(By.directive(GuideRoom)).componentInstance as GuideRoom;
-      return [room.mood(), room.level(), room.left()];
+      return [room.mood(), room.level()(), room.left()];
     };
     await settle();
-    return { wave, fixture, root, q, settle, click, talk, quiet, sound, hint, words, key, said, turn, sent, did, playing, lose: () => lost?.() };
+    return { wave, fixture, root, q, settle, click, talk, quiet, sound, hint, words, key, said, turn, sent, did, playing, lose: () => lost?.(), hears: (db: number) => hears?.(db) };
   }
 
   it('opens for talking, but the microphone goes on only when the person asks', async () => {
@@ -192,6 +193,43 @@ describe('Lab: A Conversation Guide, talking', () => {
     expect(p.wave()[0]).toBe('rest');
     p.fixture.destroy();
     expect(document.documentElement.classList.contains('guide-room')).toBe(false);
+  });
+
+  it('moves the wave with whoever is speaking: the person, the Guide, and the person again who interrupts', async () => {
+    const p = await mount([reply('That sounds long. What helped?')], ['I had a long day.']);
+    const level = () => p.wave()[1] as number;
+    await p.click('start-talking');
+    for (let i = 0; i < 20; i++) p.hears(-60);
+    expect(level()).toBeLessThan(0.05);
+    // Heard at once, a little, and fully as soon as it's judged to be speech.
+    p.hears(-25);
+    expect(level()).toBeGreaterThan(0.2);
+    await p.talk(100);
+    p.hears(-25);
+    expect(level()).toBeGreaterThan(0.8);
+    p.hears(-60);
+    expect(level()).toBeLessThan(0.05);
+    await p.turn();
+    expect(p.wave()[0]).toBe('speaking');
+    // The microphone may hear the Guide: only the Guide's own sound counts.
+    p.hears(-20);
+    expect(level()).toBe(0);
+    p.playing.at(-1)!.loud(-60);
+    p.playing.at(-1)!.loud(-20);
+    expect(level()).toBeGreaterThan(0.8);
+    // Between two sentences, nothing is left of the one before.
+    p.playing.at(-1)!.end();
+    await p.settle();
+    expect([p.playing.at(-1)!.text, level()]).toEqual(['What helped?', 0]);
+    p.playing.at(-1)!.loud(-20);
+    const cut = p.playing.at(-1)!;
+    await p.talk();
+    cut.loud(-20);
+    expect([p.wave()[0], level()]).toEqual(['listening', 0]);
+    p.hears(-25);
+    expect(level()).toBeGreaterThan(0.5);
+    await p.click('pause');
+    expect(p.wave().slice(0, 2)).toEqual(['rest', 0]);
   });
 
   it('goes from turn to turn without another press', async () => {

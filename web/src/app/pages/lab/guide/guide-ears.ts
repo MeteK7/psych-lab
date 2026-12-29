@@ -104,10 +104,41 @@ export function joined(pieces: readonly Float32Array[]): Float32Array {
   return all;
 }
 
-/** How loud it is, from 0 to 1, as the ear judges it. */
-export function loudness(sound: ArrayLike<number>): number {
+/** How loud it is, in decibels: 0 is the loudest there is, and -75 counts as silence. */
+export function decibels(sound: ArrayLike<number>): number {
   let sum = 0;
   for (let i = 0; i < sound.length; i++) sum += sound[i] * sound[i];
-  const db = 20 * Math.log10(Math.sqrt(sum / Math.max(1, sound.length)) + 1e-6);
-  return Math.max(0, Math.min(1, (db + 55) / 45));
+  return Math.max(-75, 10 * Math.log10(sum / Math.max(1, sound.length) + 1e-12));
+}
+
+/** Of this many pieces of sound, about 4 seconds, the quietest tenth is what the room sounds like. */
+const LATELY = 125;
+
+/**
+ * How strongly a voice is speaking now, from 0 to 1, for the wave. Voices, microphones and rooms differ, so each
+ * piece of 32 ms is compared with the room and with the loudest speech just before it, never with a fixed level.
+ */
+export class Intensity {
+  private readonly lately: number[] = [];
+  private top?: number;
+  private sure = 0;
+
+  next(db: number): number {
+    if (this.lately.push(db) > LATELY) this.lately.shift();
+    const room = [...this.lately].sort((a, b) => a - b)[Math.floor(this.lately.length / 10)];
+    const top = this.top ?? room + 20;
+    this.top = Math.max(room + 14, db > top ? top + (db - top) * 0.35 : top - 0.04);
+    const from = Math.max(room + 6, this.top - 24);
+    return Math.max(0, Math.min(1, (db - from) / (this.top - from))) ** 1.5;
+  }
+
+  /** The voice program has judged a piece: speech counts fully for the next 0.4 seconds, and other sounds a little. */
+  judged(likely: number): void {
+    this.sure = likely > 0.5 ? 13 : Math.max(0, this.sure - 1);
+  }
+
+  /** For a microphone, which hears more than a voice. */
+  heard(db: number): number {
+    return this.next(db) * (this.sure ? 1 : 0.35);
+  }
 }

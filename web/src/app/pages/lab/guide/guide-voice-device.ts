@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-import { RATE, WINDOW, joined, loudness } from './guide-ears';
+import { RATE, WINDOW, decibels, joined } from './guide-ears';
 import type { PageLanguage } from './guide-text';
 
 /** The voice program on this computer (voice/voice.py). Nothing is ever sent anywhere else to be heard or read aloud. */
@@ -73,9 +73,10 @@ export class VoiceDevice {
   /**
    * Listens until it's stopped: `heard` gets each 32 ms of sound and how likely it is to be speech, in order.
    * `lost` is called once if the microphone or the voice program goes away. The browser is asked to take
-   * out the sound it plays itself, so that the Guide doesn't hear its own voice.
+   * out the sound it plays itself, so that the Guide doesn't hear its own voice. `loud` gets each piece's
+   * decibels at once, before the voice program has judged it.
    */
-  async listen(heard: (sound: Float32Array, likely: number) => void, lost: () => void): Promise<{ stop(): void }> {
+  async listen(heard: (sound: Float32Array, likely: number) => void, lost: () => void, loud?: (db: number) => void): Promise<{ stop(): void }> {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
     const over = new AbortController();
     let context: AudioContext | undefined;
@@ -114,6 +115,7 @@ export class VoiceDevice {
         }
       };
       ear.port.onmessage = (e: MessageEvent<Float32Array>) => {
+        loud?.(decibels(e.data));
         waiting.push(e.data);
         void judge();
       };
@@ -138,13 +140,13 @@ export class VoiceDevice {
     return (await this.post(`say/${lang}`, 'application/json', JSON.stringify({ text }), signal)).blob();
   }
 
-  /** Plays it to the end, or until it's stopped. `loud` gets how loud it is now, about ten times a second. */
-  async play(sound: Blob, signal: AbortSignal, loud?: (level: number) => void): Promise<void> {
+  /** Plays it to the end, or until it's stopped. `loud` gets the decibels of what is heard now, about thirty times a second. */
+  async play(sound: Blob, signal: AbortSignal, loud?: (db: number) => void): Promise<void> {
     const wav = loud && new DataView(await sound.arrayBuffer());
     const url = URL.createObjectURL(sound);
     const audio = new Audio(url);
     const stop = () => audio.pause();
-    const meter = wav && setInterval(() => loud(audio.paused ? 0 : loudnessAt(wav, audio.currentTime)), 96);
+    const meter = wav && setInterval(() => audio.paused || loud(decibelsAt(wav, audio.currentTime)), 32);
     try {
       await new Promise<void>((done, failed) => {
         audio.onended = () => done();
@@ -179,13 +181,13 @@ async function toWav(recorded: ArrayBuffer): Promise<ArrayBuffer> {
 }
 
 /** How loud a 16-bit recording is around this moment. */
-function loudnessAt(wav: DataView, seconds: number): number {
+function decibelsAt(wav: DataView, seconds: number): number {
   const rate = wav.getUint32(24, true);
   const from = Math.floor(seconds * rate);
-  const to = Math.min((wav.byteLength - 44) >> 1, from + Math.floor(rate / 10));
+  const to = Math.min((wav.byteLength - 44) >> 1, from + Math.floor(rate / 25));
   const now = new Float32Array(Math.max(0, to - from));
   for (let i = 0; i < now.length; i++) now[i] = wav.getInt16(44 + (from + i) * 2, true) / 32_768;
-  return loudness(now);
+  return decibels(now);
 }
 
 function pcmOf(samples: Float32Array): ArrayBuffer {

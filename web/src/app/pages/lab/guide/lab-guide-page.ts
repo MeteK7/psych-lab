@@ -119,7 +119,7 @@ export const SLOW_MS = 15_000;
   template: `
     @if (!env.showsDevelopment()) { <h1>{{ t().title }}</h1> }
     @if (env.showsDevelopment()) {
-      <app-guide-room [mood]="mood()" [level]="level()" [left]="talk.confirming()" [slot]="slot" />
+      <app-guide-room [mood]="mood()" [level]="level" [left]="talk.confirming()" [slot]="slot" />
       <div class="room" [attr.lang]="lang()" [class.talking]="talkMode()" [class.writing]="!talkMode()">
         <div class="bar">
           <h1>{{ t().title }}</h1>
@@ -347,8 +347,8 @@ export class LabGuidePage {
         return 'rest';
     }
   });
-  /** How loud that voice is now: the Guide's own, or the person's. */
-  protected readonly level = computed(() => (this.voice.reading() !== null ? this.voice.loud() : (this.talk.levels().at(-1) ?? 0)));
+  /** How strongly that voice speaks now. The wave asks with every picture, so the page isn't drawn again for each sound. */
+  protected readonly level = (): number => (this.voice.reading() !== null ? this.voice.loud() : this.talk.mic() === 'on' ? this.talk.loud() : 0);
   protected readonly mayListen = mayListen;
   protected readonly piecesOf = piecesOf;
   protected readonly lang = signal<PageLanguage>(this.kept?.lang ?? 'en');

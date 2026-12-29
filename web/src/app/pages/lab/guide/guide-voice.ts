@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 
 import type { Message } from './guide';
+import { Intensity } from './guide-ears';
 import { languageOf } from './guide-fallback';
 import type { PageLanguage } from './guide-text';
 import type { Recording, VoiceDevice } from './guide-voice-device';
@@ -46,7 +47,7 @@ export class GuideVoice {
   /** The reply being read aloud, by its place in the conversation, and whether its sound is still being made. */
   readonly reading = signal<number | null>(null);
   readonly preparing = signal(false);
-  /** The sentence being heard, and how loud the voice is now. */
+  /** The sentence being heard, and how strongly the voice speaks now, from 0 to 1. */
   readonly sentence = signal(0);
   readonly loud = signal(0);
 
@@ -55,6 +56,7 @@ export class GuideVoice {
   private lang: PageLanguage = 'en';
   private clock?: ReturnType<typeof setInterval>;
   private sound?: AbortController;
+  private readonly intensity = new Intensity();
   private readonly device: VoiceDevice;
 
   constructor(device: VoiceDevice) {
@@ -144,8 +146,10 @@ export class GuideVoice {
         if (sound.signal.aborted) return 'stopped';
         this.preparing.set(false);
         this.sentence.set(k);
-        await this.device.play(now, sound.signal, (level) => this.loud.set(level));
+        await this.device.play(now, sound.signal, (db) => sound.signal.aborted || this.loud.set(this.intensity.next(db)));
         if (sound.signal.aborted) return 'stopped';
+        // Nothing is heard until the next sentence starts.
+        this.loud.set(0);
       }
       return 'done';
     } catch {

@@ -38,8 +38,8 @@ import { LOOKS, WaveMotion, wavePainter } from './guide-wave';
 })
 export class GuideRoom {
   readonly mood = input.required<Mood>();
-  /** How loud the voice whose turn it is, is now: 0 to 1. */
-  readonly level = input(0);
+  /** How strongly the voice whose turn it is speaks now, from 0 to 1. Asked for with every picture. */
+  readonly level = input.required<() => number>();
   /** The time to correct, in milliseconds, while it runs. */
   readonly left = input<number | null>(null);
   /** The space on the page that the wave flows through. */
@@ -70,7 +70,7 @@ export class GuideRoom {
         next = requestAnimationFrame(frame);
         const mood = this.mood();
         // The slow moods need fewer pictures, which leaves the computer to the voices.
-        if (LOOKS[mood][1] < 0.1 && now - last < 30) return;
+        if (!LOOKS[mood][2] && LOOKS[mood][1] < 0.1 && now - last < 30) return;
         const dt = Math.min(0.05, (now - last) / 1000);
         last = now;
         const place = this.place(canvas);
@@ -82,7 +82,7 @@ export class GuideRoom {
         } else {
           shown = '';
           const left = this.left();
-          motion.step(dt, mood, this.level(), left === null ? null : Math.max(0, 1 - (now - since) / left), place);
+          motion.step(dt, mood, this.level()(), left === null ? null : Math.max(0, 1 - (now - since) / left), place);
         }
         paint?.(motion, place);
       };
