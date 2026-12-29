@@ -72,6 +72,8 @@ Both belong in the professional review. So does one new risk: **a misheard word 
 ## The screen
 **The words are the centre.** What's being said now is large and in the middle. What was said before moves up and gets quieter, and you can scroll back to it.
 
+**Since 2026-12-29 a wave takes the line's place** ([what it does](conversation-guide-finished.md)). The meanings below are the same, except that the wave moves slowly while a reply is being prepared.
+
 **One line shows whose turn it is.** It replaces buttons and status texts, and it always means something:
 - **You talk:** it moves with your real voice, so you can see that you're heard.
 - **The correction time:** it shortens until your words are sent.
