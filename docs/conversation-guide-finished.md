@@ -11,6 +11,7 @@ At `/lab/guide`, in English and Turkish:
 - **A second check** of every reply before you see it.
 - **The way to the exercises and back,** added on 2026-12-27 without changing the conversation: [From the Guide to an exercise and back](conversation-guide-exercises.md).
 - **Voice, if you want it,** added on 2026-12-27 without changing the conversation: speak a message, and listen to a checked reply. Speech stays on the computer: [local voice](conversation-guide-voice.md).
+- **Captions in Talk,** added on 2026-12-30: the Guide's words appear while they're heard, in one of five artistic styles, as plain captions, or not at all. The whole conversation is under Write: [captions](conversation-guide-captions.md).
 - **A spoken conversation,** the page's first mode since 2026-12-27: you press once and talk, turn by turn. The conversation and its check are the same: [Talking with the Guide](conversation-guide-talking-proposal.md).
 - **The Guide speaks first,** since 2026-12-30, at the owner's request. When the page opens, it says a prepared greeting, in English or Turkish, and asks for the person's name. The AI then briefly asks their age and what they do, one question at a time, and what brings them. All of it is optional, and a concern comes first.
   - **The greeting needs no press; the microphone still does.** It starts about 4 seconds after the page is open, because it's made in one piece to avoid gaps.
