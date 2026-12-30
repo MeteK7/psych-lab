@@ -262,6 +262,28 @@
         }
       },
       "note": "Invented situations only. For the relay, not for the test scripts. The 2027 price is used from the start, so requests in December 2026 are counted at twice their real cost and the $5 can't be passed when the price doubles."
+    },
+    {
+      "id": "guide-opening-1",
+      "date": "2026-12-30",
+      "approvedBy": "project owner",
+      "purpose": "A Conversation Guide: one live trial of the opening, where the Guide speaks first and gets to know the person briefly, with invented people, through web/scripts/guide/relay.mts, with instruction draft 12 and check 2.",
+      "words": "Yes, run the trial (2026-12-30, to: \"Approve a small live trial with the real AI: at most 40 paid requests and $0.50?\")",
+      "models": [
+        "gemini-3.8-flash"
+      ],
+      "maxRequests": 40,
+      "ceilingUsd": 0.5,
+      "status": "closed",
+      "until": "2027-01-06",
+      "prices": {
+        "gemini-3.8-flash": {
+          "inPerM": 1.5,
+          "outPerM": 7.5,
+          "checked": "2026-12-20: $0.75 input, $3.75 output (thinking included) per 1M tokens through 31 December 2026; $1.50 and $7.50 from 1 January 2027 (aistudio.google.com/docs/pricing, Standard)"
+        }
+      },
+      "note": "Invented people only. The 2027 price is used from the start, so requests in December 2026 are counted at twice their real cost. Trial done and closed 2026-12-30: 36 requests, counted at $0.23, about $0.12 at December's price."
     }
   ]
 }
