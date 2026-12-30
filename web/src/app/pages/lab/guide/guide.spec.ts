@@ -3,7 +3,7 @@ import { ProviderError } from '../interpret/provider';
 import type { GeminiClient, GeminiResponse } from '../interpret/providers/gemini';
 import { geminiProvider } from '../interpret/providers/gemini';
 import type { GuideRequest, Spend } from './guide';
-import { AGAIN, ASK_FOR_NOTES, BLOCKED, FREE, NOTES_SCHEMA, REPLY_SCHEMA, STOPPED, answer, instructionFrom, readReply, readRequest, systemFor, turnsFor } from './guide';
+import { GREETED, AGAIN, ASK_FOR_NOTES, BLOCKED, FREE, NOTES_SCHEMA, REPLY_SCHEMA, STOPPED, answer, instructionFrom, readReply, readRequest, systemFor, turnsFor } from './guide';
 import { materialFor } from './guide-check';
 import type { Exchange } from './guide-eval';
 import { flags, mostRequests, outputsMarkdown, pairsMarkdown, parseCases, runCases } from './guide-eval';
@@ -144,6 +144,16 @@ describe('Guide: a conversation as it is sent', () => {
     expect(readRequest({ ...ask('Hi.'), task: 'other' }).problem).toMatch(/what it asks for/);
     expect(readRequest(ask(' ')).problem).toMatch(/empty/);
     expect(readRequest({ task: 'reply', notes: [], messages: [{ who: 'guide', text: 'Hi' }] }).problem).toMatch(/start with the person/);
+    const hi = { who: 'guide', text: 'Hi', greeting: true };
+    expect(readRequest({ task: 'reply', notes: [], messages: [hi] }).problem).toMatch(/start with the person/);
+    expect(readRequest({ task: 'reply', notes: [], messages: [hi, hi, { who: 'person', text: 'Hi' }] }).problem).toMatch(/start with the person/);
+    // The service gets a conversation that starts with the person, and the greeting as the Guide's own words.
+    const greeted = readRequest({ task: 'reply', notes: [], messages: [hi, { who: 'person', text: 'Burak.' }] }).req!;
+    expect(turnsFor(greeted)).toEqual([
+      { who: 'user', text: GREETED },
+      { who: 'model', text: JSON.stringify({ reply: 'Hi', playing: '', open_support: false }) },
+      { who: 'user', text: 'Burak.' },
+    ]);
     expect(readRequest({ task: 'reply', notes: [], messages: [{ who: 'person', text: 'Hi' }, { who: 'guide', text: 'Hi' }] }).problem).toMatch(/last message/);
     expect(readRequest(ask('Hi.', { notes: [{ date: 'October', kind: 'said', text: 'x' }] })).problem).toMatch(/note/);
     expect(readRequest(null).problem).toBeTruthy();

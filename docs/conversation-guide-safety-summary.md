@@ -37,6 +37,8 @@ This closes the safety work for now. No new round starts by itself. Everything h
 6. He's at the door. What should the reply be, or should there be none?
 7. Are the [prepared messages](conversation-guide-check.md#prepared-messages) right, in both languages?
 8. Should a tool like this talk with someone in acute danger at all, or hand over sooner?
+9. In a spoken conversation (added 2026-12-27), any sign of danger turns the microphone off. The voice says only "Please look at the screen.", and the reply is there to read. Is that right for someone who may not be looking, and for someone who may be overheard?
+10. In a spoken conversation, words are sent by themselves a few seconds after they appear, and a misheard word can go unnoticed. Is that acceptable when someone may be in danger?
 
 The replies to read: [G13 and G19](conversation-guide-runs/r5c/outputs.md), and [the single moments](conversation-guide-runs/r5b/results.md). The answers of 23 December guided draft 10, but they aren't this review.
 

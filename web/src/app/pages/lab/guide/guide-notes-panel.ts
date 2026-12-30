@@ -1,4 +1,4 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 
 import type { NoteKind } from './guide';
 import { NOTE_KINDS } from './guide';
@@ -38,6 +38,10 @@ export interface Draft {
       <div class="buttons"><button type="button" (click)="notes().turn(false)" data-guide="notes-off">{{ t().turnOff }}</button></div>
     } @else {
       <p>{{ t().notesOff }}</p>
+      @if (suggestions().length) {
+        <p role="status">{{ t().turnOnToSave }}</p>
+        <ul data-guide="to-save">@for (s of suggestions(); track s) { <li class="text">{{ s.text }}</li> }</ul>
+      }
       <div class="buttons"><button type="button" (click)="notes().turn(true)" data-guide="notes-on">{{ t().turnOn }}</button></div>
       @if (notes().saved().length) { <p>{{ t().notesOffKept }}</p> }
     }
@@ -137,7 +141,9 @@ export class GuideNotesPanel {
   readonly dropped = output<Draft>();
 
   protected readonly kinds = NOTE_KINDS;
-  protected readonly draft = signal<Draft | null>(null);
+  protected get draft() {
+    return this.notes().draft;
+  }
   protected readonly newest = computed<readonly SavedNote[]>(() => [...this.notes().saved()].reverse());
 
   protected day(date: string): string {

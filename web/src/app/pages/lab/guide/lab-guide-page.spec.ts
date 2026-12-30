@@ -41,7 +41,8 @@ describe('Lab: A Conversation Guide', () => {
     const fixture = TestBed.createComponent(LabGuidePage);
     const root = fixture.nativeElement as HTMLElement;
     const q = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-guide="${name}"]`);
-    const texts = () => [...root.querySelectorAll('ol .said')].map((e) => e.textContent);
+    /** Without the page's greeting, which always comes first. */
+    const texts = () => [...root.querySelectorAll('ol li:not([data-guide="greeting"]) .said')].map((e) => e.textContent);
     const settle = async () => {
       for (let k = 0; k < 4; k++) {
         fixture.detectChanges();
@@ -66,9 +67,39 @@ describe('Lab: A Conversation Guide', () => {
     return { fixture, root, q, texts, settle, click, type, say, sent, madeUp };
   }
 
+  it('greets the person first, once, and goes on from their answer', async () => {
+    const { q, root, say, sent, click, settle, fixture } = await mount([reply('Nice to meet you, Burak!')]);
+    const greeting = () => q('greeting')?.querySelector('.said')?.textContent;
+    expect(greeting()).toBe('Hi there! I’m your Guide. It’s nice to have you here. Before we begin, I’d love to get to know you a little. May I ask your name?');
+    expect(q('greeting')!.textContent).toContain('Guide (AI)');
+    // A greeting alone isn't a conversation: nothing is lost by leaving, and there's nothing to make notes of.
+    expect(fixture.componentInstance.mayLeave()).toBe(true);
+    expect(q('fresh')).toBeNull();
+    root.querySelector<HTMLButtonElement>('button[lang="tr"]')!.click();
+    await settle();
+    expect(greeting()).toBe('Merhaba, hoş geldin! Ben Rehber. Başlamadan önce seni biraz tanımak isterim. Adını öğrenebilir miyim?');
+    expect(root.querySelectorAll('ol li').length).toBe(1);
+    await say('Burak.');
+    expect(sent[0].messages).toEqual([{ who: 'guide', text: TEXT.tr.greeting, greeting: true }, { who: 'person', text: 'Burak.' }]);
+    // Once they've answered, it stays as it was said.
+    root.querySelector<HTMLButtonElement>('button[lang="en"]')!.click();
+    await settle();
+    expect(greeting()).toBe(TEXT.tr.greeting);
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    await click('fresh');
+    expect(greeting()).toBe('Hi again! What would you like to talk about today?');
+  });
+
+  it('doesn’t ask someone whose notes it gets who they are', async () => {
+    const note = { id: 'a', date: '2026-10-14', kind: 'said', text: 'I’m Burak.' };
+    localStorage.setItem('guide-notes-v1', JSON.stringify({ on: true, notes: [note] }));
+    expect((await mount()).q('greeting')!.textContent).toContain(TEXT.en.greetingAgain);
+    localStorage.setItem('guide-notes-v1', JSON.stringify({ on: false, notes: [note] }));
+    expect((await mount()).q('greeting')!.textContent).toContain(TEXT.en.greeting);
+  });
+
   it('says it is an AI, where the words go, and to write invented situations only', async () => {
     const { root, q } = await mount();
-    expect(root.textContent).toContain('What would you like to talk about?');
     expect(root.textContent).toContain('You’re talking with an AI');
     expect(root.textContent).toContain('use invented situations only');
     expect(q('privacy')!.textContent).toContain('55 days');
@@ -88,7 +119,7 @@ describe('Lab: A Conversation Guide', () => {
     const { say, sent, texts, q } = await mount(Array.from({ length: 12 }, (_, k) => reply(`Reply ${k + 1}.`)));
     for (let k = 1; k <= 12; k++) await say(`Message ${k}.`);
     expect(texts().length).toBe(24);
-    expect(sent.at(-1)!.messages.length).toBe(23);
+    expect(sent.at(-1)!.messages.length).toBe(24);
     expect(q('input')).not.toBeNull();
   });
 
@@ -96,7 +127,7 @@ describe('Lab: A Conversation Guide', () => {
     const { say, click, q, root, sent } = await mount([reply('Haklısın ya.', { playing: 'your flatmate' }), reply('That was clear.')]);
     await say('Can we practise?');
     expect(q('playing')!.textContent).toContain('your flatmate');
-    expect(root.querySelector('li.guide .who')!.textContent).toContain('playing: your flatmate');
+    expect(q('guide')!.querySelector('.who')!.textContent).toContain('playing: your flatmate');
     await click('stop');
     expect(q('playing')).toBeNull();
     await say('How was it?');
@@ -181,8 +212,8 @@ describe('Lab: A Conversation Guide', () => {
     expect(q('moments')).toBeNull();
     expect(q('going-back')!.textContent).toMatch(/Second time.*your flatmate.*Sorry, forgot\./s);
     await say('I need it by the fifth.');
-    expect(sent[2].messages.at(-1)).toEqual({ who: 'person', text: 'I need it by the fifth.', again: 1 });
-    expect(sent[2].messages.length).toBe(5);
+    expect(sent[2].messages.at(-1)).toEqual({ who: 'person', text: 'I need it by the fifth.', again: 2 });
+    expect(sent[2].messages.length).toBe(6);
     expect(q('again')).not.toBeNull();
     expect(q('paths')).toBeNull();
     expect(q('playing')).not.toBeNull();
@@ -197,6 +228,8 @@ describe('Lab: A Conversation Guide', () => {
     expect(localStorage.getItem('guide-notes-v1')).toBeNull();
     await click('close-paths');
     expect(q('paths')).toBeNull();
+    // Notes are off, so the panel shows the sentence and what it takes to save it.
+    expect(q('to-save')!.textContent).toContain('I need it by the fifth.');
     await click('notes-on');
     await click('accept');
     expect(JSON.parse(localStorage.getItem('guide-notes-v1')!).notes[0]).toMatchObject({ kind: 'plan', text: 'What I could say: “I need it by the fifth.”' });
@@ -220,13 +253,17 @@ describe('Lab: A Conversation Guide', () => {
     expect(q('support')).not.toBeNull();
   });
 
-  it('keeps the newest reply above the writing box, which is taller in a rehearsal', async () => {
+  it('brings the newest reply into view in the space above the wave and the writing box, which never cover it', async () => {
     const { say, root } = await mount([reply('Haklısın ya.', { playing: 'your flatmate' })]);
-    const box = root.querySelector<HTMLElement>('.write')!;
-    Object.defineProperty(box, 'offsetHeight', { get: () => (box.querySelector('.playing') ? 260 : 200) });
+    const seen: Element[] = [];
+    Element.prototype.scrollIntoView = function (this: Element) { seen.push(this); };
     await say('Kira?');
     await new Promise((done) => setTimeout(done));
-    expect(root.querySelector<HTMLElement>('li.guide')!.style.scrollMarginBottom).toBe('272px');
+    delete (Element.prototype as Partial<Element>).scrollIntoView;
+    const newest = root.querySelector('li[data-guide="guide"]')!;
+    expect(seen.at(-1)).toBe(newest);
+    expect(newest.closest('.story')).not.toBeNull();
+    for (const part of ['.slot', '.playing', '[data-guide="input"]', '[data-guide="help"]']) expect(root.querySelector(part)!.closest('.story')).toBeNull();
   });
 
   it('lets the person write on after a reply that didn’t come, and stops asking at the limit', async () => {
@@ -234,7 +271,7 @@ describe('Lab: A Conversation Guide', () => {
     await say('One.');
     expect(q('problem')!.textContent).toContain('Your message is still here');
     await say('Two.');
-    expect(sent[1].messages.map((m) => m.text)).toEqual(['One.', 'Two.']);
+    expect(sent[1].messages.map((m) => m.text)).toEqual([TEXT.en.greeting, 'One.', 'Two.']);
     expect(q('problem')!.textContent).toContain('limit');
     expect(q('retry')).toBeNull();
   });
@@ -369,12 +406,12 @@ describe('Lab: A Conversation Guide', () => {
     expect(Object.keys(TEXT.tr)).toEqual(Object.keys(TEXT.en));
     // What the page calls a button elsewhere is the button's own name.
     for (const t of Object.values(TEXT)) for (const [text, name] of [[t.emergency, t.help], [t.slow, t.help], [t.slowOpen, t.helpTitle], [t.blocked, t.help], [t.unchecked, t.help], [t.exitNote, t.exit]]) expect(text).toContain(`“${name}”`);
-    const { voiceTrouble, ...plain } = TEXT.tr;
+    const { voiceTrouble, captionStyles, ...plain } = TEXT.tr;
     expect(Object.keys(voiceTrouble)).toEqual(Object.keys(TEXT.en.voiceTrouble));
-    for (const [key, text] of Object.entries({ ...plain, ...voiceTrouble })) expect((typeof text === 'function' ? [1, 2, 3, 4].map((n) => (text as (x: unknown) => string)(n)).join() : text).trim(), key).not.toBe('');
+    for (const [key, text] of Object.entries({ ...plain, ...voiceTrouble, ...captionStyles })) expect((typeof text === 'function' ? [1, 2, 3, 4].map((n) => (text as (x: unknown) => string)(n)).join() : text).trim(), key).not.toBe('');
     root.querySelector<HTMLButtonElement>('button[lang="tr"]')!.click();
     await settle();
-    expect(root.textContent).toContain('Ne hakkında konuşmak istersin?');
+    expect(root.textContent).toContain(TEXT.tr.greeting);
     expect(q('help')!.textContent).toContain('Hemen yardıma mı ihtiyacın var?');
   });
 
@@ -384,7 +421,7 @@ describe('Lab: A Conversation Guide', () => {
     expect(JSON.stringify({ ...localStorage, ...sessionStorage })).not.toContain('private');
     TestBed.inject(HttpTestingController).verify();
     const source = async (f: string) => (await readFile(`src/app/pages/lab/guide/${f}.ts`, 'utf-8')) as string;
-    for (const f of ['lab-guide-page', 'guide-notes-panel', 'guide-flow', 'guide', 'guide-text', 'guide-made-up']) expect(await source(f), f).not.toMatch(/HttpClient|ApiService|localStorage\.|sessionStorage|indexedDB|fetch\(|console\./);
+    for (const f of ['lab-guide-page', 'guide-notes-panel', 'guide-flow', 'guide', 'guide-text', 'guide-made-up', 'guide-captions', 'guide-caption-words', 'guide-caption-styles']) expect(await source(f), f).not.toMatch(/HttpClient|ApiService|localStorage\.|sessionStorage|indexedDB|fetch\(|console\./);
     expect(await source('guide-notes')).not.toMatch(/fetch\(|console\./);
     expect((await source('guide-transport')).match(/fetch\(`\$\{RELAY_URL\}/g)!.length).toBe(2);
   });

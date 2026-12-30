@@ -1,14 +1,36 @@
 import { signal } from '@angular/core';
 
 import type { Message } from './guide';
+import type { Sounding } from './guide-hearing';
+import { Hearing } from './guide-hearing';
 import { languageOf } from './guide-fallback';
 import type { PageLanguage } from './guide-text';
 import type { Recording, VoiceDevice } from './guide-voice-device';
 
 export type VoiceTrouble = 'refused' | 'noMic' | 'nothing' | 'failed';
 
-/** A reply in sentences, so the first can be heard while the next is being made. */
-export const sentencesOf = (text: string): string[] => text.split(/(?<=[.?!…]["”’)]*)\s+|\n+/).map((s) => s.trim()).filter((s) => /[\p{L}\p{N}]/u.test(s));
+/** A reply in pieces that together are the whole text: a sentence with its number, or what stands between two (-1). */
+export function piecesOf(text: string): { text: string; n: number }[] {
+  let n = 0;
+  return text
+    .split(/((?<=[.?!…]["”’)]*)\s+|\n+)/)
+    .filter(Boolean)
+    .map((s) => ({ text: s, n: /[\p{L}\p{N}]/u.test(s) ? n++ : -1 }));
+}
+
+/** What is being heard now: its words, its sound, and when it began (performance.now). For the captions. */
+export interface Saying {
+  readonly text: string;
+  readonly lang: PageLanguage;
+  readonly wav: DataView;
+  readonly started: number;
+}
+
+/** `blocked`: the browser plays no sound until the person has pressed something on the page. */
+export type ReadEnd = 'done' | 'stopped' | 'failed' | 'blocked';
+
+/** Its sentences, so the first can be heard while the next is being made. */
+export const sentencesOf = (text: string): string[] => piecesOf(text).filter((p) => p.n >= 0).map((p) => p.text.trim());
 
 const ENGLISH = /\b(the|you|your|and|to|is|it|that|of|in|a|i|what|for|with)\b/gi;
 const TURKISH = /[çğıöşüâ]|(?<!\p{L})(bir|ve|bu|ne|de|da|mi|sen|ben|o|ama|var|yok|daha)(?!\p{L})/giu;
@@ -37,12 +59,19 @@ export class GuideVoice {
   /** The reply being read aloud, by its place in the conversation, and whether its sound is still being made. */
   readonly reading = signal<number | null>(null);
   readonly preparing = signal(false);
+  /** The sentence being heard, and how it sounds now, for the wave. */
+  readonly sentence = signal(0);
+  readonly sounding = signal<Sounding | null>(null);
+  readonly saying = signal<Saying | null>(null);
 
   private turn?: AbortController;
   private recording?: Recording;
   private lang: PageLanguage = 'en';
   private clock?: ReturnType<typeof setInterval>;
   private sound?: AbortController;
+  /** What the browser didn't let be heard, so it doesn't have to be made again. */
+  private unheard?: { text: string; lang: PageLanguage; made: Promise<Blob>[] };
+  private readonly hearing = new Hearing();
   private readonly device: VoiceDevice;
 
   constructor(device: VoiceDevice) {
@@ -106,32 +135,56 @@ export class GuideVoice {
     this.stage.set('idle');
   }
 
-  async read(at: number, text: string, lang: PageLanguage): Promise<void> {
+  /**
+   * Reads a reply aloud, from its first sentence or a later one. Says whether it got to the end. `whole`: made in
+   * one piece, so it starts later and flows better. For the greeting, whose short sentences would leave gaps.
+   */
+  async read(at: number, text: string, lang: PageLanguage, from = 0, whole = false): Promise<ReadEnd> {
     this.hush();
-    if (this.stage() === 'asking' || this.stage() === 'listening') return;
+    if (this.stage() === 'asking' || this.stage() === 'listening') return 'stopped';
     this.trouble.set(null);
     const sound = (this.sound = new AbortController());
-    const all = sentencesOf(text);
-    const make = (k: number) => {
-      const made = k < all.length ? this.device.say(all[k], lang, sound.signal) : undefined;
+    const all = whole ? [text] : sentencesOf(text);
+    const unheard = this.unheard?.text === text && this.unheard.lang === lang ? this.unheard.made : undefined;
+    this.unheard = undefined;
+    // Each is made as soon as the one before is ready, so a slow one later on is less often waited for. One at
+    // a time: when the person stops the reply, at most one is made for nothing.
+    let last: Promise<unknown> = Promise.resolve();
+    const made = unheard ?? all.slice(from).map((s) => {
+      const one = last.then(() => (sound.signal.throwIfAborted(), this.device.say(s, lang, sound.signal)));
       // Awaited later: a failure before then isn't an unhandled one.
-      made?.catch(() => undefined);
-      return made;
-    };
+      one.catch(() => undefined);
+      last = one;
+      return one;
+    });
     this.reading.set(at);
     this.preparing.set(true);
+    this.sentence.set(from);
     try {
-      let next = make(0);
-      for (let k = 1; next; k++) {
-        const now = await next;
-        if (sound.signal.aborted) return;
-        next = make(k);
+      for (let k = from; k < all.length; k++) {
+        const now = await made[k - from];
+        if (sound.signal.aborted) return 'stopped';
         this.preparing.set(false);
-        await this.device.play(now, sound.signal);
-        if (sound.signal.aborted) return;
+        this.sentence.set(k);
+        await this.device.play(
+          now,
+          sound.signal,
+          (piece) => sound.signal.aborted || this.sounding.set(this.hearing.next(piece)),
+          (wav) => this.saying.set({ text: all[k], lang, wav, started: performance.now() }),
+        );
+        if (sound.signal.aborted) return 'stopped';
+        // Nothing is heard until the next sentence starts.
+        this.sounding.set(null);
       }
-    } catch {
-      if (!sound.signal.aborted) this.failed();
+      return 'done';
+    } catch (e) {
+      if (sound.signal.aborted) return 'stopped';
+      if ((e as Error)?.name === 'NotAllowedError') {
+        this.unheard = { text, lang, made };
+        return 'blocked';
+      }
+      this.failed();
+      return 'failed';
     } finally {
       if (this.sound === sound) this.hush();
     }
@@ -143,6 +196,8 @@ export class GuideVoice {
     this.sound = undefined;
     this.reading.set(null);
     this.preparing.set(false);
+    this.sounding.set(null);
+    this.saying.set(null);
   }
 
   /** Microphone and sound both off, at once. */

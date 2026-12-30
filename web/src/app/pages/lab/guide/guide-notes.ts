@@ -2,6 +2,7 @@ import { computed, signal } from '@angular/core';
 
 import type { Note, NoteKind } from './guide';
 import { isNoteKind } from './guide';
+import type { Draft } from './guide-notes-panel';
 
 export interface SavedNote extends Note {
   id: string;
@@ -15,6 +16,8 @@ const KEY = 'guide-notes-v1';
  * them being sent, and keeps them. Every note says which of three things it is (`said`, `guess` or `plan`).
  */
 export class GuideNotes {
+  /** The note being written, kept while the panel is closed. Not saved until the person saves it. */
+  readonly draft = signal<Draft | null>(null);
   readonly on = signal(false);
   readonly saved = signal<readonly SavedNote[]>([]);
   /** The browser refused to keep the last change. */
