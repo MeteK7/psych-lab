@@ -96,7 +96,7 @@ export class GuideTalk {
   private timer?: ReturnType<typeof setTimeout>;
   private readonly hearing = new Hearing();
   /** A reply that came while the person was talking: read aloud once they've finished. */
-  private toRead: number | null = null;
+  readonly toRead = signal<number | null>(null);
   /** The greeting, while it's being said. It may have begun before the microphone was on. */
   private greeting?: Promise<ReadEnd>;
   private cut: { at: number; from: number } | null = null;
@@ -140,7 +140,7 @@ export class GuideTalk {
       this.ears = new Ears();
       this.mic.set('on');
       if (this.greeting) void this.follow(this.greeting);
-      else if (this.toRead !== null) void this.read(this.toRead, 0);
+      else if (this.toRead() !== null) void this.read(this.toRead()!, 0);
     } catch (e) {
       if (life.signal.aborted || this.mic() !== 'asking') return;
       const name = (e as Error)?.name;
@@ -165,7 +165,7 @@ export class GuideTalk {
     const rest = this.ears.rest();
     if (rest) this.spoken.push({ sound: rest, how: this.how });
     this.talking.set(false);
-    this.toRead = null;
+    this.toRead.set(null);
     this.cut = null;
     this.mic.set('off');
     this.off.set(why);
@@ -243,7 +243,7 @@ export class GuideTalk {
   replied(at: number | null, message?: Message): void {
     if (this.mic() === 'off') return;
     if (at === null || serious(message)) return this.suspend('look');
-    if (this.talking() || this.mic() === 'asking') this.toRead = at;
+    if (this.talking() || this.mic() === 'asking') this.toRead.set(at);
     else void this.read(at, 0);
   }
 
@@ -290,8 +290,8 @@ export class GuideTalk {
   private next(): void {
     if (this.mic() !== 'on' || this.talking() || this.voice.reading() !== null) return;
     const quiet = this.ears.quiet;
-    if (this.toRead !== null) {
-      if (quiet >= PACE.turn) void this.read(this.toRead, 0);
+    if (this.toRead() !== null) {
+      if (quiet >= PACE.turn) void this.read(this.toRead()!, 0);
       return;
     }
     if (this.busy || this.spoken.length || this.page.waiting()) return;
@@ -359,7 +359,7 @@ export class GuideTalk {
 
   private async read(at: number, from: number): Promise<void> {
     this.stopCounting();
-    this.toRead = null;
+    this.toRead.set(null);
     this.cut = null;
     this.unclear.set(false);
     await this.follow(this.page.read(at, from));

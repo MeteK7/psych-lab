@@ -6,6 +6,9 @@ import type { ExerciseId } from '../../../api/types';
 import { AppEnvironment } from '../../../shared/app-environment';
 import { EXIT_TO, GuideVisit } from '../../../shared/guide-visit';
 import type { GuideRequest, Message, Shown } from './guide';
+import { GuideCaptionPicker, keepCaptions, keptCaptions } from './guide-caption-picker';
+import type { CaptionStyle } from './guide-caption-styles';
+import { GuideCaptions } from './guide-captions';
 import { GuideExercises } from './guide-exercises';
 import { GuideFlow } from './guide-flow';
 import type { Sounding } from './guide-hearing';
@@ -13,7 +16,7 @@ import { MADE_UP_WORDS } from './guide-made-up';
 import { GuideNotes } from './guide-notes';
 import type { Draft } from './guide-notes-panel';
 import { GuideNotesPanel } from './guide-notes-panel';
-import { GuideTalk } from './guide-talk';
+import { GuideTalk, serious } from './guide-talk';
 import { GuideTalkBar } from './guide-talk-bar';
 import type { PageLanguage } from './guide-text';
 import { TEXT } from './guide-text';
@@ -36,6 +39,7 @@ export const SLOW_MS = 15_000;
  * Visual Lab, A Conversation Guide (2026-12-16; docs/conversation-guide-build-plan.md): one open
  * conversation, with rehearsal inside it, notes the person may keep, support they can open at any time,
  * and a way to leave quickly. The column beside the conversation holds notes, support and the platform's exercises.
+ * While they talk, the Guide's words are captions (guide-captions.ts), and the whole conversation is under Write.
  * The person talks with the Guide (guide-talk.ts), or writes, and can then also speak a message and listen
  * to a reply (guide-voice.ts). Both are the same conversation, and what isn't sent yet goes along.
  * An exercise opens on its own page, and the conversation waits (shared/guide-visit.ts).
@@ -44,7 +48,7 @@ export const SLOW_MS = 15_000;
  */
 @Component({
   selector: 'app-lab-guide-page',
-  imports: [GuideExercises, GuideMoments, GuideNotesPanel, GuidePaths, GuideRoom, GuideTalkBar, NgTemplateOutlet],
+  imports: [GuideCaptionPicker, GuideCaptions, GuideExercises, GuideMoments, GuideNotesPanel, GuidePaths, GuideRoom, GuideTalkBar, NgTemplateOutlet],
   styles: `
     /* The conversation fills the window: the words scroll above the wave, and what can be done now stays under it. */
     .room { display: flex; flex-direction: column; height: max(calc(100dvh - 3.5rem), 38rem); }
@@ -91,7 +95,22 @@ export const SLOW_MS = 15_000;
     .quiet input { accent-color: var(--accent); }
     .lang { display: flex; gap: 0.25rem; }
     .where { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0 0 0.75rem; font-size: 0.9rem; }
-    /* A spoken conversation: what's being said now is large, and what was said before steps back. */
+    /* A spoken conversation: only what has to be read is written, and the captions have the rest of the space. The whole
+       conversation stays there for a screen reader. */
+    .talking .talk { position: relative; max-width: none; }
+    .talking .story { mask-image: linear-gradient(transparent, #000 0.75rem); }
+    .talking .story > *, .talking .write { width: 100%; max-width: 47.5rem; margin-inline: auto; }
+    .talking .story > .stage { flex: 1 0 0; min-height: 0; max-width: 76rem; }
+    .talking .story > .start { margin-block: 0; padding-top: 0.75rem; max-width: 70rem; font-size: 0.9rem; }
+    .talking .start p { max-width: none; margin-bottom: 0.3rem; }
+    .talking .start p:not(.small) { display: inline-block; margin-inline: 0.4rem; }
+    .talking ol { position: relative; padding: 0; margin-block: 0; }
+    .talking ol:has(.shown) { margin-bottom: 1rem; }
+    .talking li:not(.shown), .talking li.heard .who, .talking li.heard .said { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
+    .talking li.heard { text-align: center; }
+    .words, .talking li.shown { animation: come 0.6s ease both; }
+    .going { animation: come 0.4s ease reverse both; }
+    @keyframes come { from { opacity: 0; } }
     .talking li.person { align-self: auto; max-width: none; border: 0; background: none; padding: 0; }
     .talking li.guide { max-width: none; }
     .talking li:not(.current) .said, .talking li.again:not(.current) p { color: var(--muted); }
@@ -115,6 +134,8 @@ export const SLOW_MS = 15_000;
       .talk { flex: 1; }
       .story { overflow: visible; mask-image: none; }
       .slot, .writing .slot { height: 5rem; }
+      .talking .story { mask-image: none; }
+      .talking .story > .stage { flex: 1 0 12rem; }
       aside { order: -1; overflow: visible; }
     }
   `,
@@ -151,6 +172,7 @@ export const SLOW_MS = 15_000;
                   <p><strong>{{ t().inventedOnly }}</strong></p>
                 </div>
               }
+              @if (talkMode()) { <div class="stage" #stage></div> }
 
               <!-- Not announced as well while it's being read aloud. -->
               <ol role="log" [attr.aria-live]="talkMode() && talk.mic() === 'on' ? 'off' : 'polite'" [attr.aria-label]="t().title">
@@ -158,7 +180,7 @@ export const SLOW_MS = 15_000;
                   @if (m.again !== undefined) {
                     <li class="again" data-guide="again"><ng-container [ngTemplateOutlet]="line" [ngTemplateOutletContext]="{ at: m.again, before: $index }" /></li>
                   }
-                  <li [class]="m.who" [class.current]="$last && flow.again() === null && !(talkMode() && draft().trim())" [class.aloud]="voice.reading() === $index" [attr.data-guide]="m.greeting ? 'greeting' : m.who">
+                  <li [class]="m.who" [class.shown]="readable() === $index || $last && mayHearAgain()" [class.heard]="readable() !== $index" [class.current]="$last && flow.again() === null && !(talkMode() && draft().trim())" [class.aloud]="voice.reading() === $index" [attr.data-guide]="m.greeting ? 'greeting' : m.who">
                     <div class="who">{{ m.who === 'person' ? t().you : m.prepared ? t().prepared : t().guide }}@if (m.playing) {<ng-container>, {{ t().as }} {{ m.playing }}</ng-container>}</div>
                     <p class="said" [class.long]="m.text.length > 420">@for (s of pieces(m); track $index) {<span [class.now]="s.n === voice.sentence()">{{ s.text }}</span>}</p>
                     @if (voice.ready() && mayListen(m) && !(talkMode() && (talk.mic() !== 'off' || !$last))) {
@@ -172,7 +194,7 @@ export const SLOW_MS = 15_000;
                   </li>
                 }
                 @if (flow.again() !== null) {
-                  <li class="again" [class.current]="!draft().trim()" data-guide="going-back">
+                  <li class="again shown" [class.current]="!draft().trim()" data-guide="going-back">
                     <ng-container [ngTemplateOutlet]="line" [ngTemplateOutletContext]="{ at: flow.again(), before: flow.messages().length }" />
                     <button type="button" (click)="flow.again.set(null)" data-guide="cancel-again">{{ t().cancel }}</button>
                   </li>
@@ -185,7 +207,7 @@ export const SLOW_MS = 15_000;
               </ng-template>
 
               @if (talkMode() && (draft().trim() || talk.view() === 'editing')) {
-                <div class="words" data-guide="words">
+                <div class="words" animate.leave="going" data-guide="words">
                   <div class="who">{{ t().you }}</div>
                   @if (talk.view() === 'editing') {
                     <textarea #words [attr.aria-label]="t().message" [value]="draft()" (input)="write($any($event.target).value)" data-guide="edit-words"></textarea>
@@ -210,6 +232,8 @@ export const SLOW_MS = 15_000;
               }
 
             </div>
+
+            @if (talkMode() && stage(); as space) { <app-guide-captions [saying]="readable() === voice.reading() ? null : voice.saying()" [look]="captions()" [stage]="space.nativeElement" [slot]="slot" /> }
 
             <div class="write">
               @if (flow.playing(); as role) {
@@ -255,7 +279,8 @@ export const SLOW_MS = 15_000;
                 @if (mayTry()) { <button type="button" [attr.aria-expanded]="exercisesOpen()" (click)="exercisesOpen.set(!exercisesOpen())" data-guide="exercises">{{ t().exercises }}</button> }
                 @if (flow.canGoBack()) { <button type="button" [attr.aria-expanded]="momentsOpen()" (click)="momentsOpen.set(!momentsOpen())" data-guide="go-back">{{ t().goBack }}</button> }
                 @if (flow.started()) { <button type="button" (click)="fresh()" data-guide="fresh">{{ t().fresh }}</button> }
-                @if (talkMode()) { <label><input type="checkbox" [checked]="talk.askFirst()" (change)="talk.setAskFirst($any($event.target).checked)" data-guide="ask-first" />{{ t().sendMyself }}</label> }
+                @if (talkMode()) { <label><input type="checkbox" [checked]="talk.askFirst()" (change)="talk.setAskFirst($any($event.target).checked)" data-guide="ask-first" />{{ t().sendMyself }}</label>
+                  <app-guide-caption-picker [t]="t()" [look]="captions()" (lookChange)="choose($event)" /> }
               </div>
             </div>
           </div>
@@ -328,6 +353,28 @@ export class LabGuidePage {
   /** Talking comes first. Without the voice program, the page is for writing. */
   private readonly wantsTalk = signal(this.kept?.talk ?? true);
   protected readonly talkMode = computed(() => this.wantsTalk() && this.voice.ready() !== false);
+  /** How the Guide's spoken words are shown. The person's choice, and nothing else changes it. */
+  protected readonly captions = signal(keptCaptions());
+  protected readonly stage = viewChild<ElementRef<HTMLElement>>('stage');
+  /** The newest message, if the person has heard it: to the end, or until they started to talk. */
+  private readonly heardOf = signal<Message | null>(null);
+  /**
+   * While talking: the message that has to be read, whatever the captions are. A safety message, a reply that isn't
+   * being heard and wasn't, and the person's own message when no reply came to it.
+   */
+  protected readonly readable = computed<number | null>(() => {
+    const at = this.flow.messages().length - 1;
+    const m = this.flow.messages()[at];
+    if (!this.talkMode() || !m) return null;
+    if (m.who === 'person') return this.flow.problem() ? at : null;
+    if (serious(m)) return at;
+    return !this.voice.ready() || this.voice.reading() === at || this.talk.toRead() === at || this.heardOf() === m ? null : at;
+  });
+  /** What was heard can be heard again while the microphone is off. */
+  protected readonly mayHearAgain = computed(() => {
+    const last = this.flow.messages().at(-1);
+    return this.talk.mic() === 'off' && !!last && last.who === 'guide' && this.voice.reading() === null;
+  });
   /** What the wave shows: whose turn it is, or that nothing is being heard or said. */
   protected readonly mood = computed<Mood>(() => {
     if (this.voice.reading() !== null) return 'speaking';
@@ -474,8 +521,16 @@ export class LabGuidePage {
 
   private async readAloud(at: number, from: number): Promise<ReadEnd> {
     const all = this.flow.messages();
-    if (all[at].greeting) return this.voice.read(at, all[at].text, this.lang(), 0, true);
-    return mayListen(all[at]) ? this.voice.read(at, all[at].text, languageOfReply(all[at].text, all.slice(0, at)), from) : 'stopped';
+    const m = all[at];
+    if (!m.greeting && !mayListen(m)) return 'stopped';
+    const end = await (m.greeting ? this.voice.read(at, m.text, this.lang(), 0, true) : this.voice.read(at, m.text, languageOfReply(m.text, all.slice(0, at)), from));
+    if (end === 'done' || (end === 'stopped' && this.talk.mic() === 'on')) this.heardOf.set(m);
+    return end;
+  }
+
+  protected choose(style: CaptionStyle): void {
+    this.captions.set(style);
+    keepCaptions(style);
   }
 
   /** Microphone and voices off, and nothing still on its way. */
@@ -598,9 +653,9 @@ export class LabGuidePage {
     setTimeout(() => {
       const page = this.host.nativeElement;
       const newest =
-        (this.talkMode() ? (page.querySelector<HTMLElement>('.aloud[data-guide="greeting"]') ?? page.querySelector<HTMLElement>('.aloud .now') ?? page.querySelector<HTMLElement>('.words')) : null) ??
+        (this.talkMode() ? (page.querySelector<HTMLElement>('.shown.aloud .now') ?? page.querySelector<HTMLElement>('.words')) : null) ??
         [...page.querySelectorAll<HTMLElement>('.problem, .waiting')].at(-1) ??
-        page.querySelector<HTMLElement>('ol li:last-child');
+        page.querySelector<HTMLElement>(this.talkMode() ? 'ol li.shown:last-child' : 'ol li:last-child');
       if (!newest) return;
       newest.style.scrollMarginBottom = '12px';
       newest.scrollIntoView?.({ block: 'nearest' });

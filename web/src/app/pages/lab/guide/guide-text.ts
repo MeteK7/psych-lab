@@ -1,3 +1,4 @@
+import type { CaptionStyle } from './guide-caption-styles';
 import type { VoiceTrouble } from './guide-voice';
 
 /**
@@ -151,6 +152,9 @@ export interface GuideText {
   look: string;
   unclearWords: string;
   sendMyself: string;
+  /** How the Guide's spoken words are shown. */
+  captions: string;
+  captionStyles: Record<CaptionStyle, string>;
   talkFailed: string;
 }
 
@@ -292,6 +296,8 @@ export const TEXT: Record<PageLanguage, GuideText> = {
     look: 'Please look at the screen.',
     unclearWords: 'I couldn’t make that out. Could you say it again?',
     sendMyself: 'Send only when I press Send',
+    captions: 'Caption style',
+    captionStyles: { lanterns: 'Lanterns', crossing: 'Crossing', breath: 'Breath', nearAndFar: 'Near and far', oneWord: 'One word', plain: 'Plain captions', off: 'Off' },
     talkFailed: 'The voice program stopped answering, so your last words may be missing. You can go on in writing.',
   },
   tr: {
@@ -431,6 +437,8 @@ export const TEXT: Record<PageLanguage, GuideText> = {
     look: 'Lütfen ekrana bak.',
     unclearWords: 'Ne dediğini anlayamadım. Tekrar söyler misin?',
     sendMyself: 'Yalnızca ben Gönder’e basınca gönder',
+    captions: 'Altyazı stili',
+    captionStyles: { lanterns: 'Fenerler', crossing: 'Kesişme', breath: 'Nefes', nearAndFar: 'Yakın ve uzak', oneWord: 'Tek sözcük', plain: 'Düz altyazı', off: 'Kapalı' },
     talkFailed: 'Ses programı yanıt vermedi, son söylediklerin eksik kalmış olabilir. Yazarak devam edebilirsin.',
   },
 };

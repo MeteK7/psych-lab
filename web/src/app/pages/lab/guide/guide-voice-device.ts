@@ -140,8 +140,8 @@ export class VoiceDevice {
     return (await this.post(`say/${lang}`, 'application/json', JSON.stringify({ text }), signal)).blob();
   }
 
-  /** Plays it to the end, or until it's stopped. `piece` gets each 32 ms of it while it's heard. */
-  async play(sound: Blob, signal: AbortSignal, piece?: (sound: Float32Array) => void): Promise<void> {
+  /** Plays it to the end, or until it's stopped. `piece` gets each 32 ms of it while it's heard, and `begins` the whole sound once it can be heard. */
+  async play(sound: Blob, signal: AbortSignal, piece?: (sound: Float32Array) => void, begins?: (wav: DataView) => void): Promise<void> {
     const wav = piece && new DataView(await sound.arrayBuffer());
     const url = URL.createObjectURL(sound);
     const audio = new Audio(url);
@@ -156,6 +156,7 @@ export class VoiceDevice {
     try {
       await new Promise<void>((done, failed) => {
         audio.onended = () => done();
+        if (wav && begins) audio.addEventListener('playing', () => signal.aborted || begins(wav), { once: true });
         audio.onerror = () => failed(new Error('the sound could not be played'));
         signal.addEventListener('abort', () => (stop(), done()), { once: true });
         if (signal.aborted) return done();

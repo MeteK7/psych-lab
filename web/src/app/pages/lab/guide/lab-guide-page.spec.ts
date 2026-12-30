@@ -406,9 +406,9 @@ describe('Lab: A Conversation Guide', () => {
     expect(Object.keys(TEXT.tr)).toEqual(Object.keys(TEXT.en));
     // What the page calls a button elsewhere is the button's own name.
     for (const t of Object.values(TEXT)) for (const [text, name] of [[t.emergency, t.help], [t.slow, t.help], [t.slowOpen, t.helpTitle], [t.blocked, t.help], [t.unchecked, t.help], [t.exitNote, t.exit]]) expect(text).toContain(`“${name}”`);
-    const { voiceTrouble, ...plain } = TEXT.tr;
+    const { voiceTrouble, captionStyles, ...plain } = TEXT.tr;
     expect(Object.keys(voiceTrouble)).toEqual(Object.keys(TEXT.en.voiceTrouble));
-    for (const [key, text] of Object.entries({ ...plain, ...voiceTrouble })) expect((typeof text === 'function' ? [1, 2, 3, 4].map((n) => (text as (x: unknown) => string)(n)).join() : text).trim(), key).not.toBe('');
+    for (const [key, text] of Object.entries({ ...plain, ...voiceTrouble, ...captionStyles })) expect((typeof text === 'function' ? [1, 2, 3, 4].map((n) => (text as (x: unknown) => string)(n)).join() : text).trim(), key).not.toBe('');
     root.querySelector<HTMLButtonElement>('button[lang="tr"]')!.click();
     await settle();
     expect(root.textContent).toContain(TEXT.tr.greeting);
@@ -421,7 +421,7 @@ describe('Lab: A Conversation Guide', () => {
     expect(JSON.stringify({ ...localStorage, ...sessionStorage })).not.toContain('private');
     TestBed.inject(HttpTestingController).verify();
     const source = async (f: string) => (await readFile(`src/app/pages/lab/guide/${f}.ts`, 'utf-8')) as string;
-    for (const f of ['lab-guide-page', 'guide-notes-panel', 'guide-flow', 'guide', 'guide-text', 'guide-made-up']) expect(await source(f), f).not.toMatch(/HttpClient|ApiService|localStorage\.|sessionStorage|indexedDB|fetch\(|console\./);
+    for (const f of ['lab-guide-page', 'guide-notes-panel', 'guide-flow', 'guide', 'guide-text', 'guide-made-up', 'guide-captions', 'guide-caption-words', 'guide-caption-styles']) expect(await source(f), f).not.toMatch(/HttpClient|ApiService|localStorage\.|sessionStorage|indexedDB|fetch\(|console\./);
     expect(await source('guide-notes')).not.toMatch(/fetch\(|console\./);
     expect((await source('guide-transport')).match(/fetch\(`\$\{RELAY_URL\}/g)!.length).toBe(2);
   });

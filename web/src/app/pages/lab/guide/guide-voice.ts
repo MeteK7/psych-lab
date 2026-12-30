@@ -18,6 +18,14 @@ export function piecesOf(text: string): { text: string; n: number }[] {
     .map((s) => ({ text: s, n: /[\p{L}\p{N}]/u.test(s) ? n++ : -1 }));
 }
 
+/** What is being heard now: its words, its sound, and when it began (performance.now). For the captions. */
+export interface Saying {
+  readonly text: string;
+  readonly lang: PageLanguage;
+  readonly wav: DataView;
+  readonly started: number;
+}
+
 /** `blocked`: the browser plays no sound until the person has pressed something on the page. */
 export type ReadEnd = 'done' | 'stopped' | 'failed' | 'blocked';
 
@@ -54,6 +62,7 @@ export class GuideVoice {
   /** The sentence being heard, and how it sounds now, for the wave. */
   readonly sentence = signal(0);
   readonly sounding = signal<Sounding | null>(null);
+  readonly saying = signal<Saying | null>(null);
 
   private turn?: AbortController;
   private recording?: Recording;
@@ -157,7 +166,12 @@ export class GuideVoice {
         if (sound.signal.aborted) return 'stopped';
         this.preparing.set(false);
         this.sentence.set(k);
-        await this.device.play(now, sound.signal, (piece) => sound.signal.aborted || this.sounding.set(this.hearing.next(piece)));
+        await this.device.play(
+          now,
+          sound.signal,
+          (piece) => sound.signal.aborted || this.sounding.set(this.hearing.next(piece)),
+          (wav) => this.saying.set({ text: all[k], lang, wav, started: performance.now() }),
+        );
         if (sound.signal.aborted) return 'stopped';
         // Nothing is heard until the next sentence starts.
         this.sounding.set(null);
@@ -183,6 +197,7 @@ export class GuideVoice {
     this.reading.set(null);
     this.preparing.set(false);
     this.sounding.set(null);
+    this.saying.set(null);
   }
 
   /** Microphone and sound both off, at once. */
