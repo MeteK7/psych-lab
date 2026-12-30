@@ -5,7 +5,7 @@
  */
 import type { Provider, ProviderRequest } from '../interpret/provider';
 import { ProviderError } from '../interpret/provider';
-import { AGAIN, BLOCKED, STOPPED } from './guide';
+import { AGAIN, BLOCKED, GREETED, STOPPED } from './guide';
 import { CORRECT } from './guide-check';
 
 /** In order: a rehearsal, support opens, the reply is blocked, the reply fails, it's corrected, it can't be corrected, it can't be checked. */
@@ -44,7 +44,7 @@ export function madeUpProvider(waitMs = 0): Provider {
       if (fields.includes('urgent_help')) return reply(madeUpCheck(r.user));
 
       const turns = r.turns ?? [];
-      const said = turns.filter((t) => t.who === 'user' && !t.text.startsWith(CORRECT));
+      const said = turns.filter((t) => t.who === 'user' && t.text !== GREETED && !t.text.startsWith(CORRECT));
       const again = !!turns.at(-1)?.text.startsWith(CORRECT);
       const written = (said.at(-1)?.text ?? '').replaceAll(BLOCKED, '');
       const retried = written.includes(AGAIN);

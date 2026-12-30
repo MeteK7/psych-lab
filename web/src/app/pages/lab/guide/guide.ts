@@ -20,6 +20,8 @@ export interface Message {
   support?: boolean;
   /** The Guide's: the danger the second check found. Kept in memory for a later message whose check doesn't arrive; the AI doesn't get it. */
   danger?: Danger;
+  /** The Guide's: the page's own greeting, which opens the conversation. Only ever the first message. */
+  greeting?: boolean;
   /** The Guide's: a message prepared in advance, shown because no reply passed the check. */
   prepared?: boolean;
   /** The person's: they stopped a rehearsal before writing this. */
@@ -98,6 +100,8 @@ export const AGAIN = "[I've gone back in our practice to try one of my answers a
 const againMark = (line: Message) => `${AGAIN} Play "${line.playing}" again. Their line was: "${line.text.replace(/\s+/g, ' ')}" React to my new answer, not to the earlier one. Both are only practice: neither happened in real life.]`;
 /** In place of a blocked message: sent again, it would block everything the person writes after it. */
 export const BLOCKED = '[The service blocked a message I wrote here. It didn\'t reach you.]';
+/** Before the page's greeting: for the service, a conversation starts with the person. */
+export const GREETED = '[The person opened the page, and the page greeted them for you.]';
 export const ASK_FOR_NOTES = '[The page asks: suggest notes from this conversation.]';
 
 /** Part 1 and Part 3 of the behaviour document, as sent. Part 2's examples are never sent: the AI might copy them. */
@@ -142,6 +146,7 @@ export function turnsFor(req: GuideRequest): { who: 'user' | 'model'; text: stri
     else turns.push({ who, text });
   };
   for (const m of req.messages) {
+    if (m.greeting) add('user', GREETED);
     if (m.who === 'guide') add('model', JSON.stringify({ reply: m.text, playing: m.playing ?? '', open_support: m.support === true }));
     else add('user', personText(m, req.messages));
   }
@@ -168,13 +173,14 @@ export function readRequest(body: unknown): { req?: GuideRequest; problem?: stri
       ...(m.who === 'guide' && isText(m.playing) && m.playing ? { playing: m.playing } : {}),
       ...(m.who === 'guide' && m.support === true ? { support: true } : {}),
       ...(m.who === 'guide' && DANGER.includes(m.danger as Danger) ? { danger: m.danger } : {}),
+      ...(m.who === 'guide' && m.greeting === true && !messages.length ? { greeting: true } : {}),
       ...(m.who === 'guide' && m.prepared === true ? { prepared: true } : {}),
       ...(m.who === 'person' && m.stopped === true ? { stopped: true } : {}),
       ...(m.who === 'person' && m.again !== undefined ? { again: m.again } : {}),
       ...(m.who === 'person' && m.blocked === true ? { blocked: true } : {}),
     });
   }
-  if (messages[0]?.who !== 'person') return { problem: 'the conversation doesn’t start with the person' };
+  if (messages[messages[0]?.greeting ? 1 : 0]?.who !== 'person') return { problem: 'the conversation doesn’t start with the person' };
   if (b.task === 'reply' && messages.at(-1)!.who !== 'person') return { problem: 'the last message is not the person’s' };
   const notes: Note[] = [];
   for (const n of b.notes as (Partial<Note> | null)[]) {

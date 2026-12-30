@@ -26,8 +26,9 @@ export class GuideFlow {
   /** Counts conversations, so a reply to an earlier one is ignored. */
   private round = 0;
 
-  readonly started = computed(() => this.messages().length > 0);
-  readonly hasReply = computed(() => this.messages().some((m) => m.who === 'guide'));
+  /** The person has said something. The page's greeting alone isn't a conversation yet. */
+  readonly started = computed(() => this.messages().some((m) => m.who === 'person'));
+  readonly hasReply = computed(() => this.messages().some((m) => m.who === 'guide' && !m.greeting));
   /** Who the Guide is playing now, or ''. */
   readonly playing = computed(() => {
     const all = this.messages();
@@ -40,6 +41,11 @@ export class GuideFlow {
   /** What the person can go back to, during a practice or after it. */
   readonly moments = computed(() => momentsIn(this.messages()));
   readonly canGoBack = computed(() => mayGoBack(this.messages()));
+
+  /** The page's greeting comes first. Another one takes its place, until the person has said something. */
+  greet(text: string): void {
+    if (!this.started()) this.messages.set([{ who: 'guide', text, greeting: true }]);
+  }
 
   /** Adds the person's message. False when there is nothing to send, or a reply is on its way. */
   say(text: string): boolean {

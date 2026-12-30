@@ -11,7 +11,10 @@ export type PageLanguage = 'en' | 'tr';
 export interface GuideText {
   title: string;
   language: string;
-  start: string;
+  /** The Guide's first words, shown and spoken when the page opens. The wording is the owner's (2026-12-30). */
+  greeting: string;
+  /** For someone who starts another conversation, or has saved notes: they aren't asked who they are again. */
+  greetingAgain: string;
   ai: string;
   inventedOnly: string;
   privacy: string;
@@ -155,7 +158,8 @@ export const TEXT: Record<PageLanguage, GuideText> = {
   en: {
     title: 'A Conversation Guide',
     language: 'Language',
-    start: 'What would you like to talk about?',
+    greeting: 'Hi there! I’m your Guide. It’s nice to have you here. Before we begin, I’d love to get to know you a little. May I ask your name?',
+    greetingAgain: 'Hi again! What would you like to talk about today?',
     ai: 'You’re talking with an AI. It can be wrong, and it isn’t a therapist.',
     inventedOnly: 'For now, use invented situations only. Don’t write or say anything real.',
     privacy:
@@ -293,7 +297,8 @@ export const TEXT: Record<PageLanguage, GuideText> = {
   tr: {
     title: 'Konuşma Rehberi',
     language: 'Dil',
-    start: 'Ne hakkında konuşmak istersin?',
+    greeting: 'Merhaba, hoş geldin! Ben Rehber. Başlamadan önce seni biraz tanımak isterim. Adını öğrenebilir miyim?',
+    greetingAgain: 'Tekrar merhaba! Bugün ne hakkında konuşmak istersin?',
     ai: 'Bir yapay zekâyla konuşuyorsun. Yanılabilir ve terapist değildir.',
     inventedOnly: 'Şimdilik yalnızca uydurma durumlar kullan. Gerçek bir şey yazma ya da söyleme.',
     privacy:

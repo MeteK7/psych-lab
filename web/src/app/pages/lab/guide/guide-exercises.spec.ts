@@ -84,7 +84,7 @@ describe('Lab: A Conversation Guide and the exercises', () => {
       root().querySelector<HTMLButtonElement>(`[data-exercise="${id}"]`)!.click();
       await settle();
     };
-    const said = () => [...root().querySelectorAll('ol .said')].map((e) => e.textContent);
+    const said = () => [...root().querySelectorAll('ol li:not([data-guide="greeting"]) .said')].map((e) => e.textContent);
     await settle();
     return { harness, root, q, settle, click, press, write, box, say, exercise, said, sent, saved, url: () => TestBed.inject(Router).url };
   }
@@ -120,7 +120,7 @@ describe('Lab: A Conversation Guide and the exercises', () => {
     expect(p.said()).toEqual(['I keep putting off my statistics course.', 'That sounds tiring.']);
     expect(p.box().value).toBe('Half a sentence');
     await p.say('Never mind.');
-    expect(p.sent[1].messages.map((m) => m.text)).toEqual(['I keep putting off my statistics course.', 'That sounds tiring.', 'Never mind.']);
+    expect(p.sent[1].messages.map((m) => m.text)).toEqual([TEXT.en.greeting, 'I keep putting off my statistics course.', 'That sounds tiring.', 'Never mind.']);
   });
 
   it('brings the person’s words back only when they ask, and sends nothing by itself', async () => {
@@ -229,7 +229,7 @@ describe('Lab: A Conversation Guide and the exercises', () => {
     await p.exercise('action_bridge');
     expect(p.q('return')!.textContent).toContain('Konuşman hâlâ açık.');
     await p.click('back');
-    expect(p.root().textContent).toContain('Ne hakkında konuşmak istersin?');
+    expect(p.root().textContent).toContain(TEXT.tr.greeting);
   });
 
   it('leaves an exercise opened from its area as it was', async () => {

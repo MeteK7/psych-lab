@@ -31,7 +31,7 @@ describe('Lab: A Conversation Guide, talking', () => {
   const reply = (text: string, over: Partial<Extract<Shown, { kind: 'reply' }>> = {}): Shown => ({ kind: 'reply', text, playing: '', support: false, ...over });
   const PIECE = 32;
 
-  async function mount(answers: (Shown | Promise<Shown>)[] = [], heard: (string | Promise<string> | Error)[] = [], over: Record<string, unknown> = {}) {
+  async function mount(answers: (Shown | Promise<Shown>)[] = [], heard: (string | Promise<string> | Error)[] = [], over: Record<string, unknown> = {}, greeting = false) {
     localStorage.clear();
     TestBed.resetTestingModule();
     const sent: GuideRequest[] = [];
@@ -109,8 +109,83 @@ describe('Lab: A Conversation Guide, talking', () => {
       return [room.mood(), room.sound()()?.level ?? 0, room.left()];
     };
     await settle();
+    if (!greeting) {
+      // Most of what follows starts once the greeting has been said.
+      playing.shift()?.end();
+      did.length = 0;
+      await settle();
+    }
     return { wave, fixture, root, q, settle, click, talk, quiet, sound, hint, words, key, said, turn, sent, did, playing, lose: () => lost?.(), hears: (db: number) => hears?.(tone(db)) };
   }
+
+  it('speaks first, as one piece, before anything is pressed, and leaves the microphone off', async () => {
+    const p = await mount([], [], {}, true);
+    expect(p.did).toEqual([`says: ${TEXT.en.greeting}`]);
+    expect(p.wave()[0]).toBe('speaking');
+    expect(p.q('start-talking')).not.toBeNull();
+    await p.key('Escape');
+    expect(p.wave()[0]).toBe('start');
+    await p.click('ask-first');
+    expect(p.did.length).toBe(1);
+  });
+
+  it('lets them answer while it’s still speaking, without starting it again', async () => {
+    const p = await mount([reply('Nice to meet you.')], ['I’m Burak.'], {}, true);
+    await p.click('start-talking');
+    expect(p.did.filter((d) => d.startsWith('says'))).toEqual([`says: ${TEXT.en.greeting}`]);
+    expect(p.hint()).toBe(TEXT.en.toInterrupt);
+    p.playing[0].end();
+    await p.settle();
+    expect(p.hint()).toBe(TEXT.en.takeYourTime);
+    await p.turn();
+    expect(p.said()).toEqual(['I’m Burak.']);
+    expect(p.did.at(-1)).toBe('says: Nice to meet you.');
+  });
+
+  it('can be interrupted during the greeting', async () => {
+    const p = await mount([reply('What happened?')], ['I had a fight with my mum.'], {}, true);
+    await p.click('start-talking');
+    await p.turn();
+    expect(p.said()).toEqual(['I had a fight with my mum.']);
+    expect(p.sent[0].messages[0]).toEqual({ who: 'guide', text: TEXT.en.greeting, greeting: true });
+  });
+
+  it('greets at the first press when the browser allows no sound before, without making it again', async () => {
+    let allowed = false;
+    const made: string[] = [];
+    const heard: string[] = [];
+    const over = {
+      say: async (text: string) => (made.push(text), Object.assign(new Blob([text]), { words: text })),
+      play: async (sound: { words: string }) => (allowed ? void heard.push(sound.words) : Promise.reject(Object.assign(new Error(), { name: 'NotAllowedError' }))),
+    };
+    const p = await mount([], [], over, true);
+    expect([heard, p.q('mode-talk')!.getAttribute('aria-pressed')]).toEqual([[], 'true']);
+    expect(p.q('greeting')!.textContent).toContain(TEXT.en.greeting);
+    allowed = true;
+    await p.click('start-talking');
+    expect(heard).toEqual([TEXT.en.greeting]);
+    expect(made.filter((t) => t === TEXT.en.greeting).length).toBe(1);
+    expect(p.hint()).toBe(TEXT.en.takeYourTime);
+    await p.click('pause');
+    document.body.click();
+    await p.settle();
+    expect(heard.length).toBe(1);
+  });
+
+  it('greets again in the other language, and not over someone who looks for help or writes', async () => {
+    const p = await mount([], [], {}, true);
+    p.root.querySelector<HTMLButtonElement>('button[lang="tr"]')!.click();
+    await p.settle();
+    expect(p.did).toEqual([`says: ${TEXT.en.greeting}`, `says: ${TEXT.tr.greeting}`]);
+    await p.click('help');
+    expect(p.wave()[0]).toBe('start');
+    p.root.querySelector<HTMLButtonElement>('button[lang="en"]')!.click();
+    await p.settle();
+    expect(p.did.length).toBe(2);
+    await p.click('mode-write');
+    await p.click('close-help');
+    expect(p.did.length).toBe(2);
+  });
 
   it('opens for talking, but the microphone goes on only when the person asks', async () => {
     const p = await mount();

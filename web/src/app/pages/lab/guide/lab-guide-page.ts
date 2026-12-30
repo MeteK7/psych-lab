@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import type { ExerciseId } from '../../../api/types';
 import { AppEnvironment } from '../../../shared/app-environment';
 import { EXIT_TO, GuideVisit } from '../../../shared/guide-visit';
-import type { GuideRequest, Shown } from './guide';
+import type { GuideRequest, Message, Shown } from './guide';
 import { GuideExercises } from './guide-exercises';
 import { GuideFlow } from './guide-flow';
 import type { Sounding } from './guide-hearing';
@@ -23,6 +23,7 @@ import type { Try } from './guide-tries';
 import { noDanger } from './guide-tries';
 import { GuideMoments, GuidePaths } from './guide-tries-view';
 import { GuideRoom } from './guide-room';
+import type { ReadEnd } from './guide-voice';
 import { GuideVoice, languageOfReply, mayListen, piecesOf } from './guide-voice';
 import { VoiceDevice } from './guide-voice-device';
 import type { Mood } from './guide-wave';
@@ -63,11 +64,11 @@ export const SLOW_MS = 15_000;
     .slot { height: clamp(7rem, 27vh, 15.6rem); }
     .writing .slot { height: clamp(4rem, 14vh, 7rem); }
     .start { margin: auto 0; padding-top: 1.5rem; text-align: center; }
-    .start h2 { font: 400 2.6rem/1.2 var(--guide-serif-large); margin: 0 0 1rem; }
     .start p { margin: 0 auto 0.6rem; max-width: 40rem; }
     .small { font-size: 0.9rem; color: var(--muted); }
     ol { list-style: none; padding: 2.5rem 0 0; margin: auto 0 1rem; display: flex; flex-direction: column; gap: 1.25rem; }
     ol:empty { padding: 0; margin: 0; }
+    .start + ol { padding-top: 0.75rem; }
     li, .waiting, .problem, .words, .said span { scroll-margin-top: 3rem; }
     li.person { align-self: flex-end; max-width: 85%; border: 1px solid var(--border); border-radius: 18px; background: var(--glass); padding: 0.5rem 1rem; }
     li.guide { max-width: 95%; }
@@ -138,9 +139,6 @@ export const SLOW_MS = 15_000;
             <div class="story">
               @if (!flow.started()) {
                 <div class="start">
-                  <h2>{{ t().start }}</h2>
-                  <p>{{ t().ai }}</p>
-                  <p><strong>{{ t().inventedOnly }}</strong></p>
                   @if (relay() !== undefined) {
                     @if (madeUp()) {
                       <p class="small" data-guide="made-up">{{ t().madeUp }} {{ t().madeUpWords }} {{ madeUpWords() }}.</p>
@@ -148,6 +146,9 @@ export const SLOW_MS = 15_000;
                       <p class="small" data-guide="privacy">{{ t().privacy }}</p>
                     }
                   }
+                  <!-- Closest to the greeting, so a low window doesn't scroll it away. -->
+                  <p>{{ t().ai }}</p>
+                  <p><strong>{{ t().inventedOnly }}</strong></p>
                 </div>
               }
 
@@ -157,9 +158,9 @@ export const SLOW_MS = 15_000;
                   @if (m.again !== undefined) {
                     <li class="again" data-guide="again"><ng-container [ngTemplateOutlet]="line" [ngTemplateOutletContext]="{ at: m.again, before: $index }" /></li>
                   }
-                  <li [class]="m.who" [class.current]="$last && flow.again() === null && !(talkMode() && draft().trim())" [class.aloud]="voice.reading() === $index" [attr.data-guide]="m.who">
+                  <li [class]="m.who" [class.current]="$last && flow.again() === null && !(talkMode() && draft().trim())" [class.aloud]="voice.reading() === $index" [attr.data-guide]="m.greeting ? 'greeting' : m.who">
                     <div class="who">{{ m.who === 'person' ? t().you : m.prepared ? t().prepared : t().guide }}@if (m.playing) {<ng-container>, {{ t().as }} {{ m.playing }}</ng-container>}</div>
-                    <p class="said" [class.long]="m.text.length > 420">@for (s of piecesOf(m.text); track $index) {<span [class.now]="s.n === voice.sentence()">{{ s.text }}</span>}</p>
+                    <p class="said" [class.long]="m.text.length > 420">@for (s of pieces(m); track $index) {<span [class.now]="s.n === voice.sentence()">{{ s.text }}</span>}</p>
                     @if (voice.ready() && mayListen(m) && !(talkMode() && (talk.mic() !== 'off' || !$last))) {
                       @if (voice.reading() === $index) {
                         <button type="button" class="listen" (click)="voice.hush()" data-guide="stop-listening">{{ t().stopListening }}</button>
@@ -301,7 +302,7 @@ export const SLOW_MS = 15_000;
       </div>
     }
   `,
-  host: { '(window:beforeunload)': 'beforeUnload($event)', '(document:visibilitychange)': 'hidden()', '(document:keydown)': 'key($event)' },
+  host: { '(window:beforeunload)': 'beforeUnload($event)', '(document:visibilitychange)': 'hidden()', '(document:keydown)': 'key($event)', '(document:click)': 'welcome()' },
 })
 export class LabGuidePage {
   protected readonly env = inject(AppEnvironment);
@@ -351,7 +352,8 @@ export class LabGuidePage {
   /** How that voice sounds now. The wave asks with every picture, so the page isn't drawn again for each sound. */
   protected readonly sound = (): Sounding | null => (this.voice.reading() !== null ? this.voice.sounding() : this.talk.mic() === 'on' ? this.talk.sounding() : null);
   protected readonly mayListen = mayListen;
-  protected readonly piecesOf = piecesOf;
+  /** The greeting is said in one piece. */
+  protected readonly pieces = (m: Message) => (m.greeting ? [{ text: m.text, n: 0 }] : piecesOf(m.text));
   protected readonly lang = signal<PageLanguage>(this.kept?.lang ?? 'en');
   protected readonly t = computed(() => TEXT[this.lang()]);
   protected readonly madeUpWords = computed(() => MADE_UP_WORDS[this.lang()].join(', '));
@@ -387,11 +389,16 @@ export class LabGuidePage {
   protected readonly suggestions = signal<readonly Draft[]>(this.kept?.suggestions ?? []);
   private readonly suggestResult = signal<'none' | 'failed' | null>(null);
   protected readonly suggestMessage = computed(() => (this.suggestResult() === 'none' ? this.t().noSuggestions : this.suggestResult() === 'failed' ? this.t().suggestFailed : ''));
+  /** The greeting was spoken, or the conversation goes on from an earlier visit. */
+  private greeted = !!this.kept;
+  /** They've already had a conversation on this page. */
+  private met = false;
   private readonly box = viewChild<ElementRef<HTMLTextAreaElement>>('box');
   private readonly words = viewChild<ElementRef<HTMLTextAreaElement>>('words');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   constructor() {
+    if (!this.kept) this.greet();
     inject(DestroyRef).onDestroy(() => this.silence());
     effect(() => {
       this.draft();
@@ -405,12 +412,27 @@ export class LabGuidePage {
     effect(() => this.notesOpen() && this.reveal('note-list'));
     effect(() => this.flow.supportOpen() && this.reveal('support'));
     afterNextRender(() => {
-      if (this.env.showsDevelopment()) void this.voice.look();
+      if (this.env.showsDevelopment()) void this.voice.look().then(() => this.welcome());
       if (this.relay() === undefined) void this.findRelay();
       if (!this.kept) return;
       this.box()?.nativeElement.focus();
       this.showLast();
     });
+  }
+
+  /** The Guide's first words, on the screen. Someone it has already met isn't asked who they are again. */
+  private greet(): void {
+    this.flow.greet(this.met || this.notes.sent().length ? this.t().greetingAgain : this.t().greeting);
+  }
+
+  /**
+   * Says the greeting aloud, once, as soon as it can be heard. If the browser doesn't allow sound yet, it's
+   * said when the person first presses something. Never over someone who is writing or looking for help.
+   */
+  protected async welcome(): Promise<void> {
+    if (this.greeted || document.hidden || !this.talkMode() || !this.voice.ready() || !this.flow.messages()[0]?.greeting || this.flow.started() || this.flow.supportOpen() || this.draft().trim() || this.talk.talking() || this.talk.writing()) return;
+    this.greeted = true;
+    if ((await this.talk.greet(0)) === 'blocked') this.greeted = false;
   }
 
   private async findRelay(): Promise<void> {
@@ -450,8 +472,9 @@ export class LabGuidePage {
     void this.readAloud(at, 0);
   }
 
-  private async readAloud(at: number, from: number): Promise<'done' | 'stopped' | 'failed'> {
+  private async readAloud(at: number, from: number): Promise<ReadEnd> {
     const all = this.flow.messages();
+    if (all[at].greeting) return this.voice.read(at, all[at].text, this.lang(), 0, true);
     return mayListen(all[at]) ? this.voice.read(at, all[at].text, languageOfReply(all[at].text, all.slice(0, at)), from) : 'stopped';
   }
 
@@ -465,7 +488,8 @@ export class LabGuidePage {
     if (this.talkMode()) return;
     this.voice.stop();
     this.wantsTalk.set(true);
-    if (this.voice.ready() === false) void this.voice.look();
+    if (this.voice.ready() === false) void this.voice.look().then(() => this.welcome());
+    else void this.welcome();
     this.showLast();
   }
 
@@ -484,17 +508,27 @@ export class LabGuidePage {
   protected async lookAgain(): Promise<void> {
     if (this.flow.started() || this.draft().trim()) this.wantsTalk.set(false);
     await this.voice.look();
+    void this.welcome();
   }
 
   protected speakIn(lang: PageLanguage): void {
+    if (lang === this.lang()) return;
     this.lang.set(lang);
     if (this.talk.mic() === 'on') this.talk.prepareLook();
+    if (this.flow.started() || !this.flow.messages().length) return;
+    // The greeting is said again, in the other language.
+    this.voice.hush();
+    this.greet();
+    this.greeted = false;
+    void this.welcome();
   }
 
   /** Someone who needs help now may be about to make a call, so the microphone goes off. */
   protected help(): void {
     this.flow.supportOpen.set(!this.flow.supportOpen());
-    if (this.flow.supportOpen()) this.talk.suspend('paused');
+    if (!this.flow.supportOpen()) return;
+    this.talk.suspend('paused');
+    this.voice.hush();
   }
 
   protected edit(): void {
@@ -504,11 +538,13 @@ export class LabGuidePage {
 
   protected hidden(): void {
     if (document.hidden) this.talk.suspend('paused');
+    else void this.welcome();
   }
 
-  /** While talking: Esc turns the microphone and the voice off, and the space bar interrupts the Guide. */
+  /** Esc stops the Guide's voice. While talking: Esc turns the microphone and the voice off, and the space bar interrupts the Guide. */
   protected key(e: KeyboardEvent): void {
-    if (!this.talkMode() || this.talk.mic() === 'off' || e.ctrlKey || e.altKey || e.metaKey) return;
+    if (!this.talkMode() || e.ctrlKey || e.altKey || e.metaKey) return;
+    if (this.talk.mic() === 'off') return e.key === 'Escape' ? this.voice.hush() : void this.welcome();
     if (e.key === 'Escape') this.talk.suspend('paused');
     else if (e.key === ' ' && this.voice.reading() !== null && !(e.target as Element).closest?.('button, a, input, textarea, select, summary')) this.talk.interrupt();
     else return;
@@ -562,7 +598,7 @@ export class LabGuidePage {
     setTimeout(() => {
       const page = this.host.nativeElement;
       const newest =
-        (this.talkMode() ? (page.querySelector<HTMLElement>('.aloud .now') ?? page.querySelector<HTMLElement>('.words')) : null) ??
+        (this.talkMode() ? (page.querySelector<HTMLElement>('.aloud[data-guide="greeting"]') ?? page.querySelector<HTMLElement>('.aloud .now') ?? page.querySelector<HTMLElement>('.words')) : null) ??
         [...page.querySelectorAll<HTMLElement>('.problem, .waiting')].at(-1) ??
         page.querySelector<HTMLElement>('ol li:last-child');
       if (!newest) return;
@@ -634,6 +670,10 @@ export class LabGuidePage {
     this.suggestions.set([]);
     this.suggesting.set(false);
     this.suggestResult.set(null);
+    this.met = true;
+    this.greeted = false;
+    this.greet();
+    void this.welcome();
     this.box()?.nativeElement.focus();
     void this.findRelay();
   }

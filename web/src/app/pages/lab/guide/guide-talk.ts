@@ -5,7 +5,7 @@ import { Ears, PACE, RATE, joined } from './guide-ears';
 import type { Sounding } from './guide-hearing';
 import { Hearing } from './guide-hearing';
 import type { PageLanguage } from './guide-text';
-import type { GuideVoice } from './guide-voice';
+import type { GuideVoice, ReadEnd } from './guide-voice';
 import type { VoiceDevice } from './guide-voice-device';
 import { wavOf } from './guide-voice-device';
 
@@ -23,7 +23,7 @@ export interface TalkPage {
   send(): void;
   waiting(): boolean;
   /** Reads a reply aloud, from this sentence on. */
-  read(at: number, from: number): Promise<'done' | 'stopped' | 'failed'>;
+  read(at: number, from: number): Promise<ReadEnd>;
   text(at: number): string;
   /** Said when there's something to read. The same for everything, so it tells nobody nearby what it is. */
   look(): string;
@@ -97,6 +97,8 @@ export class GuideTalk {
   private readonly hearing = new Hearing();
   /** A reply that came while the person was talking: read aloud once they've finished. */
   private toRead: number | null = null;
+  /** The greeting, while it's being said. It may have begun before the microphone was on. */
+  private greeting?: Promise<ReadEnd>;
   private cut: { at: number; from: number } | null = null;
   /** Just after the Guide stops, the room may still hold its voice. */
   private tail = 0;
@@ -111,10 +113,19 @@ export class GuideTalk {
     private readonly page: TalkPage,
   ) {}
 
-  /** Only ever called because the person pressed something. */
+  /** The Guide speaks first, before the person has pressed anything. The microphone stays as it is. */
+  async greet(at: number): Promise<ReadEnd> {
+    const greeting = (this.greeting = this.page.read(at, 0));
+    if (this.mic() === 'on') void this.follow(greeting);
+    const how = await greeting;
+    if (this.greeting === greeting) this.greeting = undefined;
+    return how;
+  }
+
+  /** Only ever called because the person pressed something. A greeting goes on: they press to answer it. */
   async start(): Promise<void> {
     if (this.mic() !== 'off') return;
-    this.voice.stop();
+    if (!this.greeting) this.voice.stop();
     this.calling?.abort();
     this.off.set(null);
     this.unclear.set(false);
@@ -128,7 +139,8 @@ export class GuideTalk {
       this.open = open;
       this.ears = new Ears();
       this.mic.set('on');
-      if (this.toRead !== null) void this.read(this.toRead, 0);
+      if (this.greeting) void this.follow(this.greeting);
+      else if (this.toRead !== null) void this.read(this.toRead, 0);
     } catch (e) {
       if (life.signal.aborted || this.mic() !== 'asking') return;
       const name = (e as Error)?.name;
@@ -183,6 +195,7 @@ export class GuideTalk {
     this.life = new AbortController();
     this.calling?.abort();
     this.lookSound = undefined;
+    this.greeting = undefined;
     this.ears = new Ears();
     this.spoken = [];
     this.suspend('paused');
@@ -349,10 +362,15 @@ export class GuideTalk {
     this.toRead = null;
     this.cut = null;
     this.unclear.set(false);
+    await this.follow(this.page.read(at, from));
+  }
+
+  /** What comes after the Guide has spoken, or was stopped. */
+  private async follow(reading: Promise<ReadEnd>): Promise<void> {
     const life = this.life;
-    const how = await this.page.read(at, from);
+    const how = await reading;
     if (life.signal.aborted || this.mic() !== 'on') return;
-    if (how === 'failed') return this.suspend('failed');
+    if (how === 'failed' || how === 'blocked') return this.suspend('failed');
     this.tail = 10;
     if (how === 'done') this.ears.quiet = 0;
     void this.writeDown();
