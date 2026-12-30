@@ -89,6 +89,12 @@ New, better voices can be looked at later, for both languages.
 
 **Pauses between sentences, shortened 2026-12-28:** the user found them too long. The page plays each sentence as its own sound, and two things added up between them: the voices' own silence (about 1 second with man 5, up to 0.65 with Onyx) and waiting for the next sentence (up to 0.8 and 2.4 seconds, with the computer busy and 0.6 GB of memory free). Now the voice program leaves 0.3 seconds between sentences (`close_cut`), and the page has the rest of a reply made while it plays, still one sentence at a time, instead of only the next one. If making a sentence takes longer than saying it, there can still be a wait.
 
+**Pauses shortened again 2026-12-30:** chosen by the user from samples in both languages. Both speeds are unchanged.
+
+- **The planned pause** is 0.175 seconds in both languages, instead of 0.3.
+- **In English, a low rumble is cut off.** Turkish doesn't have it, so its trimming is unchanged. Onyx leaves one after many sentences, as loud as a quiet last "t" or "p", so loudness can't tell them apart. The rumble has almost no high sounds and speech does, so `close_cut` ends the sentence where those end. Checked by measurement on 56 English sentences, many ending in quiet sounds.
+- **Waiting is not shortened.** When the computer is slow, a sentence isn't ready in time, and that sets the gap. On the page on 2026-12-30, with 1.5 GB of memory free, the gaps after the first two of four sentences stayed at about 1.1 to 1.5 seconds with the old and the new trimming. The third went from 0.40 to about 0.29.
+
 **Faster, chosen by the user by ear 2026-12-28:** man 5 from 1.0625 to 1.28, Onyx from 1.0 to 1.2.
 
 - **English:** Whisper heard all 31 sentences of the safety messages correctly at 1.2, except "this screen" as "the screen".

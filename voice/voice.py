@@ -68,16 +68,32 @@ def hear(wav: bytes, lang: str) -> str:
     return spoken_words(json.load(urllib.request.urlopen(request, timeout=3600))['text'])
 
 
-def close_cut(samples: np.ndarray, rate: int) -> np.ndarray:
-    """A sentence with 0.05 s of silence before it and 0.25 s after it. The page plays sentences one after another,
+def loudness(samples: np.ndarray, rate: int) -> np.ndarray:
+    """How loud each 0.01 s is."""
+    step = rate // 100
+    return np.sqrt((samples[: len(samples) // step * step].reshape(-1, step) ** 2).mean(axis=1))
+
+
+def close_cut(samples: np.ndarray, rate: int, lang: str) -> np.ndarray:
+    """A sentence with 0.05 s of silence before it and 0.125 s after it. The page plays sentences one after another,
     so this is the pause between them; the voices' own silence is up to 0.65 s at each end."""
     step = rate // 100
-    pieces = samples[: len(samples) // step * step].reshape(-1, step)
-    loud = np.flatnonzero(np.sqrt((pieces**2).mean(axis=1)) > 0.004)
+    loud = np.flatnonzero(loudness(samples, rate) > 0.004)
     if not loud.size:
         return samples
     first, last = max(0, loud[0] - 5) * step, (loud[-1] + 6) * step  # quiet first and last sounds stay
-    return np.concatenate([samples[first:last], np.zeros(rate // 5, samples.dtype)])
+    pause = np.zeros(rate * 75 // 1000, samples.dtype)
+    if lang == 'tr':
+        return np.concatenate([samples[first:last], pause])
+    # Kokoro leaves a low rumble after some sentences, as loud as a quiet last "t" or "p". It has almost no high
+    # sounds and speech always does, so the words end where those end (-82 dB; the rumble stays below -84).
+    high = np.flatnonzero(loudness(np.diff(samples, prepend=samples[:1]), rate) > 10 ** (-82 / 20))
+    if high.size and high[-1] > loud[0]:
+        last = (high[-1] + 6) * step
+    kept = samples[first:last].copy()
+    fade = min(3 * step, len(kept))
+    kept[-fade:] *= np.cos(np.linspace(0, np.pi / 2, fade)) ** 2  # what's left of the rumble doesn't stop with a click
+    return np.concatenate([kept, pause])
 
 
 class Voices:
@@ -114,7 +130,7 @@ class Voices:
             else:
                 text = re.sub('Türkiye', 'Turkeeya', text, flags=re.I)  # as it's said: Kokoro says "Türkiye" so that nobody would know it
                 samples, rate = self.en.create(text, voice='am_onyx', speed=1.2, lang='en-us')
-        samples = close_cut(samples, rate)
+        samples = close_cut(samples, rate, lang)
         out = io.BytesIO()
         with wave.open(out, 'wb') as w:
             w.setnchannels(1)

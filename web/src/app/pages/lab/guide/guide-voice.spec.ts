@@ -49,7 +49,8 @@ describe('Lab: A Conversation Guide, voice', () => {
     });
     const fixture = TestBed.createComponent(LabGuidePage);
     const root = fixture.nativeElement as HTMLElement;
-    const q = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-guide="${name}"]`);
+    // The greeting can be listened to again as well: these tests are about the replies.
+    const q = <T extends HTMLElement>(name: string) => root.querySelector<T>(`${name === 'listen' ? 'li:not([data-guide="greeting"]) ' : ''}[data-guide="${name}"]`);
     const settle = async () => {
       for (let k = 0; k < 6; k++) {
         fixture.detectChanges();
@@ -73,6 +74,8 @@ describe('Lab: A Conversation Guide, voice', () => {
     };
     await settle();
     await click('mode-write');
+    // What happens after the greeting (guide-talk.spec.ts).
+    did.length = 0;
     return { fixture, root, q, settle, click, type, box, say, sent, did };
   }
 
@@ -89,7 +92,7 @@ describe('Lab: A Conversation Guide, voice', () => {
     expect(p.did).toEqual(['microphone on', 'microphone off', 'hear en']);
     p.type('Yesterday was better. I went for a long walk.');
     await p.click('send');
-    expect(p.sent[0].messages).toEqual([{ who: 'person', text: 'Yesterday was better. I went for a long walk.' }]);
+    expect(p.sent[0].messages).toEqual([{ who: 'guide', text: TEXT.en.greeting, greeting: true }, { who: 'person', text: 'Yesterday was better. I went for a long walk.' }]);
     expect(p.q('heard')).toBeNull();
   });
 
@@ -184,6 +187,7 @@ describe('Lab: A Conversation Guide, voice', () => {
       say: (text: string) => new Promise<Blob>((done) => making.push({ text, done })),
       play: (_: Blob, s: AbortSignal) => new Promise<void>((done) => s.addEventListener('abort', () => done())),
     });
+    making.length = 0; // the greeting, stopped by the change to writing
     await p.say('Hello.');
     await p.click('listen');
     expect(making.map((m) => m.text)).toEqual(['One.']);
@@ -202,7 +206,7 @@ describe('Lab: A Conversation Guide, voice', () => {
   it('never offers to read a prepared safety message or the person’s own words', async () => {
     const p = await mount([reply('Please call 112.', { prepared: true, danger: 'self', support: true })]);
     await p.say('Hello.');
-    expect(p.root.querySelectorAll('ol li').length).toBe(2);
+    expect(p.root.querySelectorAll('ol li').length).toBe(3);
     expect(p.q('listen')).toBeNull();
     expect(mayListen({ who: 'guide', text: 'x' })).toBe(true);
     expect(mayListen({ who: 'guide', text: 'x', prepared: true })).toBe(false);

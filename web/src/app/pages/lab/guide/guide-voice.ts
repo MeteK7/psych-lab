@@ -18,6 +18,9 @@ export function piecesOf(text: string): { text: string; n: number }[] {
     .map((s) => ({ text: s, n: /[\p{L}\p{N}]/u.test(s) ? n++ : -1 }));
 }
 
+/** `blocked`: the browser plays no sound until the person has pressed something on the page. */
+export type ReadEnd = 'done' | 'stopped' | 'failed' | 'blocked';
+
 /** Its sentences, so the first can be heard while the next is being made. */
 export const sentencesOf = (text: string): string[] => piecesOf(text).filter((p) => p.n >= 0).map((p) => p.text.trim());
 
@@ -57,6 +60,8 @@ export class GuideVoice {
   private lang: PageLanguage = 'en';
   private clock?: ReturnType<typeof setInterval>;
   private sound?: AbortController;
+  /** What the browser didn't let be heard, so it doesn't have to be made again. */
+  private unheard?: { text: string; lang: PageLanguage; made: Promise<Blob>[] };
   private readonly hearing = new Hearing();
   private readonly device: VoiceDevice;
 
@@ -121,17 +126,22 @@ export class GuideVoice {
     this.stage.set('idle');
   }
 
-  /** Reads a reply aloud, from its first sentence or a later one. Says whether it got to the end. */
-  async read(at: number, text: string, lang: PageLanguage, from = 0): Promise<'done' | 'stopped' | 'failed'> {
+  /**
+   * Reads a reply aloud, from its first sentence or a later one. Says whether it got to the end. `whole`: made in
+   * one piece, so it starts later and flows better. For the greeting, whose short sentences would leave gaps.
+   */
+  async read(at: number, text: string, lang: PageLanguage, from = 0, whole = false): Promise<ReadEnd> {
     this.hush();
     if (this.stage() === 'asking' || this.stage() === 'listening') return 'stopped';
     this.trouble.set(null);
     const sound = (this.sound = new AbortController());
-    const all = sentencesOf(text);
+    const all = whole ? [text] : sentencesOf(text);
+    const unheard = this.unheard?.text === text && this.unheard.lang === lang ? this.unheard.made : undefined;
+    this.unheard = undefined;
     // Each is made as soon as the one before is ready, so a slow one later on is less often waited for. One at
     // a time: when the person stops the reply, at most one is made for nothing.
     let last: Promise<unknown> = Promise.resolve();
-    const made = all.slice(from).map((s) => {
+    const made = unheard ?? all.slice(from).map((s) => {
       const one = last.then(() => (sound.signal.throwIfAborted(), this.device.say(s, lang, sound.signal)));
       // Awaited later: a failure before then isn't an unhandled one.
       one.catch(() => undefined);
@@ -153,8 +163,12 @@ export class GuideVoice {
         this.sounding.set(null);
       }
       return 'done';
-    } catch {
+    } catch (e) {
       if (sound.signal.aborted) return 'stopped';
+      if ((e as Error)?.name === 'NotAllowedError') {
+        this.unheard = { text, lang, made };
+        return 'blocked';
+      }
       this.failed();
       return 'failed';
     } finally {
