@@ -11,13 +11,13 @@ This is an investigation only. No application code, setting, model or dependency
 
 ## Summary
 
-1. In Talk mode, the wait from your last word to the Guide's first sound is about **23 seconds in a typical turn**. This is an estimate: the sum of separately measured parts. **One real turn has since been measured, and it took 34 seconds** (see "First real measurement").
+1. In Talk mode, the wait from your last word to the Guide's first sound is about **23 seconds in a typical turn**. This is an estimate: the sum of separately measured parts. **Five ordinary turns have since been measured step by step, and they took about 18–26 seconds** (see "Five real turns"). Three turns made while the sound recorder was running took 26–34 seconds.
 2. About half of it is the **AI service**: median 11.9 s over 57 live answers. Of that, writing the reply takes 8.6 s and the safety check 3.0 s.
-3. The second largest part is **speech recognition**: 5.2–6.2 s on this computer, however short the sentence is.
+3. The second largest part is **speech recognition**: 5.2–6.2 s on its own, and about **8 s in real use**, however short the sentence is.
 4. The third is a **deliberate countdown** of about 3 s, which lets you correct or withdraw your words before they are sent.
 5. The stages run **strictly one after another**. Recognition starts only after you pause, and the voice starts only after the whole reply has been written and checked.
 6. **New hardware isn't justified by the evidence.** The largest part happens on Google's computers. The recognition delay comes mainly from how this Whisper setup works, and a different kind of recogniser may remove most of it on the same computer.
-7. Even if every promising idea worked, the wait would probably still be about **11–15 s**. Making the wait feel natural therefore matters as much as making it shorter.
+7. Even if every promising idea worked, the wait would probably still be about **8–12 s**. Making the wait feel natural therefore matters as much as making it shorter.
 
 ## 1. Current architecture and conversation flow
 
@@ -92,7 +92,7 @@ The owner recorded one real turn in English: "I am thirty years old, and you?" T
 - **Background noise counted as speech:** the speech detector found no speech in the recording during the wait, even with the sound made 40 times louder. The browser processes sound differently, so this isn't complete proof.
 - **Slow recognition:** the same sentence took 5.4–5.8 s in three tries, as usual. It wasn't timed during the turn itself.
 
-**Replays in the real page.** The same sentence was then played into the page's microphone four times, with made-up replies and the AI blocked. The owner hadn't clicked anything during the real turn.
+**Replays in the real page.** The same sentence was then played into the page's microphone four times, with made-up replies and the AI blocked. The owner noticed nothing unusual during the real turn.
 
 | | Recognition | Last word until sent |
 |---|---|---|
@@ -106,9 +106,74 @@ The owner recorded one real turn in English: "I am thirty years old, and you?" T
 - **Recognition is slower while the page is open:** 7–8 s. So about 2–3 s of the missing time is explained. The likely reason is that the page and Whisper share the processor. This also means a typical turn is nearer 25 s than 23 s.
 - **Room noise isn't the cause.** It never held back or restarted a turn in the replays.
 - **Whisper being pushed out of memory** added almost nothing in a test (6.1–6.2 s against 5.9–7.7 s), but there was more free memory then than on the evening before.
-- **About 5–6 s remain unexplained.** The replays didn't reproduce them, so they depend on something in the real session. The page shows which step it is in, so a phone video of the screen during a real turn would show where the time goes.
+- **About 5–6 s were still unexplained** after these replays.
 
-This is a single real turn, so it may be unusual. It does show that the 23 s estimate can be far too low.
+**Which part of the flow caused the rest?** Every path in the code that can delay sending was compared with the recording and the payment ledger. The time to explain is 17–18 s.
+
+| Possible cause | Time it would give | Verdict |
+|---|---|---|
+| Normal path | 11–12 s in replays | Too short |
+| The sentence was split into two phrases | – | **Ruled out.** The longest pause inside it was 0.2 s. A split needs 0.8 s |
+| The longer countdown | about 14–15 s | **Very unlikely.** The sentence was recognised seven times, always ending in "and you?", which doesn't trigger it. It would also be too short |
+| More text was recognised than was said | – | **Ruled out for more than a few words.** The size of the logged request fits a message of about 21 characters, give or take 20. The sentence has 27 |
+| The words were held until Send was pressed | any | Unlikely. The microphone was on, the Guide was silent, and the owner noticed nothing unusual |
+| The relay was slow to pass the request on | – | Unlikely. It logs a request before sending it, and its other steps take a few hundredths of a second |
+| The whole computer was slow | about 13–14 s if recognition took 10 s | Possible in part. But the voice started in about its usual time in the same turn |
+| A short sound after the sentence caused a second recognition run | 18.1 s in a replay | Fits this turn, but see the correction below |
+
+**How the second run works.** While Whisper writes down the sentence, the microphone keeps listening. Any sound that resembles speech for about 0.2 s counts as a new phrase. Whisper then runs again, which takes another 7–8 s, and nothing is sent until it has finished. If it finds no words, the time is simply lost.
+
+- **For it:** the replay with one added sound took 18.1 s. The recording has short click-like sounds 4–7 s after the sentence, exactly while Whisper would have been busy. Whisper finds no words in them, which fits the logged size.
+- **Against it:** the added sound was artificial and resembled a voice. The real sounds from the recording didn't trigger a second run in any replay. The browser may have heard them differently from the recorder.
+
+### Correction: all the real turns were slow
+
+An earlier recording from the same conversation holds two more turns. Together they change the conclusion.
+
+| Turn (31 December) | Last word until sent | Left for recognition | AI | Reply ready to first sound | Total |
+|---|---|---|---|---|---|
+| "Hello! How are you doing?" | 22.5–22.9 s | about 19 s | 7.7 s | 3–4 s | **33.9 s** |
+| Giving a name | 14.3–14.7 s | about 11 s | 7.9 s | 3 s | **25.5 s** |
+| "I am thirty years old, and you?" | 17–18 s | 13–14 s | 13.6 s | 3–4 s | **34.2 s** |
+
+"Left for recognition" is the time before sending, minus the fixed pause and the countdown.
+
+**In a fourth turn, at 22:01, recognition ran once, and slowly (verified).** The owner saw only "Writing down your words". One normal run uses about 21.5 s of processor time, added up over its four threads. In this turn, the owner's Whisper had used 34.4 s in total. That is too little for two runs, and it means the single run took at least 8.6 s instead of about 5.4 s. This turn wasn't recorded, so its full length is unknown.
+
+**What this means**
+
+- **Slow recognition in real use is now the best explanation.** It fits all four turns and what the owner saw. A stray sound would have had to occur in turn after turn.
+- A second run can't be ruled out for the first and third turns. It remains a real weakness in the design.
+- **Why recognition is slower in the real session isn't known.** The replays used Edge with one page. The owner uses Opera, which had 117 processes open. Other programs taking processor time is a hypothesis.
+- **What would settle it:** watching, during one real turn, how much processor time each program uses. This needs no change to the app and no recording.
+
+### Five real turns, watched step by step (31 December, 23:19–23:22)
+
+The owner had an ordinary Talk conversation in Opera while a small script read how much processor time each program used. The app wasn't changed. The script used about 1% of the processor.
+
+| Turn | Recognition | Countdown until sent | AI reply and check | Total (estimate) |
+|---|---|---|---|---|
+| 1 | 8.4 s | 1.3 s | 4.4 s | about 18 s |
+| 2 | 8.2 s | 2.1 s | 6.1 s | about 21 s |
+| 3 | 7.6 s | 2.4 s | 7.7 s | about 22 s |
+| 4 | 8.2 s | 1.6 s | 8.7 s | about 23 s |
+| 5 | 7.7 s | 2.5 s | 11.2 s | about 26 s |
+
+The first three columns are measured, to within about 0.3 s. The total adds about 1 s for the pause before recognition and about 3 s for the voice to start, as in the recordings.
+
+**Verified**
+
+- **Recognition ran exactly once per turn.** Nothing was split, and nothing ran twice.
+- **Recognition takes about 8 s in real use,** not the 5.4 s it needs alone.
+- **Memory isn't the cause.** Only 0.5–0.75 GB was free, but Whisper never had to wait for anything to be read back from disk.
+- **The processor didn't slow down from heat.** It stayed at its higher speed (119–120%) throughout.
+- **Opera used about 20% of the whole processor while Whisper worked,** with the Guide open. Whisper needed about 28 s of processor time per run instead of 21.5, which is what sharing the four cores would cause.
+
+**The extra seconds didn't come back.** All three turns with 11–19 s of recognition were made while the sound recorder was running. None of the six turns without it was that slow: about 8 s in these five, and one normal-length run at 22:01. So recording probably caused the extra delay, or having the recorder's window in front of the Guide did. This is an association. The exact mechanism isn't known, and it doesn't matter for normal use.
+
+**Hypothesis:** much of Opera's 20% is the Guide's moving wave. Opera used about 7% earlier, when the owner wasn't talking with the Guide. Other tabs may also play a part.
+
+**Consequence for the priorities:** recognition (about 8 s) and the AI (median 7.7 s here, 11.9 s over the earlier 57 answers) are about equally important. A recogniser that works while the person speaks could save about 7 s, more than first estimated.
 
 ### The AI in detail (verified, from the payment ledger, 27–30 December)
 
@@ -167,7 +232,7 @@ Each 100 thinking tokens go with about 0.64 s more. The length of the input show
 
 1. **Whisper's time is nearly fixed.** Sentences of 2 and 5 seconds take the same time, because Whisper always processes a 30-second window. A shorter window was tried before: about 2 s, but it lost the ends of Turkish sentences more often (5 times in 76 instead of 2), so it was rejected.
 2. **Low memory isn't what slows Whisper down.** Only 0.6–0.8 GB was free, but Windows read almost nothing back from disk for most of the run, and Whisper still took over 5 s. Its limit is the processor.
-3. **An unlucky pause costs twice.** If you pause for 0.8 s, Whisper starts. If you then add a few words, they wait for that run to finish and then need their own.
+3. **An unlucky pause or a stray sound costs twice.** If you pause for 0.8 s, Whisper starts. If you then add a few words, they wait for that run to finish and then need their own. A short sound that only resembles speech does the same: in a replay it raised the time before sending from about 11 to 18 s.
 4. **Turn-taking knows only silence.** It can't tell a thinking pause from a finished thought. The "sounds unfinished" test looks at the transcript, and only lengthens the countdown.
 5. **The safety check is what prevents simple streaming.** Its rule is that you never see or hear an unchecked reply, and it needs the whole reply to judge it.
 6. **The voice can't start early,** because the relay sends the page one final answer.
@@ -300,7 +365,7 @@ Savings are for a typical 23 s turn. They're hypotheses unless marked otherwise.
 
 | # | Option | Likely saving | Complexity | Cost | Main risk | Confidence |
 |---|---|---|---|---|---|---|
-| 1 | Streaming recognition, local | 4.5–5 s | High: two models, new live path | Free | Accuracy with real, emotional speech; mixed languages | Medium for Turkish, low for English |
+| 1 | Streaming recognition, local | about 7 s in real use | High: two models, new live path | Free | Accuracy with real, emotional speech; mixed languages | Medium for Turkish, low for English |
 | 2 | Low thinking for the reply | 1.5–3 s | Very low | Likely a little cheaper | Weaker or less safe replies | Medium for speed, low for quality |
 | 3 | Shorter countdown for finished sentences | 1–1.5 s | Very low | Free | Less time to stop your words | High for speed |
 | 4 | First sentence made during the check | 1–2.5 s | Medium | Free | Unchecked words must never be heard | High for speed |
@@ -313,7 +378,7 @@ Savings are for a typical 23 s turn. They're hypotheses unless marked otherwise.
 | 11 | More memory or a graphics card | About 0, or unknown | Medium | Money | Doesn't touch the main delay | High for memory |
 | 12 | Speech-to-speech model | Largest | Very high | Per minute | Removes the check before speech; voice leaves the computer | High that it conflicts |
 
-Options 1–4 together would bring 23 s to **about 11–15 s**. This is arithmetic, not a prediction.
+Options 1–4 together would bring a typical 22 s to **about 8–12 s**. This is arithmetic, not a prediction.
 
 ## 9. Recommended experiments
 
@@ -322,7 +387,7 @@ None of these is approved. Each would need your go-ahead.
 **A. Measure the real wait.** *Free, no code.*
 Record ten ordinary Talk turns with a phone, half Turkish and half English, and time each gap from the last word to the first sound.
 - **Succeeds if:** the median is within 20% of the 23 s estimate. If it isn't, find the missing time before changing anything.
-- **So far:** one turn, 34.3 s. That is well outside the 20%, so the missing time comes first.
+- **Result:** five ordinary turns took about 18–26 s, with a median of about 22 s. That is within the 20%.
 
 **B. Low against medium thinking.** *Paid, about $1–1.50 for 40 moments with both settings.*
 Use the invented test moments you already have, including the safety ones, with the check on. Read the replies without knowing which setting wrote them.
@@ -345,17 +410,16 @@ Try it for a few real conversations.
 
 **The most important bottlenecks, in order**
 
-0. **The 8 extra seconds before sending,** seen in the one measured turn; 5–6 s of them are still unexplained. If this happens often, it is among the largest delays, and it should be explained before anything is changed.
 1. **The AI's hidden thinking and its two requests in a row** (about 12 s). The evidence is strong for the total, and moderate for how much of it is thinking.
-2. **Whisper starting only after you stop, with a fixed cost of over 5 s.** Strong evidence.
+2. **Whisper starting only after you stop, with a fixed cost of about 8 s in real use.** Strong evidence. In the five watched turns it was as large as the AI.
 3. **The countdown** (about 3 s). Certain, but intentional. It is a decision about control, not a fault.
 4. **The voice waiting for the check** (about 1–2.5 s avoidable). Strong evidence.
 
-**Do first:** A, because the first real turn took much longer than the estimate. Then B, because it's cheap and touches the largest part. Then C, because it offers the largest local gain and also answers the hardware question.
+**A is done:** ordinary turns take about 18–26 s, close to the estimate. **Do next:** C, because it's free, now offers the largest single gain, and also answers the hardware question. Then B, because it's cheap and touches the other large part.
 
 **Don't do now:** buy hardware, change the AI model or provider, stream replies, or move to a speech-to-speech model. The evidence supports none of these as a first step.
 
-**What I'm least sure of:** whether low thinking keeps the quality you've worked for, how a Turkish streaming recogniser handles real emotional speech, and whether 11–15 s would feel acceptable. If it wouldn't, the choice becomes one of principle: how much immediacy is worth, compared with checking every reply before it's heard.
+**What I'm least sure of:** whether low thinking keeps the quality you've worked for, how a Turkish streaming recogniser handles real emotional speech, and whether 8–12 s would feel acceptable. If it wouldn't, the choice becomes one of principle: how much immediacy is worth, compared with checking every reply before it's heard.
 
 ## Sources and method
 
